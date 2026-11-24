@@ -248,13 +248,13 @@ function MailPage() {
     </>
   );
 }
-function SignIn({ onDone }: { onDone: (session: Session) => void }) {
+function SignIn({ onDone, initialError = "" }: { onDone: (session: Session) => void; initialError?: string }) {
   const [email, setEmail] = useState(""),
     [mode, setMode] = useState<"link" | "code">("link"),
     [sent, setSent] = useState(false),
     [code, setCode] = useState(""),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
+    [error, setError] = useState(initialError),
     [cooldown, setCooldown] = useState(0);
   useEffect(() => {
     if (!cooldown) return;
@@ -264,6 +264,7 @@ function SignIn({ onDone }: { onDone: (session: Session) => void }) {
   const check = useCallback(async () => {
     const account = await api<Session>("/api/session");
     if (account.user) onDone(account);
+    return !!account.user;
   }, [onDone]);
   useEffect(() => {
     const focus = () => {
@@ -348,6 +349,7 @@ function SignIn({ onDone }: { onDone: (session: Session) => void }) {
           <button
             type="button"
             className="text-button full"
+            disabled={busy}
             onClick={() => setMode(mode === "link" ? "code" : "link")}
           >
             {mode === "link"
@@ -393,7 +395,7 @@ function SignIn({ onDone }: { onDone: (session: Session) => void }) {
           ) : (
             <button
               className="primary full"
-              onClick={() => check().catch((e) => setError(e.message))}
+              onClick={() => check().then(signedIn => { if (!signedIn) setError("Open the link in your email first. If it opened in another browser, sign in here with an email code."); }).catch((e) => setError(e.message))}
             >
               I’ve signed in <ArrowRight size={18} />
             </button>
@@ -408,6 +410,7 @@ function SignIn({ onDone }: { onDone: (session: Session) => void }) {
             </button>
             <button
               className="text-button"
+              disabled={busy}
               onClick={() => {
                 setSent(false);
                 setCode("");
@@ -584,6 +587,8 @@ function VotingApp() {
   const [consecutiveSkips, setConsecutiveSkips] = useState(0);
   const [skipNudgeDismissed, setSkipNudgeDismissed] = useState(false);
   const [path, setPath] = useState(location.pathname + location.search);
+  const pathname = path.split("?")[0];
+  const [authNotice, setAuthNotice] = useState("");
   const [feedBusy,setFeedBusy]=useState(false), [extending,setExtending]=useState(false);
   const seen=useRef<string[]>([]), recent=useRef<string[]>([]), firstFeedId=useRef<string|null>(null);
   const [closeCandidate,setCloseCandidate]=useState<Comparison|null>(null),[closing,setClosing]=useState(false),[closeError,setCloseError]=useState(''),[resultsVersion,setResultsVersion]=useState(0),[closedNotice,setClosedNotice]=useState(false);
@@ -591,7 +596,7 @@ function VotingApp() {
   useEffect(()=>{if(closedNotice)closedNoticeRef.current?.focus();},[closedNotice,resultsVersion]);
   const [unavailableId,setUnavailableId]=useState<string|null>(null);
   const [resultShare, setResultShare] = useState<Comparison | null>(null);
-  const privateResults = path.match(/^\/your-comparisons\/([^/?]+)$/)?.[1];
+  const privateResults = pathname.match(/^\/your-comparisons\/([^/?]+)$/)?.[1];
   const publicResults = path.startsWith("/c/") && new URLSearchParams(path.split("?")[1]).get("view") === "results";
   const routeRef = useRef(path), dirtyDraft = useRef(false);
   const draftChanged = useCallback((dirty: boolean) => { dirtyDraft.current = dirty; }, []);
@@ -607,6 +612,7 @@ function VotingApp() {
     event.preventDefault();
     if(url.pathname==="/create" && !session.participation?.unlocked) {setModal("unlock");return;}
     if (url.pathname + url.search !== routeRef.current) goPage(url.pathname + url.search);
+    else setModal(null);
   }
   const [items, setItems] = useState<Comparison[]>([]),
     [currentId, setCurrentId] = useState<string | null>(requestedId()),
@@ -732,7 +738,7 @@ function VotingApp() {
     firstFeedId.current=comparisons[0]?.id ?? null;
     setItems(direct?[direct,...comparisons.filter(c=>c.id!==direct.id)]:comparisons);
     setSession(account);
-    if(!directId && routeRef.current==='/') setFinished(comparisons.length===0);
+    if(!directId && routeRef.current.split('?')[0]==='/') setFinished(comparisons.length===0);
     return account;
   }, []);
   useEffect(()=>{
@@ -748,9 +754,23 @@ function VotingApp() {
   },[currentId,storedItem?.id]);
   useEffect(() => {
     let active = true;
+    const query = new URLSearchParams(location.search);
+    const signInError = query.get("error");
+    if (signInError) {
+      query.delete("error");
+      query.delete("error_description");
+      const cleanPath = location.pathname + (query.size ? `?${query}` : "");
+      history.replaceState(null, "", cleanPath);
+      routeRef.current = cleanPath;
+      setPath(cleanPath);
+      setAuthNotice(signInError === "INVALID_TOKEN"
+        ? "That sign-in link no longer works. Request a fresh link or use an email code."
+        : "We couldn’t sign you in. Please try a new link or an email code.");
+      setModal("auth");
+    }
     refresh()
       .then((account) => {
-        if (active && savedChoice() && account.user)
+        if (active && !signInError && savedChoice() && account.user)
           setModal(account.profile ? "confirm" : "profile");
       })
       .catch((e) => {
@@ -768,7 +788,7 @@ function VotingApp() {
       navigationVersion.current++;
       clearReaction();
       setCurrentId(requestedId());
-      setFinished(false);
+      setFinished(location.pathname === '/' && !firstFeedId.current);
       setEditing(false);
       setMessage("");
     };
@@ -790,6 +810,7 @@ function VotingApp() {
   const signedIn = useCallback(
     (account: Session) => {
       setSession(account);
+      setAuthNotice("");
       refresh().catch(() => {});
       setModal(savedChoice() ? account.profile ? "confirm" : "profile" : null);
     },
@@ -798,6 +819,7 @@ function VotingApp() {
   function close() {
     if(closing)return;
     setCloseCandidate(null);setCloseError("");
+    setAuthNotice("");
     setModal(null);
     setResultShare(null);
     setError("");
@@ -819,7 +841,7 @@ function VotingApp() {
   function navigate(id: string) { goPage(`/c/${id}`); }
   function goPage(destination: string) {
     if (!canLeaveDraft()) return;
-    if(destination==="/") {void loadNext();return;}
+    if(destination.split("?")[0]==="/") {void loadNext();return;}
     const nextPath = destination;
     navigationVersion.current++;
     setUnavailableId(null);setClosedNotice(false);
@@ -846,11 +868,16 @@ function VotingApp() {
       const feed=await api<Comparison[]>(`/api/feed?${query}`);
       if(navigationVersion.current!==startedAt) return;
       if(restart) seen.current=[];
+      firstFeedId.current=feed[0]?.id ?? null;
       if(feed[0]) {
         setItems(list=>[...list.filter(c=>!feed.some(f=>f.id===c.id)),...feed]);
         navigate(feed[0].id);
       } else {
-        setModal(null);setFinished(true);clearReaction();
+        navigationVersion.current++;
+        setCurrentId(null);setUnavailableId(null);setClosedNotice(false);
+        if (location.pathname + location.search !== '/') history.pushState(null, '', '/');
+        routeRef.current='/';setPath('/');
+        setModal(null);setResultShare(null);setFinished(true);setEditing(false);setMessage('');clearReaction();
         window.scrollTo({top:0,behavior:'instant'});
       }
     } catch(e) {if(navigationVersion.current===startedAt)setError((e as Error).message);} finally {setFeedBusy(false);}
@@ -966,8 +993,8 @@ function VotingApp() {
       <header className="header app-header">
         <Brand />
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="/" aria-current={path.startsWith('/c/') || path === '/' ? 'page' : undefined}>Rate a Look</a>
-          <a href="/create" aria-current={path === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Try a Look</a>
+          <a href="/" aria-current={path.startsWith('/c/') || pathname === '/' ? 'page' : undefined}>Rate a Look</a>
+          <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Try a Look</a>
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your Results</a>
         </nav>
         <nav aria-label="Account">
@@ -988,23 +1015,23 @@ function VotingApp() {
           </button>
         </nav>
       </header>
-      {!loading && path!=="/create" && <div className="participation-wrap">{(!finished || !!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && pathname!=="/create" && <div className="participation-wrap">{(!finished || !!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {loading ? (
         <main className="standalone">
           <div className="loading-dot" />
           <p className="muted">Loading looks…</p>
         </main>
-      ) : path === "/create" && !session.participation?.unlocked ? (
+      ) : pathname === "/create" && !session.participation?.unlocked ? (
         <main className="creator-page unlock-page"><div className="creator-intro"><span className="page-kicker"><Sparkle size={18}/> TRY A LOOK</span><h1>Give a few opinions. Then get yours.</h1><p>Rate 10 looks to unlock your first upload. We’ll keep your progress along the way.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Let’s rate some looks <ArrowRight size={18}/></button>{error && <p className="error" role="alert">{error}</p>}</main>
-      ) : path === "/create" ? (
+      ) : pathname === "/create" ? (
         <CreateComparison key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
           void api<Session>("/api/session").then(setSession).catch(()=>{});
           setItems(list => [...list.filter(i => i.id !== created.id && !i.isOwner), created]);
           goPage(`/c/${created.id}`);
         }} />
-      ) : path === "/your-comparisons" ? (
+      ) : pathname === "/your-comparisons" ? (
         <YourComparisons closeLook={askCloseLook} share={value=>{setResultShare(value);setModal("share");}} participationVersion={JSON.stringify(session.participation)+resultsVersion} key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} />
       ) : privateResults || publicResults ? (
         <ResultsPage closeLook={askCloseLook} key={path + (session.user?.id || 'guest')+resultsVersion} id={privateResults || currentId || ''} ownerView={!!privateResults} signedIn={!!session.user} signIn={() => setModal("auth")} share={value => { setResultShare(value); setModal("share"); }} />
@@ -1015,7 +1042,7 @@ function VotingApp() {
               ? "Let’s try that again."
               : "This look isn’t available."}
           </h1>
-          <p>{unavailableId===currentId?"It may have been closed or removed. There are more looks waiting for your vote.":error || "Rate another look and help someone decide."}</p>
+          <p>{unavailableId===currentId?"It may have been closed or removed. Head back to see what’s available.":error || "Rate another look and help someone decide."}</p>
           <button
             className="primary"
             disabled={feedBusy} onClick={() => (error && unavailableId!==currentId ? location.reload() : next())}
@@ -1330,7 +1357,7 @@ function VotingApp() {
           kind={modal}
           title={
             modal === "close-look" ? "Close voting on this look?" : modal === "site-share" ? "Share One Change" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
-              ? path === "/create" ? "Your next look starts here." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : "Your opinion counts."
+              ? pathname === "/create" ? "Your next look starts here." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : "Your opinion counts."
               : modal === "profile"
                 ? session.profile
                   ? "Your profile answers"
@@ -1356,7 +1383,7 @@ function VotingApp() {
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
           {modal === "unlock" && <><p className="dialog-copy">Rate 10 looks to unlock your first upload. Those votes also earn 10 extra spots for your look in the feed.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Let’s rate some looks <ArrowRight size={18}/></button></>}
-          {modal === "auth" && <SignIn onDone={signedIn} />}
+          {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} />}
           {modal === "profile" && (
             <ProfileForm initial={session.profile} onDone={profileDone} />
           )}

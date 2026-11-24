@@ -231,3 +231,40 @@ The current vocabulary and review coverage requirements are recorded in SPEC.md 
 - Staging/production TypeScript and Vite builds passed. Staging browser checks covered refresh (Checking… then restored button), the Bring a friend share dialog and focus return. Desktop, 390px and 320px views passed visual checks; DOM measurements confirmed no horizontal overflow and both photos loaded. Emulated prefers-reduced-motion produced animation-name:none for all three animated elements. Physical-device testing was not repeated.
 - Production UI checked after release. Creator/active-look variations were source-reviewed. Browser work used guest staging/production sessions, with no new accounts, looks or votes. Temporary viewport/media overrides were reset.
 - Evidence: chat outputs/cloudflare-release/empty-state-desktop.jpg and empty-state-phone.jpg.
+
+
+## 24 November 2026 — production flow QA, fixes and cleanup
+
+Developer walkthrough of the deployed product, plus populated flows on a separate disposable Worker/D1/R2 instance. No recruited participants, retention conclusions or public launch claim.
+
+### Reproduced defects and fixes
+
+- **High: empty-feed navigation stalls.** Rate a Look from Your Results, direct create or unavailable recovery could leave the old route visible. The no-feed branch now updates URL and route state together and clears previous selection/modal feedback. Back/Forward uses the current feed availability.
+- **High: invalid sign-in link shows the wrong screen.** Authentication callbacks append an error query; exact route matches treated that URL as an unavailable look. Route matching now uses pathname, retains unrelated query parameters, removes authentication errors from the URL and opens sign-in with a helpful message. Untrusted error-description content is not displayed. Create/history/private-result routes also tolerate query strings.
+- **Medium: current-page account link does nothing.** Your Account → Your Results now closes the dialog when already on that page, returning focus to the trigger.
+- “I’ve signed in” gives actionable feedback when this browser still has no session. Mode/address controls are disabled during active sends. Unavailable-look copy no longer promises a populated feed.
+
+### Journey coverage
+
+| Step | Health | Evidence from this run |
+| --- | --- | --- |
+| Public home and empty feed | Pass | Live photo-led empty page; recovery buttons reach root; no fake votable inventory. |
+| Sign in and profile | Pass for production code | Real Gmail code supplied by Lance; session created, three Prefer not to say values persisted across reload/deployment, account/menu and sign-out worked. |
+| Bad sign-in links | Fixed; pass | Actual invalid-token endpoint redirects into a clean results URL and focused sign-in dialog with a recovery message. |
+| Navigation/history | Fixed; pass | Results → Rate a Look, Back/Forward, direct create with query → rating, results with query, missing public-results → rating; staging and production checked. |
+| Voting/onboarding | Pass in disposable browser | Magic-link returns directly to exact look; three profile answers then explicit saved-vote confirmation. All five choices exercised across ten distinct looks. Editing vote one kept total/progress unchanged. |
+| Unlock and earned first extension | Pass in disposable browser/API | Countdown reached unlock, uploader opened; first API publication began at 110 with zero votes and correct remaining monthly allowance. Later claims, race protection and 200 cap passed integration tests. |
+| Choose/drop/frame photos | Partial | File chooser timed out through supported automation. API upload/storage/crop checks passed; full hands-on picker/drop/drag/preview acceptance remains. No claim of an observed uploader defect. |
+| Private results and sharing | Pass with limits | Saved original/edit crop displayed, zero totals and demographic suppression correct; ask-for-votes and result-snapshot cards rendered and used exact ID URLs. Copy confirmation appeared, but the automation clipboard read was empty. No native/external share sent. |
+| Close voting | Pass in disposable browser/API | Cancel retained voting and returned focus; confirm closed exact look, preserved private photos/results, removed share action, and made public link unavailable. HTTP tests cover private image access and concurrent close/vote. |
+| Responsive recovery | Pass for emulated layout | DOM measurements at 390/320 px: page width equals viewport; dialog widths 352/282 px. No physical-device test. Browser viewport control did not affect layout, so documented CDP device emulation was used and then cleared. |
+| Cleanup | Pass | Production QA identity signed out and removed after exact-ID/email and no-content checks; zero looks/votes before and after. Disposable in-memory server stopped, test tabs closed and viewport overrides cleared. Persistent localhost app/data untouched. |
+
+### Automated and release checks
+
+- TypeScript/Vite local, staging and production builds passed; all 22 unit/schema tests and `participation-http.mjs`, `account-http.mjs`, `hosted-http.mjs` passed. Suites use isolated data; no migrations or dependency changes in this patch.
+- Staging released first and checked, then production `feb4acf6-d368-4d1d-ba34-28dd1b8fa9ee`; staging `8f92a8cb-1f44-496e-b891-d50711f27fe2`.
+- Production health/feed/HTML, guest result protection, unavailable look, private mail denial, no-index and canonical redirects checked. Production browser error logs were empty. Original local app health remained good.
+- React review retained native dialog semantics, existing callbacks and request-version checks. Changes are limited to route/error/modal handling and recovery copy; no new framework or abstraction.
+- Remaining acceptance: production magic-link and account-email-change flows; physical-device continuity/native share; actual browser clipboard transfer; interactive file-picker/drop/framing; populated hosted/social-preview checks after approved content and readiness work. Hosted uploads remain closed.
+- Evidence in chat outputs `production-qa-2026-11-24/`: `01-home.jpg`, `02-navigation-stuck.jpg` (before), `03-email-code.jpg`, `04-invalid-sign-in-before.jpg`, `05-signed-in-results.jpg`, `06-vote-feedback.jpg`, `07-exact-look-share.jpg`, `08-closed-private-results.jpg`, `09-sign-in-recovery.jpg`, `11-production-after.jpg`. Mobile screenshot was discarded because capture scaling did not match the verified layout; DOM widths are the responsive evidence for this run.
