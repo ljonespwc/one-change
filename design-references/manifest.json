@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-23",
+  "purpose": "Historical design references for the One Change specification; no new generation",
+  "images": [
+    {
+      "file": "one-change-haircut.png",
+      "source": "/Users/lancejones/Documents/Codex/2026-11-23/read-this-thread-from-chatgpt-i/outputs/whose-and-one-change/one-change-haircut.png",
+      "sha256": "0ce09c3cbb93277a215ed2f899e5f481f96727dc939ab34e1f31d65197cd263f"
+    },
+    {
+      "file": "one-change-glasses.png",
+      "source": "/Users/lancejones/Documents/Codex/2026-11-23/read-this-thread-from-chatgpt-i/outputs/whose-and-one-change/one-change-glasses.png",
+      "sha256": "f3ae3cfbb100f1a4681ab2b70e96b775cc8721e929c58c56a68f26e88f974d4a"
+    },
+    {
+      "file": "one-change-beard.png",
+      "source": "/Users/lancejones/Documents/Codex/2026-11-23/read-this-thread-from-chatgpt-i/outputs/whose-and-one-change/one-change-beard.png",
+      "sha256": "26a6c868fedbdd8f825804da5b7bea6d1bcf3fce96e6567a9d0c8371add7ec29"
+    }
+  ]
+}

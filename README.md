@@ -1,0 +1,93 @@
+# One Change
+
+The canonical app, product brief, and design references live here. SPEC.md tracks Completed, In progress, Planned — not started, Open decisions, and Deferred work. Its implemented baseline follows the verified app; its future requirements do not imply implementation or deployment approval.
+
+- Hosting and release commands: [RELEASE.md](RELEASE.md)
+- Product brief and build tracker: [SPEC.md](SPEC.md)
+- Selected direction: [DESIGN.md](DESIGN.md)
+- Working rules: [AGENTS.md](AGENTS.md)
+- Visual verification: [design-qa.md](design-qa.md)
+
+## Run locally
+
+Node 22.16+ and npm are used for this build.
+
+```sh
+npm install
+npm run db:migrate
+npm run dev
+```
+
+Open http://127.0.0.1:3436. The dev server binds to loopback. Votes, profiles, authentication sessions, reports, uploaded source photos, framing, and comparison history persist in `.wrangler/state`. D1 stores the records; local R2 stores the photos. Restarting the server preserves them. `npm test` checks vote eligibility, counting, publication limits, and replacement rollback; `npm run build` checks TypeScript and produces the Cloudflare build.
+
+`.dev.vars` is ignored and contains a fresh app-specific `AUTH_SECRET` plus `LOCAL_EMAIL=true`. Never commit it. On a new checkout, create those values before starting. The D1 binding uses a local placeholder ID; no Cloudflare account or remote database is needed.
+
+## Implemented
+
+Responsive Wanderlight interface with a prominent comparison headline, framed photos, and playful pastel response controls; eleven bundled comparison pairs plus uploaded comparisons; exactly five ratings; first-vote email link/code and three-question profile; explicit vote confirmation after onboarding; persistent one-vote-per-account/comparison with editing; five-category results with animated colour bars and reaction faces; springy edit-card, travelling-border and translucent-colour feedback; playful response labels and a prominent total-votes badge; short rotating acknowledgement; Next/Skip; stable comparison URLs; Copy link/native sharing; report submission; profile editing and sign-out.
+
+## Participation and feed
+
+Ten distinct saved eligible votes unlock a new account’s first upload; earlier votes count and existing creators retain access. The first publication spends one earned ten to start at a 110-vote feed threshold. Each later ten can be claimed once on the live look, up to 200. Unspent credit is banked without expiry locally; replacements cannot reuse it. Shared links accept votes after feed exit. The upper bar shows remaining contributions and the earned action, without technical limit/total text.
+
+`/api/feed` excludes own/rated/retired/completed/visit-seen looks. Initial-100 needs precede extension traffic; shortfall and age set priority, with soft variety penalties for the last three change categories/creators and small random tie-breaks. Exact URLs remain independent of feed selection. There is no guarantee deadline or selected-audience workflow yet.
+
+Migrations `0005_participation.sql` and `0006_voting_samples.sql` preserve existing data and add the participation rules plus eight zero-baseline fictional pairs. `npm test` runs 22 checks including hosted schema parity and email isolation. After `npm run build`, `node tests/participation-http.mjs` exercises the built Worker with disposable D1/R2, including upload, concurrent claims, cross-client state, the cap, owner-only closing, safe retries and concurrent vote/close; it never opens `.wrangler/state`.
+
+## Gentle encouragement after skipping
+
+After five consecutive explicit skips in the current app visit, the next unrated comparison shows a small, dismissible reminder above the five responses: “Got a take on this one? Your honest opinion could help [name] decide.” Skip stays available. Dismissing the reminder keeps it quiet until a vote starts a fresh cycle. A successful vote, including Toss-up, clears the counter; a failed save or abandoned sign-in does not. Local Repeat voting previews also clear it so the interaction can be tried without saving votes. Next, navigation, and reporting do not count as skips. Nothing is stored in the database; a full reload starts a fresh visit.
+
+## Creator flow
+
+The header has Rate a Look, Try a Look, Your Results, and Your Account (or Sign In). Internal navigation retains the loaded app and session, with browser Back/Forward support; it does not reload scripts or repeat session checks. Navigating away from an unfinished creation asks before discarding the draft. `/create` requires the one-time ten-vote unlock for new creators, then signs in before selecting photos, accepts separate JPG/PNG/WebP files up to 8 MiB each, and offers Portrait (3:4) or Square (1:1). Landscape input files are accepted and framed into one of those shapes; landscape display is not yet offered. Both upload areas accept a single dropped image as well as Choose photo, including replacement of an existing image. The target highlights while dragging over it; dropping files elsewhere does not navigate away. File-picker and drop paths share the same validation. Each photo supports pointer/touch dragging, arrow-key adjustment, zoom with a live percentage for matching the two photos, and Reset. Both photos share the chosen ratio; the approved crop stays the same across desktop, phone, history, and shared links. Source files are retained, with normalized crop metadata in D1.
+
+The photo step asks for a real original of the creator and no nudity or sexual content. The final preview asks whether only the intended feature changed and whether framing/pose/lighting are comparable; Check my photos returns to framing without discarding the draft. These reminders do not run an AI detector or moderation service.
+
+The creator provides a public first name/nickname, one change, and an editable question. A blank-change ChatGPT prompt and idea chips help with externally generated edits. Desktop/phone previews precede explicit photo/public-sharing confirmation. New comparisons start at zero votes and use immutable UUID URLs. Owners see their results directly and cannot vote on their own comparison, in normal voting. Local Repeat voting also works on an owned comparison, previews one response without saving it, and clears on leaving or refreshing.
+
+`/your-comparisons` separates the account's current and past comparisons, with refresh, sharing and clear feed/link-only/closed status, all five result counts/percentages, and links for active comparisons. Replacing a live comparison requires explicit acknowledgement; the old comparison and its final counts stay in private history. Its public page and image routes stop serving. Retirement and insertion use one D1 batch, so failed publication leaves the previous live comparison intact. Retried publication with the same ID returns the saved comparison instead of using another allowance.
+
+**Close voting** is available on live cards and full owner results. Confirmation stops feed/shared-link voting, keeps photos/results private and frees the live slot. It does not refund posting usage or spent extension credit, and there is no reopening control. Only the owner can close that exact ID; repeats are safe and cannot close a newer replacement. Public pages and image endpoints stop serving the look. Closed/missing shared URLs explain unavailability and offer Rate another look. A vote racing with closure either saves first or receives an unavailable response.
+
+Working limits use the spec's proposed free defaults: one live comparison, four publications per UTC calendar month, and at most three in a rolling 24 hours. Replacements consume the allowance; failed requests do not. These are concrete local defaults, not a finalized Premium offering. Limits and self-vote/retired-vote exclusions are enforced in D1 as well as the request handler.
+
+Your Results and all creator steps show remaining monthly posts and reset times. When either existing cap applies, the server returns the next permitted posting time; the UI displays it locally and refreshes availability when due. UTC calendar months and rolling 24-hour boundaries remain the rules. If both block posting, the later time wins. Prepared photos stay available, but the final post action is disabled while capped. Replacement is explained before selecting photos and confirmed before posting.
+
+The local R2 binding remains emulated. Independent hosted staging and production D1/R2 resources are configured in RELEASE.md. Hosted uploads require an explicit pilot email allowlist, currently empty; local uploads require the local flag and loopback hostname. Server checks cover authentication, origin, total request/file size, MIME/signatures, and crop bounds. Image decoding/dimensions are checked in the browser; production media sanitization, metadata stripping, and moderation remain launch work. No paid generation or billing control is presented as functioning.
+
+The creator/results HTTP suites explicitly prepare their own already-unlocked creator accounts; the participation suite tests earning access. `node tests/creator-http.mjs` exercises the local end-to-end API with separate test accounts and retires only its own test comparisons afterward. It preserves the existing fixture votes. Tests include racing replacements, idempotent retry, owner privacy, image access after retirement, and daily/monthly limits.
+
+The app uses React/TypeScript, Vite, a Cloudflare Worker, D1 (SQLite), and Better Auth. This takes the Workers/D1 and passwordless patterns from Wanderlust without its Next/OpenNext layer, live resources, or travel data. Local fonts are Jakarta, licensed under OFL in `public/fonts/OFL.txt`.
+
+## Results, sharing, and account email
+
+From **Your Results → See your full results**, open `/your-comparisons/<id>` for a dedicated owner-only view, including retired looks. It shows saved totals, every response, a descriptive result summary, and private Gender/Age/Country breakdowns. Each field waits until every populated group has at least 10 responses; otherwise the whole field is withheld to prevent subtraction from exposing a small group. No individual votes/profiles or cross-filters are returned. Public `/c/<id>?view=results` shows overall totals with a route back to voting; `/c/<id>` keeps the usual vote-first presentation.
+
+**Send this look to a friend** or **Share results** opens opinion-request and result-snapshot cards. The request card has no totals. The result card includes all five responses, the vote count, and a capture time; its link opens current results. Uploaded photos retain their saved framing. PNGs are rendered in the browser with bundled fonts (1200 × 1500 portrait; 1200 × 1330 square). Sharing fetches saved counts, so Repeat voting previews never enter the card. Copy, download, and native URL/file sharing are available according to browser support. This local build does not make localhost links publicly reachable or implement social-crawler image rendering.
+
+Share One Change in the footer opens a general-site invitation with a 1200 × 1200 PNG using the fictional Jules pair, a root URL into voting and native sharing where supported. It stays separate from exact-look/result sharing. Links use the current origin; onechange.me is registered but is not connected by these local changes. No referral tracking or email sending is implied.
+
+**Your account → Change your email** checks the current mailbox and then the new mailbox with six-digit codes. Both stages use the local inbox. The new address is normalized and verified before changing the existing account; an occupied address is rejected without merging. The same account ID retains profile, votes, comparison ownership, and allowances. Migration `0003_email_change.sql` guards the update and atomically invalidates older pending credentials and writes the old-address notice. `0004_notice_copy.sql` updates only the wording of future notices; existing messages, guards, and cleanup rules are preserved. Resending a new-address code requires the still-valid, recently verified change, respects a 60-second cooldown, rotates the code, and does not extend the original 10-minute window. Better Auth verifies the code with the existing five-attempt limit. Account recovery without access to the old mailbox remains unimplemented.
+
+All app modals now use the voting page's soft colours and tactile controls. Native dialog keyboard containment, Escape/close, focus return, and reduced-motion support remain intact. Newly selected modal purposes receive heading focus. The browser owns its native reload/leave warnings.
+
+`npm test` includes the results/privacy and email-change database checks. `node tests/night-http.mjs` uses isolated accounts and comparisons to verify creator access, demographic suppression, same-account email changes, resends, invalidated credentials, private retired results, and cross-client continuity. It retires only its own test comparisons and compares all pre-existing live vote counts before and after. It intentionally does not send external email or exercise live sharing services. Repeated integration runs can hit the real authentication rate limit; let its one-minute window expire rather than weakening it.
+
+## Repeating votes locally
+
+**Repeat voting** starts off in a fresh localhost/loopback browser and preserves an explicitly saved on/off setting. Let’s rate some looks in the unlock flow switches it off so progress uses saved votes. It earns no unlock or extension credit. The five responses remain available after each click. Each response replays the motion and previews one replacement vote in the results; none is sent to the vote-saving endpoint. Refresh, navigation, or switching it off clears the preview. Turning it off returns to normal persistent voting and the account's actual saved vote. Sign-in and profile requirements still apply. The switch is not rendered on public hostnames.
+
+## Optional sound
+
+**Sound** starts off and remembers its setting in this browser. Turning it on previews a quiet two-note cue; votes play a brief variation and Next/Skip a softer tap. Audio is synthesized locally through Web Audio, with no external assets or requests. Switching it off stops the audio. Browser audio restrictions never prevent voting.
+
+## Fixture and transport notes
+
+The local UI deliberately has no design/sample/temporary labels or caveats, at Lance's explicit request. Nina, Theo, Maya, Jules, Marcus, Priya, Owen, Elena, Sam, Ruth and Alex are fictional AI-generated adults. Each PNG/WebP contains an original/edit diptych, displayed with matching CSS crops. Generation prompts are preserved in `asset-provenance/`. Nina starts with counts `[5,10,25,40,20]`, Theo with `[9,18,31,28,14]`, and Maya with zero. The eight newer pairs start at zero; their prompts are in `asset-provenance/participation-samples.json`. These are fixtures, not real users or participation; actual locally saved votes are added to those baselines.
+
+Email verification uses Better Auth with actual expiring credentials and sessions. Delivery goes to local D1, not an external mailbox. The sign-in screen's Open email link opens the local message. Clicking the magic link signs in and returns directly to the comparison, with no intermediary confirmation screen. Previously issued links also redirect directly. Codes can be entered in the original window. `/api/mail` requires both the private local flag and a loopback host. No email provider, paid generation, payments, or external resource is connected.
+
+Premium plans, built-in generation, the 100-vote guarantee workflow, moderation operations, and production deployment are outside the current local slices. Reporting stores a review request and does not automatically ban or remove content. Social crawler preview rendering is also outside this local slice; generated PNG cards and Copy link work locally.
+
+Canonical path: `/Users/lancejones/projects/one-change-comparison-app`. The attached ChatGPT/Codex folder is an entry point, not a second source tree.

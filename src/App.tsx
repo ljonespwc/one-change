@@ -1,0 +1,1478 @@
+import { ChangeEmail } from "./ChangeEmail";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+  type MouseEvent,
+} from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle,
+  EnvelopeSimple,
+  Flag,
+  Intersect,
+  LockSimple,
+  PaperPlaneTilt,
+  SignOut,
+  SkipForward,
+  Smiley,
+  SmileySad,
+  SmileyMeh,
+  SmileyBlank,
+  SmileyWink,
+  Sparkle,
+  UserCircle,
+  UsersThree,
+  X,
+} from "@phosphor-icons/react";
+import { playFeedbackSound, type FeedbackSound } from "./sounds";
+import { type Comparison, type Participation, responseLabels, RequestError } from "./comparison";
+import { ComparisonImage } from "./ComparisonImage";
+import { CreateComparison } from "./CreateComparison";
+import { YourComparisons } from "./YourComparisons";
+import "./creator.css";
+import { ResultsPage } from "./ResultsPage";
+import { SiteSharePanel } from "./SiteSharePanel";
+import { SharePanel } from "./SharePanel";
+import { ParticipationProgress } from "./ParticipationProgress";
+import "./participation.css";
+type Profile = { gender: string; ageRange: string; country: string };
+type Session = {
+  user: { id: string; email: string } | null;
+  profile: Profile | null;
+  participation?: Participation | null;
+};
+type Pending = { id: string; rating: number };
+type ModalName =
+  | "close-look"
+  | "site-share"
+  | "unlock"
+  | "auth"
+  | "profile"
+  | "confirm"
+  | "share"
+  | "report"
+  | "account"
+  | "email"
+  | null;
+const labels = responseLabels;
+const localVotingControls = ["localhost", "127.0.0.1", "[::1]"].includes(
+  location.hostname,
+);
+const ratingIcons = [SmileySad, SmileyMeh, SmileyBlank, Smiley, SmileyWink];
+const thanks = [
+  "Your take is in.",
+  "Opinion delivered.",
+  "Added to the mix.",
+  "Good looking out.",
+  "Thanks for helping out.",
+];
+async function api<T>(
+  path: string,
+  body?: unknown,
+  method = "POST",
+): Promise<T> {
+  const response = await fetch(
+    path,
+    body === undefined
+      ? { credentials: "same-origin" }
+      : {
+          method,
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    const failure = data as {
+      error?: string | { message?: string };
+      message?: string;
+    };
+    throw new RequestError(
+      (typeof failure.error === "string"
+        ? failure.error
+        : failure.error?.message) ||
+        failure.message ||
+        "Something went wrong. Please try again.",
+      response.status,
+    );
+  }
+  return data as T;
+}
+function savedChoice(): Pending | null {
+  try {
+    return JSON.parse(sessionStorage.getItem("one-change-choice") || "null");
+  } catch {
+    return null;
+  }
+}
+function requestedId() {
+  return window.location.pathname.match(/^\/c\/([^/]+)/)?.[1] ?? null;
+}
+function Brand() {
+  return (
+    <a className="brand" href="/" aria-label="One Change home">
+      <Intersect size={31} weight="duotone" aria-hidden="true" />
+      <span>
+        one<span className="brand-change">change</span>
+        <span className="brand-dot">.</span>
+      </span>
+    </a>
+  );
+}
+function Dialog({
+  title,
+  children,
+  close,
+  kind,
+}: {
+  title: string;
+  kind?: string;
+  children: ReactNode;
+  close: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const previousKind = useRef(kind);
+  useEffect(() => {
+    if (previousKind.current !== kind) {
+      ref.current?.querySelector<HTMLElement>("h2")?.focus();
+      if (ref.current) ref.current.scrollTop = 0;
+      previousKind.current = kind;
+    }
+  }, [kind]);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement;
+    const dialog = ref.current;
+    dialog?.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+      dialog?.close();
+      previous?.focus();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={`dialog dialog-kind-${kind || "default"}`}
+      aria-labelledby="dialog-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div className="dialog-inner">
+        <button
+          className="icon-button close-button"
+          onClick={close}
+          aria-label="Close"
+        >
+          <X size={21} />
+        </button>
+        <div className="modal-emblem" aria-hidden="true">{kind === "auth" || kind === "email" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : kind === "confirm" ? <CheckCircle size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>
+        <h2 id="dialog-title" tabIndex={-1}>{title}</h2>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function MailPage() {
+  const email = new URLSearchParams(location.search).get("email") || "";
+  const [mail, setMail] = useState<{ kind: string; body: string } | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api<{ kind: string; body: string } | null>(
+      `/api/mail?email=${encodeURIComponent(email)}`,
+    )
+      .then(setMail)
+      .catch((e) => setError(e.message));
+  }, [email]);
+  return (
+    <>
+      <header className="header">
+        <Brand />
+      </header>
+      <main className="standalone">
+        <div className="mail-symbol">
+          <EnvelopeSimple size={34} />
+        </div>
+        <p className="eyebrow">ONE CHANGE</p>
+        <h1>Your One Change email</h1>
+        <p>
+          {mail?.kind === "notice" ? "Account update" : `Your ${mail?.kind === "code" ? "code" : "sign-in link"}`} for{" "}
+          <strong>{email}</strong>
+        </p>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {mail ? (
+          mail.kind === "notice" ? <p className="email-success">{mail.body}</p> : mail.kind === "code" ? (
+            <>
+              <div className="mail-code">{mail.body}</div>
+              <p className="muted">
+                Enter this code in the window where you started.
+              </p>
+            </>
+          ) : (
+            <a className="primary" href={mail.body}>
+              Sign in to One Change <ArrowRight size={18} />
+            </a>
+          )
+        ) : (
+          !error && (
+            <p>
+              No message yet.{" "}
+              <button className="text-button" onClick={() => location.reload()}>
+                Check again
+              </button>
+            </p>
+          )
+        )}
+        {mail?.kind !== "notice" && <p className="small muted">
+          This {mail?.kind === "code" ? "code" : "link"} expires in 10 minutes.
+        </p>}
+      </main>
+    </>
+  );
+}
+function SignIn({ onDone }: { onDone: (session: Session) => void }) {
+  const [email, setEmail] = useState(""),
+    [mode, setMode] = useState<"link" | "code">("link"),
+    [sent, setSent] = useState(false),
+    [code, setCode] = useState(""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [cooldown, setCooldown] = useState(0);
+  useEffect(() => {
+    if (!cooldown) return;
+    const id = setTimeout(() => setCooldown((v) => v - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
+  const check = useCallback(async () => {
+    const account = await api<Session>("/api/session");
+    if (account.user) onDone(account);
+  }, [onDone]);
+  useEffect(() => {
+    const focus = () => {
+      check().catch(() => {});
+    };
+    window.addEventListener("focus", focus);
+    return () => window.removeEventListener("focus", focus);
+  }, [check]);
+  async function send(event?: FormEvent) {
+    event?.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api(
+        mode === "link"
+          ? "/api/auth/sign-in/magic-link"
+          : "/api/auth/email-otp/send-verification-otp",
+        mode === "link"
+          ? { email, callbackURL: location.pathname + location.search }
+          : { email, type: "sign-in" },
+      );
+      setSent(true);
+      setCooldown(60);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function verify(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api("/api/auth/sign-in/email-otp", { email, otp: code });
+      await check();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <p className="dialog-copy">
+        {sent ? (
+          <>
+            Your sign-in {mode === "code" ? "code" : "link"} is ready for{" "}
+            <strong>{email}</strong>.
+          </>
+        ) : (
+          "Sign in to rate looks, post your own, and keep your results together. No password needed."
+        )}
+      </p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {!sent ? (
+        <form onSubmit={send}>
+          <label className="field">
+            Email address
+            <input
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoFocus
+            />
+          </label>
+          <button className="primary full" disabled={busy}>
+            <EnvelopeSimple size={20} />
+            {busy
+              ? "Sending…"
+              : mode === "link"
+                ? "Email me a sign-in link"
+                : "Send me an email code"}
+          </button>
+          <button
+            type="button"
+            className="text-button full"
+            onClick={() => setMode(mode === "link" ? "code" : "link")}
+          >
+            {mode === "link"
+              ? "Use an email code instead"
+              : "Use a sign-in link instead"}
+          </button>
+        </form>
+      ) : (
+        <>
+          {localVotingControls && <a
+            className="mail-open"
+            href={`/mail?email=${encodeURIComponent(email)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open email <ArrowUpRight size={18} />
+          </a>}
+          {mode === "code" ? (
+            <form onSubmit={verify}>
+              <label className="field">
+                Six-digit code
+                <input
+                  className="code-input"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="000000"
+                  required
+                  autoFocus
+                />
+              </label>
+              <button
+                className="primary full"
+                disabled={busy || code.length !== 6}
+              >
+                {busy ? "Signing in…" : "Sign in"}
+                <ArrowRight size={18} />
+              </button>
+            </form>
+          ) : (
+            <button
+              className="primary full"
+              onClick={() => check().catch((e) => setError(e.message))}
+            >
+              I’ve signed in <ArrowRight size={18} />
+            </button>
+          )}
+          <div className="inline-actions">
+            <button
+              className="text-button"
+              disabled={cooldown > 0 || busy}
+              onClick={() => send()}
+            >
+              {cooldown ? `Send again in ${cooldown}s` : "Send again"}
+            </button>
+            <button
+              className="text-button"
+              onClick={() => {
+                setSent(false);
+                setCode("");
+                setError("");
+              }}
+            >
+              Use a different email
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+function ProfileForm({
+  initial,
+  onDone,
+}: {
+  initial: Profile | null;
+  onDone: () => void;
+}) {
+  const [value, setValue] = useState<Profile>(
+      initial || { gender: "", ageRange: "", country: "" },
+    ),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+  const countries = [
+    "CA",
+    "US",
+    "GB",
+    "AU",
+    "NZ",
+    "IE",
+    "FR",
+    "DE",
+    "NL",
+    "ES",
+    "IT",
+    "PT",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "PL",
+    "CH",
+    "AT",
+    "BE",
+    "GR",
+    "UA",
+    "IN",
+    "JP",
+    "KR",
+    "CN",
+    "TW",
+    "SG",
+    "MY",
+    "ID",
+    "PH",
+    "TH",
+    "VN",
+    "PK",
+    "BD",
+    "AE",
+    "SA",
+    "IL",
+    "TR",
+    "ZA",
+    "NG",
+    "KE",
+    "EG",
+    "MX",
+    "BR",
+    "AR",
+    "CL",
+    "CO",
+    "PE",
+  ]
+    .map((c) => regionNames.of(c)!)
+    .sort();
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api("/api/profile", value, "PUT");
+      onDone();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form onSubmit={save}>
+      <p className="dialog-copy">
+        Your answers help people see how different groups voted. We only show group totals. You can choose “Prefer not to say” for any question.
+      </p>
+      <label className="field">
+        Gender
+        <select
+          required
+          value={value.gender}
+          onChange={(e) => setValue({ ...value, gender: e.target.value })}
+        >
+          <option value="" disabled>
+            Choose an answer
+          </option>
+          {[
+            "Man",
+            "Woman",
+            "Non-binary",
+            "Another identity",
+            "Prefer not to say",
+          ].map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        Age range
+        <select
+          required
+          value={value.ageRange}
+          onChange={(e) => setValue({ ...value, ageRange: e.target.value })}
+        >
+          <option value="" disabled>
+            Choose an answer
+          </option>
+          {[
+            "Under 18",
+            "18–24",
+            "25–34",
+            "35–44",
+            "45–54",
+            "55–64",
+            "65+",
+            "Prefer not to say",
+          ].map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        Country or region
+        <select
+          required
+          value={value.country}
+          onChange={(e) => setValue({ ...value, country: e.target.value })}
+        >
+          <option value="" disabled>
+            Choose an answer
+          </option>
+          <option>Prefer not to say</option>
+          {countries.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+          <option>Elsewhere</option>
+        </select>
+      </label>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="primary full" disabled={busy}>
+        {busy ? "Saving…" : initial ? "Save answers" : "Save & continue"}
+        <ArrowRight size={18} />
+      </button>
+    </form>
+  );
+}
+function VotingApp() {
+  const [consecutiveSkips, setConsecutiveSkips] = useState(0);
+  const [skipNudgeDismissed, setSkipNudgeDismissed] = useState(false);
+  const [path, setPath] = useState(location.pathname + location.search);
+  const [feedBusy,setFeedBusy]=useState(false), [extending,setExtending]=useState(false);
+  const seen=useRef<string[]>([]), recent=useRef<string[]>([]), firstFeedId=useRef<string|null>(null);
+  const [closeCandidate,setCloseCandidate]=useState<Comparison|null>(null),[closing,setClosing]=useState(false),[closeError,setCloseError]=useState(''),[resultsVersion,setResultsVersion]=useState(0),[closedNotice,setClosedNotice]=useState(false);
+  const closedNoticeRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(closedNotice)closedNoticeRef.current?.focus();},[closedNotice,resultsVersion]);
+  const [unavailableId,setUnavailableId]=useState<string|null>(null);
+  const [resultShare, setResultShare] = useState<Comparison | null>(null);
+  const privateResults = path.match(/^\/your-comparisons\/([^/?]+)$/)?.[1];
+  const publicResults = path.startsWith("/c/") && new URLSearchParams(path.split("?")[1]).get("view") === "results";
+  const routeRef = useRef(path), dirtyDraft = useRef(false);
+  const draftChanged = useCallback((dirty: boolean) => { dirtyDraft.current = dirty; }, []);
+  function canLeaveDraft() {
+    return !dirtyDraft.current || window.confirm("Leave this look? Your photos and edits haven’t been saved.");
+  }
+  function localLink(event: MouseEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest('a');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/create', '/your-comparisons'].includes(url.pathname))) return;
+    event.preventDefault();
+    if(url.pathname==="/create" && !session.participation?.unlocked) {setModal("unlock");return;}
+    if (url.pathname + url.search !== routeRef.current) goPage(url.pathname + url.search);
+  }
+  const [items, setItems] = useState<Comparison[]>([]),
+    [currentId, setCurrentId] = useState<string | null>(requestedId()),
+    [session, setSession] = useState<Session>({ user: null, profile: null }),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(""),
+    [modal, setModal] = useState<ModalName>(null),
+    [pending, setPending] = useState<Pending | null>(savedChoice()),
+    [busy, setBusy] = useState(false),
+    [editing, setEditing] = useState(false),
+    [message, setMessage] = useState(""),
+    [reason, setReason] = useState(""),
+    [reported, setReported] = useState(false),
+    [finished, setFinished] = useState(false),
+    [repeatVoting, setRepeatVoting] = useState(
+      () =>
+        localVotingControls &&
+        localStorage.getItem("one-change-repeat-voting") === "on",
+    ),
+    [soundEnabled, setSoundEnabled] = useState(
+      () => localStorage.getItem("one-change-sound") === "on",
+    ),
+    [previewVote, setPreviewVote] = useState<Pending | null>(null),
+    [reaction, setReaction] = useState<(Pending & { sequence: number }) | null>(
+      null,
+    );
+  const audioContext = useRef<AudioContext | null>(null),
+    soundPreference = useRef(soundEnabled),
+    lastSoundAt = useRef(0);
+  function prepareSound() {
+    if (!soundPreference.current || typeof window.AudioContext !== "function")
+      return null;
+    try {
+      if (!audioContext.current || audioContext.current.state === "closed")
+        audioContext.current = new AudioContext();
+      if (audioContext.current.state === "suspended")
+        void audioContext.current.resume().catch(() => {});
+      return audioContext.current;
+    } catch {
+      return null;
+    }
+  }
+  function playSound(kind: FeedbackSound, rating = 0) {
+    const context = prepareSound();
+    const now = performance.now();
+    if (!context || now - lastSoundAt.current < 100) return;
+    lastSoundAt.current = now;
+    try {
+      playFeedbackSound(context, kind, rating);
+    } catch {
+      /* Audio never blocks a vote. */
+    }
+  }
+  function toggleSound() {
+    const enabled = !soundPreference.current;
+    soundPreference.current = enabled;
+    setSoundEnabled(enabled);
+    localStorage.setItem("one-change-sound", enabled ? "on" : "off");
+    if (enabled) playSound("ready");
+    else {
+      void audioContext.current?.close().catch(() => {});
+      audioContext.current = null;
+    }
+  }
+  useEffect(
+    () => () => {
+      void audioContext.current?.close().catch(() => {});
+      audioContext.current = null;
+    },
+    [],
+  );
+  const motionSequence = useRef(0),
+    navigationVersion = useRef(0);
+  const counter = useRef(0),
+    storedItem = items.find((i) => i.id === currentId && i.status!=="retired");
+  const previewRating =
+    previewVote?.id === currentId ? previewVote.rating : null;
+  // Rehearse one replacement vote against the real totals; never mutate them.
+  const item =
+    storedItem && repeatVoting
+      ? {
+          ...storedItem,
+          myVote: previewRating,
+          counts: storedItem.counts.map(
+            (count, index) =>
+              count -
+              (storedItem.myVote === index - 2 ? 1 : 0) +
+              (previewRating === index - 2 ? 1 : 0),
+          ),
+          total:
+            storedItem.total -
+            (storedItem.myVote !== null ? 1 : 0) +
+            (previewRating !== null ? 1 : 0),
+        }
+      : storedItem;
+  const results = item && (item.myVote !== null || item.isOwner) && !editing;
+  const activeReaction = reaction?.id === item?.id ? reaction : null;
+  const SelectedReactionIcon = item?.myVote != null ? ratingIcons[item.myVote + 2] : null;
+  function clearReaction() {
+    setReaction(null);
+    setPreviewVote(null);
+  }
+  function toggleRepeatVoting() {
+    const enabled = !repeatVoting;
+    setRepeatVoting(enabled);
+    localStorage.setItem("one-change-repeat-voting", enabled ? "on" : "off");
+    clearReaction();
+    setMessage("");
+    setEditing(false);
+  }
+  const keepPending = useCallback((choice: Pending | null) => {
+    setPending(choice);
+    if (choice)
+      sessionStorage.setItem("one-change-choice", JSON.stringify(choice));
+    else sessionStorage.removeItem("one-change-choice");
+  }, []);
+  const refresh = useCallback(async () => {
+    const directId=routeRef.current.match(/^\/c\/([^/?]+)/)?.[1];
+    const [comparisons, account, direct] = await Promise.all([
+      api<Comparison[]>("/api/feed"), api<Session>("/api/session"),
+      directId?api<Comparison>(`/api/comparisons/${directId}`).catch(()=>null):null,
+    ]);
+    firstFeedId.current=comparisons[0]?.id ?? null;
+    setItems(direct?[direct,...comparisons.filter(c=>c.id!==direct.id)]:comparisons);
+    setSession(account);
+    if(!directId && routeRef.current==='/') setFinished(comparisons.length===0);
+    return account;
+  }, []);
+  useEffect(()=>{
+    if(!currentId || storedItem || loading || unavailableId===currentId) return;
+    let active=true;
+    api<Comparison>(`/api/comparisons/${currentId}`).then(value=>{if(active)setItems(list=>[...list.filter(c=>c.id!==value.id),value]);}).catch(e=>{if(active){if(e instanceof RequestError && e.status===404){setUnavailableId(currentId);setError('');}else setError(e.message);}});
+    return ()=>{active=false;};
+  },[currentId,storedItem,loading,unavailableId]);
+  useEffect(()=>{
+    if(!currentId || !storedItem) return;
+    seen.current=[...seen.current.filter(id=>id!==currentId),currentId].slice(-200);
+    recent.current=[...recent.current.filter(id=>id!==currentId),currentId].slice(-3);
+  },[currentId,storedItem?.id]);
+  useEffect(() => {
+    let active = true;
+    refresh()
+      .then((account) => {
+        if (active && savedChoice() && account.user)
+          setModal(account.profile ? "confirm" : "profile");
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    const back = () => {
+      if (!canLeaveDraft()) { history.pushState(null, "", routeRef.current); return; }
+      routeRef.current = location.pathname + location.search;
+      setPath(location.pathname + location.search);
+      setModal(null);
+      setResultShare(null);
+      navigationVersion.current++;
+      clearReaction();
+      setCurrentId(requestedId());
+      setFinished(false);
+      setEditing(false);
+      setMessage("");
+    };
+    window.addEventListener("popstate", back);
+    return () => {
+      active = false;
+      window.removeEventListener("popstate", back);
+    };
+  }, [refresh]);
+  useEffect(() => {
+    if (!currentId && firstFeedId.current && items.some(c=>c.id===firstFeedId.current) && location.pathname === "/") {
+      setCurrentId(firstFeedId.current);
+      const nextPath = `/c/${firstFeedId.current}`;
+      history.replaceState(null, "", nextPath);
+      routeRef.current = nextPath;
+      setPath(nextPath);
+    }
+  }, [currentId, items, path]);
+  const signedIn = useCallback(
+    (account: Session) => {
+      setSession(account);
+      refresh().catch(() => {});
+      setModal(savedChoice() ? account.profile ? "confirm" : "profile" : null);
+    },
+    [refresh],
+  );
+  function close() {
+    if(closing)return;
+    setCloseCandidate(null);setCloseError("");
+    setModal(null);
+    setResultShare(null);
+    setError("");
+    keepPending(null);
+  }
+  function askCloseLook(value:Comparison) {setCloseCandidate(value);setCloseError('');setModal('close-look');}
+  async function confirmCloseLook() {
+    if(!closeCandidate || closing)return;
+    const id=closeCandidate.id;
+    setClosing(true);setCloseError('');
+    try {
+      const result=await api<{comparison:Comparison;participation:Participation}>(`/api/comparisons/${id}/close`,{});
+      setItems(list=>list.map(value=>value.id===id?result.comparison:value));
+      setSession(old=>({...old,participation:result.participation}));
+      setResultsVersion(value=>value+1);setClosedNotice(true);
+      setModal(null);setCloseCandidate(null);
+    } catch(e){setCloseError((e as Error).message);}finally{setClosing(false);}
+  }
+  function navigate(id: string) { goPage(`/c/${id}`); }
+  function goPage(destination: string) {
+    if (!canLeaveDraft()) return;
+    if(destination==="/") {void loadNext();return;}
+    const nextPath = destination;
+    navigationVersion.current++;
+    setUnavailableId(null);setClosedNotice(false);
+    clearReaction();
+    setCurrentId(nextPath.match(/^\/c\/([^/?]+)/)?.[1] ?? null);
+    history.pushState(null, "", nextPath);
+    routeRef.current = nextPath;
+    setPath(nextPath);
+    setModal(null);
+    setResultShare(null);
+    setEditing(false);
+    setMessage("");
+    setError("");
+    setFinished(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  async function loadNext(restart=false) {
+    if(feedBusy) return;
+    const startedAt=navigationVersion.current;
+    setFeedBusy(true);setError('');
+    try {
+      const excluded=restart?[]:seen.current;
+      const query=new URLSearchParams({seen:excluded.join(','),recent:recent.current.join(',')});
+      const feed=await api<Comparison[]>(`/api/feed?${query}`);
+      if(navigationVersion.current!==startedAt) return;
+      if(restart) seen.current=[];
+      if(feed[0]) {
+        setItems(list=>[...list.filter(c=>!feed.some(f=>f.id===c.id)),...feed]);
+        navigate(feed[0].id);
+      } else {
+        setModal(null);setFinished(true);clearReaction();
+        window.scrollTo({top:0,behavior:'instant'});
+      }
+    } catch(e) {if(navigationVersion.current===startedAt)setError((e as Error).message);} finally {setFeedBusy(false);}
+  }
+  function next() {playSound("next");void loadNext();}
+  function startRating() {
+    // Unlock progress needs saved votes; the local preview switch remains available.
+    setRepeatVoting(false);localStorage.setItem('one-change-repeat-voting','off');clearReaction();
+    setModal(null);void loadNext(true);
+  }
+  async function extendLook() {
+    const active=session.participation?.activeLook;
+    if(!active || extending) return;
+    setExtending(true);setError('');
+    try {
+      const result=await api<{participation:Participation}>(`/api/comparisons/${active.id}/extend`,{feedLimit:active.feedLimit});
+      setSession(old=>({...old,participation:result.participation}));
+      setItems(list=>list.map(c=>c.id===active.id?{...c,feedLimit:result.participation.activeLook!.feedLimit,inFeed:c.total<result.participation.activeLook!.feedLimit}:c));
+    } catch(e) {setError((e as Error).message);api<Session>('/api/session').then(setSession).catch(()=>{});}
+    finally {setExtending(false);}
+  }
+  function tryLook() {if(session.participation?.unlocked)goPage('/create');else setModal('unlock');}
+  function skip() {
+    if (!item || busy) return;
+    if (item.myVote === null) setConsecutiveSkips(count => Math.min(count + 1, 5));
+    next();
+  }
+  async function vote(rating: number, id = item?.id) {
+    if (!id || busy || (!repeatVoting && items.find(i => i.id === id)?.isOwner)) return;
+    prepareSound();
+    keepPending({ id, rating });
+    if (!session.user) {
+      setModal("auth");
+      return;
+    }
+    if (!session.profile) {
+      setModal("profile");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const previous = items.find((i) => i.id === id)?.myVote;
+    const startedAt = navigationVersion.current;
+    try {
+      if (!repeatVoting) {
+        const updated = await api<Comparison & {participation:Participation}>(`/api/comparisons/${id}/vote`, {
+          rating,
+        });
+        setItems((list) => list.map((i) => (i.id === id ? updated : i)));
+        setSession(old=>({...old,participation:updated.participation}));
+      }
+      setConsecutiveSkips(0);
+      setSkipNudgeDismissed(false);
+      // A late response must not animate a different person's comparison.
+      if (navigationVersion.current !== startedAt) {
+        keepPending(null);
+        return;
+      }
+      if (currentId !== id) navigate(id);
+      if (repeatVoting) setPreviewVote({ id, rating });
+      setReaction({ id, rating, sequence: ++motionSequence.current });
+      playSound("vote", rating);
+      setMessage(
+        !repeatVoting && previous != null
+          ? "Your vote is updated."
+          : thanks[counter.current++ % thanks.length],
+      );
+      setEditing(false);
+      setModal(null);
+      keepPending(null);
+    } catch (e) {
+      if(e instanceof RequestError && e.status===404) {
+        setItems(list=>list.filter(value=>value.id!==id));
+        if(navigationVersion.current===startedAt){setUnavailableId(id);setModal(null);keepPending(null);setError('');}
+      } else if(navigationVersion.current===startedAt)setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function profileDone() {
+    try {
+      await refresh();
+      setModal(pending ? "confirm" : null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  async function report(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/api/comparisons/${item!.id}/report`, { reason });
+      setReported(true);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function signOut() {
+    try {
+      await api("/api/auth/sign-out", {});
+      keepPending(null);
+      setModal(null);
+      await refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  return (
+    <div className="app-shell" onClick={localLink}>
+      <header className="header app-header">
+        <Brand />
+        <nav className="main-nav" aria-label="Main navigation">
+          <a href="/" aria-current={path.startsWith('/c/') || path === '/' ? 'page' : undefined}>Rate a Look</a>
+          <a href="/create" aria-current={path === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Try a Look</a>
+          <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your Results</a>
+        </nav>
+        <nav aria-label="Account">
+          <button
+            className="nav-button"
+            onClick={() => setModal(session.user ? "account" : "auth")}
+          >
+            {session.user ? (
+              <>
+                <UserCircle size={21} />
+                Your Account
+              </>
+            ) : (
+              <>
+                Sign In <ArrowUpRight size={16} />
+              </>
+            )}
+          </button>
+        </nav>
+      </header>
+      {!loading && path!=="/create" && <div className="participation-wrap"><ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
+      {loading ? (
+        <main className="standalone">
+          <div className="loading-dot" />
+          <p className="muted">Loading looks…</p>
+        </main>
+      ) : path === "/create" && !session.participation?.unlocked ? (
+        <main className="creator-page unlock-page"><div className="creator-intro"><span className="page-kicker"><Sparkle size={18}/> TRY A LOOK</span><h1>Give a few opinions. Then get yours.</h1><p>Rate 10 looks to unlock your first upload. We’ll keep your progress along the way.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Let’s rate some looks <ArrowRight size={18}/></button>{error && <p className="error" role="alert">{error}</p>}</main>
+      ) : path === "/create" ? (
+        <CreateComparison key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} onDirtyChange={draftChanged} onCreated={created => {
+          dirtyDraft.current = false;
+          void api<Session>("/api/session").then(setSession).catch(()=>{});
+          setItems(list => [...list.filter(i => i.id !== created.id && !i.isOwner), created]);
+          goPage(`/c/${created.id}`);
+        }} />
+      ) : path === "/your-comparisons" ? (
+        <YourComparisons closeLook={askCloseLook} share={value=>{setResultShare(value);setModal("share");}} participationVersion={JSON.stringify(session.participation)+resultsVersion} key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} />
+      ) : privateResults || publicResults ? (
+        <ResultsPage closeLook={askCloseLook} key={path + (session.user?.id || 'guest')+resultsVersion} id={privateResults || currentId || ''} ownerView={!!privateResults} signedIn={!!session.user} signIn={() => setModal("auth")} share={value => { setResultShare(value); setModal("share"); }} />
+      ) : !item && !finished ? (
+        <main className="standalone">
+          <h1>
+            {error && unavailableId!==currentId
+              ? "Let’s try that again."
+              : "This look isn’t available."}
+          </h1>
+          <p>{unavailableId===currentId?"It may have been closed or removed. There are more looks waiting for your vote.":error || "Rate another look and help someone decide."}</p>
+          <button
+            className="primary"
+            disabled={feedBusy} onClick={() => (error && unavailableId!==currentId ? location.reload() : next())}
+          >
+            {error && unavailableId!==currentId ? "Try again" : "Rate another look"}
+            <ArrowRight size={18} />
+          </button>
+        </main>
+      ) : finished ? (
+        <main className="standalone"><div className="mail-symbol"><Smiley size={40}/></div><h1>You’re all caught up!</h1><p>{session.participation?.activeLook?'That’s every available look for now. Your link can still collect votes.':session.participation?.unlocked?'That’s every available look for now. Ready to try your own?' :'That’s every available look for now. Your progress is saved—come back for more.'}</p><div className="feed-empty-actions"><button className="primary" disabled={feedBusy} onClick={()=>void loadNext(true)}>{feedBusy?'Checking…':'Check for more looks'}<ArrowRight size={18}/></button><button className="text-button" onClick={tryLook}>Try a Look</button></div></main>
+      ) : item ? (
+        <main className="comparison" key={item.id}>
+          <section className="intro" aria-labelledby="page-title">
+            <p className="intro-tagline">
+              A new look. <span>What’s your take?</span>
+            </p>
+            <h1 id="page-title">{item.description}</h1>
+          </section>
+          <div className="photo-pair">
+            <figure>
+              <figcaption>
+                <span className="photo-label">Original</span>
+              </figcaption>
+              <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
+                <ComparisonImage item={item} side="original" priority />
+              </div>
+            </figure>
+            <figure>
+              <figcaption>
+                <span className="photo-label edited-label">
+                  <Sparkle size={16} weight="fill" />
+                  AI edit
+                </span>
+              </figcaption>
+              <div
+                key={activeReaction?.sequence ?? "rest"}
+                className={`edited-card ${item.myVote !== null ? `result-tone-${item.myVote + 2}` : ""} ${activeReaction ? "vote-pop" : ""}`}
+                style={
+                  {
+                    "--spring-scale":
+                      Math.abs(activeReaction?.rating ?? 0) === 2
+                        ? 1.025
+                        : 1.016,
+                  } as CSSProperties
+                }
+              >
+                <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
+                  <ComparisonImage item={item} side="edited" priority />
+                  {results && SelectedReactionIcon && (
+                    <>
+                      <span className="vote-wash" aria-hidden="true" />
+                      <span className="photo-reaction" aria-hidden="true">
+                        <SelectedReactionIcon size={44} weight="duotone" />
+                      </span>
+                    </>
+                  )}
+                </div>
+                {activeReaction && (
+                  <svg className="vote-trace" aria-hidden="true">
+                    <rect width="100%" height="100%" rx="19" pathLength="100" />
+                  </svg>
+                )}
+              </div>
+            </figure>
+          </div>
+          <section
+            className="voting"
+            aria-label={
+              results && !repeatVoting ? "Votes and results" : undefined
+            }
+            aria-labelledby={
+              results && !repeatVoting ? undefined : "vote-question"
+            }
+          >
+            {(!results || repeatVoting) && (
+              <>
+                {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && (
+                  <aside className="skip-nudge" aria-label="A little encouragement">
+                    <span className="skip-nudge-icon" aria-hidden="true"><UsersThree size={25} weight="duotone" /></span>
+                    <div className="skip-nudge-copy" role="status">
+                      <p className="skip-nudge-title">Got a take on this one?</p>
+                      <p>Your honest opinion could help {item.name} decide.</p>
+                    </div>
+                    <button className="skip-nudge-dismiss" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}>
+                      <X size={18} />
+                    </button>
+                  </aside>
+                )}
+                <h2 id="vote-question">
+                  Compared with the original, how does the change look?
+                </h2>
+                <div
+                  className="rating-options"
+                  role="group"
+                  aria-labelledby="vote-question"
+                >
+                  {labels.map((label, index) => {
+                    const ReactionIcon = ratingIcons[index];
+                    return (
+                      <button
+                        key={label}
+                        className={`rating rating-${index} ${item.myVote === index - 2 ? "rating-selected" : ""}`}
+                        aria-pressed={item.myVote === index - 2}
+                        disabled={busy}
+                        onClick={() => vote(index - 2)}
+                      >
+                        <ReactionIcon
+                          className="rating-icon"
+                          size={30}
+                          weight="duotone"
+                          aria-hidden="true"
+                        />
+                        <span className="rating-label">{label}</span>
+                        {item.myVote === index - 2 && (
+                          <Check
+                            className="rating-check"
+                            size={18}
+                            weight="bold"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                {editing && (
+                  <button
+                    className="text-button cancel-edit"
+                    onClick={() => setEditing(false)}
+                  >
+                    Keep my vote
+                  </button>
+                )}
+                {busy && (
+                  <p className="saving" role="status">
+                    Saving your vote…
+                  </p>
+                )}
+              </>
+            )}
+            {results && (
+              <div
+                className={`results-expansion ${activeReaction ? "results-reveal" : ""}`}
+                key={activeReaction?.sequence ?? "saved"}
+              >
+                <div className="results-clip">
+                  <div className={`result-panel ${repeatVoting ? "repeat-results" : ""}`}>
+                    <div className="result-heading">
+                      <div>
+                        <p className="acknowledgement" role="status">
+                          <CheckCircle size={22} weight="fill" />
+                          {item.isOwner && item.myVote === null ? item.total ? "Here’s how people voted." : "Ready for the first vote." : message || "Your vote is in."}
+                        </p>
+                        {!repeatVoting && !item.isOwner && (
+                          <button
+                            className="text-button change-vote"
+                            onClick={() => {
+                              setEditing(true);
+                              setReaction(null);
+                              setMessage("");
+                            }}
+                          >
+                            Change vote
+                          </button>
+                        )}
+                      </div>
+                      <p className="vote-total">
+                        <UsersThree size={24} weight="duotone" aria-hidden="true" />
+                        <strong>{item.total.toLocaleString()}</strong>
+                        <span>{item.total === 1 ? "vote" : "votes"}</span>
+                      </p>
+                    </div>
+                    <div
+                      className="distribution"
+                      role="list"
+                      aria-label="Voting results"
+                    >
+                      {labels.map((label, index) => {
+                        const ReactionIcon = ratingIcons[index];
+                        const percent = item.total
+                          ? (item.counts[index] / item.total) * 100
+                          : 0;
+                        const yours = item.myVote === index - 2;
+                        return (
+                          <div
+                            className={`result-row result-tone-${index} ${yours ? "your-result" : ""}`}
+                            key={label}
+                            role="listitem"
+                            aria-label={`${label}: ${Math.round(percent)}%, ${item.counts[index]} ${item.counts[index] === 1 ? "vote" : "votes"}${yours ? ", your vote" : ""}`}
+                            style={
+                              { "--row-delay": `${index * 40}ms` } as CSSProperties
+                            }
+                          >
+                            <span className="result-label" aria-hidden="true">
+                              <span className="result-face">
+                                <ReactionIcon size={23} weight="duotone" />
+                              </span>
+                              <span>{label}</span>
+                              {yours && (
+                                <span className="your-vote-chip">
+                                  <Check size={12} weight="bold" /> You
+                                </span>
+                              )}
+                            </span>
+                            <span className="result-numbers" aria-hidden="true">
+                              <span className="percentage">
+                                {Math.round(percent)}%
+                              </span>
+                              <span className="count">
+                                {item.counts[index]}{" "}
+                                {item.counts[index] === 1 ? "vote" : "votes"}
+                              </span>
+                            </span>
+                            <span className="bar-track" aria-hidden="true">
+                              <span
+                                className="bar-fill"
+                                style={{ width: `${percent}%` }}
+                              />
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {item.isOwner && <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See your full results <ArrowRight size={18} /></a>}
+                    <div className="comparison-actions">
+                      <button className="primary next-button" disabled={feedBusy} onClick={next}>
+                        Next look <ArrowRight size={24} />
+                      </button>
+                      <button className="share-action" onClick={() => setModal("share")}>
+                        <PaperPlaneTilt size={19} aria-hidden="true" />
+                        Send this look to a friend
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+            {error && !modal && (
+              <p className="error" role="alert">
+                {error}
+                {pending && (
+                  <button
+                    className="text-button"
+                    onClick={() => vote(pending.rating, pending.id)}
+                  >
+                    Try again
+                  </button>
+                )}
+              </p>
+            )}
+          </section>
+          {!results && (
+            <div className="comparison-actions pre-vote-actions">
+              <button className="share-action" onClick={() => setModal("share")}>
+                <PaperPlaneTilt size={19} aria-hidden="true" />
+                Send this look to a friend
+              </button>
+              <div className="quiet-actions">
+                <button onClick={skip} disabled={busy || feedBusy}>
+                  Skip <SkipForward size={17} />
+                </button>
+              </div>
+            </div>
+          )}
+          <div className="secondary-actions">
+            <div className="repeat-toolbar">
+              <button
+                className="repeat-toggle"
+                role="switch"
+                aria-checked={soundEnabled}
+                onClick={toggleSound}
+              >
+                <span className="switch-track" aria-hidden="true">
+                  <span />
+                </span>
+                Sound
+              </button>
+              {localVotingControls && (
+                <button
+                  className="repeat-toggle"
+                  role="switch"
+                  aria-checked={repeatVoting}
+                  disabled={busy}
+                  onClick={toggleRepeatVoting}
+                >
+                  <span className="switch-track" aria-hidden="true">
+                    <span />
+                  </span>
+                  Repeat voting
+                </button>
+              )}
+            </div>
+            <div className="quiet-actions">
+              <button
+                aria-label="Report this look"
+                onClick={() => {
+                  setReported(false);
+                  setReason("");
+                  setModal("report");
+                }}
+              >
+                <Flag size={16} />
+                <span>Report</span>
+              </button>
+            </div>
+          </div>
+        </main>
+      ) : null}
+      {!loading && <footer className="site-footer"><button className="text-button" onClick={()=>setModal("site-share")}><PaperPlaneTilt size={17}/>Share One Change</button></footer>}
+      {modal && (
+        <Dialog
+          kind={modal}
+          title={
+            modal === "close-look" ? "Close voting on this look?" : modal === "site-share" ? "Share One Change" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
+              ? path === "/create" ? "Your next look starts here." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : "Your opinion counts."
+              : modal === "profile"
+                ? session.profile
+                  ? "Your profile answers"
+                  : "Three quick questions."
+                : modal === "confirm"
+                  ? "Ready to cast your vote?"
+                  : modal === "share"
+                    ? "Share this look"
+                    : modal === "report"
+                      ? reported
+                        ? "Thanks for looking out."
+                        : "What doesn’t look right?"
+                      : modal === "email" ? "Change your email" : "Your account"
+          }
+          close={close}
+        >
+          {modal === "close-look" && closeCandidate && <>
+            <p className="close-look-question">{closeCandidate.description}</p>
+            <p className="dialog-copy">It will leave the voting feed, and its shared link will stop working. Your photos and results will stay in Your Results.</p>
+            <p className="dialog-copy">You can’t reopen this look. Posting a new one still uses your remaining posts.</p>
+            {closeError && <p className="error" role="alert">{closeError}</p>}
+            <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
+          </>}
+          {modal === "site-share" && <SiteSharePanel/>}
+          {modal === "unlock" && <><p className="dialog-copy">Rate 10 looks to unlock your first upload. Those votes also earn 10 extra spots for your look in the feed.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Let’s rate some looks <ArrowRight size={18}/></button></>}
+          {modal === "auth" && <SignIn onDone={signedIn} />}
+          {modal === "profile" && (
+            <ProfileForm initial={session.profile} onDone={profileDone} />
+          )}
+          {modal === "confirm" && pending && (
+            <>
+              <p className="dialog-copy">
+                Your vote on {items.find((i) => i.id === pending.id)?.name}’s
+                change:
+              </p>
+              <div className={`chosen-response result-tone-${pending.rating + 2}`}>
+                {labels[pending.rating + 2]}
+              </div>
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button
+                className="primary full"
+                disabled={busy}
+                onClick={() => vote(pending.rating, pending.id)}
+              >
+                {busy ? "Saving…" : "Confirm my vote"}
+                <Check size={19} />
+              </button>
+              <button className="text-button full" onClick={close}>
+                Take another look
+              </button>
+            </>
+          )}
+          {modal === "share" && (resultShare || storedItem) && <SharePanel key={(resultShare || storedItem)!.id} item={(resultShare || storedItem)!} initialPurpose={resultShare?.total ? "results" : "opinion"} />}
+          {modal === "report" &&
+            (reported ? (
+              <>
+                <div className="report-success">
+                  <CheckCircle size={42} weight="duotone" />
+                </div>
+                <p className="dialog-copy">
+                  Your report is saved. Thanks for flagging it.
+                </p>
+                <button
+                  className="primary full"
+                  onClick={() => {
+                    close();
+                    next();
+                  }}
+                >
+                  Rate another look <ArrowRight size={18} />
+                </button>
+              </>
+            ) : (
+              <form onSubmit={report}>
+                <p className="dialog-copy">
+                  Tell us what’s wrong with this look.
+                </p>
+                <div className="report-options">
+                  {[
+                    "More than one change",
+                    "Misleading original",
+                    "Explicit content",
+                    "Someone else’s photo",
+                    "Other",
+                  ].map((v) => (
+                    <label key={v}>
+                      <input
+                        type="radio"
+                        name="reason"
+                        value={v}
+                        checked={reason === v}
+                        onChange={() => setReason(v)}
+                        required
+                      />
+                      {v}
+                    </label>
+                  ))}
+                </div>
+                {error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <button className="primary full" disabled={busy || !reason}>
+                  {busy ? "Sending…" : "Send report"}
+                </button>
+              </form>
+            ))}
+          {modal === "email" && session.user && <ChangeEmail email={session.user.email} onChanged={async () => { await refresh(); }} />}
+          {modal === "account" && (
+            <>
+              <p className="dialog-copy">{session.user?.email}</p>
+              <a className="account-row" href="/your-comparisons"><UsersThree size={22} />Your Results<ArrowRight size={18} /></a>
+              <button
+                className="account-row"
+                onClick={() => setModal("profile")}
+              >
+                <UserCircle size={22} />
+                Edit profile answers
+                <ArrowRight size={18} />
+              </button>
+              <button className="account-row" onClick={() => setModal("email")}><EnvelopeSimple size={22} />Change your email<ArrowRight size={18} /></button>
+              <button className="account-row" onClick={signOut}>
+                <SignOut size={22} />
+                Sign out
+              </button>
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
+            </>
+          )}
+        </Dialog>
+      )}
+    </div>
+  );
+}
+export default function App() {
+  if (localVotingControls && location.pathname === "/mail") return <MailPage />;
+  return <VotingApp />;
+}

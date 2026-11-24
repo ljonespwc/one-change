@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+function database() {
+  const db = new DatabaseSync(':memory:');
+  for (const file of ['0001_initial.sql','0002_creator.sql']) db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url),'utf8'));
+  db.exec("INSERT INTO user VALUES ('creator','Creator','creator@example.com',1,NULL,0,0),('voter','Voter','voter@example.com',1,NULL,0,0)");
+  return db;
+}
+function publish(db,id) { db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,created_at) SELECT ?,'Creator','Hair','Question','','[0,0,0,0,0]',MAX(position)+1,'creator',CURRENT_TIMESTAMP FROM comparisons").run(id); }
+test('one live comparison; failed replacement rolls back the retirement', () => {
+  const db=database(); publish(db,'first');
+  assert.throws(()=>publish(db,'second'),/UNIQUE/);
+  db.exec('BEGIN');
+  try { db.exec("UPDATE comparisons SET status='retired' WHERE id='first'"); publish(db,'first'); db.exec('COMMIT'); } catch { db.exec('ROLLBACK'); }
+  assert.equal(db.prepare("SELECT status FROM comparisons WHERE id='first'").get().status,'live');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM comparisons WHERE owner_id='creator'").get().n,1); db.close();
+});
+test('self votes and voting on retired comparisons cannot enter the tally', () => {
+  const db=database(); publish(db,'first');
+  const vote=db.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES (?,?,?) ON CONFLICT(user_id,comparison_id) DO UPDATE SET rating=excluded.rating');
+  assert.throws(()=>vote.run('creator','first',2),/ineligible_vote/);
+  vote.run('voter','first',0);
+  db.exec("UPDATE comparisons SET status='retired' WHERE id='first'");
+  assert.throws(()=>vote.run('voter','first',2),/ineligible_vote/);
+  assert.equal(db.prepare("SELECT rating FROM votes WHERE comparison_id='first'").get().rating,0); db.close();
+});
+test('replacements consume publication allowance and failed capped publication preserves live look', () => {
+  const db=database();
+  for(let n=0;n<3;n++) { db.exec("UPDATE comparisons SET status='retired' WHERE owner_id='creator'"); publish(db,`look-${n}`); }
+  db.exec('BEGIN');
+  try { db.exec("UPDATE comparisons SET status='retired' WHERE owner_id='creator'"); publish(db,'too-many'); db.exec('COMMIT'); } catch(e) { assert.match(e.message,/daily_limit/); db.exec('ROLLBACK'); }
+  assert.equal(db.prepare("SELECT id FROM comparisons WHERE owner_id='creator' AND status='live'").get().id,'look-2'); db.close();
+});

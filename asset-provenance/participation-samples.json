@@ -1,0 +1,63 @@
+{
+  "method": "Built-in image_gen",
+  "date": "2026-11-24",
+  "fictional": true,
+  "samples": [
+    {
+      "id": "jules-copper-hair",
+      "name": "Jules",
+      "change": "A warmer hair colour",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult woman age 34 with freckles, shoulder-length dark brown wavy hair, simple cream blouse; right panel only changes hair colour to warm copper. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-63030c8f-ab0d-4f0c-a06a-ce969250dad4.png"
+    },
+    {
+      "id": "marcus-clean-shave",
+      "name": "Marcus",
+      "change": "A clean shave",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult Black man age 38, full short beard and dark crew-neck T-shirt; right panel only removes the beard, naturally clean shaven. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-49aafa19-63ed-46ed-aab6-16b10bf8bc4c.png"
+    },
+    {
+      "id": "priya-round-frames",
+      "name": "Priya",
+      "change": "Round glasses",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult South Asian woman age 29 with straight dark shoulder-length hair and a grey cardigan, wearing angular black eyeglasses; right panel only replaces glasses with round tortoiseshell frames. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-bd192d15-ab7d-413e-8e24-405fec64f024.png"
+    },
+    {
+      "id": "owen-green-jacket",
+      "name": "Owen",
+      "change": "A green jacket",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult man age 45 with short light brown hair, wearing a tan casual overshirt over a white T-shirt; right panel only changes overshirt colour to forest green. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-ac070859-21d9-469a-b326-ad5f89153af0.png"
+    },
+    {
+      "id": "elena-hoop-earrings",
+      "name": "Elena",
+      "change": "Hoop earrings",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult Latina woman age 32, dark hair tucked behind her ears, plain navy top, tiny gold stud earrings; right panel only replaces earrings with medium simple gold hoops. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-bc867158-a006-4926-8a70-69a201054550.png"
+    },
+    {
+      "id": "sam-shorter-hair",
+      "name": "Sam",
+      "change": "Shorter hair",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult East Asian man age 27 with thick medium-length black hair covering his ears, simple soft blue shirt; right panel only changes to a neatly cropped shorter haircut with a natural textured top. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-e837e880-9615-43c5-a6da-22027f3e7f24.png"
+    },
+    {
+      "id": "ruth-red-frames",
+      "name": "Ruth",
+      "change": "Red glasses",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult woman age 61 with natural silver bob haircut, small silver stud earrings and olive blouse, wearing thin silver glasses; right panel only replaces glasses with tasteful translucent burgundy frames. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-7c8cc99f-9f18-4223-9fc6-af9abe52e243.png"
+    },
+    {
+      "id": "alex-moustache",
+      "name": "Alex",
+      "change": "A moustache",
+      "prompt": "Use case: photorealistic-natural. Asset: one fictional comparison pair for a local appearance-voting website. Generate a landscape 1536x1024 diptych, EXACTLY two equal-width photo panels side by side, no gutter, no border, no text or labels. Each half is a portrait of exactly the same fictional adult, head and upper torso fully visible, matched scale and position, neutral relaxed expression, softly lit neutral warm grey wall. fictional adult man age 33 with olive skin, short curly dark hair, white crewneck shirt and clean-shaven face; right panel only adds a neat short natural dark moustache. The LEFT panel is before; RIGHT panel is the one-change edit. All facial identity, skin texture, pose, expression, shirt, background, light, and camera must be identical between panels except the single stated change. Natural everyday portrait, attractive photography without glamour retouching. No extra people, logos, text or watermark.",
+      "path": "/Users/lancejones/.codex/generated_images/01a209a4-7168-7903-873c-80f05e365727/exec-de0d7dfb-f75f-421e-8607-7bca3bc5c3b2.png"
+    }
+  ]
+}

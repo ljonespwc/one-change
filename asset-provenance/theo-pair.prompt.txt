@@ -1,0 +1,13 @@
+Built-in image_gen
+
+Use case: photorealistic-natural.
+Create one photographic diptych asset for a visual comparison website. Target image dimensions 1536 x 1024 landscape. It consists of exactly TWO equal edge-to-edge side-by-side portraits, each 768 x 1024, aspect ratio 3:4. No gap, no dividing line, no border or outer margin. No text, labels, UI, watermark or graphic decoration anywhere.
+
+Subject: the same fictional adult man Theo, approximately 32 years old, medium olive skin, short naturally styled dark brown hair, brown eyes, light beard/stubble, plain navy crewneck shirt. Friendly natural everyday person, not a polished fashion model. A small relaxed closed-mouth smile, shoulders and upper chest visible, direct camera eye contact, level head. Natural skin pores, slight facial imperfections, authentic smartphone-quality candid portrait with good image clarity.
+
+LEFT HALF: Theo wearing NO glasses.
+RIGHT HALF: the identical Theo portrait wearing tasteful translucent amber/brown rounded optical glasses with clear lenses, realistic proportions and subtle realistic reflections that do not obscure his eyes.
+
+This must read as one original photograph duplicated and edited ONLY to add glasses. Preserve EXACTLY the same face shape, hair, brow, eye direction, stubble, smile, shoulder angle, clothing, skin texture, background and lighting in both halves. Do not beautify or change any facial features in the right half.
+
+Scene: simple softly lit neutral warm-grey wall, soft natural window light, even tones, no room objects or scenery. Equal crop and face scale, both heads entirely inside their respective half including all hair, modest space above head. The photos occupy the full canvas in two equal adjacent panels. Photorealistic, stable identity, no extra features.

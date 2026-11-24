@@ -1,0 +1,137 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "one-change-local",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/auth/confirm",
+      "/",
+      "/c/*",
+      "/create",
+      "/your-comparisons",
+      "/account",
+      "/results/*",
+      "/mail",
+      "/robots.txt"
+    ]
+  },
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "one-change-local-images"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "one-change-local",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "one-change-staging",
+      "account_id": "d797a92605515e2f17988d4ce8ced066",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": [
+          "/api/*",
+          "/auth/confirm",
+          "/",
+          "/c/*",
+          "/create",
+          "/your-comparisons",
+          "/account",
+          "/results/*",
+          "/mail",
+          "/robots.txt"
+        ]
+      },
+      "r2_buckets": [
+        {
+          "binding": "IMAGES",
+          "bucket_name": "one-change-staging-images"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "one-change-staging",
+          "database_id": "fb313b39-17cf-4f9a-a1bb-609f305fe6e9",
+          "migrations_dir": "release-migrations"
+        }
+      ],
+      "vars": {
+        "APP_ORIGIN": "https://one-change-staging.lancecj-github.workers.dev",
+        "EMAIL_FROM": "hello@onechange.me",
+        "EMAIL_ENABLED": "false",
+        "PUBLISH_EMAILS": "",
+        "NO_INDEX": "true"
+      },
+      "triggers": {
+        "crons": [
+          "*/5 * * * *"
+        ]
+      }
+    },
+    "production": {
+      "name": "one-change-production",
+      "account_id": "d797a92605515e2f17988d4ce8ced066",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": [
+          "/api/*",
+          "/auth/confirm",
+          "/",
+          "/c/*",
+          "/create",
+          "/your-comparisons",
+          "/account",
+          "/results/*",
+          "/mail",
+          "/robots.txt"
+        ]
+      },
+      "r2_buckets": [
+        {
+          "binding": "IMAGES",
+          "bucket_name": "one-change-production-images"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "one-change-production",
+          "database_id": "0385e20c-90bd-480a-bad4-4383d3004413",
+          "migrations_dir": "release-migrations"
+        }
+      ],
+      "vars": {
+        "APP_ORIGIN": "https://one-change-production.lancecj-github.workers.dev",
+        "EMAIL_FROM": "hello@onechange.me",
+        "EMAIL_ENABLED": "false",
+        "PUBLISH_EMAILS": "",
+        "NO_INDEX": "true"
+      },
+      "triggers": {
+        "crons": [
+          "*/5 * * * *"
+        ]
+      }
+    }
+  }
+}

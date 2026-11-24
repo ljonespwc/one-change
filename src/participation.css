@@ -1,0 +1,26 @@
+.participation-wrap { width:min(100% - 64px,944px); margin:24px auto 0; }
+.participation-card { display:flex; align-items:center; gap:14px; padding:18px 20px; border:1px solid #e1e6f3; border-radius:20px; background:linear-gradient(115deg,#f2f6ff,#f7f3ff); }
+.participation-card.unlocked { background:linear-gradient(115deg,#eef8f4,#f3f5ff); border-color:#dcebe5; }
+.participation-icon { flex-shrink:0; width:42px; height:42px; display:grid; place-items:center; background:white; color:#5a64bc; border-radius:14px; transform:rotate(-5deg); }
+.participation-copy { flex:1; min-width:0; }
+.participation-copy strong { display:block; font-size:14px; line-height:1.5; }
+.participation-copy p { color:var(--muted); font-size:12px; margin-top:3px; line-height:1.5; }
+.participation-meter { height:6px; max-width:280px; background:#e0e5f1; border-radius:10px; margin-top:10px; overflow:hidden; }
+.participation-meter span { display:block; height:100%; background:linear-gradient(90deg,#6481ed,#8a6ce7); border-radius:inherit; transition:width .45s cubic-bezier(.22,1,.36,1); }
+.participation-claim { display:flex; align-items:center; justify-content:center; gap:7px; border:1px solid #c1d8cf; border-bottom-width:3px; background:#fff; border-radius:12px; padding:11px 14px; color:#287259; font-weight:800; white-space:nowrap; }
+.participation-card .text-button { flex-shrink:0; margin:0; font-size:13px; }
+.main-nav a .nav-lock { margin-right:5px; color:#838cac; }
+.unlock-page { max-width:620px; }
+.unlock-page .participation-card, .dialog .participation-card { text-align:left; margin:20px 0; }
+.unlock-page > .primary { margin:24px auto; }
+.feed-status { padding:14px 0 0; font-size:12px; color:var(--muted); line-height:1.6; }
+.feed-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; margin-top:24px; }
+@media(max-width:600px) {
+ .participation-wrap { width:calc(100% - 36px); margin-top:18px; }
+ .participation-card { padding:14px; gap:10px; flex-wrap:wrap; }
+ .participation-copy strong { font-size:13px; }
+ .participation-icon { width:34px; height:34px; border-radius:11px; }
+ .participation-card .text-button, .participation-claim { margin-left:44px; }
+ .main-nav a { padding-inline:8px; }
+}
+@media(prefers-reduced-motion:reduce) { .participation-meter span { transition:none; } }

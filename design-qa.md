@@ -1,0 +1,225 @@
+# One Change — local build verification
+
+final result: passed
+
+## Initial build — visual target and evidence
+
+Source truth: `/Users/lancejones/projects/one-change-comparison-app/DESIGN.md`, with the selected images:
+
+- `design-explorations/2026-11-23/fresh-directions/03-wanderlight.png`
+- `design-explorations/2026-11-23/fresh-directions/02-airwave.png`
+
+Both source boards are 1536 × 1024 and contain desktop and phone compositions. The user explicitly requested a combined direction, corrections to image-generation flaws, and a clean UI without design/sample/temporary labels. This review therefore compares the page regions and hierarchy rather than matching board frames or presentation annotations.
+
+Rendered evidence is in the project verification folder:
+
+- `verification/desktop.jpg`: 1100 × 900 pixels, 1100 × 900 CSS viewport, signed out, Nina comparison.
+- `verification/mobile.jpg`: 390 × 962 pixels, full page at a 390 × 844 CSS viewport, signed out, Nina comparison; visible focus on sharing after Escape dismisses its dialog.
+- `verification/mobile-results.jpg`: 390 × 926 pixels, full page at a 390 × 844 CSS viewport, saved vote and five-category results.
+- `verification/sharing.jpg`: comparison-specific sharing dialog after a successful copy.
+
+Final Chrome captures use 100% zoom and device scale 1. Source boards and rendered captures were opened together in the same comparison input. The original board frames and labels were excluded from fidelity judgment. Full-resolution captures make the controls and typography readable; separate crops were unnecessary. In-app browser resizing and Chrome's initial 110% default zoom produced unreliable early captures; those were discarded. Temporary viewport overrides and the Chrome zoom change were restored after review.
+
+## Findings and corrections
+
+No actionable P0/P1/P2 findings remain in the authorized local voting slice.
+
+1. Initial mobile secondary actions had undersized touch areas. Updated navigation, share, Skip, Report, and dialog-close targets to at least 44 px. Final DOM measurements confirm all five ratings are 354 × 47 px at 390 px width, with equal 171 × 228 px portraits and no horizontal overflow. Secondary photo labels are now 12 px.
+2. A clipboard failure message remained after a successful retry. Clear the prior error before retrying. Verified the successful foreground copy returns the exact comparison URL and removes the error. A background-window clipboard denial retains the selectable link and a useful error.
+3. Dialog focus was not restored reliably under React Strict Mode. Close the native dialog in effect cleanup before restoring the triggering element. Verified Escape returns focus to Send to a friend.
+
+The initial visual pass identified the mobile target issue; the final source/render comparison confirmed the correction without changing photo size or the light visual treatment. Sharing and keyboard corrections were then verified in the actual UI.
+
+## Fidelity surfaces
+
+- **Typography:** local Jakarta regular/semibold/extrabold, compact centred headline, readable wrapping, navy text and blue emphasis. The implementation intentionally scales down the generated board's oversized type.
+- **Layout:** Airwave-style centred headline/subtitle, labels above the pair, question beneath it. Equal image regions at every inspected size. Desktop photos are 461 × 407.95 px; mobile photos retain the full 3:4 crop. Five controls form one desktop row and five phone rows.
+- **Colours:** white canvas, navy `#17203E`, blue `#3655FF`, violet edit label, restrained coral wordmark accent, pale results panel. All unselected ratings have equal emphasis.
+- **Images and icons:** dedicated generated adult portrait pairs retain the requested hair/glasses feature. Each comparison uses one diptych with matching CSS crops. Phosphor supplies interface icons and the small brand mark; no screenshot is used as the interface. The mark is an implementation choice rather than a reproduction of the generated logo.
+- **Copy:** exactly five rating responses, explicit Original/AI edit labels, clear question about the change, human feedback and light acknowledgements. No sample/design/temporary badges or implementation caveats appear in the comparison UI. Creator and premium navigation is omitted from this focused slice.
+
+## Functional verification
+
+- Local build and TypeScript check passed. Three SQLite constraint tests passed. Dependency audit reported zero vulnerabilities after the Vite patch update.
+- HTTP integration checks passed: code and magic-link sign-in, wrong code, single-use link, profile gate, no automatic vote, exact return URL, second-session profile/vote continuity, concurrent vote replacement, neutral counting, report isolation, unavailable comparison and cross-origin mutation rejection.
+- Browser checks passed: both sign-in methods, retained intended vote and explicit confirmation, saved results, changing a rating without increasing totals, Next/Skip, browser Back, stable comparison links, copying the actual link, reporting, profile gate, sign-out, modal dismissal and focus restoration.
+- Browser error/warning logs checked: no application errors or warnings observed. Chrome's installed Popup Blocker Pro blocked its new-tab local email link; the same message route was opened directly to complete Chrome sign-in. The in-app browser opened that link normally. No extension settings were changed.
+- The local server remains at `http://127.0.0.1:3436`. The in-app browser is left signed out on Nina's comparison, ready for Lance.
+
+Physical phone Safari, public sharing previews, external email delivery, and production deployment are outside this local build verification. Fixture and transport details are recorded in the project README, not in the product interface.
+
+
+## 23 November 2026 — comparison styling and direct sign-in refinement
+
+The latest user feedback supersedes the initial typography and neutral-button decisions above. The comparison description is now the main headline (36 px desktop, 27 px at the inspected phone width), with the generic tagline subordinate. Redundant photo subtitles are removed. Original and AI edit labels remain, with equal framed image regions. The desktop crop retains the full hairline and fringe.
+
+All five rating choices have equal size and prominence, with distinct reaction icons and soft rose, peach, yellow, pale green, and mint surfaces. Text remains explicit; colour is not the sole signal. Buttons have a short raised edge, hover/press feedback, and reduced-motion support. At a 390 px content width all five controls measure 354 × 59 px. The phone layout was inspected in a same-origin 390 px iframe; its temporary review HTML was removed after checking. No vote was cast from Lance's signed-in account during this visual review.
+
+New screenshot evidence:
+
+- `verification/playful-desktop.jpg`: actual in-app browser desktop view, Maya comparison, including the larger headline, framed portraits and complete voting row.
+- `verification/playful-mobile-top.jpg`: 390 px responsive content within the browser capture, heading and paired portraits.
+- `verification/playful-mobile-controls.jpg`: the same responsive content scrolled to all five response controls and sharing actions.
+
+The description is currently stored in `comparisons.description`; the fixture contains the Maya question. The proposed creator flow uses an editable template and saves approved wording. No runtime AI call is needed to display the question, and a creator form has not been added in this refinement.
+
+Magic-link emails now point directly to Better Auth verification and return to the requested comparison. Already-issued intermediary URLs redirect automatically. The integration check passed for the direct URL, compatibility redirect, session continuity, and single-use token. The explicit first-vote confirmation after onboarding remains separate from sign-in. Browser warning/error logs were empty during final visual inspection.
+
+The app remains available at `http://127.0.0.1:3436`, with Lance's existing signed-in session preserved.
+
+
+## 23 November 2026 — vote motion, repeat voting, and optional sound
+
+Implemented the selected spring on the edited photo, a 650 ms travelling border stroke in the response colour, and staggered rounded percentage bars with reaction faces, counts, and a You marker. All five response colours and repeated selections were exercised in the browser. Live computed styles confirmed the spring transform, changing SVG dash offset, and progressive bar scale during playback. Zero responses have zero fill. A 390 px phone frame showed all five result rows without horizontal overflow. Reduced-motion emulation produced no transform/animation, hid the travelling stroke, and retained the final bars; the emulation was then cleared.
+
+Repeat voting defaults on for loopback hosts. Each selection replaces one temporary preview response, with all choices remaining available. Maya remained at 3 displayed votes through all five temporary responses (2 stored votes plus one preview); Nina kept 102 displayed votes while replacing this account's existing response. Turning the toggle off restored Nina's real Better response and original counts. Reload cleared the preview and retained the toggle. Final API totals/counts matched the baseline: Nina 102 [5,10,25,42,20], Theo 101 [9,18,31,28,15], Maya 2 [0,0,2,0,0]. No persistent vote was added or replaced during these interaction checks.
+
+Sound defaults off, remembers its setting, previews on enable, and plays a short quiet two-note cue for votes plus a softer Next/Skip tap. Browser Web Audio events confirmed a running context and oscillator/gain creation after opt-in and a vote. Reload retained the enabled preference but created no audio nodes; muting and voting likewise created none. Sound was returned to off. Cues are generated locally, require no network/audio assets, and do not block voting. The subjective sound balance should be judged on the user's own speakers/headphones; these checks establish triggering, persistence, and mute behavior, not listening-device volume.
+
+New evidence: verification/animated-results-desktop.jpg, verification/animated-results-mobile.jpg, and verification/sound-controls-mobile.jpg. Phone evidence uses a 390 px iframe inside the capture. The temporary review page and tabs were removed. Browser error/warning logs were empty. The app is left on Maya with Repeat voting enabled, Sound off, and the user's signed-in account preserved. TypeScript and application build passed.
+
+
+## 23 November 2026 — selected response copy, colour wash, and total votes
+
+Applied the selected five labels consistently to controls, results, and vote confirmation: Undo. Immediately. / Not quite / Toss-up / I’m into it / That’s the one! Numeric rating values and stored counts are unchanged. Desktop controls measure approximately 179.2 × 98 px each; their labels remain one line at 16 px. At 390 px, 320 px, and 800 px content widths the equal stacked controls measure 354 × 59, 284 × 59, and 736 × 59 px respectively, with single-line text and no control overflow. Widths below 1000 px use rows before the longest desktop label becomes cramped.
+
+The AI-edit wash starts at zero opacity during the 650 ms border animation, then fades to 20% opacity in the selected tone. The settled desktop overlay measures 455 × 433.05 px, filling the visible photo area inside its 3 px frame. It remains clipped by the photo window. Reduced-motion emulation confirmed a static 20% wash with no animation; the override was cleared.
+
+Removed the redundant You said line and its unused styling. A larger numeric votes badge now sits beside the acknowledgement. The phone review showed the 102-vote badge, all five new result labels, and the You marker without overflow. Desktop and phone screenshot evidence: verification/response-copy-desktop.jpg and verification/response-copy-mobile.jpg.
+
+TypeScript and build passed. Browser warning/error logs were empty. Final read-only API totals and distributions remained Nina 102 [5,10,25,42,20], Theo 101 [9,18,31,28,15], and Maya 2 [0,0,2,0,0]. The temporary review tab and HTML were removed from source and generated output. Repeat voting remains on and Sound off in the existing signed-in browser.
+
+
+## Creator, history, and navigation verification — 23 November 2026
+
+- Built the upload/framing → question → preview → saved comparison → account-history slice in the selected design, with Vote/Create/Your comparisons navigation.
+- `npm run build` passes; six SQLite tests pass. `node tests/creator-http.mjs` passes ownership/auth/profile gates, upload validation, stable crop metadata, zero-start results, genuine neutral voting, racing replacements, rollback, request-id retry, retired-page/image access, private history, and daily/monthly limits.
+- Browser-tested using `creator-ui-20261123@example.com` on localhost, separate from Lance's 127.0.0.1 session. Existing fixture totals remain Nina 102, Theo 101, Maya 2. The test account's two comparisons had zero saved votes and were retired after testing, leaving them out of the public feed.
+- Uploaded the existing fictional Nina diptych twice, framed its two halves independently, and published a portrait pair. Repeated with square framing at 1.34× zoom and mouse dragging; published through the explicit replacement confirmation. Stored source files/crops survive reload, with the old comparison retained in private history.
+- Desktop portrait frames measured 461 × 614.65625; square editor frames measured 460 × 460. Preview and saved view use the same normalized crop. Phone layouts at widths 390 and 320 have no horizontal overflow. Editor canvases stack on phones; comparison photos stay side by side. Actual physical-device touch interaction has not been tested.
+- Replaced full-page navigation with History API navigation after Lance reported latency. CDP observed no Document requests or repeated `/api/session` calls while switching Create → Vote → Your comparisons. Back/Forward worked. History fetches fresh results when opened. Draft navigation has a discard confirmation; hard navigation uses beforeunload.
+- Local Repeat voting works for an owned comparison. Browser showed a preview tally of one while CDP recorded zero vote API requests; D1 confirmed zero saved votes. Returning through browser history restored zero. Ordinary self-vote POSTs still fail.
+- Browser console reported no errors. Temporary responsive review page removed. Screenshots: creator-history-desktop.jpg and creator-phone-layouts.jpg in the chat outputs/local-build folder.
+- Tina's optimized Desktop WebP files were inspected and are suitable for this uploader; they were not inserted into the database. Lance intends to upload them himself. Portrait 3:4 and Square 1:1 are the working display choices; source files of any orientation are accepted. Landscape display remains a recommendation for later consideration.
+- React checklist: separate editor/image/creation/history components; typed shared crop data; object URLs cleaned on replacement/unmount; pointer capture and keyboard controls; required inputs and labelled controls; no new runtime dependencies; independent server queries/writes batched; account-only routes authenticate and expose explicit fields. Paid generation, payments, public launch, and moderation/media sanitization are outside this slice.
+
+
+## Dropped uploads and numeric zoom — 23 November 2026
+
+- Added drop handling to both Original and AI edit frames, including replacing a loaded photo. Drag-over highlights the target; file drops outside a target are canceled so the browser does not navigate away. One file per frame; existing type/size/decode validation is reused. Choose photo still works.
+- Each zoom slider now shows a live percentage in 1% increments from 100% to 300%; Reset returns to 100%. Browser verified both at 135%, then independent Reset to 100%/135%, then restored 135%/135%.
+- Tested in the isolated localhost test account with Tina's two optimized 1086 × 1448 WebP files. A temporary same-origin browser harness used file-picker-selected File objects in browser DataTransfer/DragEvent events. Both previews decoded, target highlighting appeared, replacement drops worked, missed drops canceled default navigation, and multi-file/invalid drops preserved both loaded photos. This verifies browser handlers; it was not an actual Finder-to-browser drag. The raw browser API does not expose that operation.
+- Browser console had no errors. No comparison was published and no database data changed in these checks. The temporary harness was removed. Screenshot: drop-and-zoom.jpg in chat outputs/local-build.
+
+
+## Gentle skip reminder — 24 November 2026
+
+- Added an inline, dismissible encouragement card above the responses after five consecutive explicit skips. Copy: “Got a take on this one? Your honest opinion could help [name] decide.” No hard skip limit or forced response. All five choices, Skip, and Report remain available.
+- State stays in memory for the current visit; successful votes reset the count and dismissal. Local Repeat voting also resets it for interaction testing. Next, navigation, and reporting do not increment it. Dismissal persists through further skips until a vote starts a new cycle. Failed saves do not reach the reset.
+- Browser verified no reminder after skips 1–4, reminder after skip 5, dismiss + further skip remains quiet, and Toss-up resets the cycle: four further skips quiet, fifth reminder returns. Opening/closing Report did not count. Used isolated localhost account and Repeat voting; no saved votes or reports were added.
+- Checked 390 px and 320 px phone frames: no horizontal overflow, card visible, 44 × 44 dismissal target. Reduced-motion CSS removes entry animation. Browser console had no errors. `npm run build` passed.
+- Temporary responsive review page removed. Screenshots: skip-nudge-desktop.jpg and skip-nudge-phones.jpg in chat outputs/local-build.
+
+
+## Overnight results, sharing, account email, and modals — 24 November 2026
+
+- Authorized scope: the three proposed local features (creator results, share cards, account email changes) plus simple, fun, attractive modal styling. Spec v1.5 and README describe the implementation; no new runtime dependency, paid integration, deployment, or production resource.
+- Dedicated private results route and public `?view=results` route implemented. Browser checked private retired history (19 votes), suppression of a 9-response gender group, a visible 19-response country group, the public 102-vote positive case, Tina's zero-vote view, and unavailable public results with recovery to the feed. All five counts and neutral responses remain present. Query-preserving SPA navigation and Back/Forward tested.
+- Opinion request and result-snapshot PNGs downloaded through the real UI. Inspected the generated files and preview layouts. Portrait upload export retains Tina's saved crop; square fixture export matches the results pair. Both show Original/AI edit. A 160-character unbroken caption and a long natural-language caption fit within three lines without overlapping photos. Result cards include all five responses, counts, and capture time; opinion cards hide results. Local Repeat preview showed 103 votes while the freshly fetched result card correctly showed the saved 102.
+- Copy link feedback and correct URLs tested in the 320px share dialog. Result links carry `?view=results`; opinion links omit it. Result→comparison navigation preserves the exact Tina ID and opens voting. PNG download verified; external social previews, a physical phone's share sheet, and sending to a real recipient were not exercised.
+- Email change completed through the browser on an isolated example.com account: current-address code, invalid-code recovery, new-address code, successful switch, and history preserved. The API integration also checks current-mailbox verification, occupied-address rejection, cross-origin rejection, resend cooldown/rotation, old-code rejection, stable account/profile/vote/allowance, old-address notice, invalidated old/new pending magic links, replay rejection, a fresh sign-in from a second client, and retired-result access. All test comparisons are retired afterward. No real external email is sent.
+- `tests/night-http.mjs` passed end to end. It caught and prompted correction of verification date serialization to Better Auth's ISO format. The test now handles empty redirect responses correctly. A rapid rerun hit the real authentication limit; testing resumed after its normal window without disabling or changing the protection.
+- Browser inspected account, profile, email, confirmation, sharing, and report modals. Report selection enables its action; test closed without submitting a report. Negative vote confirmation uses the negative colour. Heading focus follows a modal-purpose change; Tab enters the form, Escape closes it, and focus returns to the opener. No new vote or report was saved in browser interaction checks.
+- Responsive app frames checked at widths 390 and 320, height 844. Results bodies had matching client/scroll widths (390/390 and 320/320); narrow dialogs also had matching widths (280/280). Share modal scrolls to its bottom controls; profile fits. Reduced-motion rules remove the new entrance transition. Physical touch and OS-level native sharing remain untested.
+- Main app and export-check tabs had no console errors. The iframe harness caused a MutationObserver exception in the browser inspection script: CDP traced it to an empty-URL bundled script with a CommonJS wrapper, not the app's Vite module. The source was inspected; responsive UI checks still passed. Temporary harness files removed and test tabs closed; viewport override reset.
+- Existing live comparisons and counts preserved throughout API tests: Nina [5,10,25,42,20], Theo [9,18,31,28,15], Maya [0,0,2,0,0], Tina [0,0,0,0,0]. Tests created only isolated account content. A final public-count comparison is recorded below.
+- Evidence in chat outputs/local-build: night-results-desktop.jpg, night-share-modal.jpg, night-profile-modal.jpg, night-confirm-modal.jpg, night-email-success.jpg, night-phone-share.jpg; downloaded one-change-nina-results.png and one-change-tina-opinion.png. The phone screenshot predates the final shorter spectator tab label (“Ask a friend”); final label was subsequently checked in the browser.
+- React review: components separated by results, sharing/export, and email flow; no runtime dependencies added; effects cancel stale responses and clean object URLs; private routes authenticate on the server; database queries run independently in parallel; aggregate responses contain no individual records; native dialog and labelled controls retained; unnecessary old share code/CSS removed.
+
+- Final verification after cleanup: TypeScript/Vite build passed; all 10 automated tests passed; live API comparison confirmed the exact four original comparison IDs and all saved counts unchanged, with no test comparisons in the feed. Temporary test pages are absent from both source public/ and the built client. Exported PNG dimensions verified: square 1200 × 1330, portrait 1200 × 1500.
+
+
+## 24 November 2026 — results reveal, reaction face, header labels
+
+Requested refinements: results expand over 800 ms with 760 ms staggered bar fills; Next comparison is at least 64 px tall, with 18 px text and a 24 px arrow, full-width on phones. The matching existing response face appears in the edited photo’s upper-right corner alongside the 35% colour wash (both start after the 650 ms border pass and arrive over 180 ms). It uses a 60 px badge on desktop and 40 px on phones. Header navigation uses Vote, Create, Your Comparisons, Your Account / Sign In. The five response labels and stored vote meanings are unchanged.
+
+Verification on the local running app:
+- `npm run build` passed (TypeScript and Vite). Only existing dependency annotation warnings appeared.
+- Browser-tested at 1280 px and 320 px. The desktop Next button measured 290 × 64 px; at 320 px it filled the result panel at 246 × 64 px, without horizontal page overflow.
+- Observed an intermediate expanding results height, then the fully expanded panel. Computed animation duration was 0.8 s; face and wash both used 0.65 s delay and 0.18 s duration.
+- Negative, neutral, and strongest-positive responses selected matching face/colour states. Repeat voting replayed the feedback. The checks used the existing local Repeat voting mode and did not save votes.
+- Emulated reduced motion: reveal and face animations were disabled; face opacity was 1 and wash opacity 0.35 immediately. Restored normal media settings afterward.
+- Next comparison loaded Theo after Nina, clearing the prior face and result panel. Header title case was verified on desktop and phone; signed-out Sign In was checked in source.
+- Screenshots saved under the chat outputs `voting-polish/`: desktop-reaction.jpg, phone-320-reaction.jpg, phone-320-results.jpg. Viewport override was reset after testing.
+
+No backend, database, account, upload, billing, generation, or deployment changes were made for this pass.
+
+
+## 24 November 2026 — navigation names and cleaner comparison layout
+
+- Header navigation now reads Rate a Look / Try a Look / Your Results. The account menu’s link to the same results history uses Your Results too. Routes and data are unchanged.
+- Removed only the line above Send to a friend; the header divider remains. Sound and local Repeat voting now sit below the footer actions, with their existing state and handlers.
+- Raised the comparison by removing the upper toolbar and reducing top padding. Main headline grows from a 36 px desktop maximum to 44 px; phones use 30–34 px. Reduced phone navigation padding lets all three labels fit comfortably.
+- Final `npm run build` passed. Browser verified all three navigation destinations and layouts at 1280, 820, and 320 px with no horizontal overflow. Computed headline sizes were 44 px at 1280 and 30 px at 320. Footer border measured 0 px; header divider remained 1 px. Footer settings appeared after sharing/report controls and retained their existing enabled values.
+- Screenshots: chat outputs `voting-polish/updated-navigation-and-layout.jpg` and `voting-polish/phone-header-update.jpg`. Temporary viewport override was reset. No votes or participant records were changed.
+
+
+## 24 November 2026 — sharing beside Next and aligned footer
+
+- Send this look to a friend keeps the paper-plane icon and text-action styling. After voting it sits beside Next comparison; it wraps below the full-width Next button on phones. Before voting, the same action remains below the rating controls beside Skip. Exactly one share action is rendered in either state.
+- Sound and local Repeat voting align left in a single footer row, with Report right. Both share and Next have the same vertical centre on desktop; settings and Report have the same vertical centre at 1280 and 320 px. The narrow phone layout has no horizontal overflow.
+- Browser opened the sharing panel from the new placement and verified Nina’s pair, opinion-request text, and exact `/c/nina-shorter-hair` link. Next then loaded Theo and preserved the pre-vote share action. No external share was sent.
+- Final TypeScript/Vite build passed. Existing Repeat voting mode was used for the visual check; no saved votes or participant data were changed. Browser viewport was reset and the test tab closed.
+- Screenshots: chat outputs `voting-polish/share-beside-next-desktop.jpg` and `voting-polish/share-beside-next-phone.jpg`.
+
+
+## 24 November 2026 — consistent product language across pages and dialogs
+
+Audited the voting/feed states; signed-in/out creator, upload/framing, question, preview, publication/replacement and allowance text; Your Results/history; private/public results; sharing controls, images and native-share text; account/profile/sign-in/code/email-change dialogs; report/form/success states; accessibility labels; and app-owned server error messages.
+
+Applied 79 copy edits across 11 source files. Look names the posted pair; change names the difference being rated; results names the saved votes. Supporting actions now include Next look, Share this look, Preview your look, Post my look, View this look, and Rate this look. Your Results appears in page headings/back links and replacement instructions. Report success acknowledges storage without promising an unimplemented review operation. Share descriptions now follow the selected opinion/results purpose. Singular vote wording is correct in accessible result rows and generated share images. The five response labels and saved values are unchanged.
+
+Checks:
+- TypeScript/Vite build and all ten existing automated tests passed after the source copy edits.
+- A later copy-only migration, `0004_notice_copy.sql`, replaces only the text in future email-change notices. Its cleanup trigger was checked against the prior trigger: only that sentence differs. Both existing email guard/cleanup tests passed with the new migration, then the local migration applied successfully. No production resources were accessed. Existing accounts, submissions, votes and stored emails were not rewritten.
+- Browser inspected the voting controls; Share this look in both opinion and results modes and both exact link destinations; report form; account/profile and email-change entry; creator Photos step; Your Results/history; private zero-vote and public populated results; signed-out results/sign-in in link and code modes; guest creator; Next look navigation. The 320 px share dialog had no horizontal overflow. Checked desktop and phone screenshots.
+- Later creator/question/preview/replacement states, OTP completion, email-change completion, rare error/success/retired/empty/end-of-feed states were reviewed directly in source. The file chooser timed out; raw CDP file input was unsupported and Codex native-app access was unavailable. No upload, publication, replacement, profile save, report submission, external share, or account email change was performed in this pass. Repeat voting was used for one visual vote check, without saving a vote. User sign-in and preferences were preserved.
+- React review: existing hooks, handlers, route URLs, button semantics, dialog focus behaviour and data calculations were preserved; contextual text/ARIA labels and singular/plural rendering were reviewed. A syntax-aware scan found no remaining user-facing comparison/comparisons terminology in active TS/TSX strings; internal class, route, type and database names remain unchanged. Historical stored emails and archived documents are not rewritten.
+- Screenshots: chat outputs `copy-consistency/share-look-desktop.jpg` and `copy-consistency/share-results-phone.jpg`. Temporary browser tabs were closed and the viewport override reset.
+
+The current vocabulary and review coverage requirements are recorded in SPEC.md under Product copy; historical QA entries retain their original wording.
+
+
+## 24 November 2026 — participation, earned extensions and initial feed
+
+- Implemented the one-time ten-vote unlock, account progress, first-publication threshold 110, later single-use tens up to 200, and rule-based eligibility/age/shortfall/variety ordering. Preserved existing creators and their content. Eight fictional zero-baseline pairs added with saved provenance.
+- Seventeen automated tests and the TypeScript/Vite build passed. The disposable Worker/D1/R2 HTTP test passed: actual upload gate, profile gate, ten votes, cross-client state, first-publication 110, idempotency, concurrent claims, shared-link votes, 200 cap and replacement.
+- Existing creator and account/results HTTP suites passed with explicitly unlocked test creators. One back-to-back run hit the existing authentication rate limit; it passed after the cooldown without changing protection.
+- Browser checked guest unlock dialog, sign-in/code/profile/confirmation, countdown, edited vote without extra progress, reload, tenth vote, uploader access, exhausted feed and extension claiming. A temporary owned look changed from 110 to 120 and Your Results reflected it. Responsive review covered desktop, 390 px and 320 px, without horizontal overflow.
+- Lance removed the upper bar’s saved total and technical feed-limit text; final countdown is “Rate 8 more looks to help yours get more votes.” The number is dynamic. Repeat previews do not earn progress; a fresh browser defaults off and the unlock CTA switches previews off. Existing explicit preferences remain.
+- Browser-only test account, its votes and temporary comparison records were removed after testing. Existing photos/votes were preserved; the HTTP suites retire only their own looks. Viewport overrides were reset and test tabs closed. Screenshots: `outputs/participation/simpler-progress-desktop.jpg` and `simpler-progress-phone.jpg`. Physical-phone testing, real email and public delivery remain unverified.
+
+
+## 24 November 2026 — creator clarity, allowance times and Share One Change
+
+- Your Results separates current/past looks; Being shown to voters, Still open through your link and Voting closed have distinct explanations/actions. Added refresh and sharing directly on live cards. Private results use the same status meanings.
+- Allowances appear before photos and throughout creation: remaining monthly posts, monthly reset and exact next allowed time for daily/monthly caps. The later blocking window wins. An early replacement note precedes existing final consent. No cap or live-slot rules changed.
+- Share One Change is a separate footer action: fictional Jules invitation, root link, copy confirmation, PNG download and optional native share. Exact-look/result URLs are unchanged. Registration of onechange.me is recorded; no DNS/provider/deployment changes were made.
+- Final build and 19 automated checks passed. New cases cover UTC month/year rollover, retired-post consumption, combined caps and inclusive second-precision daily boundaries. The disposable Worker participation flow and existing creator API suite passed after the allowance API change.
+- Browser checked test-account sign-in, private history, feed-complete and active states, early replacement notice, daily/monthly cap dates, root-link copying and recipient entry into voting. Checked 390/320 px layouts without horizontal overflow; dialog focus returned to its trigger.
+- Downloaded and inspected the 1200 × 1200 PNG. Tested Copy link and Save image; no external/native share was sent. Source-reviewed final upload confirmation and new cap guard; this pass did not repeat browser file-picker upload. Upload/replacement HTTP checks passed.
+- React review: stale request handling, server-derived allowance values, expiry timer cleanup, image object URL cleanup and native dialog semantics retained. No dependencies or tables added for this follow-up.
+- Removed the three temporary creator-sharing QA looks, signed out the separate localhost QA account, reset viewport and closed temporary tabs. Original user session/photos/votes preserved. Evidence: outputs/creator-and-sharing/site-share-desktop.jpg, site-share-phone.jpg, results-desktop.jpg, daily-limit-phone.jpg, monthly-limit-phone.jpg and one-change-invitation.png.
+
+
+## 24 November 2026 — close voting and upload guidance
+
+- Owners can close voting from a live history card or full results, with an explicit consequence-aware confirmation and cancel action. The existing retired status preserves private photos/results and releases the live slot; posting usage and spent credits are unchanged. No schema, migration, service or dependency was added.
+- Closed/unknown exact voting and public-result URLs give a clear unavailable message and a route back into voting. The URL does not silently show someone else's look. Zero-vote closed results no longer imply future votes will arrive.
+- The uploader now states the real-original/non-explicit rules. Final preview asks for one intended change with comparable framing/pose/lighting, and Check my photos returns to the photo step with draft state preserved. Automatic authenticity detection and moderation enforcement remain planned.
+- Final TypeScript/Vite build and 19 automated tests passed. Expanded disposable Worker/D1/R2 integration passed: guest/nonowner/foreign-origin rejection, closure and repeated requests, owner-only retained photos/results, no new votes/extensions after closure, unchanged quotas/credits, posting after closure, stale close retries leaving the newer look live, and concurrent vote/close (200 or 404 for the vote; never a generic 500).
+- Browser checked local test-account sign-in, both close entry points, cancel and focus return, successful closure and focused acknowledgement, private photos/zero-vote result history, unchanged monthly allowance, exact voting/results URL recovery as signed-in and guest, and the return-to-voting CTA. Width checks at 390 and 320 px found no horizontal overflow. Physical-phone behavior was not tested.
+- The upload Photos guidance was browser-checked at desktop/390 px. File-chooser automation timed out before selecting files; final Preview reminder and Check my photos state preservation were reviewed in source. Normal multipart upload was exercised by HTTP before the browser close check; this pass does not claim full browser picker/drop/preview coverage.
+- React review covered request cancellation in result loading, server-derived closure/participation state, busy and error states, modal keyboard containment/cancel focus, success focus after the old action disappears, and filtering retired cached looks. No new abstractions or libraries were introduced.
+- Only the newly posted QA look `65f11634-dc1c-4f3c-b708-e7720247ea90` was closed through the UI; it remains in that test account's private history. The original 12 live IDs and totals matched the pre-check baseline afterward. The separate localhost QA session was signed out, viewport reset and temporary tabs closed. The user's 127.0.0.1 session and photos/votes were preserved.
+- Evidence in chat outputs: `close-voting/confirmation-desktop.jpg`, `saved-results.jpg`, and `closed-link.jpg`. No external email/share, paid generation, DNS, provisioning or deployment was performed.

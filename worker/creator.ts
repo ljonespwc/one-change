@@ -1,0 +1,151 @@
+import { participation } from './participation';
+import { publicationAllowance } from './allowance';
+import type { Framing } from '../src/comparison';
+
+export interface CreatorEnv { DB: D1Database; IMAGES: R2Bucket }
+export interface StoredComparison {
+  id: string; name: string; change: string; description: string; image: string;
+  baseline: string; position: number; owner_id: string | null; status: 'live' | 'retired';
+  feed_limit:number;
+  created_at: string; framing: string | null; original_key: string | null; edited_key: string | null;
+}
+export const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
+
+export async function summary(env: CreatorEnv, item: StoredComparison, userId?: string) {
+  const [grouped, vote] = await Promise.all([
+    env.DB.prepare('SELECT rating,COUNT(*) AS count FROM votes WHERE comparison_id=? GROUP BY rating').bind(item.id).all<{ rating: number; count: number }>(),
+    userId ? env.DB.prepare('SELECT rating FROM votes WHERE user_id=? AND comparison_id=?').bind(userId, item.id).first<{ rating: number }>() : null,
+  ]);
+  const counts = JSON.parse(item.baseline) as number[];
+  for (const row of grouped.results) counts[row.rating + 2] += row.count;
+  return {
+    id: item.id, name: item.name, change: item.change, description: item.description, image: item.image,
+    feedLimit:item.feed_limit, inFeed:item.status==='live' && counts.reduce((a,b)=>a+b,0)<item.feed_limit,
+    counts, total: counts.reduce((a, b) => a + b, 0), myVote: vote?.rating ?? null,
+    isOwner: !!userId && item.owner_id === userId, status: item.status, createdAt: item.created_at,
+    ...(item.framing ? { framing: JSON.parse(item.framing), originalImage: `/api/comparisons/${item.id}/image/original`, editedImage: `/api/comparisons/${item.id}/image/edited` } : {}),
+  };
+}
+export async function library(env: CreatorEnv, userId: string) {
+  const [rows,progress] = await Promise.all([
+    env.DB.prepare('SELECT * FROM comparisons WHERE owner_id=? ORDER BY created_at DESC,rowid DESC').bind(userId).all<StoredComparison>(),
+    participation(env.DB,userId),
+  ]);
+  return { participation:progress, comparisons:await Promise.all(rows.results.map(item=>summary(env,item,userId))), ...publicationAllowance(rows.results.map(item=>item.created_at)) };
+}
+
+class UploadError extends Error { constructor(message: string, public status = 400) { super(message); } }
+const limit = 8 * 1024 * 1024;
+async function boundedForm(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new UploadError('Choose both photos first.');
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const part = await reader.read();
+    if (part.done) break;
+    size += part.value.byteLength;
+    if (size > limit * 2 + 65536) { await reader.cancel(); throw new UploadError('Keep each photo under 8 MB.', 413); }
+    chunks.push(part.value);
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.length; }
+  try { return await new Response(body, { headers: { 'Content-Type': request.headers.get('content-type') || '' } }).formData(); }
+  catch { throw new UploadError('Choose both photos and try again.'); }
+}
+async function imageFile(value: FormDataEntryValue | null) {
+  if (!value || typeof value === 'string' || !value.size) throw new UploadError('Choose both photos first.');
+  if (value.size > limit) throw new UploadError('Keep each photo under 8 MB.', 413);
+  const bytes = new Uint8Array(await value.arrayBuffer());
+  const head = Array.from(bytes.slice(0, 12));
+  const png = head.slice(0, 8).join(',') === '137,80,78,71,13,10,26,10';
+  const jpeg = head[0] === 255 && head[1] === 216 && head[2] === 255;
+  const webp = String.fromCharCode(...head.slice(0, 4)) === 'RIFF' && String.fromCharCode(...head.slice(8, 12)) === 'WEBP';
+  const type = png ? 'image/png' : jpeg ? 'image/jpeg' : webp ? 'image/webp' : '';
+  if (!type || value.type !== type) throw new UploadError('Use a JPG, PNG, or WebP photo.');
+  return { bytes, type };
+}
+function validFraming(value: unknown): value is Framing {
+  if (!value || typeof value !== 'object') return false;
+  const f = value as Framing;
+  return [1, .75].includes(f.ratio) && [f.original, f.edited].every(c => c &&
+    [c.x, c.y, c.zoom, c.width, c.height].every(Number.isFinite) &&
+    c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1 && c.zoom >= 1 && c.zoom <= 3 &&
+    c.width >= 1 && c.height >= 1 && c.width <= 10000 && c.height <= 10000 && c.width * c.height <= 25000000);
+}
+export async function publish(request: Request, env: CreatorEnv, userId: string) {
+  let keys: string[] = [];
+  let id = '';
+  try {
+    const progress=await participation(env.DB,userId);
+    if (!progress.unlocked) throw new UploadError(`Rate ${Math.max(0,10-progress.votesGiven)} more looks to unlock your first upload.`,403);
+    const form = await boundedForm(request);
+    let data: { id: string; name: string; change: string; description: string; framing: Framing; replaceId: string | null; consent: boolean };
+    try { data = JSON.parse(String(form.get('metadata'))); } catch { throw new UploadError('Check your photos and question, then try again.'); }
+    if (!data || typeof data.id !== 'string' || !/^[a-z0-9-]{36}$/.test(data.id)) throw new UploadError('Refresh this page and try again.');
+    id = data.id;
+    const duplicate = await env.DB.prepare('SELECT * FROM comparisons WHERE id=?').bind(id).first<StoredComparison>();
+    if (duplicate) {
+      if (duplicate.owner_id !== userId) throw new UploadError('Start a new look and try again.', 409);
+      return json(await summary(env, duplicate, userId));
+    }
+    if (typeof data.name !== 'string' || !data.name.trim() || data.name.trim().length > 40 ||
+        typeof data.change !== 'string' || !data.change.trim() || data.change.trim().length > 60 ||
+        typeof data.description !== 'string' || !data.description.trim() || data.description.trim().length > 160 ||
+        data.consent !== true || !validFraming(data.framing) || !(data.replaceId === null || typeof data.replaceId === 'string'))
+      throw new UploadError('Add your name, one change, a question, and confirm the photos are yours.');
+    const current = await env.DB.prepare("SELECT id FROM comparisons WHERE owner_id=? AND status='live'").bind(userId).first<{ id: string }>();
+    if ((current?.id ?? null) !== data.replaceId) throw new UploadError('Your current look changed. Check it again before replacing it.', 409);
+    const usage = await env.DB.prepare("SELECT SUM(created_at>=datetime('now','start of month')) AS month,SUM(created_at>=datetime('now','-24 hours')) AS day FROM comparisons WHERE owner_id=?").bind(userId).first<{ month: number; day: number }>();
+    if (usage && usage.month >= 4) throw new UploadError('You’ve posted four looks this month. You can post four more next month.', 429);
+    if (usage && usage.day >= 3) throw new UploadError('You’ve posted three looks in the past 24 hours. Try again once the first of those is more than 24 hours old.', 429);
+    const photos = await Promise.all([imageFile(form.get('original')), imageFile(form.get('edited'))]);
+    const attempt = crypto.randomUUID();
+    keys = [`${userId}/${id}/${attempt}/original`, `${userId}/${id}/${attempt}/edited`];
+    // Settle both writes before cleanup; a late successful write must not become an orphan.
+    const writes = await Promise.allSettled(photos.map((photo, i) => env.IMAGES.put(keys[i], photo.bytes, { httpMetadata: { contentType: photo.type } })));
+    if (writes.some(write => write.status === 'rejected')) throw new Error('Image storage failed');
+    const statements = [];
+    if (current) statements.push(env.DB.prepare("UPDATE comparisons SET status='retired' WHERE id=? AND owner_id=? AND status='live'").bind(current.id, userId));
+    statements.push(env.DB.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key) SELECT ?,?,?,?,'','[0,0,0,0,0]',COALESCE(MAX(position),0)+1,?,'live',CURRENT_TIMESTAMP,?,?,? FROM comparisons")
+      .bind(id, data.name.trim(), data.change.trim(), data.description.trim(), userId, JSON.stringify(data.framing), keys[0], keys[1]));
+    await env.DB.batch(statements);
+    keys = [];
+    const saved = await env.DB.prepare('SELECT * FROM comparisons WHERE id=?').bind(id).first<StoredComparison>();
+    return json(await summary(env, saved!, userId), 201);
+  } catch (error) {
+    if (keys.length) await env.IMAGES.delete(keys);
+    // A lost response or concurrent retry can still have published this exact request.
+    if (id) {
+      const saved = await env.DB.prepare('SELECT * FROM comparisons WHERE id=? AND owner_id=?').bind(id, userId).first<StoredComparison>();
+      if (saved) return json(await summary(env, saved, userId));
+    }
+    if (error instanceof UploadError) return json({ error: error.message }, error.status);
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('creation_locked')) return json({error:'Rate ten looks to unlock your first upload.'},403);
+    if (message.includes('monthly_limit')) return json({ error: 'You’ve posted four looks this month. You can post four more next month.' }, 429);
+    if (message.includes('daily_limit')) return json({ error: 'You’ve posted three looks in the past 24 hours. Try again once the first of those is more than 24 hours old.' }, 429);
+    if (message.includes('UNIQUE')) return json({ error: 'Your current look changed. Check it again before replacing it.' }, 409);
+    console.error(message);
+    return json({ error: 'Your photos didn’t save. Your current look hasn’t changed. Try again.' }, 500);
+  }
+}
+export async function closeVoting(env:CreatorEnv,id:string,userId:string) {
+  const item=await env.DB.prepare('SELECT * FROM comparisons WHERE id=? AND owner_id=?').bind(id,userId).first<StoredComparison>();
+  if(!item)return json({error:'This look isn’t in your results.'},404);
+  // Retire only this saved ID. Retrying never closes a newer replacement.
+  await env.DB.prepare("UPDATE comparisons SET status='retired' WHERE id=? AND owner_id=? AND status='live'").bind(id,userId).run();
+  const [comparison,progress]=await Promise.all([summary(env,{...item,status:'retired'},userId),participation(env.DB,userId)]);
+  return json({comparison,participation:progress});
+}
+
+export async function serveImage(env: CreatorEnv, id: string, side: string, userId?: string) {
+  const item = await env.DB.prepare('SELECT * FROM comparisons WHERE id=?').bind(id).first<StoredComparison>();
+  if (!item || (item.status !== 'live' && item.owner_id !== userId)) return json({ error: 'Not found' }, 404);
+  const key = side === 'original' ? item.original_key : item.edited_key;
+  if (!key) return json({ error: 'Not found' }, 404);
+  const object = await env.IMAGES.get(key);
+  if (!object) return json({ error: 'Not found' }, 404);
+  return new Response(object.body, { headers: { 'Content-Type': object.httpMetadata?.contentType || 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+}
