@@ -75,7 +75,7 @@
       "vars": {
         "APP_ORIGIN": "https://one-change-staging.lancecj-github.workers.dev",
         "EMAIL_FROM": "hello@onechange.me",
-        "EMAIL_ENABLED": "false",
+        "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",
         "NO_INDEX": "true"
       },
@@ -83,7 +83,15 @@
         "crons": [
           "*/5 * * * *"
         ]
-      }
+      },
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": [
+            "hello@onechange.me"
+          ]
+        }
+      ]
     },
     "production": {
       "name": "one-change-production",
@@ -121,9 +129,9 @@
         }
       ],
       "vars": {
-        "APP_ORIGIN": "https://one-change-production.lancecj-github.workers.dev",
+        "APP_ORIGIN": "https://onechange.me",
         "EMAIL_FROM": "hello@onechange.me",
-        "EMAIL_ENABLED": "false",
+        "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",
         "NO_INDEX": "true"
       },
@@ -131,7 +139,25 @@
         "crons": [
           "*/5 * * * *"
         ]
-      }
+      },
+      "routes": [
+        {
+          "pattern": "onechange.me",
+          "custom_domain": true
+        },
+        {
+          "pattern": "www.onechange.me",
+          "custom_domain": true
+        }
+      ],
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "allowed_sender_addresses": [
+            "hello@onechange.me"
+          ]
+        }
+      ]
     }
   }
 }

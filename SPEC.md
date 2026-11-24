@@ -1,6 +1,6 @@
 # One Change — product brief and build tracker
 
-Version 2.6 · Image-generation planning notes updated on 24 November 2026
+Version 2.7 · Cloudflare deployment and email updated on 24 November 2026
 
 Canonical project: `/Users/lancejones/projects/one-change-comparison-app`. The product is One Change; Lance registered `onechange.me`.
 
@@ -8,11 +8,11 @@ Canonical project: `/Users/lancejones/projects/one-change-comparison-app`. The p
 
 This is the current product brief and status tracker, not a running transcript. Lance's latest decisions take precedence. For an implemented feature, the verified application is the baseline; old proposals and mockups do not override it. A known defect or unfinished requirement should be recorded as outstanding work, not silently adopted as intended behaviour.
 
-**Completed** means implemented for the local app, with the evidence and limits in section 6. It does not mean publicly launched. **In progress** means implementation has actually started. **Planned — not started** identifies retained requirements awaiting implementation. **Open decisions** identifies choices that still need an answer. **Deferred** identifies ideas outside the present scope. Do not use both “done” and “completed” as separate statuses.
+**Completed** means implemented, with the environment, evidence and limits stated in the row and section 6. Local completion does not imply hosted verification; deployed infrastructure does not imply public-launch readiness. **In progress** means implementation has actually started. **Planned — not started** identifies retained requirements awaiting implementation. **Open decisions** identifies choices that still need an answer. **Deferred** identifies ideas outside the present scope. Do not use both “done” and “completed” as separate statuses.
 
 Keep each tracked item in one status category. Move its row when work starts or finishes, update the relevant behaviour below, and record verification. Split a partly implemented feature into its completed and outstanding portions. Add new requests to the appropriate category; do not append another competing description of the product.
 
-Version 2.6 records the proposed generation flow and dated cost estimates in section 4. The local baseline remains C01–C23, including owner-controlled closing of voting and upload guidance. Generation packages, model selection and prices are still open decisions, not implemented features. Lance registered onechange.me; the app still runs locally. Premium, audience targeting, guarantee operations, referrals and real email remain planned. Public deployments, external resources, real delivery, billing and paid in-app generation still require a later request.
+Version 2.7 records Lance’s explicit authorization for independent Cloudflare staging/production, real authentication email, GitHub and connecting onechange.me. Both hosted Workers and clean D1/R2 resources now exist; the source is in a private GitHub repository. Local photos, accounts and seeded counts have not been transferred. Cloudflare is active, onechange.me serves the production app over HTTPS, www redirects to it, and a real staging sign-in code reached Lance’s Gmail inbox from hello@onechange.me with SPF, DKIM and DMARC passing. See RELEASE.md for exact current state. The existing product baseline remains intact. Premium, targeting, guarantee operations, referrals and paid generation are still unbuilt.
 
 ## 1. Product and settled direction
 
@@ -45,13 +45,13 @@ Check supporting pages, dialogs, empty/loading/error/success states, accessible 
 
 ## 2. Build tracker
 
-### Completed — local app
+### Completed
 
 | ID | Completed work | Current result / source |
 | --- | --- | --- |
 | C01 | Responsive comparison and navigation | Equal photo pair, five response controls, Rate a Look/Try a Look/Your Results/Your Account navigation in title case, fast internal page changes and browser history. `src/App.tsx`, styles. |
 | C02 | Saved voting and results | One saved vote per account/comparison, vote editing, all five counts/percentages, zero/small/mixed/tied/majority summaries, owner self-vote exclusion. Worker and migrations. |
-| C03 | Email sign-in and profile | Real local sessions, magic link or six-digit code, direct link return, three saved/editable profile answers, first-vote confirmation. Mail is delivered to the local inbox. |
+| C03 | Email sign-in and profile | Real local sessions, magic link or six-digit code, direct link return, three saved/editable profile answers, first-vote confirmation. Local delivery uses the private development inbox; hosted delivery is C27. |
 | C04 | Vote feedback and sound | Rotating acknowledgements, springy edit card, travelling border, 35% colour wash with matching corner reaction face, an 800 ms expanding results reveal, larger Next look button, optional sound and reduced-motion support. |
 | C05 | Local Repeat voting | Replays interactions using one in-memory preview vote without changing saved votes. Starts off in a fresh browser; an explicit saved preference is preserved. Previews earn no progress. |
 | C06 | Skip encouragement and report submission | Dismissible reminder after five consecutive skips; no hard limit. Reports are stored with a reason. Review/removal operations are outstanding in N04. |
@@ -60,10 +60,10 @@ Check supporting pages, dialogs, empty/loading/error/success states, accessible 
 | C09 | Persistent publication and safe replacement | Local D1/R2 storage, new comparison ID and zero-start votes, enforced free limits, explicit replacement, rollback on failure, duplicate-request handling. |
 | C10 | Private comparison history and results | Active/past comparisons, owner-only result pages, preserved retired results, public current-results route, refresh and sharing. |
 | C11 | Private grouped results | Gender/Age/Country distributions, one field at a time; entire view withheld if any populated group has fewer than 10 votes. |
-| C12 | Comparison/result sharing | Send this look to a friend beside Next; exact URLs, copy confirmation, downloadable PNG request/result cards, native share when supported; recipient can continue into voting. Public hosting/previews remain N07. |
-| C13 | Account email change | Verify current then new mailbox, retain account/history/votes/allowances, reject occupied addresses, invalidate old pending credentials, notify old mailbox locally. |
+| C12 | Comparison/result sharing | Send this look to a friend beside Next; exact URLs, copy confirmation, downloadable PNG request/result cards, native share when supported; recipient can continue into voting. Hosted metadata is C25; external-platform/phone sharing checks remain N07. |
+| C13 | Account email change | Verify current then new mailbox, retain account/history/votes/allowances, reject occupied addresses, invalidate old pending credentials, queue a notice to the old mailbox. Hosted delivery is C27. |
 | C14 | Modals and conversational copy | Consistent playful sign-in/profile/confirmation/share/report/account/email panels. Consistent look/change/results vocabulary across pages, modals, share cards, accessible labels, and user-facing errors. “Help someone else decide” → “Rate a Look.” |
-| C15 | Local Cloudflare-compatible foundation | React/TypeScript/Vite, Worker, D1, local R2, Better Auth, six migrations and local automated checks. No new production resources. |
+| C15 | Local Cloudflare-compatible foundation | React/TypeScript/Vite, Worker, D1, local R2, Better Auth, seven migrations and automated checks. Local state stays independent of the hosted resources under C24. |
 | C16 | Ten-vote first-upload unlock (formerly N13) | Ten distinct saved eligible votes unlock creation once per account; progress survives devices/email changes. Clickable navigation, explanation dialog, countdown and server/database enforcement. Existing creators retain access. |
 | C17 | Feed limits and earned extensions (formerly N12) | Default feed exit at 100; first eligible publication automatically uses its first earned ten for 110. Later tens can be claimed once, up to 200 per look, with concurrent/stale-request protection. Shared links remain open. |
 | C18 | Initial feed ordering | Excludes owned/rated/retired/completed/visit-seen looks. Initial-100 needs precede extensions; shortfall and age influence order, with change/creator variety and small random tie-breaks. Deadline/audience integration and outcome tuning remain N08. |
@@ -72,13 +72,16 @@ Check supporting pages, dialogs, empty/loading/error/success states, accessible 
 | C21 | Share One Change (formerly N09) | Separate site invitation dialog, 1200 × 1200 downloadable PNG, copy confirmation, native share when supported and root URL into voting. Uses fictional bundled imagery and the current host; individual-look sharing remains exact. |
 | C22 | Close voting and keep results (split from N06) | Owner-only action from history or full results, explicit confirmation, preserved private photos/results, freed live slot and stopped public voting/image access. Retries are safe; usage and spent credits are retained. Old URLs explain unavailability and lead back to voting. No deletion or reopening. |
 | C23 | Upload quality guidance (split from N04/N05) | Real-original and non-explicit photo rules before upload; final one-change/framing review reminder and Check my photos return action. No automatic detector or enforcement claim. |
+| C24 | Isolated hosted foundation (split from N10) | Own private GitHub repository and passing CI; separate staging/production Workers, D1, private R2 and app secrets; clean hosted migrations exclude local fixtures/accounts/votes. Staging responds on workers.dev; production responds at onechange.me, with its alternate hosts redirected. Release and rollback commands are in RELEASE.md. Hosted uploads are closed pending pilot/launch readiness; this is not a public product launch. |
+| C25 | Server-rendered sharing metadata (split from N07) | Exact-look title, description, canonical URL and OG image served before JavaScript. Uploaded looks preview the edited photo; the destination shows both. Closed/missing looks return 404 without their personal metadata. Generic homepage metadata is verified live; populated-look/retirement and escaping checks use disposable data. Social-platform and physical-phone rendering remain N07. |
+| C26 | Domain and release connection (formerly N10/D01) | GoDaddy delegation saved; Cloudflare zone active. After Lance’s explicit confirmation, only the two parking A records and www CNAME were removed. onechange.me and www custom domains attach to production; HTTPS and path/query-preserving redirects verified. DMARC and _domainconnect preserved. Resources, deployment/rollback and verification are in RELEASE.md. |
+| C27 | Hosted authentication email (split from N07) | hello@onechange.me verified, sender-restricted bindings enabled in staging and production. A real staging code arrived in Gmail with SPF/DKIM/DMARC passing. Link/code/account continuity and notice retries pass disposable tests; no hosted OTPs in the local inbox. Hosted-session completion and physical-device checks remain N07. |
 
 ### In progress
 
 | ID | Work | Current implementation work |
 | --- | --- | --- |
-| N07 | Real email and public sharing | Authorized 24 November: Cloudflare sender, real link/code/account messages, exact-look metadata, hosted validation. In progress; not yet verified live. |
-| N10 | GitHub and Cloudflare release setup | Authorized 24 November: own repository, independent staging/production D1 and R2, clean migrations, deployment/rollback and onechange.me connection. In progress; resources and DNS verification recorded in RELEASE.md. |
+| N07 | Hosted sign-in and sharing acceptance checks | C27 completes sender setup and live staging inbox delivery; C25 completes metadata. Remaining: complete a real hosted magic-link/code session, verify continuity on another physical device, and check native sharing/social-platform previews with an approved hosted look. Disposable tests cover account changes and cross-client continuity. |
 
 ### Planned — not started
 
@@ -104,7 +107,6 @@ Current implemented defaults stay in effect until deliberately changed. Listing 
 
 | ID | Decision | Current position |
 | --- | --- | --- |
-| D01 | Domain connection | Lance registered `onechange.me`. Lance explicitly authorized domain connection and deployment on 24 November. In progress under N10; verify actual DNS/TLS/sender state in RELEASE.md. |
 | D02 | Pricing and final plan limits | Free currently allows one live, four new comparisons per UTC calendar month, three per rolling 24 hours. Premium five vs ten new looks/month remains open; five live slots and two combined pending/unfulfilled items were proposals. Set prices and packaging for generation, additional simultaneous looks, and targeting, plus billing period, rollover, proration and expiry terms. Section 4 models five/ten generation sessions per month; neither allowance is selected. |
 | D03 | Guarantee operations and remedy | Settled: 100 valid human votes within 48 hours for accepted full-audience looks only; no guarantee for selected audiences or earned extensions. Capacity, admission ceiling, operating responsibility and missed-deadline remedy remain open. Prepare enough eligible looks for the ten-vote unlock; it supplies only ten contributions per new creator, not the full 100-vote obligation. Founder/recruited voting must be genuine. |
 | D04 | Content, eligibility, and authenticity | Age eligibility, allowed changes, moderation ownership/thresholds, pre-review vs another publication check, and practical handling of AI-generated originals. Human pre-review and an adult-only pilot were recommendations, not implemented rules. No detector or “verified real” claim is selected. |
@@ -114,7 +116,7 @@ Current implemented defaults stay in effect until deliberately changed. Listing 
 | D08 | Lifecycle and remaining format choices | Photo/history retention, deletion, mailbox-loss recovery, and whether landscape display earns a place alongside Portrait/Square. Decide whether a look that has left the feed still occupies a simultaneous-live slot; do not silently change the current one-live rule. Feed exit is not retirement or a hard stop to shared-link voting. |
 | D09 | Remaining extension terms | Local defaults: existing creators keep access, earlier qualifying votes count, unused tens stay on the account without expiry, first eligible publication spends one ten, later claims spend one ten on the sole live look, and replacements cannot reuse spent credit. Still open: allocation across future Premium slots, expiry/excess-credit launch terms and moderation-driven invalidation. No delivery guarantee is added. |
 | D10 | Feed tuning and variety | C18 uses seven categories inferred from the declared change, a three-look recent window, age/shortfall scores and soft variety penalties. These are reviewable starting weights, not validated retention or fulfilment performance. Tune with real participation and integrate N03/N11 when built. |
-| D11 | Email operating details | Cloudflare is the selected delivery direction. After a domain is chosen, verify sender setup and account-wide limits. Decide invitation caps, digest send time/timezone and notification defaults, delivery retry/duplicate prevention and opt-out handling. Keep sign-in/account messages available ahead of invitations and digests. No production email integration or sending is authorized by this update. |
+| D11 | Email operating details | hello@onechange.me is enabled. Cloudflare’s One Change Email Sending dashboard showed a 200/day quota on 24 November; recheck capacity before inviting a larger group. Decide invitation caps, digest time/timezone and defaults, retry/duplicate prevention and opt-out handling. Keep sign-in/account delivery ahead of optional mail. Invitations and digests remain unbuilt. |
 
 ### Deferred / outside the current scope
 
@@ -373,7 +375,7 @@ Entering or storing a friend’s email, sending an invitation, or copying a link
 
 ### Email delivery, invitations, and progress updates
 
-Use Cloudflare Email Sending with this app’s own sender identity once Lance chooses the domain. Reuse Wanderlust’s reviewed sign-in/code/invitation delivery pattern as a reference; do not borrow its live credentials, sender identity or deployment authorization. Cloudflare supports multiple sending domains, so there is no need to replace Wanderlust’s sender. Sending quotas are shared at account level and must be checked before launch. See [domain setup](https://developers.cloudflare.com/email-service/get-started/send-emails/) and [sending limits](https://developers.cloudflare.com/email-service/platform/limits/), reviewed 24 November 2026; this is not verification of the account’s current allowance.
+Use Cloudflare Email Sending with this app’s own sender identity, hello@onechange.me. Lance selected and registered onechange.me and authorized sender setup. Reuse Wanderlust’s reviewed sign-in/code/invitation delivery pattern as a reference; do not borrow its live credentials, sender identity or deployment authorization. Cloudflare supports multiple sending domains, so there is no need to replace Wanderlust’s sender. Sending quotas are shared at account level and must be checked before launch. See [domain setup](https://developers.cloudflare.com/email-service/get-started/send-emails/) and [sending limits](https://developers.cloudflare.com/email-service/platform/limits/), reviewed 24 November 2026; the One Change Email Sending dashboard subsequently showed a 200/day quota. Recheck the applicable limit before increasing pilot volume.
 
 | Email purpose | Agreed behaviour |
 | --- | --- |
@@ -383,7 +385,7 @@ Use Cloudflare Email Sending with this app’s own sender identity once Lance ch
 
 Provide clear notification controls and an easy opt-out from optional messages/invitations. Respect opt-outs and permanent delivery failures; cap invitation volume and handle failed sends clearly. Confirm sending through an explicit user action; storing an address alone does not send mail or subscribe its owner to digests. Keep recipient addresses private. Choose schedule/timezone, caps and the smallest reliable retry/duplicate-prevention approach under D11, without building a general marketing automation platform.
 
-Authentication/account delivery takes priority over referral invitations and digests when capacity is constrained. Real delivery, public URLs and inbox receipt must be verified before calling these features working; the current app still uses only its local inbox. This spec update does not provision a sender, connect a provider, send invitations or schedule an automation.
+Authentication/account delivery takes priority over referral invitations and digests when capacity is constrained. Real delivery and inbox receipt must be verified before calling hosted email working. Local development retains its private inbox; hosted sender verification and email delivery are enabled in both environments. A real staging sign-in code reached Gmail on 24 November with SPF, DKIM and DMARC passing. Hosted session completion is still an acceptance check under N07. Account-change notices have a five-minute retry trigger. No invitations or digests are connected.
 
 ### Participation and retention checks
 
@@ -395,9 +397,13 @@ React/TypeScript and Vite serve the interface; a Cloudflare Worker handles API r
 
 The local app runs at `http://127.0.0.1:3436`; `.wrangler/state` preserves local data across restarts. Do not reset it while editing documentation or testing unrelated changes. Keep photos, credentials, local data and logs out of source-control commits. Bundled Nina/Theo/Maya and eight additional portraits are fictional fixtures documented in README; only the older Nina/Theo pairs have seeded nonzero baselines. These are not evidence of real participation; participant submissions start at zero.
 
-The intended later release uses this project's own GitHub repository and Cloudflare staging/production resources. There is no Git checkout in the canonical folder at this review, and the Cloudflare configuration uses a local placeholder database ID. No public deployment or external integration is established by this brief. Reuse proven patterns from Wanderlust without accessing/reusing its live database, buckets, credentials or deployment authority.
+The project now has its own private GitHub repository, https://github.com/ljonespwc/one-change, and independently provisioned/deployed Cloudflare staging/production Workers, D1 and R2. Hosted schema matches the local schema without the fictional seed data. Deployment and rollback procedures, exact identifiers, DNS snapshots and live verification status are in RELEASE.md. Both hosted feeds start empty and uploads are gated; the remaining media/moderation/guarantee work is not implied complete by deployment. Wanderlust was consulted read-only as a pattern reference; none of its data or credentials was used.
 
 ## 6. Verification and maintenance
+
+**24 November hosting work:** 22 unit/schema checks pass, plus disposable Worker/D1/R2 suites for participation, account/email continuity and hosted metadata/privacy. The private GitHub repository’s initial CI passed; RELEASE.md links the latest checks. Both remote schemas were verified clean before email testing. onechange.me and staging health/HTML return HTTPS 200; www preserves path/query in its 308 canonical redirect. Browser review confirms the production interface and empty feed. GoDaddy delegates to brenna.ns.cloudflare.com and darl.ns.cloudflare.com; Cloudflare is active. hello@onechange.me delivered a staging code to Gmail with SPF/DKIM/DMARC passing. A real hosted login session and physical-phone/native/social sharing remain unverified. No participant data or paid service was transferred/connected; hosted upload gates remain closed. RELEASE.md is the operational checkpoint.
+
+Earlier checks below are historical evidence; the hosting/email checkpoint above supersedes their former unconfigured-service status.
 
 The version 2.6 generation notes are a documentation-only addition based on the dated research above. No paid generations were run, no pricing/package decision was finalized and no application code or data changed. The arithmetic was checked; actual generation usage and quality remain unmeasured.
 
@@ -405,7 +411,7 @@ The participation implementation added two local migrations without resetting da
 
 Browser checks cover guest unlock entry, sign-in/profile/confirmation, saved-vote countdown, an edited vote not adding credit, reload persistence, the tenth-vote transition, unlocked uploader, exhausted feed, and a claimed extension appearing as 120 in Your Results. Desktop and 390/320 px layouts were checked, including the latest simpler progress copy. Browser QA used a disposable local account; its temporary votes and fixture records are removed afterward. Existing participant photos and saved votes are preserved. See [design-qa.md](design-qa.md) for evidence and limits.
 
-The creator/sharing follow-up passes the build and 19 automated tests, including UTC month rollover, combined caps and second-precision rolling-day boundaries. Participation and creator integration suites passed again after the allowance API changed. Browser checks covered current/past/feed-complete states, daily/monthly limit messages at 390/320 px, root-link copy and entry into voting, and the downloaded 1200 × 1200 invitation image. Temporary QA looks were removed and the QA session signed out. No external/native share was sent; domain/DNS/email remain unconfigured and unverified.
+The creator/sharing follow-up passes the build and 19 automated tests, including UTC month rollover, combined caps and second-precision rolling-day boundaries. Participation and creator integration suites passed again after the allowance API changed. Browser checks covered current/past/feed-complete states, daily/monthly limit messages at 390/320 px, root-link copy and entry into voting, and the downloaded 1200 × 1200 invitation image. Temporary QA looks were removed and the QA session signed out. No external/native share was sent in that local slice; domain/DNS/email were not configured at that point.
 
 The closing/guidance slice passes the final TypeScript/Vite build and all 19 automated checks. The expanded disposable Worker/D1/R2 flow covers guest/nonowner/origin rejection, safe retries, concurrent vote/close, preserved votes/photos/allowances/credits, owner-only retired images and results, new publication after closing, and stale retries that cannot close a newer look. Browser checks cover both close-action entry points, cancellation/focus return, confirmed closure, saved history and unchanged allowance, public vote/result URL recovery, and the route back to voting. Desktop and 390/320 px width checks passed. The upload guidance was checked in the browser; the final review return was source-reviewed because the browser tool’s file chooser timed out. This is not a completed physical-phone or browser upload test. The browser test look is closed in the QA account; all 12 pre-existing live looks and vote counts remain unchanged. No external service was connected.
 
@@ -417,7 +423,7 @@ Reconciled against `src/`, `worker/`, migrations, configuration, README, DESIGN 
 - The latest voting-presentation build passed. Browser checks at 1280 px and 320 px verified the reveal, matching photo face/overlay timing, larger Next button, navigation reset, title-case header, and reduced-motion behaviour; see the latest entry in [design-qa.md](design-qa.md).
 - The preceding copy pass's TypeScript/Vite build and all ten existing automated tests passed. The result/creator/vote/email-change tests cover meaningful counting, privacy, replacement and identity rules.
 - Existing creator and overnight API runs are recorded in [design-qa.md](design-qa.md): ownership, framing persistence, quotas, replacement races/rollback/retries, retired access, demographic suppression, account email continuity and credential invalidation. They used isolated local data.
-- Browser review covered main desktop and 390/320px layouts, local sign-in, voting feedback, creator/history/results/sharing and modals. Recorded limits remain: real external email, outside-recipient access, social previews, physical-phone touch/native sharing and public load/abuse operation are not verified.
+- Browser review covered main desktop and 390/320px layouts, local sign-in, voting feedback, creator/history/results/sharing and modals. That local review did not verify external email, outside-recipient access, social previews, physical-phone touch/native sharing or public load/abuse operation. See the later hosting checkpoint above for current email evidence.
 - The latest copy audit reviewed later creator/OTP/error states in source rather than rerunning every flow. Its file-chooser automation did not open; that is a test-coverage limit, not evidence that the previously tested uploader is broken.
 - A completed local feature can still be refined after Lance's review. New discrepancies belong in this tracker with a concrete next action. Do not claim new test passes from old QA entries or rerun data-changing tests merely because this document changed.
 

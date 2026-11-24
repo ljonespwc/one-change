@@ -50,7 +50,7 @@ try {
   let requested=await owner('/api/auth/email-otp/request-email-change',{newEmail,otp:oldCode});assert.equal(requested.status,200,JSON.stringify(requested));
   const firstNewCode=(await mail(owner,newEmail)).body;
   assert.equal((await owner('/api/auth/email-otp/resend-email-change',{newEmail})).status,429);
-  sql(`UPDATE local_mail SET created_at=datetime('now','-61 seconds') WHERE email='${newEmail}' AND kind='code'`);
+  sql(`UPDATE local_mail SET created_at=datetime('now','-61 seconds') WHERE email='${newEmail}' AND kind='code'; UPDATE rateLimit SET lastRequest=0 WHERE key='email-resend:${ownerId}'`);
   assert.equal((await owner('/api/auth/email-otp/resend-email-change',{newEmail})).status,200);
   const newCode=(await mail(owner,newEmail)).body;
   assert.equal((await owner('/api/auth/email-otp/change-email',{newEmail,otp:firstNewCode})).status,400);

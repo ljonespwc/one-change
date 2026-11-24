@@ -86,6 +86,10 @@ function authentication(request: Request, env: Env) {
             ]);
           }
           await send(email, "code", otp);
+          if (type === 'change-email') {
+            const id=context!.context.session!.user.id;
+            await env.DB.prepare('INSERT INTO rateLimit(id,key,count,lastRequest) VALUES(?,?,1,?) ON CONFLICT(key) DO UPDATE SET lastRequest=excluded.lastRequest,count=1').bind(crypto.randomUUID(),`email-resend:${id}`,Date.now()).run();
+          }
         },
       }),
     ],

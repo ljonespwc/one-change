@@ -15,7 +15,7 @@ Account: `d797a92605515e2f17988d4ce8ced066` (Lance’s existing account).
 The hosted resources were created independently. Wanderlust was read as a reference only; none of its credentials, databases, storage, deployments or email identity is reused. Each hosted environment has its own random `AUTH_SECRET` stored directly in Cloudflare. Secret values never belong in this repository.
 
 Staging: https://one-change-staging.lancecj-github.workers.dev
-Intended production: https://onechange.me
+Production: https://onechange.me
 Zone: `19fa428e3978883dc88688b8bf44c1d0` (Free domain plan).
 
 ## Deployment
@@ -28,6 +28,7 @@ npm run migrations:hosted
 npm test
 npm run build
 node tests/participation-http.mjs
+node tests/account-http.mjs
 node tests/hosted-http.mjs
 ```
 
@@ -54,17 +55,17 @@ For fresh hosted environments, pipe a newly generated random secret into `wrangl
 
 ## Email and publication controls
 
-Hosted email uses the Cloudflare `EMAIL` binding, restricted to `hello@onechange.me`, with no application email API token. Turn EMAIL_ENABLED on only after the sender verifies. Magic links and codes are sent immediately; hosted sign-in credentials never enter `local_mail`. The private development inbox requires both a loopback host and LOCAL_EMAIL=true; `/mail` and `/api/mail` are unavailable remotely.
+Hosted email uses the Cloudflare `EMAIL` binding, restricted to `hello@onechange.me`, with no application email API token. Sender verification is complete and EMAIL_ENABLED=true in both hosted environments. A real staging code reached Gmail from hello@onechange.me with SPF, DKIM and DMARC passing. The One Change Email Sending dashboard showed a 200/day quota on 24 November; recheck before increasing the pilot audience. No additional plan was purchased. Magic links and codes are sent immediately; hosted sign-in credentials never enter `local_mail`. The private development inbox requires both a loopback host and LOCAL_EMAIL=true; `/mail` and `/api/mail` are unavailable remotely.
 
 Email change keeps the existing old-mailbox/new-mailbox checks and atomic invalidation. The notice to the previous address is an outbox entry, attempted after success and retried every five minutes. Sending is at least once: a failure after delivery but before the delivered marker can repeat a notice. Tokens and codes are not in that notice queue. No invitations or digests have been implemented.
 
 PUBLISH_EMAILS is an explicit comma-separated pilot allowlist; empty means hosted uploads remain closed. The general media sanitization, moderation, deletion/retention and guarantee operations work in SPEC.md is still outstanding. Do not silently set a broad upload gate or claim a public launch is complete. NO_INDEX=true keeps both initial hosted environments out of search indexes. It is not access control. Remote public results/feed begin empty; local fictional inventory and Tina’s private uploads remain on the Mac.
 
-## DNS before connection
+## DNS connection and recovery snapshot
 
 GoDaddy DNS inspected 24 November 2026: parked apex (resolved to 15.197.148.33 and 3.33.130.190), www CNAME onechange.me, _domainconnect CNAME _domainconnect.gd.domaincontrol.com, and one _dmarc TXT record: `v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;`. No mailbox MX records. Nameservers were ns67.domaincontrol.com and ns68.domaincontrol.com; DNSSEC was off. Cloudflare imported all non-authority records, including DMARC. _domainconnect was set DNS-only.
 
-Assigned Cloudflare nameservers: brenna.ns.cloudflare.com and darl.ns.cloudflare.com. GoDaddy remains the registrar. DNS management moves to Cloudflare after delegation. Connect production by a Worker custom domain and verify HTTPS and the app; replace only obsolete parking records when required. Preserve the DMARC record while adding sender-verification records.
+GoDaddy now delegates to brenna.ns.cloudflare.com and darl.ns.cloudflare.com; it remains the registrar. The Cloudflare zone is active and owns DNS. Lance explicitly confirmed deleting only the two parked apex A records and www CNAME; those three were removed, and both Worker custom domains attached successfully. The original DMARC policy and DNS-only _domainconnect are preserved. Cloudflare Email Sending added cf-bounce MX records for route1/route2/route3.mx.cloudflare.net (priorities 15/17/20), cf-bounce SPF and cf-bounce._domainkey DKIM. Authoritative DNS and the received email verify the setup. Do not restore parking records over the active app.
 
 ## Verification and rollback
 
@@ -72,6 +73,14 @@ For each release check `/api/health`, the homepage, a missing/closed look, `/api
 
 Before a schema change use `wrangler d1 time-travel info DATABASE --env ENV --config wrangler.jsonc` and record its bookmark privately. Roll back code with `wrangler rollback VERSION_ID --name EXACT_WORKER_NAME --config wrangler.jsonc --env ENV`. Inspect `wrangler deployments list` first. Code rollback does not undo database migrations or submitted votes. Never overwrite a live database with the local one; a D1 restore can erase newer user work and needs a specific recovery decision. For a DNS problem keep the Cloudflare zone and correct the Worker route first; reverting nameservers to parked GoDaddy DNS does not restore the app.
 
-## Current verification
+## Current verification — 24 November 2026
 
-24 November: 22 unit/schema checks and disposable participation/hosted HTTP suites pass. Staging first deployment f8ff4b0a-41cf-4f4f-b551-12c6a5224a10 responds HTTPS 200; health confirms database connectivity. Both remote databases have the seven clean migrations. Domain activation, sender delivery and production verification are in progress; update this section with actual outcomes.
+- Production: https://onechange.me, active Worker version `2af78232-b004-4a98-bb17-3751ed3e1d09`. HTML and `/api/health` return HTTPS 200; health reports database access and email readiness. Browser review confirms the production interface.
+- Staging: https://one-change-staging.lancecj-github.workers.dev, active version `83144181-3f17-49f1-9636-01511929814b`; health/HTML verified. Its origin, database, bucket and secret remain separate.
+- `https://www.onechange.me/c/test-look?from=friend` returns 308 to `https://onechange.me/c/test-look?from=friend`. Production’s workers.dev hostname redirects to its configured canonical origin. Preview URLs are disabled.
+- Seven clean migrations are applied to both hosted databases. Before mail testing, production contained zero accounts, looks and votes. No local photos, accounts, votes or seeded counts were transferred.
+- The staging sign-in UI sent a real code to Lance’s Gmail inbox; receipt from One Change <hello@onechange.me> and SPF/DKIM/DMARC passes were verified. A real hosted session has not yet been completed; live magic-link/cross-device/account-change acceptance remains in SPEC N07. Hosted mail routes return 404 and authentication credentials are not stored as local messages.
+- 22 unit/schema checks and the disposable participation, account/email and hosted metadata/privacy suites pass. The account suite includes old/new mailbox verification, resend cooldown, credential invalidation, retained account/results/votes and another client’s magic-link login. It never touches the Mac’s persistent state. Local health remains healthy.
+- Private repository: https://github.com/ljonespwc/one-change. [CI runs](https://github.com/ljonespwc/one-change/actions/workflows/check.yml) test schema parity, TypeScript/build and all three disposable suites. CI performs checks only; Git pushes do not deploy.
+- `PUBLISH_EMAILS=""` and `NO_INDEX=true` in both hosted environments. Feeds are empty. The next pilot needs approved content plus the media/moderation readiness work before opening uploads. Physical-phone native sharing and real social-platform previews are still unverified.
+- Worker cron retries account-change notices every five minutes. No Codex automation, paid image generation or billing integration was created. Local participant photos and saved state are intact.
