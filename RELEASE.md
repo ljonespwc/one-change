@@ -75,8 +75,8 @@ Before a schema change use `wrangler d1 time-travel info DATABASE --env ENV --co
 
 ## Current verification — 24 November 2026
 
-- Production: https://onechange.me, active Worker version `2af78232-b004-4a98-bb17-3751ed3e1d09`. HTML and `/api/health` return HTTPS 200; health reports database access and email readiness. Browser review confirms the production interface.
-- Staging: https://one-change-staging.lancecj-github.workers.dev, active version `83144181-3f17-49f1-9636-01511929814b`; health/HTML verified. Its origin, database, bucket and secret remain separate.
+- Production: https://onechange.me, active Worker version `0dde4dbe-34ba-4cb6-9cf0-e7bc556e5e62`. HTML and `/api/health` return HTTPS 200; health reports database access and email readiness. Browser review confirms the revised photo-led empty state in production; desktop and phone layouts were checked. This presentation update changed no hosted data or access gates.
+- Staging: https://one-change-staging.lancecj-github.workers.dev, active version `a237bbf9-24c9-496b-a6c3-13c22f3757e2`; health/HTML verified. Its origin, database, bucket and secret remain separate.
 - `https://www.onechange.me/c/test-look?from=friend` returns 308 to `https://onechange.me/c/test-look?from=friend`. Production’s workers.dev hostname redirects to its configured canonical origin. Preview URLs are disabled.
 - Seven clean migrations are applied to both hosted databases. Before mail testing, production contained zero accounts, looks and votes. No local photos, accounts, votes or seeded counts were transferred.
 - The staging sign-in UI sent a real code to Lance’s Gmail inbox; receipt from One Change <hello@onechange.me> and SPF/DKIM/DMARC passes were verified. A real hosted session has not yet been completed; live magic-link/cross-device/account-change acceptance remains in SPEC N07. Hosted mail routes return 404 and authentication credentials are not stored as local messages.

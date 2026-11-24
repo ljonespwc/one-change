@@ -1,3 +1,4 @@
+import { FeedEmpty } from "./FeedEmpty";
 import { ChangeEmail } from "./ChangeEmail";
 import {
   useCallback,
@@ -987,7 +988,7 @@ function VotingApp() {
           </button>
         </nav>
       </header>
-      {!loading && path!=="/create" && <div className="participation-wrap"><ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && path!=="/create" && <div className="participation-wrap">{(!finished || !!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {loading ? (
         <main className="standalone">
@@ -1024,7 +1025,7 @@ function VotingApp() {
           </button>
         </main>
       ) : finished ? (
-        <main className="standalone"><div className="mail-symbol"><Smiley size={40}/></div><h1>You’re all caught up!</h1><p>{session.participation?.activeLook?'That’s every available look for now. Your link can still collect votes.':session.participation?.unlocked?'That’s every available look for now. Ready to try your own?' :'That’s every available look for now. Your progress is saved—come back for more.'}</p><div className="feed-empty-actions"><button className="primary" disabled={feedBusy} onClick={()=>void loadNext(true)}>{feedBusy?'Checking…':'Check for more looks'}<ArrowRight size={18}/></button><button className="text-button" onClick={tryLook}>Try a Look</button></div></main>
+        <FeedEmpty participation={session.participation ?? null} hasBrowsed={seen.current.length > 0} busy={feedBusy} onCheck={() => void loadNext(true)} onCreate={tryLook} onResults={() => goPage("/your-comparisons")} onShare={() => setModal("site-share")}/>
       ) : item ? (
         <main className="comparison" key={item.id}>
           <section className="intro" aria-labelledby="page-title">

@@ -29,6 +29,8 @@ Responsive Wanderlight interface with a prominent comparison headline, framed ph
 
 ## Participation and feed
 
+An empty feed keeps the photo-led visual style: existing fictional hairstyle imagery, a clear no-new-looks message, refresh and site-sharing actions. First-time visitors see “Small change. Big opinions.”; returning visitors see the caught-up headline. Eligible creators can go to Try a Look or their existing results. No decorative image is added as a votable look, and the ten-vote rule is unchanged.
+
 Ten distinct saved eligible votes unlock a new account’s first upload; earlier votes count and existing creators retain access. The first publication spends one earned ten to start at a 110-vote feed threshold. Each later ten can be claimed once on the live look, up to 200. Unspent credit is banked without expiry locally; replacements cannot reuse it. Shared links accept votes after feed exit. The upper bar shows remaining contributions and the earned action, without technical limit/total text.
 
 `/api/feed` excludes own/rated/retired/completed/visit-seen looks. Initial-100 needs precede extension traffic; shortfall and age set priority, with soft variety penalties for the last three change categories/creators and small random tie-breaks. Exact URLs remain independent of feed selection. There is no guarantee deadline or selected-audience workflow yet.

@@ -223,3 +223,11 @@ The current vocabulary and review coverage requirements are recorded in SPEC.md 
 - React review covered request cancellation in result loading, server-derived closure/participation state, busy and error states, modal keyboard containment/cancel focus, success focus after the old action disappears, and filtering retired cached looks. No new abstractions or libraries were introduced.
 - Only the newly posted QA look `65f11634-dc1c-4f3c-b708-e7720247ea90` was closed through the UI; it remains in that test account's private history. The original 12 live IDs and totals matched the pre-check baseline afterward. The separate localhost QA session was signed out, viewport reset and temporary tabs closed. The user's 127.0.0.1 session and photos/votes were preserved.
 - Evidence in chat outputs: `close-voting/confirmation-desktop.jpg`, `saved-results.jpg`, and `closed-link.jpg`. No external email/share, paid generation, DNS, provisioning or deployment was performed.
+
+## 24 November 2026 — photo-led empty feed
+
+- Replaced the centered icon/empty-space screen with the existing fictional Jules hairstyle pair, equal photo sizes, large Jakarta heading, lavender/peach composition and a brief entrance animation. No new photo generation, dependencies, database records or API behaviour.
+- New visitors no longer see “all caught up” or a zero-progress unlock banner in the empty feed. Returning visitors retain progress. Eligibility determines the creator/results action; refresh and sharing reuse existing flows.
+- Staging/production TypeScript and Vite builds passed. Staging browser checks covered refresh (Checking… then restored button), the Bring a friend share dialog and focus return. Desktop, 390px and 320px views passed visual checks; DOM measurements confirmed no horizontal overflow and both photos loaded. Emulated prefers-reduced-motion produced animation-name:none for all three animated elements. Physical-device testing was not repeated.
+- Production UI checked after release. Creator/active-look variations were source-reviewed. Browser work used guest staging/production sessions, with no new accounts, looks or votes. Temporary viewport/media overrides were reset.
+- Evidence: chat outputs/cloudflare-release/empty-state-desktop.jpg and empty-state-phone.jpg.

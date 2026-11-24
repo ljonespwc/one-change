@@ -65,7 +65,7 @@ Carry forward SPEC.md:
 
 The comparison/voting, creator/framing/history/results, sharing, account/email and modal flows are implemented locally. SPEC.md owns their status and remaining work. D1 and Better Auth are the current database and authentication choices. UI clarity outranks accidental mockup details.
 
-No sample/design/temporary labels, implementation footnotes, or caveats belong in the product UI. Payments, built-in generation, external services and public deployment remain unbuilt. Local delivery and fixture details live in README.md.
+No sample/design/temporary labels, implementation footnotes, or caveats belong in the product UI. Payments and built-in generation remain unbuilt. Cloudflare deployment and authentication email are recorded in SPEC.md and RELEASE.md. Local delivery and fixture details live in README.md.
 
 ## Creator extension (23 November 2026)
 
@@ -74,3 +74,9 @@ Use the same white canvas, Jakarta hierarchy, navy copy, blue primary actions, a
 Portrait (3:4) and Square (1:1) are working frame defaults. Both photos always share the chosen ratio; retain approved pan/zoom on every viewport. The editor stacks its two large canvases on phones for usable drag/zoom controls; the voting and preview pair stays side by side. Do not automatically change the crop at a breakpoint. Provide arrow-key alternatives to pointer dragging and visible zoom/reset controls. Landscape source photos are accepted; landscape display is deferred pending a good mobile treatment.
 
 Preview includes a desktop/phone width toggle. The approved question is shown at headline scale. Free replacement explicitly names the current comparison and current vote count and explains that its results stay in Your Results. No ghost Premium or generation actions, no implementation badges. Existing post-vote motion, colour wash, sound, and five-response semantics stay intact.
+
+## Empty voting feed (24 November 2026)
+
+Keep the site visual even when no eligible look is available. Use a large two-line headline, equal-size original/edit photo cards from the existing fictional brand imagery, lavender/peach background colour and a small reaction accent. The photos illustrate the concept without votes, results or a fictional live submission. A short entrance animation runs once; reduced motion uses the final static layout. Desktop places copy beside the pair; phones put the pair between the introduction and next actions.
+
+Use “Small change. Big opinions.” for a visitor with no activity, and “All caught up. Still curious?” for someone who has browsed or voted. State clearly that there are no new looks to rate. Offer refresh and the existing site-sharing modal, or creation/results when the account is eligible. Omit the zero-progress unlock banner on an empty feed; retain actual saved progress.
