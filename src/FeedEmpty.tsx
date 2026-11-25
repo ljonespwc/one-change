@@ -18,7 +18,6 @@ export function FeedEmpty({ participation, hasBrowsed, busy, onCheck, onCreate, 
 
   return <main className="feed-empty" aria-labelledby="empty-title">
     <div className="feed-empty-copy">
-      <p className="feed-empty-kicker"><Sparkle size={18} weight="fill" aria-hidden="true"/> A little what-if.</p>
       <h1 id="empty-title">{caughtUp ? <>All caught up.<br/><span>Still curious?</span></> : <>Small change.<br/><span>Big opinions.</span></>}</h1>
       <p className="feed-empty-intro">A new haircut. Different glasses. One change, and a little help deciding.</p>
       <div className="feed-empty-status">
@@ -45,11 +44,11 @@ export function FeedEmpty({ participation, hasBrowsed, busy, onCheck, onCreate, 
       <div className="feed-empty-photos">
         <figure className="feed-empty-photo before">
           <div className="feed-empty-photo-window"><img src="/images/jules-copper-hair-pair.webp" alt="Dark, wavy hair before the colour change" draggable={false}/></div>
-          <figcaption>Original<span aria-hidden="true">01</span></figcaption>
+          <figcaption>Original</figcaption>
         </figure>
         <figure className="feed-empty-photo after">
           <div className="feed-empty-photo-window"><img src="/images/jules-copper-hair-pair.webp" alt="The same hairstyle edited to a copper colour" draggable={false}/></div>
-          <figcaption><span><Sparkle size={14} weight="fill" aria-hidden="true"/> AI edit</span><span aria-hidden="true">02</span></figcaption>
+          <figcaption><span><Sparkle size={14} weight="fill" aria-hidden="true"/> AI edit</span></figcaption>
         </figure>
       </div>
       <div className="feed-empty-reaction" aria-hidden="true"><span><SmileyWink size={32} weight="duotone"/></span>You tell us.</div>

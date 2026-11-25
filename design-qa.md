@@ -268,3 +268,26 @@ Developer walkthrough of the deployed product, plus populated flows on a separat
 - React review retained native dialog semantics, existing callbacks and request-version checks. Changes are limited to route/error/modal handling and recovery copy; no new framework or abstraction.
 - Remaining acceptance: production magic-link and account-email-change flows; physical-device continuity/native share; actual browser clipboard transfer; interactive file-picker/drop/framing; populated hosted/social-preview checks after approved content and readiness work. Hosted uploads remain closed.
 - Evidence in chat outputs `production-qa-2026-11-24/`: `01-home.jpg`, `02-navigation-stuck.jpg` (before), `03-email-code.jpg`, `04-invalid-sign-in-before.jpg`, `05-signed-in-results.jpg`, `06-vote-feedback.jpg`, `07-exact-look-share.jpg`, `08-closed-private-results.jpg`, `09-sign-in-recovery.jpg`, `11-production-after.jpg`. Mobile screenshot was discarded because capture scaling did not match the verified layout; DOM widths are the responsive evidence for this run.
+
+
+## 24 November 2026 — UX and copy cleanup
+
+Implemented within Wanderlight; no new theme, dependencies, schema or backend policy. Initial content seeding remains Lance's separate decision.
+
+| Step | Health | Observed result |
+| --- | --- | --- |
+| 1. Open and rate a look | Pass | Comparison question leads, decorative tagline and empty progress banner removed. Header Sign In has no arrow; existing five responses and photo labels retained. |
+| 2. First-vote onboarding | Pass on disposable account | Selected I’m into it remains visible through auth and profile. Link-to-code fallback preserves the address and pending choice. All three Prefer not to say answers accepted; explicit confirmation saves one vote and shows nine remaining. |
+| 3. Create a look | Pass for chooser/keyboard/preview | Both supported file choosers selected the bundled fictional Jules diptych. Each zoom set to 101%, keyboard crops selected opposite halves. Edited question and crops survived Phone preview and Check my photos. Ownership consent and Post my look produced a new zero-vote look. No participant image or hosted look used. |
+| 4. Results and sharing | Pass with named limits | Exact look/result URL and current saved counts retained. Copy/send actions precede preview on desktop and phones. View link exposes the expected ID/query. Copy success and accessible button name verified; no external/native share sent and no independent clipboard paste verified. |
+| 5. Responsive and accessibility | Pass for emulation | Sharing fits 390/320 px (dialog widths 352/282), no page overflow, primary controls full-width on phones. Choose/Swap photo are real keyboard buttons. Copy confirmation uses aria-live without erasing the button name. Native modal containment, close and focus return preserved. |
+
+Removed page/section eyebrows, repeated preview headings, duplicated field/footer notes, photo numbering and redundant share-image labels. Necessary privacy, upload, framing, reset and replacement information remains in normal readable text. All sign-in actions omit arrows. No vote weights, unlock thresholds, guarantee claims or posting limits changed.
+
+Validation: 22/22 unit/schema checks; TypeScript/Vite build; disposable participation, account/email and hosted HTTP suites all passed. React review checked request guards, input refs, object URL cleanup, modal semantics and accessible control names. No tests were added just to mirror copy or styling.
+
+This run resolves the earlier file-chooser automation limitation: both choosers and the complete publication flow were exercised. Pointer/touch dragging, actual dropped files, physical-phone behavior, external clipboard transfer, native sharing and live social previews remain unverified here. Hosted magic-link/account-email-change checks still belong to N07.
+
+Evidence in chat outputs/ux-polish-2026-11-24: 01-voting-before.jpg, 02-sign-in-before.jpg, 03-sharing-before.jpg, 04-voting-after.jpg, 05-create-photos.jpg, 06-create-question.jpg, 07-create-preview.jpg, 08-sharing-after.jpg, 09-sign-in-pending.jpg, 10-vote-confirmation.jpg and 11-sharing-phone.jpg. The phone capture uses 390×700 after taller captures exposed a screenshot-backend duplication; DOM layout checks separately cover 390/320 px.
+
+Release: staging `89d59cca-a23b-4e73-8ff2-26b13a866ae2`, then production `8cffd510-ad04-4b70-a9f0-c62e1dbf7460` after Lance explicitly approved. Live sign-in/site-sharing/empty-feed checks passed with no captured browser errors. Health/email readiness remained good, both feeds empty, mail endpoints private. The disposable browser server was stopped, test tabs closed and viewport override cleared; the persistent local app and its saved photos/votes were preserved. Live sign-in evidence: 12-live-sign-in.jpg.

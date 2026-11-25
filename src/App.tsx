@@ -228,7 +228,7 @@ function MailPage() {
             </>
           ) : (
             <a className="primary" href={mail.body}>
-              Sign in to One Change <ArrowRight size={18} />
+              Sign in to One Change
             </a>
           )
         ) : (
@@ -248,7 +248,7 @@ function MailPage() {
     </>
   );
 }
-function SignIn({ onDone, initialError = "" }: { onDone: (session: Session) => void; initialError?: string }) {
+function SignIn({ onDone, initialError = "", voting = false }: { onDone: (session: Session) => void; initialError?: string; voting?: boolean }) {
   const [email, setEmail] = useState(""),
     [mode, setMode] = useState<"link" | "code">("link"),
     [sent, setSent] = useState(false),
@@ -312,11 +312,11 @@ function SignIn({ onDone, initialError = "" }: { onDone: (session: Session) => v
       <p className="dialog-copy">
         {sent ? (
           <>
-            Your sign-in {mode === "code" ? "code" : "link"} is ready for{" "}
+            Check your email for a {mode === "code" ? "code" : "sign-in link"}: {" "}
             <strong>{email}</strong>.
           </>
         ) : (
-          "Sign in to rate looks, post your own, and keep your results together. No password needed."
+          voting ? "Sign in to save your vote. No password needed." : "Rate looks, try your own, and keep your results. No password needed."
         )}
       </p>
       {error && (
@@ -343,7 +343,7 @@ function SignIn({ onDone, initialError = "" }: { onDone: (session: Session) => v
             {busy
               ? "Sending…"
               : mode === "link"
-                ? "Email me a sign-in link"
+                ? "Email me a link"
                 : "Send me an email code"}
           </button>
           <button
@@ -353,8 +353,8 @@ function SignIn({ onDone, initialError = "" }: { onDone: (session: Session) => v
             onClick={() => setMode(mode === "link" ? "code" : "link")}
           >
             {mode === "link"
-              ? "Use an email code instead"
-              : "Use a sign-in link instead"}
+              ? "Use a code instead"
+              : "Use a link instead"}
           </button>
         </form>
       ) : (
@@ -389,7 +389,6 @@ function SignIn({ onDone, initialError = "" }: { onDone: (session: Session) => v
                 disabled={busy || code.length !== 6}
               >
                 {busy ? "Signing in…" : "Sign in"}
-                <ArrowRight size={18} />
               </button>
             </form>
           ) : (
@@ -397,9 +396,10 @@ function SignIn({ onDone, initialError = "" }: { onDone: (session: Session) => v
               className="primary full"
               onClick={() => check().then(signedIn => { if (!signedIn) setError("Open the link in your email first. If it opened in another browser, sign in here with an email code."); }).catch((e) => setError(e.message))}
             >
-              I’ve signed in <ArrowRight size={18} />
+              I’ve signed in
             </button>
           )}
+          {mode === "link" && <button className="text-button full" disabled={busy} onClick={() => { setMode("code"); setSent(false); setCode(""); setError(""); }}>Use an email code instead</button>}
           <div className="inline-actions">
             <button
               className="text-button"
@@ -507,7 +507,7 @@ function ProfileForm({
   return (
     <form onSubmit={save}>
       <p className="dialog-copy">
-        Your answers help people see how different groups voted. We only show group totals. You can choose “Prefer not to say” for any question.
+        Help creators understand who’s voting. Only group totals are shown.
       </p>
       <label className="field">
         Gender
@@ -1009,13 +1009,13 @@ function VotingApp() {
               </>
             ) : (
               <>
-                Sign In <ArrowUpRight size={16} />
+                Sign In
               </>
             )}
           </button>
         </nav>
       </header>
-      {!loading && pathname!=="/create" && <div className="participation-wrap">{(!finished || !!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && pathname!=="/create" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {loading ? (
         <main className="standalone">
@@ -1023,7 +1023,7 @@ function VotingApp() {
           <p className="muted">Loading looks…</p>
         </main>
       ) : pathname === "/create" && !session.participation?.unlocked ? (
-        <main className="creator-page unlock-page"><div className="creator-intro"><span className="page-kicker"><Sparkle size={18}/> TRY A LOOK</span><h1>Give a few opinions. Then get yours.</h1><p>Rate 10 looks to unlock your first upload. We’ll keep your progress along the way.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Let’s rate some looks <ArrowRight size={18}/></button>{error && <p className="error" role="alert">{error}</p>}</main>
+        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Rate 10 looks, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Let’s rate some looks <ArrowRight size={18}/></button>{error && <p className="error" role="alert">{error}</p>}</main>
       ) : pathname === "/create" ? (
         <CreateComparison key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
@@ -1056,9 +1056,6 @@ function VotingApp() {
       ) : item ? (
         <main className="comparison" key={item.id}>
           <section className="intro" aria-labelledby="page-title">
-            <p className="intro-tagline">
-              A new look. <span>What’s your take?</span>
-            </p>
             <h1 id="page-title">{item.description}</h1>
           </section>
           <div className="photo-pair">
@@ -1357,7 +1354,7 @@ function VotingApp() {
           kind={modal}
           title={
             modal === "close-look" ? "Close voting on this look?" : modal === "site-share" ? "Share One Change" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
-              ? pathname === "/create" ? "Your next look starts here." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : "Your opinion counts."
+              ? pending ? "Save your vote." : pathname === "/create" ? "Sign in to try a look." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : "Come on in."
               : modal === "profile"
                 ? session.profile
                   ? "Your profile answers"
@@ -1382,16 +1379,16 @@ function VotingApp() {
             <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
-          {modal === "unlock" && <><p className="dialog-copy">Rate 10 looks to unlock your first upload. Those votes also earn 10 extra spots for your look in the feed.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Let’s rate some looks <ArrowRight size={18}/></button></>}
-          {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} />}
+          {modal === "unlock" && <><p className="dialog-copy">Rate 10 looks to unlock your first upload and help your look get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Let’s rate some looks <ArrowRight size={18}/></button></>}
+          {(modal === "auth" || modal === "profile") && pending && <div className={`pending-pick result-tone-${pending.rating + 2}`}><span>Your pick</span><strong>{labels[pending.rating + 2]}</strong></div>}
+          {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} voting={!!pending} />}
           {modal === "profile" && (
             <ProfileForm initial={session.profile} onDone={profileDone} />
           )}
           {modal === "confirm" && pending && (
             <>
               <p className="dialog-copy">
-                Your vote on {items.find((i) => i.id === pending.id)?.name}’s
-                change:
+                {items.find((i) => i.id === pending.id)?.description}
               </p>
               <div className={`chosen-response result-tone-${pending.rating + 2}`}>
                 {labels[pending.rating + 2]}

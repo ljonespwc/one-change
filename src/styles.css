@@ -146,7 +146,6 @@ select {
   line-height: 1.18;
   text-wrap: balance;
 }
-.intro-tagline span,
 .accent {
   color: var(--blue);
 }

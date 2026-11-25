@@ -25,7 +25,7 @@ export function PhotoEditor({ photo, ratio, label, onChange }: { photo: Photo; r
         y: d.overflowY > 0 ? clamp(d.crop.y - (event.clientY - d.y) / d.overflowY) : .5 }); }}
       onKeyDown={event => { const deltas: Record<string, [number, number]> = { ArrowLeft: [.04, 0], ArrowRight: [-.04, 0], ArrowUp: [0, .04], ArrowDown: [0, -.04] }; const d = deltas[event.key]; if (d) { event.preventDefault(); onChange({ ...photo.crop, x: clamp(photo.crop.x + d[0]), y: clamp(photo.crop.y + d[1]) }); } }}>
       <img className="framed-image" src={photo.url} style={cropStyle(photo.crop, ratio)} alt={`${label} framing preview`} draggable={false} />
-      <span className="drag-hint" aria-hidden="true"><ArrowsOutCardinal size={16} /> Drag to frame</span>
+      <span className="drag-hint" aria-hidden="true"><ArrowsOutCardinal size={16} /> Drag to line up</span>
     </div>
     <div className="crop-controls"><label><span>Zoom</span><input aria-label={`${label} zoom`} type="range" min="1" max="3" step="0.01" value={photo.crop.zoom} onChange={e => onChange({ ...photo.crop, zoom: Number(e.target.value) })} /><output className="zoom-value" aria-label={`${label} zoom percentage`}>{Math.round(photo.crop.zoom * 100)}%</output></label>
       <button type="button" className="text-button" onClick={() => onChange({ ...photo.crop, x: .5, y: .5, zoom: 1 })}><ArrowCounterClockwise size={15} /> Reset</button>

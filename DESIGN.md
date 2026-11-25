@@ -14,12 +14,12 @@ Reference images in the canonical project:
 - Base: design-explorations/2026-11-23/fresh-directions/03-wanderlight.png
 - Text arrangement: design-explorations/2026-11-23/fresh-directions/02-airwave.png
 
-These references establish the base palette and photo composition. Lance's subsequent feedback supersedes their type hierarchy and neutral voting controls: the person's proposed change is now the main headline, with a smaller generic tagline, framed photos, larger type, and playful muted red-to-yellow-to-green rating controls.
+These references establish the base palette and photo composition. Lance's subsequent feedback supersedes their type hierarchy and neutral voting controls: the person's proposed change is now the main headline, with framed photos, larger type, and playful muted red-to-yellow-to-green rating controls. Later cleanup removes the generic tagline and decorative eyebrows.
 
 ## Main voting-page composition
 
 1. A compact navigation row on white: Rate a Look, Try a Look, Your Results, and Sign In/Your Account. Leave the comparison room to breathe.
-2. A small centred “A new look. What’s your take?” tagline above the large comparison-specific headline, such as “Maya is considering a fringe. Does it suit her?” The proposed change has the strongest text hierarchy, up to 44 px on desktop and 30–34 px on phones. With settings moved to the footer, bring the comparison closer to the header.
+2. Start with the large comparison-specific headline, such as “Maya is considering a fringe. Does it suit her?” No generic tagline or eyebrow. The proposed change has the strongest text hierarchy, up to 44 px on desktop and 30–34 px on phones. With settings in the footer and no zero-progress banner, bring the comparison closer to the header.
 3. Clear **Original** and **AI edit** labels above the photos. Remove the redundant “The reference” and repeated change captions. Use readable label badges and visible soft-coloured photo frames.
 4. Two equally sized photos, side by side on desktop and phone, with equivalent crop, face scale and visual prominence. Preserve the changed feature in view. Neither image is a voting button; the original must not be muted or made smaller.
 5. The centred comparison question immediately below the pair: **Compared with the original, how does the change look?**
@@ -63,7 +63,7 @@ Carry forward SPEC.md:
 
 ## Current local interface
 
-The comparison/voting, creator/framing/history/results, sharing, account/email and modal flows are implemented locally. SPEC.md owns their status and remaining work. D1 and Better Auth are the current database and authentication choices. UI clarity outranks accidental mockup details.
+The comparison/voting, creator/framing/history/results, sharing, account/email and modal flows are implemented locally. SPEC.md owns their status and remaining work. D1 and Better Auth are the current database and authentication choices. UI clarity outranks accidental mockup details. Sign-in controls use plain text without arrow icons. Remove decorative eyebrows and redundant notes; use readable text for instructions, privacy and consequences. Sharing puts Copy link and Send to a friend before the image, with the raw URL under View link.
 
 No sample/design/temporary labels, implementation footnotes, or caveats belong in the product UI. Payments and built-in generation remain unbuilt. Cloudflare deployment and authentication email are recorded in SPEC.md and RELEASE.md. Local delivery and fixture details live in README.md.
 
@@ -79,4 +79,4 @@ Preview includes a desktop/phone width toggle. The approved question is shown at
 
 Keep the site visual even when no eligible look is available. Use a large two-line headline, equal-size original/edit photo cards from the existing fictional brand imagery, lavender/peach background colour and a small reaction accent. The photos illustrate the concept without votes, results or a fictional live submission. A short entrance animation runs once; reduced motion uses the final static layout. Desktop places copy beside the pair; phones put the pair between the introduction and next actions.
 
-Use “Small change. Big opinions.” for a visitor with no activity, and “All caught up. Still curious?” for someone who has browsed or voted. State clearly that there are no new looks to rate. Offer refresh and the existing site-sharing modal, or creation/results when the account is eligible. Omit the zero-progress unlock banner on an empty feed; retain actual saved progress.
+Use “Small change. Big opinions.” for a visitor with no activity, and “All caught up. Still curious?” for someone who has browsed or voted. State clearly that there are no new looks to rate. Offer refresh and the existing site-sharing modal, or creation/results when the account is eligible. Omit the zero-progress unlock banner on both populated and empty feeds; retain actual saved progress. Keep the ten-vote explanation in the unlock flow.

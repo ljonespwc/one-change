@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, DownloadSimple, LinkSimple } from '@phosphor-icons/react';
+import { Check, Copy, DownloadSimple, PaperPlaneTilt } from '@phosphor-icons/react';
 import { readResponse, type Comparison } from './comparison';
 import { comparisonLink, renderShareCard, type SharePurpose } from './shareCard';
 
 export function SharePanel({ item, initialPurpose = 'opinion' }: { item: Comparison; initialPurpose?: SharePurpose }) {
-  const [purpose, setPurpose] = useState(initialPurpose), [copied, setCopied] = useState(false), [error, setError] = useState('');
+  const [purpose, setPurpose] = useState(initialPurpose), [copied, setCopied] = useState(false), [error, setError] = useState(''), [showLink, setShowLink] = useState(false);
   const [snapshot, setSnapshot] = useState<{ item: Comparison; at: Date } | null>(null), [card, setCard] = useState<{ url: string; blob: Blob } | null>(null), [retry, setRetry] = useState(0);
   const url = comparisonLink(location.origin, item.id, purpose);
   useEffect(() => {
@@ -19,20 +19,20 @@ export function SharePanel({ item, initialPurpose = 'opinion' }: { item: Compari
     }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [snapshot, purpose]);
-  async function copy() { try { await navigator.clipboard.writeText(url); setCopied(true); setError(''); } catch { setError('Select the link in the box and copy it.'); } }
+  async function copy() { try { await navigator.clipboard.writeText(url); setCopied(true); setError(''); } catch { setShowLink(true); setError('Select the link below and copy it.'); } }
   async function nativeShare() {
     try {
       const file = card ? new File([card.blob], `one-change-${purpose}.png`, { type: 'image/png' }) : null;
-      await navigator.share({ title: item.description, text: purpose === 'results' ? 'Here’s what people thought.' : 'Good change? You tell us.', url, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) });
-    } catch (e) { if ((e as Error).name !== 'AbortError') setError('Try Save image, then Copy link.'); }
+      await navigator.share({ title: item.description, text: purpose === 'results' ? 'Here’s what people thought.' : 'Would you try this change?', url, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) });
+    } catch (e) { if ((e as Error).name !== 'AbortError') setError('Try Copy link or Save image.'); }
   }
-  return <div className="share-panel"><p className="dialog-copy">{purpose === 'results' ? 'Show a friend how people voted on this change.' : item.isOwner ? 'Ask a friend what they think of your change.' : `Ask a friend what they think of ${item.name}’s change.`}</p>
+  return <div className="share-panel">
     <div className="segmented share-purpose" role="group" aria-label="What to share"><button aria-pressed={purpose === 'opinion'} onClick={() => { setPurpose('opinion'); setCopied(false); }}>Ask a friend</button><button aria-pressed={purpose === 'results'} onClick={() => { setPurpose('results'); setCopied(false); }}>Share results</button></div>
+    <p className="dialog-copy">{purpose === 'results' ? 'Send the results so far. The link opens the latest votes.' : item.isOwner ? 'Send your look. Get their honest take.' : `Send ${item.name}’s look. Let them have their say.`}</p>
+    <div className="share-send-actions"><button className="primary" onClick={copy}>{copied ? <Check size={19} /> : <Copy size={19} />}<span aria-live="polite">{copied ? 'Copied. Pass it on!' : 'Copy link'}</span></button>{typeof navigator.share === 'function' && <button className="share-native" onClick={nativeShare}><PaperPlaneTilt size={19} />Send to a friend</button>}</div>
+    {error && <div className="error" role="alert">{error}{!card && <button className="text-button" onClick={() => { setError(''); setRetry(v => v + 1); }}>Try the image again</button>}</div>}
+    <details className="share-link-details" open={showLink} onToggle={e => setShowLink(e.currentTarget.open)}><summary>View link</summary><input className="manual-link" aria-label={purpose === 'results' ? 'Link to the latest results' : 'Link to this look'} readOnly value={url} onFocus={e => e.target.select()} /></details>
     <div className="share-card-preview">{card ? <img src={card.url} alt={`${purpose === 'results' ? 'Result snapshot' : 'Opinion request'}: ${item.description}. Original and AI edit side by side.${purpose === 'results' && snapshot ? ` ${snapshot.item.total} ${snapshot.item.total === 1 ? 'vote' : 'votes'}.` : ''}`} /> : <p role="status">{error ? 'The image couldn’t load.' : 'Getting the image ready…'}</p>}</div>
-    <div className="share-card-actions"><a className={`text-button ${!card ? 'disabled-link' : ''}`} aria-disabled={!card} href={card?.url} download={`one-change-${item.id}-${purpose}.png`}><DownloadSimple size={18} />Save image</a>{typeof navigator.share === 'function' && <button className="text-button" onClick={nativeShare}>Share <ArrowUpRight size={17} /></button>}</div>
-    <label className="field link-field"><span>{purpose === 'results' ? 'Link to the latest results' : 'Link to this look'}</span><div><LinkSimple size={18} /><input readOnly value={url} onFocus={e => e.target.select()} /></div></label>
-    <button className="primary full" onClick={copy}>{copied ? <Check size={19} /> : <Copy size={19} />}{copied ? 'Copied. Pass it on!' : 'Copy link'}</button>
-    <p className="share-context">{purpose === 'results' ? 'The image shows votes so far. The link always opens the latest results.' : 'Friends can open this look and vote on the change.'}</p>
-    {error && <p className="error" role="alert">{error}<button className="text-button" onClick={() => { setError(''); setRetry(v => v + 1); }}>Try again</button></p>}
+    <div className="share-card-actions"><a className={`text-button ${!card ? 'disabled-link' : ''}`} aria-disabled={!card} href={card?.url} download={`one-change-${item.id}-${purpose}.png`}><DownloadSimple size={18} />Save image</a></div>
   </div>;
 }

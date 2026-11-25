@@ -9,8 +9,8 @@ export function ParticipationProgress({value,onCreate,onExtend,busy=false,compac
   const ready=!!active && available>0 && !capped;
   return <section className={`participation-card ${compact?'compact':''} ${unlocked?'unlocked':''}`} aria-label="Your voting progress">
     <span className="participation-icon" aria-hidden="true">{!unlocked?<LockSimple size={22} weight="duotone"/>:capped?<CheckCircle size={24} weight="duotone"/>:<Sparkle size={24} weight="duotone"/>}</span>
-    <div className="participation-copy"><strong aria-live="polite">{!unlocked?`${remaining} more to unlock your first look`:!active?'You’re ready to try a look.':capped?'You’ve earned the full extension.':ready?'You’ve earned a little more airtime.':`Rate ${remaining} more ${remaining===1?'look':'looks'} to help yours get more votes.`}</strong>
-      {(!unlocked || !active || capped) && <p>{!unlocked?'Give a few opinions. Then get yours.':!active?'Try a change and see what people think.':'Your link stays open for more votes.'}</p>}
+    <div className="participation-copy"><strong aria-live="polite">{!unlocked?`Rate ${remaining} more ${remaining === 1 ? 'look' : 'looks'} to unlock your first upload.`:!active?'You’re ready to try a look.':capped?'You’ve earned the full extension.':ready?'Ready to help your look get more votes.':`Rate ${remaining} more ${remaining===1?'look':'looks'} to help yours get more votes.`}</strong>
+      {capped && <p>Your link stays open for more votes.</p>}
       {!capped && (unlocked?!!active: true) && <div className="participation-meter" role="progressbar" aria-label={unlocked?'Progress to next extension':'Progress to first upload'} aria-valuemin={0} aria-valuemax={10} aria-valuenow={ready?10:unlocked?votes%10:Math.min(10,votes)}><span style={{width:`${(ready?10:unlocked?votes%10:Math.min(10,votes))*10}%`}}/></div>}
     </div>
     {unlocked && !active && <button className="text-button" onClick={onCreate}>Try a Look <ArrowRight size={17}/></button>}

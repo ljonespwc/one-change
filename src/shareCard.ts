@@ -34,9 +34,6 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
   ctx.fillStyle = '#f5f5ff'; ctx.fillRect(0, 0, 1200, canvas.height);
   rounded(ctx, 32, 32, 1136, canvas.height - 64, 44, '#ffffff');
   ctx.fillStyle = '#243253'; ctx.font = '800 38px Jakarta, sans-serif'; ctx.fillText('onechange.', 78, 106);
-  rounded(ctx, 780, 66, 342, 56, 28, purpose === 'results' ? '#e4f3ec' : '#eee8ff');
-  ctx.fillStyle = purpose === 'results' ? '#326e55' : '#7251ac'; ctx.font = '700 19px Jakarta, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(purpose === 'results' ? 'HERE’S WHAT PEOPLE THOUGHT' : 'WHAT DO YOU THINK?', 951, 102); ctx.textAlign = 'left';
   ctx.fillStyle = '#243253';
   let titleSize = 51;
   do { ctx.font = `800 ${titleSize}px Jakarta, sans-serif`; if (wrap(ctx, item.description, 0, 0, 1044, 58, false) <= 3) break; titleSize -= 2; } while (titleSize >= 16);
@@ -70,7 +67,6 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
     rounded(ctx, 78, bottom - 2, 1044, 204, 28, '#eef0ff');
     ctx.fillStyle = '#344bd0'; ctx.font = '800 48px Jakarta, sans-serif'; ctx.fillText('Good change? You tell us.', 113, bottom + 67);
     ctx.fillStyle = '#586789'; ctx.font = '500 27px Jakarta, sans-serif'; ctx.fillText('Open the link and vote on the change.', 113, bottom + 124);
-    ctx.fillStyle = '#6a748b'; ctx.font = '600 24px Jakarta, sans-serif'; ctx.fillText('One change. Your honest opinion.', 78, canvas.height - 82);
   }
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The image didn’t save. Try again.')), 'image/png'));
 }
@@ -92,6 +88,5 @@ export async function renderSiteShareCard():Promise<Blob> {
   }
   rounded(ctx,80,933,1040,145,25,'#f0edff');ctx.fillStyle='#384ab8';ctx.font='800 36px Jakarta, sans-serif';ctx.fillText('One change. Your honest opinion.',112,991);
   ctx.fillStyle='#596785';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText('Open the link. Rate a look. Help someone decide.',112,1040);
-  ctx.fillStyle='#6a748b';ctx.font='600 23px Jakarta, sans-serif';ctx.fillText('A haircut? New glasses? What would you try?',80,1128);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('The image didn’t save.')),'image/png'));
 }
