@@ -299,3 +299,12 @@ Release: staging `89d59cca-a23b-4e73-8ff2-26b13a866ae2`, then production `8cffd5
 - TypeScript/Vite build passed. Disposable in-memory browser check requested a local-only link and verified the sent screen has no removed button; the code fallback returns to the email/code-send form, and the dialog closes normally. Staging HTML, bundle contents and health passed. No external email was sent, and no user data or posting limits changed.
 - No new tests were added for this UI removal. The automatic focus handler and auth endpoints were source-reviewed and unchanged. This pass does not claim a repeated production magic-link login.
 - Closed the test tab and stopped the disposable server; persistent localhost app/state retained. Screenshot: chat outputs/sign-in-cleanup/magic-link-sent.jpg. Lance subsequently approved production release; version `05e645ed-4137-4d93-96fb-baf7720cd98f` serves a client bundle identical to verified staging. Build, homepage, health/email readiness and private-mail denial passed. No external email was sent during release verification. All checks passed on source commit `2eab921` before release; no source changes followed.
+
+
+## 24 November 2026 — two Free looks per month
+
+- Implemented the selected two-publication UTC monthly allowance, one live look at a time. Closing/replacing or reaching the feed threshold does not restore posting allowance. The existing rolling-day guard is unchanged. Premium pricing/limits remain open.
+- Worker/server copy and database trigger now agree on two. Migration 0008 changes only the quota trigger. Local and staging migration succeeded; staging trigger inspection and health passed.
+- All 24 unit/schema checks and the build passed, plus disposable participation, account/email and hosted suites. Tests cover third-post rejection, capped replacement rollback, no refund after closing, next-month allowance, idempotent retries and unchanged one-live protection. Existing legacy creator HTTP expectations were updated, but that persistent-local suite was not rerun; disposable coverage avoids altering the normal local app's test content.
+- Browser checked the unlocked creator and results pages: both show “2 looks left this month.” Used only a disposable in-memory account; no external email or hosted looks. Stopped the disposable server after the check. Screenshot: chat outputs/free-look-allowance/two-free-looks.jpg.
+- Staging version: `2dce1d21-e5ee-4e96-a3f5-6494a2747dd4`. Production release awaits approval, as recorded in RELEASE.md.

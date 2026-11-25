@@ -51,21 +51,22 @@ try {
   assert.equal((await guest('/api/comparisons/'+first)).status,200);
   const attempts=[crypto.randomUUID(),crypto.randomUUID()];created.push(...attempts);
   const racing=await Promise.all(attempts.map(id=>creator('/api/comparisons',body(id,first,.75))));
-  assert.deepEqual(racing.map(r=>r.status).sort(),[201,409]);
+  assert.equal(racing.filter(r=>r.status===201).length,1);assert.ok(racing.filter(r=>r.status!==201).every(r=>[409,429].includes(r.status)));
   const second=racing.find(r=>r.status===201).data.id;
   assert.equal((await creator('/api/comparisons',body(second,first,.75))).status,200);
   assert.equal((await guest('/api/comparisons/'+first)).status,404);assert.equal((await guest(publicItem.originalImage)).status,404);
   assert.equal((await creator(publicItem.originalImage)).status,200);
   assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:2})).status,404);
   let saved=(await creator('/api/my-comparisons')).data;assert.equal(saved.comparisons.length,2);assert.equal(saved.comparisons.find(i=>i.id===first).total,1);assert.equal(saved.monthlyUsed,2);
+  assert.equal(saved.monthlyLimit,2);assert.ok(saved.nextPostAt);
+  assert.equal((await creator('/api/comparisons',body(crypto.randomUUID(),second))).status,429);
+  assert.equal((await guest('/api/comparisons/'+second)).status,200);
+  localSQL(`UPDATE comparisons SET created_at=datetime('now','start of month','-2 days') WHERE id IN (${created.map(id=>`'${id}'`).join(',')})`);
   const third=crypto.randomUUID();created.push(third);assert.equal((await creator('/api/comparisons',body(third,second))).status,201);
-  assert.equal((await creator('/api/comparisons',body(crypto.randomUUID(),third))).status,429);
-  localSQL(`UPDATE comparisons SET created_at=datetime('now','start of month') WHERE id IN (${created.map(id=>`'${id}'`).join(',')})`);
-  const fourth=crypto.randomUUID();created.push(fourth);assert.equal((await creator('/api/comparisons',body(fourth,third))).status,201);
-  assert.equal((await creator('/api/comparisons',body(crypto.randomUUID(),fourth))).status,429);
-  assert.equal((await guest('/api/comparisons/'+fourth)).status,200);
+  assert.equal((await creator('/api/my-comparisons')).data.monthlyUsed,1);
+  assert.equal((await guest('/api/comparisons/'+third)).status,200);
   const after=(await guest('/api/comparisons')).data.filter(i=>baseline.some(b=>b.id===i.id)).map(i=>({id:i.id,counts:i.counts}));assert.deepEqual(after,baseline);
-  console.log('PASS: upload validation, owner privacy, stable framing, zero-start results, self-vote exclusion, profile gate, atomic replacement, concurrent requests, retry idempotency, retired links, private history, daily/monthly caps, unchanged fixture votes.');
+  console.log('PASS: upload validation, owner privacy, stable framing, zero-start results, self-vote exclusion, profile gate, atomic replacement, concurrent requests, retry idempotency, retired links, private history, two-post monthly cap and next-month allowance, unchanged fixture votes.');
 } finally {
   if(created.length) localSQL(`UPDATE comparisons SET status='retired' WHERE id IN (${created.map(id=>`'${id}'`).join(',')})`);
 }

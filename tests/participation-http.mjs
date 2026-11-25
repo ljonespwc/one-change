@@ -20,7 +20,7 @@ const guest=client(),owner=client(),device=client(),other=client();
 function body(id,replaceId=null){const f=new FormData(),crop={x:.5,y:.5,zoom:1,width:1536,height:1024};const photo=readFileSync(new URL('../public/images/nina-pair.png',import.meta.url));f.set('original',new Blob([photo],{type:'image/png'}),'before.png');f.set('edited',new Blob([photo],{type:'image/png'}),'after.png');f.set('metadata',JSON.stringify({id,name:'API check',change:'Glasses',description:'Should I try these frames?',framing:{ratio:.75,original:crop,edited:crop},consent:true,replaceId}));return f;}
 try {
  const db=await mf.getD1Database('DB');
- const sql=['0001_initial.sql','0002_creator.sql','0003_email_change.sql','0004_notice_copy.sql','0005_participation.sql','0006_voting_samples.sql'].map(n=>readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8')).join('\n');
+ const sql=readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort().map(n=>readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8')).join('\n');
  const statements=JSON.parse(execFileSync('python3',['-c',"import sqlite3,json,sys\nout=[];part=''\nfor line in sys.stdin:\n part+=line\n if sqlite3.complete_statement(part):out.append(part);part=''\nprint(json.dumps(out))"],{input:sql,encoding:'utf8'}));
  for(const statement of statements)await db.prepare(statement).run();
  await signIn(owner,'owner@example.com');await signIn(device,'owner@example.com');await signIn(other,'other@example.com');
@@ -78,6 +78,11 @@ try {
  assert.equal(afterClose.monthlyUsed,beforeClose.monthlyUsed);assert.equal(afterClose.dailyUsed,beforeClose.dailyUsed);
  assert.equal(afterClose.participation.unlocked,true);assert.equal(afterClose.participation.availableExtensions,beforeClose.participation.availableExtensions);
  assert.equal((await owner('/api/comparisons/'+second+'/extend',{feedLimit:100})).status,409);
+ assert.equal(afterClose.monthlyLimit,2);assert.equal(afterClose.monthlyUsed,2);assert.ok(afterClose.nextPostAt);
+ assert.equal((await owner('/api/comparisons',body(crypto.randomUUID()))).status,429);
+ // Move only this disposable owner's earlier posts into the prior month.
+ await db.prepare("UPDATE comparisons SET created_at=datetime('now','start of month','-2 days') WHERE id IN (?,?)").bind(id,second).run();
+ assert.equal((await owner('/api/my-comparisons')).data.monthlyUsed,0);
  const third=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(third))).status,201);
  await device('/api/comparisons/'+second+'/close',{});assert.equal((await owner('/api/session')).data.participation.activeLook.id,third);
  const race=await Promise.all([other('/api/comparisons/'+third+'/vote',{rating:0}),owner('/api/comparisons/'+third+'/close',{})]);

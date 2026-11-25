@@ -37,7 +37,7 @@ Ten distinct saved eligible votes unlock a new account’s first upload; earlier
 
 `/api/feed` excludes own/rated/retired/completed/visit-seen looks. Initial-100 needs precede extension traffic; shortfall and age set priority, with soft variety penalties for the last three change categories/creators and small random tie-breaks. Exact URLs remain independent of feed selection. There is no guarantee deadline or selected-audience workflow yet.
 
-Migrations `0005_participation.sql` and `0006_voting_samples.sql` preserve existing data and add the participation rules plus eight zero-baseline fictional pairs. `npm test` runs 22 checks including hosted schema parity and email isolation. After `npm run build`, `node tests/participation-http.mjs` exercises the built Worker with disposable D1/R2, including upload, concurrent claims, cross-client state, the cap, owner-only closing, safe retries and concurrent vote/close; it never opens `.wrangler/state`.
+Migrations `0005_participation.sql` and `0006_voting_samples.sql` preserve existing data and add the participation rules plus eight zero-baseline fictional pairs. `npm test` runs 24 checks including hosted schema parity and email isolation. After `npm run build`, `node tests/participation-http.mjs` exercises the built Worker with disposable D1/R2, including upload, concurrent claims, cross-client state, the cap, owner-only closing, safe retries and concurrent vote/close; it never opens `.wrangler/state`.
 
 ## Gentle encouragement after skipping
 
@@ -55,7 +55,7 @@ The creator provides a public first name/nickname, one change, and an editable q
 
 **Close voting** is available on live cards and full owner results. Confirmation stops feed/shared-link voting, keeps photos/results private and frees the live slot. It does not refund posting usage or spent extension credit, and there is no reopening control. Only the owner can close that exact ID; repeats are safe and cannot close a newer replacement. Public pages and image endpoints stop serving the look. Closed/missing shared URLs explain unavailability and offer Rate another look. A vote racing with closure either saves first or receives an unavailable response.
 
-Working limits use the spec's proposed free defaults: one live comparison, four publications per UTC calendar month, and at most three in a rolling 24 hours. Replacements consume the allowance; failed requests do not. These are concrete local defaults, not a finalized Premium offering. Limits and self-vote/retired-vote exclusions are enforced in D1 as well as the request handler.
+Lance selected two Free publications per UTC calendar month, with one live look at a time. Closing, replacing or reaching 100 votes does not refund publication allowance; failed requests and retries do not consume it. The existing three-publications-per-rolling-24-hours guard remains across month boundaries. Premium allowances remain undecided. Limits and self-vote/retired-vote exclusions are enforced in D1 as well as the request handler.
 
 Your Results and all creator steps show remaining monthly posts and reset times. When either existing cap applies, the server returns the next permitted posting time; the UI displays it locally and refreshes availability when due. UTC calendar months and rolling 24-hour boundaries remain the rules. If both block posting, the later time wins. Prepared photos stay available, but the final post action is disabled while capped. Replacement is explained before selecting photos and confirmed before posting.
 

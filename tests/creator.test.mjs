@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 function database() {
   const db = new DatabaseSync(':memory:');
-  for (const file of ['0001_initial.sql','0002_creator.sql']) db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url),'utf8'));
+  for (const file of ['0001_initial.sql','0002_creator.sql','0008_free_look_allowance.sql']) db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url),'utf8'));
   db.exec("INSERT INTO user VALUES ('creator','Creator','creator@example.com',1,NULL,0,0),('voter','Voter','voter@example.com',1,NULL,0,0)");
   return db;
 }
@@ -28,8 +28,21 @@ test('self votes and voting on retired comparisons cannot enter the tally', () =
 });
 test('replacements consume publication allowance and failed capped publication preserves live look', () => {
   const db=database();
-  for(let n=0;n<3;n++) { db.exec("UPDATE comparisons SET status='retired' WHERE owner_id='creator'"); publish(db,`look-${n}`); }
+  for(let n=0;n<2;n++) { db.exec("UPDATE comparisons SET status='retired' WHERE owner_id='creator'"); publish(db,`look-${n}`); }
   db.exec('BEGIN');
-  try { db.exec("UPDATE comparisons SET status='retired' WHERE owner_id='creator'"); publish(db,'too-many'); db.exec('COMMIT'); } catch(e) { assert.match(e.message,/daily_limit/); db.exec('ROLLBACK'); }
-  assert.equal(db.prepare("SELECT id FROM comparisons WHERE owner_id='creator' AND status='live'").get().id,'look-2'); db.close();
+  try { db.exec("UPDATE comparisons SET status='retired' WHERE owner_id='creator'"); publish(db,'too-many'); db.exec('COMMIT'); } catch(e) { assert.match(e.message,/monthly_limit/); db.exec('ROLLBACK'); }
+  assert.equal(db.prepare("SELECT id FROM comparisons WHERE owner_id='creator' AND status='live'").get().id,'look-1'); db.close();
+});
+
+test('closing a second look does not refund a post; a new month restores allowance', () => {
+  const db=database(); publish(db,'first');
+  db.exec("UPDATE comparisons SET status='retired' WHERE id='first'"); publish(db,'second');
+  db.exec("UPDATE comparisons SET status='retired' WHERE id='second'");
+  assert.throws(()=>publish(db,'third'),/monthly_limit/);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM comparisons WHERE owner_id='creator'").get().n,2);
+  db.exec("UPDATE comparisons SET created_at=datetime('now','start of month','-2 days') WHERE owner_id='creator'");
+  publish(db,'next-month');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM comparisons WHERE owner_id='creator'").get().n,3);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM comparisons WHERE owner_id='creator' AND status='live'").get().n,1);
+  db.close();
 });

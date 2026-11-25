@@ -98,7 +98,7 @@ export async function publish(request: Request, env: CreatorEnv, userId: string)
     const current = await env.DB.prepare("SELECT id FROM comparisons WHERE owner_id=? AND status='live'").bind(userId).first<{ id: string }>();
     if ((current?.id ?? null) !== data.replaceId) throw new UploadError('Your current look changed. Check it again before replacing it.', 409);
     const usage = await env.DB.prepare("SELECT SUM(created_at>=datetime('now','start of month')) AS month,SUM(created_at>=datetime('now','-24 hours')) AS day FROM comparisons WHERE owner_id=?").bind(userId).first<{ month: number; day: number }>();
-    if (usage && usage.month >= 4) throw new UploadError('You’ve posted four looks this month. You can post four more next month.', 429);
+    if (usage && usage.month >= 2) throw new UploadError('You’ve used your two looks for this month. You can post again next month.', 429);
     if (usage && usage.day >= 3) throw new UploadError('You’ve posted three looks in the past 24 hours. Try again once the first of those is more than 24 hours old.', 429);
     const photos = await Promise.all([imageFile(form.get('original')), imageFile(form.get('edited'))]);
     const attempt = crypto.randomUUID();
@@ -124,7 +124,7 @@ export async function publish(request: Request, env: CreatorEnv, userId: string)
     if (error instanceof UploadError) return json({ error: error.message }, error.status);
     const message = error instanceof Error ? error.message : '';
     if (message.includes('creation_locked')) return json({error:'Rate ten looks to unlock your first upload.'},403);
-    if (message.includes('monthly_limit')) return json({ error: 'You’ve posted four looks this month. You can post four more next month.' }, 429);
+    if (message.includes('monthly_limit')) return json({ error: 'You’ve used your two looks for this month. You can post again next month.' }, 429);
     if (message.includes('daily_limit')) return json({ error: 'You’ve posted three looks in the past 24 hours. Try again once the first of those is more than 24 hours old.' }, 429);
     if (message.includes('UNIQUE')) return json({ error: 'Your current look changed. Check it again before replacing it.' }, 409);
     console.error(message);
