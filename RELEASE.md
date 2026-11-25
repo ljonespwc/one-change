@@ -76,7 +76,7 @@ Before a schema change use `wrangler d1 time-travel info DATABASE --env ENV --co
 ## Current verification — 24 November 2026
 
 - Production: https://onechange.me, active Worker version `8cffd510-ad04-4b70-a9f0-c62e1dbf7460`. HTML and `/api/health` return HTTPS 200; health reports database access and email readiness. Browser review confirms the photo-led empty state, plain Sign In control, shorter onboarding copy and sharing actions above the preview. Earlier checks covered repaired empty-feed navigation/history, query-bearing routes, account modal dismissal and invalid-link recovery. The recovery dialog fits 390/320 px emulated widths. No schema or access-gate changes were made.
-- Staging: https://one-change-staging.lancecj-github.workers.dev, active version `89d59cca-a23b-4e73-8ff2-26b13a866ae2`; health/HTML verified. Its origin, database, bucket and secret remain separate.
+- Staging: https://one-change-staging.lancecj-github.workers.dev, active version `299d848d-b828-4dd8-bca5-649ba99113e5`; health/HTML verified. Its origin, database, bucket and secret remain separate.
 - `https://www.onechange.me/c/test-look?from=friend` returns 308 to `https://onechange.me/c/test-look?from=friend`. Production’s workers.dev hostname redirects to its configured canonical origin. Preview URLs are disabled.
 - Seven clean migrations are applied to both hosted databases. Before mail testing, production contained zero accounts, looks and votes. No local photos, accounts, votes or seeded counts were transferred.
 - The staging sign-in UI sent a real code to Lance’s Gmail inbox; receipt from One Change <hello@onechange.me> and SPF/DKIM/DMARC passes were verified. A real production code login completed with a user-supplied code; profile persistence through reload/deployment and sign-out passed. The disposable QA account was removed afterward, leaving zero looks/votes. Live magic-link/physical-device/account-change acceptance remains in SPEC N07. Hosted mail routes return 404 and authentication credentials are not stored as local messages.
@@ -89,3 +89,7 @@ Before a schema change use `wrangler d1 time-travel info DATABASE --env ENV --co
 ## UX cleanup release — 24 November 2026
 
 Lance explicitly approved production deployment after reviewing the staging-ready cleanup. Production `8cffd510-ad04-4b70-a9f0-c62e1dbf7460` and staging `89d59cca-a23b-4e73-8ff2-26b13a866ae2` contain the same UI source. No schema, resources, secrets, upload gates or data were changed. Both health endpoints return 200 with email readiness, feeds remain empty, and private mail endpoints return 404. Live browser checks verified the clean header, sign-in dialog and site-sharing actions; captured production/staging error logs were empty. Full creator and voting journeys used disposable local data, with detailed coverage in design-qa.md. Previous production code version for rollback: `feb4acf6-d368-4d1d-ba34-28dd1b8fa9ee`.
+
+## Sign-in button removal — 24 November 2026
+
+Staging `299d848d-b828-4dd8-bca5-649ba99113e5` removes the redundant “I’ve signed in” button. Build and disposable browser checks passed; the hosted bundle and staging health were verified. Automatic focus/session checking, code fallback and all posting limits are unchanged. Production remains `8cffd510-ad04-4b70-a9f0-c62e1dbf7460` pending approval for this release.

@@ -391,14 +391,7 @@ function SignIn({ onDone, initialError = "", voting = false }: { onDone: (sessio
                 {busy ? "Signing in…" : "Sign in"}
               </button>
             </form>
-          ) : (
-            <button
-              className="primary full"
-              onClick={() => check().then(signedIn => { if (!signedIn) setError("Open the link in your email first. If it opened in another browser, sign in here with an email code."); }).catch((e) => setError(e.message))}
-            >
-              I’ve signed in
-            </button>
-          )}
+          ) : null}
           {mode === "link" && <button className="text-button full" disabled={busy} onClick={() => { setMode("code"); setSent(false); setCode(""); setError(""); }}>Use an email code instead</button>}
           <div className="inline-actions">
             <button

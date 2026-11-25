@@ -291,3 +291,11 @@ This run resolves the earlier file-chooser automation limitation: both choosers 
 Evidence in chat outputs/ux-polish-2026-11-24: 01-voting-before.jpg, 02-sign-in-before.jpg, 03-sharing-before.jpg, 04-voting-after.jpg, 05-create-photos.jpg, 06-create-question.jpg, 07-create-preview.jpg, 08-sharing-after.jpg, 09-sign-in-pending.jpg, 10-vote-confirmation.jpg and 11-sharing-phone.jpg. The phone capture uses 390×700 after taller captures exposed a screenshot-backend duplication; DOM layout checks separately cover 390/320 px.
 
 Release: staging `89d59cca-a23b-4e73-8ff2-26b13a866ae2`, then production `8cffd510-ad04-4b70-a9f0-c62e1dbf7460` after Lance explicitly approved. Live sign-in/site-sharing/empty-feed checks passed with no captured browser errors. Health/email readiness remained good, both feeds empty, mail endpoints private. The disposable browser server was stopped, test tabs closed and viewport override cleared; the persistent local app and its saved photos/votes were preserved. Live sign-in evidence: 12-live-sign-in.jpg.
+
+
+## 24 November 2026 — remove manual sign-in recheck
+
+- Removed only the “I’ve signed in” button and its manual error handler. Automatic window-focus session checking, direct magic-link return, resend/change-email and the code fallback remain.
+- TypeScript/Vite build passed. Disposable in-memory browser check requested a local-only link and verified the sent screen has no removed button; the code fallback returns to the email/code-send form, and the dialog closes normally. Staging HTML, bundle contents and health passed. No external email was sent, and no user data or posting limits changed.
+- No new tests were added for this UI removal. The automatic focus handler and auth endpoints were source-reviewed and unchanged. This pass does not claim a repeated production magic-link login.
+- Closed the test tab and stopped the disposable server; persistent localhost app/state retained. Screenshot: chat outputs/sign-in-cleanup/magic-link-sent.jpg. Production release awaits the separate approval recorded in RELEASE.md.
