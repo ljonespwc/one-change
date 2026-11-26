@@ -25,7 +25,7 @@ The full logo preserves the reference’s large butterfly, extending above and b
 | brand/logo.svg | SVG, 648 × 155 | Full logo, including outlined caption; canvas share cards |
 | brand/logo-email.png | PNG, 1296 × 310, opaque white | Email header; displayed around 304px wide |
 | brand/social.png | PNG, 1200 × 630, opaque white | Previous logo-only preview, retained for existing URLs |
-| brand/homepage-social-20261126.jpg | JPEG, 1200 × 630, 141,374 bytes | Approved homepage link preview under C52 |
+| brand/homepage-social-20261126.jpg | JPEG, 1200 × 630, 141,374 bytes | Live homepage link preview under C52 |
 | favicon.svg | SVG, 32 × 32 intrinsic | Scalable favicon; slightly wider wing gap for legibility |
 | favicon-16.png, favicon-32.png | Transparent PNG, 16 / 32 square | Small raster icons |
 | favicon.ico | ICO with 16 / 32 / 48 PNG entries | Browser fallback |
@@ -41,8 +41,8 @@ Current SVG versus matching intrinsic-size PNG: symbol 432 / 6164 bytes (256 × 
 
 Email previews are generated from the real renderer with dummy values in `design-explorations/2026-11-25/logo-wordmark/implementation/refined/`. Browser review is not a physical-device or every-mail-client compatibility certification. Existing live email delivery was not exercised in this local brand pass.
 
-## Homepage link preview — approved for release, 26 November
+## Homepage link preview — released 26 November
 
 The new homepage card combines the existing full logo, approved “Small change. Big possibilities.” headline, Jules’s original/copper photos and the green “I’m into it” character. It uses the shipped Jakarta fonts, cream/peach surfaces and purple headline. No additional image generation or app dependency was added. Rebuild with `node scripts/render-homepage-social.mjs`, which composites these local assets using the existing Sharp installation. Photo provenance remains in `asset-provenance/homepage-photos-2026-11-26.json`.
 
-The versioned JPEG URL is `/brand/homepage-social-20261126.jpg`. Open Graph/X tags are generated in `worker/publicPage.ts`; `/welcome` is routed through the Worker in all environments and canonicalizes to `/`. The social title is “Small change. Big possibilities.”, with OneChange in `og:site_name`; image alternatives describe the paired hair colours and reaction. Exact comparison cards still use their own proposed photo. Local checks pass; Lance approved release on 26 November. Final platform preview/cache checks follow deployment.
+The versioned JPEG URL is `/brand/homepage-social-20261126.jpg`. Open Graph/X tags are generated in `worker/publicPage.ts`; `/welcome` is routed through the Worker in all environments and canonicalizes to `/`. The social title is “Small change. Big possibilities.”, with OneChange in `og:site_name`; image alternatives describe the paired hair colours and reaction. Exact comparison cards still use their own proposed photo. Released on staging and production on 26 November from 8e28eb3. Live metadata, image delivery and byte-for-byte asset checks pass; actual platform rendering/cache acceptance remains under N07.
