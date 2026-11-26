@@ -18,6 +18,21 @@ Staging: https://one-change-staging.lancecj-github.workers.dev
 Production: https://onechange.me
 Zone: `19fa428e3978883dc88688b8bf44c1d0` (Free domain plan).
 
+## Profile dropdown chevrons — 25 November 2026
+
+Lance explicitly requested the usual staging and production release of the reviewed modal dropdown fix. Source commit [`a1f9fde`](https://github.com/ljonespwc/one-change/commit/a1f9fde68de32fadf19a3bc2a8c1f406b7675b3c) shares the account page's inset down-chevron with the three profile-modal selects. Native option menus, labels, keyboard behavior and account styling remain unchanged.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `9cd40119-ecaf-4da9-8992-e73195030c36` | `4a737c9d-0e3f-4d95-9b92-eeb840eb452b` |
+| Production | `d94a8ef7-0c7a-4983-8457-343abedb5a82` | `711e86cb-bcc6-439e-9be6-18776a44ab24` |
+
+The release used a fixed source export to keep concurrent work out of the deployed build. A fresh dependency install, all 27 unit/schema checks, TypeScript/Vite builds and all three disposable HTTP suites passed. [GitHub clean-install CI passed](https://github.com/ljonespwc/one-change/actions/runs/45765937516) before production. Both databases reported no pending migrations; none were applied. Production and staging have identical 33-file client manifests, and all 32 directly served static assets on each host match the reviewed builds. Environment bindings and access flags match their intended configuration.
+
+Health/email readiness, account/create/results entry, private inbox and unauthenticated-results protection, and missing-change routes passed on both hosts. Staging remains empty; production retains its six public changes, unchanged public content/framing and matching hashes for all seven photos. The live account entry rendered with the new JavaScript and CSS, with no captured browser errors. The modal and account chevrons were measured locally before release: all six use a 16px icon, 16px right inset, muted colour and 44px text clearance; the native modal menu opened normally. The hosted browser was signed out, so authenticated modal interaction was not repeated. No live votes, profiles, emails or uploads were submitted for verification.
+
+No database, secret, resource, upload-gate or billing change. The previous Worker versions above are code rollback points; no database restore is needed. This documentation follow-up records the release without changing the deployed application source or including the separate logo exploration.
+
 ## Personal style, account and branding release — 25 November 2026
 
 Lance explicitly requested publishing all reviewed account changes, including the personal-style database migration. Source commit [`7233143`](https://github.com/ljonespwc/one-change/commit/72331435f01fabb9d5458a8d5ce034c2c0d05894) includes the account layout/button/dropdown refinements, Premium copy, consistent OneChange branding, the server-verified 30-minute email-change shortcut and personal style throughout onboarding/account/results. Premium controls remain disabled and paid targeting remains unbuilt.

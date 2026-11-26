@@ -468,3 +468,10 @@ Browser checks confirmed staging account/sign-in entry and production account en
 ## 25 November 2026 — consistent profile dropdown chevrons
 
 The shared profile form now renders the account chevron in both the account and modal variants. Native arrows are hidden for those three selects; native option menus and form semantics remain. Browser measurements matched across all six controls: 16px icon, 16px right inset, rgb(115, 125, 150), 44px text clearance, and pointer-events none. The modal menu opened normally; no profile answer or vote was submitted. The TypeScript/Vite build and diff whitespace check passed. This is a local presentation fix; no database change or deployment.
+
+
+## 25 November 2026 — profile chevron release verification
+
+The preceding local chevron fix is now live. Source a1f9fde passed clean-install CI, all 27 unit/schema checks, the build and the three disposable HTTP suites. Staging 9cd40119 and production d94a8ef7 serve identical client files; all 32 directly served assets on each host matched build hashes. Both databases were already current, so no migrations were applied.
+
+Hosted health, routes and private endpoint protection passed. Production's six public changes and seven photo hashes are unchanged; staging remains empty. The live account entry loaded the expected new bundles with no captured browser errors. Hosted browser verification was signed out; the exact six-control styling comparison and native modal menu interaction were covered locally before release. No live vote, profile answer, email or upload was submitted. Exact versions and rollback points are recorded in RELEASE.md.
