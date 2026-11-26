@@ -170,6 +170,16 @@ select {
   font-weight: 600;
   line-height: 1.5;
 }
+.comparison-context, .intro p.comparison-context {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  max-width: 650px;
+  margin: 12px auto 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .comparison-stage {
   perspective: 1400px;
   overflow: clip;

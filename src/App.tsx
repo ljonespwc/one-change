@@ -1124,6 +1124,7 @@ function VotingApp() {
           <div className="comparison-scene" ref={photoTransition.scene}>
           <section className="intro" aria-labelledby="page-title">
             <h1 id="page-title" tabIndex={-1}>{item.description}</h1>
+            {item.context && <p className="comparison-context">{item.context}</p>}
           </section>
           <div className="photo-pair">
             <figure>

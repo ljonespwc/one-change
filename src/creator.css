@@ -65,11 +65,15 @@
 .details-form .field > span { font-size: 16px; }
 .details-form .field input, .details-form textarea { font: 16px/1.5 Jakarta, sans-serif; width: 100%; border: 1px solid #cbd3e4; border-radius: 12px; padding: 15px 16px; color: #17203e; background: #fff; }
 .details-form textarea { resize: vertical; }
+.details-form .primary:disabled { cursor: not-allowed; }
+.details-form .field #context-hint { font-size: 14px; line-height: 1.5; font-weight: 400; }
 .details-form small { color: var(--muted); font-size: 12px; }
 .preview-toolbar { margin-bottom: 20px; font-size: 14px; color: var(--muted); }
 .creation-preview { margin: 0 auto; padding: 26px; border: 1px solid #dbe0ee; border-radius: 24px; background: white; transition: max-width .2s; }
 .creation-preview h2 { margin: 12px 0 26px; text-align: center; font-size: 29px; line-height: 1.3; letter-spacing: -.8px; overflow-wrap: anywhere; }
 .creation-preview > p { text-align: center; }
+.creation-preview:has(.comparison-context) h2 { margin-bottom: 12px; }
+.library-card:has(.comparison-context) h2 { margin-bottom: 10px; }
 .creation-preview > p:last-child { margin-top: 20px; font-size: 14px; font-weight: 600; }
 .creation-preview.phone-preview { max-width: 390px; padding: 18px; border-width: 4px; }
 .phone-preview h2 { font-size: 24px; }

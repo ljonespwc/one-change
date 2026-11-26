@@ -4,7 +4,7 @@ import type { Framing } from '../src/comparison';
 
 export interface CreatorEnv { DB: D1Database; IMAGES: R2Bucket }
 export interface StoredComparison {
-  id: string; name: string; change: string; description: string; image: string;
+  id: string; name: string; change: string; description: string; context: string; image: string;
   baseline: string; position: number; owner_id: string | null; status: 'live' | 'retired';
   feed_limit:number;
   created_at: string; framing: string | null; original_key: string | null; edited_key: string | null;
@@ -19,7 +19,7 @@ export async function summary(env: CreatorEnv, item: StoredComparison, userId?: 
   const counts = JSON.parse(item.baseline) as number[];
   for (const row of grouped.results) counts[row.rating + 2] += row.count;
   return {
-    id: item.id, name: item.name, change: item.change, description: item.description, image: item.image,
+    id: item.id, name: item.name, change: item.change, description: item.description, context: item.context || '', image: item.image,
     feedLimit:item.feed_limit, inFeed:item.status==='live' && counts.reduce((a,b)=>a+b,0)<item.feed_limit,
     counts, total: counts.reduce((a, b) => a + b, 0), myVote: vote?.rating ?? null,
     isOwner: !!userId && item.owner_id === userId, status: item.status, createdAt: item.created_at,
@@ -81,7 +81,7 @@ export async function publish(request: Request, env: CreatorEnv, userId: string)
     const progress=await participation(env.DB,userId);
     if (!progress.unlocked) throw new UploadError(`Vote on ${Math.max(0,10-progress.votesGiven)} more ${10-progress.votesGiven===1?'change':'changes'} to unlock your first upload.`,403);
     const form = await boundedForm(request);
-    let data: { id: string; name: string; change: string; description: string; framing: Framing; replaceId: string | null; consent: boolean };
+    let data: { id: string; name: string; description: string; context?: string; framing: Framing; replaceId: string | null; consent: boolean };
     try { data = JSON.parse(String(form.get('metadata'))); } catch { throw new UploadError('Check your photos and question, then try again.'); }
     if (!data || typeof data.id !== 'string' || !/^[a-z0-9-]{36}$/.test(data.id)) throw new UploadError('Refresh this page and try again.');
     id = data.id;
@@ -91,10 +91,14 @@ export async function publish(request: Request, env: CreatorEnv, userId: string)
       return json(await summary(env, duplicate, userId));
     }
     if (typeof data.name !== 'string' || !data.name.trim() || data.name.trim().length > 40 ||
-        typeof data.change !== 'string' || !data.change.trim() || data.change.trim().length > 60 ||
         typeof data.description !== 'string' || !data.description.trim() || data.description.trim().length > 160 ||
         data.consent !== true || !validFraming(data.framing) || !(data.replaceId === null || typeof data.replaceId === 'string'))
-      throw new UploadError('Add your name, one change, a question, and confirm the photos are yours.');
+      throw new UploadError('Add your name and question, and confirm the photos are yours.');
+    if (data.context !== undefined && (typeof data.context !== 'string' || data.context.trim().length > 250))
+      throw new UploadError('Keep your optional context to 250 characters or fewer.');
+    const context = data.context?.trim() ?? '';
+    // Retain legacy change labels; new posts use the final question for grouping and image descriptions.
+    const question = data.description.trim();
     const current = await env.DB.prepare("SELECT id FROM comparisons WHERE owner_id=? AND status='live'").bind(userId).first<{ id: string }>();
     if ((current?.id ?? null) !== data.replaceId) throw new UploadError('Your current change was updated. Check it again before replacing it.', 409);
     const usage = await env.DB.prepare("SELECT SUM(created_at>=datetime('now','start of month')) AS month,SUM(created_at>=datetime('now','-24 hours')) AS day FROM comparisons WHERE owner_id=?").bind(userId).first<{ month: number; day: number }>();
@@ -108,8 +112,8 @@ export async function publish(request: Request, env: CreatorEnv, userId: string)
     if (writes.some(write => write.status === 'rejected')) throw new Error('Image storage failed');
     const statements = [];
     if (current) statements.push(env.DB.prepare("UPDATE comparisons SET status='retired' WHERE id=? AND owner_id=? AND status='live'").bind(current.id, userId));
-    statements.push(env.DB.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key) SELECT ?,?,?,?,'','[0,0,0,0,0]',COALESCE(MAX(position),0)+1,?,'live',CURRENT_TIMESTAMP,?,?,? FROM comparisons")
-      .bind(id, data.name.trim(), data.change.trim(), data.description.trim(), userId, JSON.stringify(data.framing), keys[0], keys[1]));
+    statements.push(env.DB.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key,context) SELECT ?,?,?,?,'','[0,0,0,0,0]',COALESCE(MAX(position),0)+1,?,'live',CURRENT_TIMESTAMP,?,?,?,? FROM comparisons")
+      .bind(id, data.name.trim(), question, question, userId, JSON.stringify(data.framing), keys[0], keys[1], context));
     await env.DB.batch(statements);
     keys = [];
     const saved = await env.DB.prepare('SELECT * FROM comparisons WHERE id=?').bind(id).first<StoredComparison>();

@@ -24,7 +24,7 @@ export function YourComparisons({signedIn,signIn,share,closeLook,participationVe
 function LookCard({item,share,closeLook}:{item:Comparison;share:(item:Comparison)=>void;closeLook:(item:Comparison)=>void}) {
   const status=lookStatus(item),live=item.status==='live';
   return <article className="library-card"><div className="library-card-top"><span className={`status-pill ${status.tone}`}>{status.label}</span><time dateTime={`${item.createdAt?.replace(' ','T')}Z`}>{new Date(`${item.createdAt?.replace(' ','T')}Z`).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time></div>
-    <h2>{item.description}</h2><ComparisonPair item={item}/><div className="library-total"><UsersThree size={24} weight="duotone"/><strong>{item.total.toLocaleString()}</strong><span>{item.total===1?'vote':'votes'}</span></div><p className="library-caption">{status.detail}</p>
+    <h2>{item.description}</h2>{item.context && <p className="comparison-context">{item.context}</p>}<ComparisonPair item={item}/><div className="library-total"><UsersThree size={24} weight="duotone"/><strong>{item.total.toLocaleString()}</strong><span>{item.total===1?'vote':'votes'}</span></div><p className="library-caption">{status.detail}</p>
     {live&&!item.inFeed&&(item.feedLimit??100)<200&&<a className="text-button library-earn" href="/">Vote on changes to help yours get more votes</a>}
     <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See results</a>
     {live&&<div className="library-actions"><button className="primary" onClick={()=>share(item)}><PaperPlaneTilt size={18}/>Share this change</button><a className="text-button" href={`/c/${item.id}`}>View this change</a></div>}

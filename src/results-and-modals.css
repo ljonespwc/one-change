@@ -2,6 +2,7 @@
 .results-back { margin-bottom: 28px; }
 .results-intro { max-width: 860px; margin-bottom: 34px; }
 .results-intro h1 { font-size: clamp(29px,3.6vw,43px); line-height: 1.22; letter-spacing: -1.6px; overflow-wrap: anywhere; }
+.results-intro .comparison-context { margin-left: 0; }
 .results-intro > p { color: var(--muted); margin-top: 13px; line-height: 1.6; }
 .results-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 38px; align-items: start; }
 .results-photos .photo-pair { gap: 12px; }

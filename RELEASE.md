@@ -205,6 +205,7 @@ npm ci
 npm run migrations:hosted
 npm test
 npm run build
+node tests/creator-context-http.mjs
 node tests/participation-http.mjs
 node tests/account-http.mjs
 node tests/hosted-http.mjs

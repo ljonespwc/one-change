@@ -46,7 +46,7 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook 
   const item = data.comparison, result = resultSummary(item.counts), status=lookStatus(item), audience = data.audience?.[dimension];
   return <main className="creator-page results-page">
     <a className="text-button results-back" href={ownerView ? '/your-comparisons' : `/c/${id}`}><ArrowLeft size={17} />{ownerView ? 'Your results' : 'Back to this change'}</a>
-    <div className="results-intro"><h1>{item.description}</h1></div>
+    <div className="results-intro"><h1>{item.description}</h1>{item.context && <p className="comparison-context">{item.context}</p>}</div>
     <div className="results-layout"><div className="results-photos"><ComparisonPair item={item} /><span className={`status-pill ${status.tone}`}>{ownerView?status.label:item.status==='retired'?'Voting closed':'Open for votes'}</span>{ownerView && <p className="look-status-detail">{status.detail}</p>}</div>
       <section className="results-score" aria-label="Overall results">
         <div className="results-total"><UsersThree size={30} weight="duotone" /><strong>{item.total.toLocaleString()}</strong><span>{item.total === 1 ? 'vote' : 'votes'}</span><button className="icon-button" aria-label="Refresh results" disabled={loading} onClick={() => setRefresh(v => v + 1)}><ArrowClockwise size={20} /></button></div>

@@ -46,3 +46,19 @@ test('closing a second look does not refund a post; a new month restores allowan
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM comparisons WHERE owner_id='creator' AND status='live'").get().n,1);
   db.close();
 });
+
+test('optional-context migration preserves existing records and bounds new context', () => {
+  const db=database(); publish(db,'existing');
+  db.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES (?,?,?)').run('voter','existing',1);
+  const before=db.prepare('SELECT * FROM comparisons ORDER BY id').all();
+  const votes=db.prepare('SELECT * FROM votes').all();
+  db.exec(readFileSync(new URL('../migrations/0012_comparison_context.sql',import.meta.url),'utf8'));
+  const after=db.prepare('SELECT * FROM comparisons ORDER BY id').all();
+  assert.deepEqual(after.map(({context,...item})=>item),before.map(item=>({...item})));
+  assert.ok(after.every(item=>item.context===''));
+  assert.deepEqual(db.prepare('SELECT * FROM votes').all(),votes);
+  db.prepare('UPDATE comparisons SET context=? WHERE id=?').run('x'.repeat(250),'existing');
+  assert.throws(()=>db.prepare('UPDATE comparisons SET context=? WHERE id=?').run('x'.repeat(251),'existing'),/CHECK/);
+  assert.equal(db.prepare('SELECT context FROM comparisons WHERE id=?').get('existing').context.length,250);
+  db.close();
+});

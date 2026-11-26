@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 export type Crop = { x: number; y: number; zoom: number; width: number; height: number };
 export type Framing = { ratio: number; original: Crop; edited: Crop };
 export type Comparison = {
-  id: string; name: string; change: string; description: string; image: string;
+  id: string; name: string; change: string; description: string; context?: string; image: string;
   counts: number[]; total: number; myVote: number | null;
   originalImage?: string; editedImage?: string; framing?: Framing;
   feedLimit?: number; inFeed?: boolean;

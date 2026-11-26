@@ -2,6 +2,19 @@
 
 final result: passed
 
+## 26 November — creator questions and optional context (local only)
+
+- Replaced the separate What changed? field with Anything you’d like to add? (optional), maximum 250 characters, including persistent public-visibility help and separate accessible label/description. Required fields are public name and question. Blank optional text leaves no display block.
+- Actual in-app browser flow used the current built app on a disposable localhost server with in-memory D1/R2 and a local-email test account. The ordinary 127.0.0.1:3436 app and its account/session were left alone. Two posts were created only in the disposable runtime, using the bundled fictional photo fixture.
+- File chooser uploads, Portrait/Square, keyboard crop adjustment and matched 101% zoom worked. Shorter hair then Fuller lips changed the untouched suggestion. After manual wording was entered, selecting A tattoo preserved that wording and its final-question image description. Back/Edit retained images, crops, name, question and context.
+- Verified empty field placeholders, required name/question, whitespace-question blocking, optional-empty preview, a 250-character typing limit, and the disabled Preview button’s computed not-allowed cursor. No busy state is applied to this validation-disabled button.
+- Context appeared beneath the question in Desktop/Phone preview, the posted comparison, reload, owner results and private history. A second upload with no selected chip and empty context posted successfully through explicit replacement; the previous post and its context remained in private history. API checks independently verified public/feed retrieval and retired-link privacy.
+- Desktop and 390px form appearance were inspected. At 320px, long unbroken context wrapped inside the preview and document width stayed 320px; at 390px, document width stayed 390px. The IAB screenshot helper distorted an emulated capture, so the accepted 390px visual used CDP capture at the actual viewport; DOM geometry also confirmed the correct layout. Temporary viewport override was reset. No gallery screenshots were regenerated or saved.
+- Final accessibility check confirmed the optional textbox name excludes its help text, which is separately associated through aria-describedby. HTML-looking context remained literal text with no child markup. No captured browser warnings/errors in the successful app flow.
+- Build and all 30 unit/schema checks passed. The new `tests/creator-context-http.mjs` plus participation, account and hosted HTTP suites passed on disposable data. The first new-harness run revealed a multipart-encoding issue in the harness; matching the existing Request/arrayBuffer test pattern fixed it. The temporary browser harness likewise needed static asset routing and the legacy profile column; these did not change application code.
+- Local database backup: `backups/2026-11-26-before-comparison-context.sqlite` (ignored). Applied only migration 0012 locally; all original rows/columns in 11 tables fingerprint identically, with 35 existing comparisons receiving empty context. Hosted migration file generated for schema parity, not executed remotely.
+- Limits: no production/staging deployment, real email delivery, physical-device or touch/drag-and-drop retest. Browser test tab and disposable runtime were removed after verification; the ordinary local app remains running.
+
 ## Initial build — visual target and evidence
 
 Source truth: `/Users/lancejones/projects/one-change-comparison-app/DESIGN.md`, with the selected images:
