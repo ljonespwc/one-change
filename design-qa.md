@@ -2,6 +2,10 @@
 
 final result: passed
 
+## 26 November — creator context release verification
+
+Source c0fc94e passed clean-install checks, 30 unit/schema tests, all four disposable integration suites and GitHub CI, then deployed through staging to production with migration 0012. Both active versions are at 100% traffic; all 56 served assets match the reviewed build on each host. Remote records, votes, saved crops, account/profile counts and seven production photo hashes are unchanged. Runtime bindings and access flags match the pre-release snapshots. Live browser checks covered staging’s creator entry and production’s Tina comparison plus upload-unlock modal: loaded photos, retained legacy image description, no empty context block, no desktop overflow and no captured console warnings/errors. The complete new creator flow was exercised on disposable local data in the entry below, not through live submissions. See RELEASE.md for exact versions, recovery bookmarks, rollback and hosted-test limits. Temporary release-check tabs were closed; no screenshot gallery files changed.
+
 ## 26 November — creator questions and optional context (local only)
 
 - Replaced the separate What changed? field with Anything you’d like to add? (optional), maximum 250 characters, including persistent public-visibility help and separate accessible label/description. Required fields are public name and question. Blank optional text leaves no display block.

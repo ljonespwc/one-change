@@ -2,6 +2,23 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Creator questions and optional context — 26 November 2026
+
+Lance approved committing, pushing and deploying the locally verified upload refinement. Source [c0fc94e](https://github.com/ljonespwc/one-change/commit/c0fc94e4ad71da1dca88d41e8cfbc8eda3a3554d) replaces the separate What changed? field with optional public context, keeps suggestion-to-question carry-forward until manual editing, displays context beneath the question in preview/voting/results/history, and gives the disabled Preview button a not-allowed cursor. New posts derive their internal change value from the final question; existing labels remain intact. The new disposable creator-context regression suite now runs in GitHub CI.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `74701293-cab9-4a17-9c51-f4c8edae6806` | `83daf66f-05f4-4320-a6d4-a62aa0ddcc53` |
+| Production | `59c5f8b5-651f-47dc-9259-53df80348e7a` | `0193deb7-aad6-43b5-81ca-5a411081d839` |
+
+Both versions are verified active at 100% traffic. Clean dependency installation, all 30 unit/schema tests, TypeScript/Vite builds, all four disposable HTTP suites and [GitHub CI](https://github.com/ljonespwc/one-change/actions/runs/45910068643) passed. Staging passed before production. Both environment builds were checked against their intended database, bucket, origin and email bindings; deployment used `--keep-vars`. All runtime binding definitions, access flags and secret bindings match the pre-release snapshots. Staging and production serve identical client assets, with all 56 directly served files verified byte-for-byte on each host. Health/email readiness, creator/account/results entry, missing-change recovery, private inbox denial and unauthenticated private-results denial pass.
+
+Recovery bookmarks were recorded before applying only the generated hosted migration `0012_comparison_context.sql` to staging and then production. The added context column defaults to empty and enforces a 250-character limit. Both migration ledgers are current through 0012 and foreign keys are valid. All pre-existing comparison columns, vote records and public data remain identical; all six production comparisons have empty context. Production retains six comparisons, three votes, one account/profile and seven unchanged photo hashes. Staging remains empty. No local fixtures, accounts, photos or votes were copied, and verification submitted no live upload, vote, report, email or profile edit.
+
+Live browser checks confirmed staging’s creator entry, production’s existing Tina question/photo pair with its original image description and no empty context block, and the production upload-unlock modal. Photos loaded, desktop layout had no horizontal overflow, and captured console warnings/errors were empty. The complete new upload flow, including publication with/without context, manual-question protection, reload and replacement history, was verified locally on disposable data as recorded in design-qa.md; authenticated hosted uploads, fresh hosted email and physical-device testing were not repeated. Exact deployed assets and remote schema/API checks cover the release without adding test posts to production.
+
+Private evidence is in `.wrangler/release-checkpoints/2026-11-26-upload-context/`. The previous Worker versions above are code rollback points. The additive context column can remain during code rollback; old code ignores it, and existing context stays stored. Do not restore the database merely to roll back code, as that could erase later user work. This documentation follow-up changes no deployed application source.
+
 ## First-visit homepage and social previews — 26 November 2026
 
 Lance approved committing, pushing and deploying the completed homepage and sharing card. Source [8e28eb3](https://github.com/ljonespwc/one-change/commit/8e28eb3ada6211817213e1df30fba48bcc6a2f28) adds the first-visit homepage, five selectable examples with ten varied-setting photos, a remembered introduction, exact-link welcome/return behavior, custom value icons and the approved copy. A new 1200 × 630 sharing card and server-rendered Open Graph/X fields cover the homepage; shared changes/results retain their own question and proposed photo. `/welcome` now receives Worker metadata in every environment, and social-preview crawlers can retrieve public pages/assets under the existing general indexing policy.
