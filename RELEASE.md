@@ -2,11 +2,22 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
-## Approved feed, voting, sharing and results review release — 26 November 2026
+## Feed, voting, sharing and results review release — 26 November 2026
 
-Lance approved committing, pushing and releasing the completed F/P/V/S/R review changes before starting the C screenshot category. The batch fixes initial feed-error recovery, removes reviewed action arrows, clarifies earned votes and vote editing, simplifies sharing while retaining card previews, and improves results status/recovery copy and error-card layout. X review required no application changes. The local review gallery now contains only C01–C32; it remains outside the application repository and its screenshots are unchanged.
+Lance approved committing, pushing and releasing the completed F/P/V/S/R review batch before starting the C screenshot category. Source [ff561c7](https://github.com/ljonespwc/one-change/commit/ff561c7b0c40a71edc6e6aa73a54bced32e65410) fixes initial feed-error recovery, removes reviewed action arrows, clarifies earned votes and vote editing, simplifies sharing while retaining card previews, and improves results status/recovery copy and error-card layout. X review required no application changes. The local review gallery now contains only C01–C32; it remains outside the application repository and its screenshots are unchanged.
 
-All 29 unit/schema checks, the TypeScript/Vite build and disposable participation/account/hosted HTTP suites passed. Generated hosted migrations are unchanged; this batch has no migration or Worker/backend code changes. Production verification is pending; staging must pass before releasing the same source to production. Runtime secrets, access gates and participant data are preserved.
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `d63d0777-5658-4813-ac57-92a4aae75587` | `92ecbbb4-bed1-4c31-9887-1cd2cef53b10` |
+| Production | `107feb1a-bc82-4d73-9a78-5fefcb93db8c` | `e7259409-6cb8-442c-914f-bd23b1601490` |
+
+Both versions are verified active at 100% traffic. All 29 unit/schema tests, TypeScript/Vite builds and disposable participation/account/hosted HTTP suites passed. [GitHub clean-install CI passed](https://github.com/ljonespwc/one-change/actions/runs/45881684941). Staging passed before the same clean source was built and deployed to production. Intended database/bucket/origin/email bindings and publication/indexing flags were verified. Both hosts serve identical 43-file client manifests; all 42 directly served assets match on each host, and live HTML references the new client build.
+
+No migration was needed or applied. Both hosted ledgers match all generated migrations through 0011 and have valid foreign keys. Production retains six comparisons, three votes with the same rating distribution, one account/profile and unchanged public content/framing and image hashes. Staging remains empty. Verification submitted no live vote, report, email, profile or upload. Runtime secrets and access flags were preserved.
+
+Live browser checks confirmed staging’s empty feed, site-sharing card and signed-out results entry. Production checks confirmed Get opinions / Share results tabs, the approved friend-copy, retained image previews and View link disclosure, removal of Save image, arrow-free public-results actions, loaded images without horizontal overflow, and the revised R33 recovery message. The preceding local checks verified F08/F09 recovery and the R31 layout/retry behavior. Authenticated private-result states were covered by source review, exact deployed assets and isolated integration checks; fresh hosted sign-in/email delivery and physical-device sharing were not repeated. Review screenshots were not regenerated.
+
+Private evidence: `.wrangler/release-checkpoints/2026-11-26-results-review/`. Previous Worker versions above are code rollback points; no database restore is needed for this UI release. The documentation follow-up records verification without changing deployed application source. C screenshot review remains the next local work.
 
 ## Account, email and report review release — 26 November 2026
 
