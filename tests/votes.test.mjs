@@ -43,8 +43,23 @@ test("no preference counts; out of range ratings are rejected", () => {
 test("reports do not count as ratings", () => {
   const db = database();
   db.exec(
-    "INSERT INTO reports(id,comparison_id,reason) VALUES ('report','maya-fringe','More than one change')",
+    "INSERT INTO reports(id,comparison_id,reason) VALUES ('report','maya-fringe','Too many changes')",
   );
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM votes").get().n, 0);
+  db.close();
+});
+
+
+test("report reason migration preserves reports and leaves other reasons unchanged", () => {
+  const db = database();
+  db.exec("INSERT INTO reports(id,comparison_id,user_id,reason,created_at) VALUES ('older','maya-fringe','voter','More than one change','2026-11-24 12:00:00'),('other','maya-fringe',NULL,'Other','2026-11-25 12:00:00'),('newer','maya-fringe',NULL,'Too many changes','2026-11-26 12:00:00')");
+  const rows = () => db.prepare("SELECT * FROM reports ORDER BY id").all();
+  const expected = rows().map(row => ({ ...row, reason: row.reason === "More than one change" ? "Too many changes" : row.reason }));
+  const migration = readFileSync(new URL("../migrations/0011_report_reason_too_many_changes.sql", import.meta.url), "utf8");
+  db.exec(migration);
+  assert.deepEqual(rows().map(row => ({ ...row })), expected);
+  db.exec(migration);
+  assert.deepEqual(rows().map(row => ({ ...row })), expected);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM votes").get().n, 0);
   db.close();
 });

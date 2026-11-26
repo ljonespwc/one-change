@@ -2,6 +2,12 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Approved review batch — 26 November 2026
+
+Lance approved committing, pushing and releasing the completed A/Q/L/E review changes through staging to production, including migration 0011. Release verification is in progress. The batch covers clearer sign-in email retry copy, profile privacy wording, removed right-facing action arrows in the reviewed flows, local email-view brand-line removal, and the **Too many changes** report reason.
+
+Data migration `0011_report_reason_too_many_changes.sql` renames existing `More than one change` report reasons; it does not change the schema or other report fields. The generated hosted copy lives in `release-migrations/`. Applied locally on 26 November: three existing reports renamed, three reports retained, no old-label rows remaining, and migration ledger verified. Staging and production application are pending. Existing screenshots remain unchanged unless Lance asks to refresh them. Subsequent category changes remain local until separately approved.
+
 ## Resources
 
 Account: `d797a92605515e2f17988d4ce8ced066` (Lance’s existing account).

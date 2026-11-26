@@ -45,6 +45,6 @@ assert.equal(restored.profile.gender,'Prefer not to say');
 assert.equal((await secondDevice('/api/comparisons/maya-fringe')).data.myVote,0);
 const used=await client()('/api/auth/magic-link/verify?token='+encodeURIComponent(token)+'&callbackURL=%2F');
 assert.ok(used.status !== 302 || used.location.includes('error'));
-assert.equal((await guest('/api/comparisons/maya-fringe/report',{reason:'More than one change'})).status,200);
+assert.equal((await guest('/api/comparisons/maya-fringe/report',{reason:'Too many changes'})).status,200);
 assert.equal((await guest('/api/comparisons/maya-fringe')).data.total,after.total);
 console.log('Passed: direct magic links, old-link redirect, sign-in code + magic link, invalid code, profile gate, no automatic vote, exact URL, single-use link, second-session continuity, concurrent vote replacement, neutral counting, reports, and origin checks.');

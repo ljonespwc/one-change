@@ -90,14 +90,16 @@ async function api<T>(
       error?: string | { message?: string };
       message?: string;
     };
-    throw new RequestError(
-      (typeof failure.error === "string"
-        ? failure.error
-        : failure.error?.message) ||
-        failure.message ||
-        "Something went wrong. Please try again.",
-      response.status,
-    );
+    let message = (typeof failure.error === "string"
+      ? failure.error
+      : failure.error?.message) || failure.message || "Something went wrong. Please try again.";
+    if (response.status === 429 && ["/api/auth/sign-in/magic-link", "/api/auth/email-otp/send-verification-otp"].includes(path)) {
+      const seconds = Math.ceil(Number(response.headers.get("X-Retry-After") || response.headers.get("Retry-After")));
+      message = Number.isFinite(seconds) && seconds > 0
+        ? `You can request another sign-in email in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`
+        : "Please wait a little before requesting another sign-in email.";
+    }
+    throw new RequestError(message, response.status);
   }
   return data as T;
 }
@@ -254,7 +256,6 @@ function MailPage() {
         <div className="mail-symbol">
           <EnvelopeSimple size={34} />
         </div>
-        <p className="eyebrow">ONECHANGE</p>
         <h1>Your OneChange email</h1>
         <p>
           {mail?.kind === "notice" ? "Account update" : `Your ${mail?.kind === "code" ? "code" : "sign-in link"}`} for{" "}
@@ -498,7 +499,7 @@ function ProfileForm({
   return (
     <form onSubmit={save} className={account ? "profile-form account-profile-form" : "profile-form"} onChange={() => setSaved(false)}>
       <p className="dialog-copy">
-        Help creators understand who’s voting. Only group totals are shown.
+        Help creators understand who’s voting. Your email is never shared.
       </p>
       <label className="field">
         Gender
@@ -575,7 +576,6 @@ function ProfileForm({
         {account && <p className="account-profile-status" role="status">{saved ? "Your answers are saved." : ""}</p>}
         <button className={account ? "account-outline-button" : "primary full"} disabled={busy}>
           {busy ? "Saving…" : account || initial ? "Save answers" : "Save & continue"}
-          {!account && <ArrowRight size={18} aria-hidden="true" />}
         </button>
       </div>
     </form>
@@ -1458,7 +1458,7 @@ function VotingApp() {
                     next();
                   }}
                 >
-                  Give another opinion <ArrowRight size={18} />
+                  Give another opinion
                 </button>
               </>
             ) : (
@@ -1468,7 +1468,7 @@ function VotingApp() {
                 </p>
                 <div className="report-options">
                   {[
-                    "More than one change",
+                    "Too many changes",
                     "Misleading original",
                     "Explicit content",
                     "Someone else’s photo",

@@ -38,7 +38,7 @@ const ages = [
   "Prefer not to say",
 ];
 const reasons = [
-  "More than one change",
+  "Too many changes",
   "Misleading original",
   "Explicit content",
   "Someone else’s photo",

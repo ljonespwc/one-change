@@ -24,7 +24,13 @@ try {
  await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position) VALUES('exact','A','Frames','A & B: a <new> look?','/images/maya-pair.png','[0,0,0,0,0]',1)").run();
  const r=await get('/c/exact'),html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
  assert.match(html,/property="og:url" content="https:\/\/onechange.me\/c\/exact"/);assert.match(html,/property="og:title" content="A &amp; B: a &lt;new&gt; look/);assert.match(html,/property="og:image"/);
+ const report=reason=>mf.dispatchFetch('https://onechange.me/api/comparisons/exact/report',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://onechange.me'},body:JSON.stringify({reason})});
+ assert.equal((await report('Too many changes')).status,200);
+ assert.deepEqual((await db.prepare('SELECT comparison_id,user_id,reason FROM reports').all()).results,[{comparison_id:'exact',user_id:null,reason:'Too many changes'}]);
+ assert.equal((await report('Invalid reason')).status,400);
+ assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM reports').first()).n,1);
+ assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM votes').first()).n,0);
  await db.prepare("UPDATE comparisons SET status='retired' WHERE id='exact'").run();
  const retired=await get('/c/exact');assert.equal(retired.status,404);assert.doesNotMatch(await retired.text(),/A &amp; B/);
- console.log('PASS: hosted clean database, disabled local inbox, canonical origin, empty feed, exact social metadata, escaped content and retired-look privacy.');
+ console.log('PASS: hosted clean database, disabled local inbox, canonical origin, empty feed, exact social metadata, escaped content, report reason acceptance/validation and retired-look privacy.');
 }finally{await mf.dispose();}
