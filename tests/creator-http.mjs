@@ -44,7 +44,7 @@ try {
   assert.equal((await guest(publicItem.originalImage)).status,200);
   assert.equal((await voter('/api/my-comparisons')).data.comparisons.length,0);
   assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:2})).status,403);
-  await voter('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',country:'Prefer not to say'},'PUT');
+  await voter('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',personalStyle:'Prefer not to say'},'PUT');
   assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:0})).data.total,1);
   assert.equal((await creator('/api/comparisons',body(crypto.randomUUID()))).status,409);
   assert.equal((await creator('/api/comparisons',body(crypto.randomUUID(),first,1,true))).status,400);

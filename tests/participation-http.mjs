@@ -24,7 +24,7 @@ try {
  const statements=JSON.parse(execFileSync('python3',['-c',"import sqlite3,json,sys\nout=[];part=''\nfor line in sys.stdin:\n part+=line\n if sqlite3.complete_statement(part):out.append(part);part=''\nprint(json.dumps(out))"],{input:sql,encoding:'utf8'}));
  for(const statement of statements)await db.prepare(statement).run();
  await signIn(owner,'owner@example.com');await signIn(device,'owner@example.com');await signIn(other,'other@example.com');
- const profile={gender:'Prefer not to say',ageRange:'Prefer not to say',country:'Prefer not to say'};
+ const profile={gender:'Prefer not to say',ageRange:'Prefer not to say',personalStyle:'Prefer not to say'};
  const id=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(id))).status,403);
  assert.equal((await owner('/api/comparisons/maya-fringe/vote',{rating:0})).status,403);
  await owner('/api/profile',profile,'PUT');await other('/api/profile',profile,'PUT');

@@ -18,7 +18,7 @@ try {
   // Existing-creator fixtures isolate this suite from first-upload onboarding.
   const takenId=(await taken('/api/session')).data.user.id;
   sql(`INSERT INTO participation(user_id,unlocked_at) VALUES ('${ownerId.replaceAll("'","''")}',CURRENT_TIMESTAMP),('${takenId.replaceAll("'","''")}',CURRENT_TIMESTAMP)`);
-  await owner('/api/profile',{gender:'Woman',ageRange:'35–44',country:'Canada'},'PUT');
+  await owner('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'},'PUT');
   assert.equal((await owner('/api/comparisons',upload(ids[0]))).status,201);
   assert.equal((await taken('/api/comparisons',upload(ids[1]))).status,201);
   assert.equal((await owner(`/api/comparisons/${ids[1]}/vote`,{rating:0})).status,200);
@@ -26,14 +26,14 @@ try {
   assert.equal((await taken(`/api/my-comparisons/${ids[0]}/results`)).status,404);
   assert.equal((await owner(`/api/my-comparisons/${ids[0]}/results`)).data.audience.gender.status,'empty');
   const inserts=[];
-  for(let n=0;n<20;n++){const id=`night-${stamp}-${n}`;inserts.push(`INSERT INTO user VALUES ('${id}','Voter','${id}@example.com',1,NULL,0,0); INSERT INTO profiles VALUES ('${id}','${n<10?'Woman':'Man'}','35–44','Canada'); INSERT INTO votes(user_id,comparison_id,rating) VALUES ('${id}','${ids[0]}',${n%5-2});`);}
+  for(let n=0;n<20;n++){const id=`night-${stamp}-${n}`;inserts.push(`INSERT INTO user VALUES ('${id}','Voter','${id}@example.com',1,NULL,0,0); INSERT INTO profiles (user_id,gender,age_range,country,personal_style) VALUES ('${id}','${n<10?'Woman':'Man'}','35–44','','Mostly understated'); INSERT INTO votes(user_id,comparison_id,rating) VALUES ('${id}','${ids[0]}',${n%5-2});`);}
   sql(inserts.join('\n'));
   let result=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data;
   assert.equal(result.comparison.total,20);assert.deepEqual(result.comparison.counts,[4,4,4,4,4]);assert.equal(result.audience.gender.groups.length,2);assert.equal(result.audience.age.groups[0].total,20);
   assert.equal(JSON.stringify(result).includes('night-'+stamp),false);
   sql(`DELETE FROM votes WHERE user_id='night-${stamp}-19'`);
   result=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data;
-  assert.deepEqual(result.audience.gender,{status:'waiting',groups:[]});assert.equal(result.audience.country.groups[0].total,19);
+  assert.deepEqual(result.audience.gender,{status:'waiting',groups:[]});assert.equal(result.audience.style.groups[0].total,19);
   const publicResult=(await guest(`/api/comparisons/${ids[0]}`)).data;
   assert.equal(publicResult.audience,undefined);assert.equal(publicResult.total,19);
   // Pending credentials for both inboxes must become unusable after the switch.
@@ -56,7 +56,7 @@ try {
   assert.equal((await owner('/api/auth/email-otp/change-email',{newEmail,otp:firstNewCode})).status,400);
   const changed=await owner('/api/auth/email-otp/change-email',{newEmail,otp:newCode});assert.equal(changed.status,200,JSON.stringify(changed));
   const after=(await owner('/api/session')).data;
-  assert.equal(after.user.id,ownerId);assert.equal(after.user.email,newEmail);assert.equal(after.profile.country,'Canada');
+  assert.equal(after.user.id,ownerId);assert.equal(after.user.email,newEmail);assert.equal(after.profile.personalStyle,'Mostly understated');
   assert.equal((await owner('/api/my-comparisons')).data.comparisons[0].id,ids[0]);
   assert.equal((await owner(`/api/comparisons/${ids[1]}`)).data.myVote,0);
   assert.equal((await owner('/api/my-comparisons')).data.monthlyUsed,1);

@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 function db() {
   const db=new DatabaseSync(':memory:');
-  for(const name of ['0001_initial.sql','0002_creator.sql','0003_email_change.sql','0004_notice_copy.sql']) db.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  for(const name of ['0001_initial.sql','0002_creator.sql','0003_email_change.sql','0004_notice_copy.sql','0009_onechange_brand.sql']) db.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
   db.exec("INSERT INTO user VALUES ('owner','Owner','old@example.com',1,NULL,0,0),('taken','Taken','taken@example.com',1,NULL,0,0)"); return db;
 }
 function verification(db,id,value,expires=Date.now()+600000) { db.prepare('INSERT INTO verification VALUES (?,?,?,?,?,?)').run(id,id,value,new Date(expires).toISOString(),new Date().toISOString(),new Date().toISOString()); }

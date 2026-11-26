@@ -6,9 +6,9 @@ export async function creatorResults(env: CreatorEnv, id: string, userId: string
   if (!item) return json({ error: 'This change isn’t in your results.' }, 404);
   const [comparison, ...rows] = await Promise.all([
     summary(env, item, userId),
-    ...['gender', 'age_range', 'country'].map(column => env.DB.prepare(`SELECT COALESCE(NULLIF(p.${column},''),'Not shared') AS "group",v.rating,COUNT(*) AS count FROM votes v LEFT JOIN profiles p ON p.user_id=v.user_id WHERE v.comparison_id=? GROUP BY 1,v.rating`).bind(id).all<AudienceRow>()),
+    ...['gender', 'age_range', 'personal_style'].map(column => env.DB.prepare(`SELECT COALESCE(NULLIF(p.${column},''),'Not shared') AS "group",v.rating,COUNT(*) AS count FROM votes v LEFT JOIN profiles p ON p.user_id=v.user_id WHERE v.comparison_id=? GROUP BY 1,v.rating`).bind(id).all<AudienceRow>()),
   ]);
   const baseline = JSON.parse(item.baseline) as number[];
   const views = rows.map(row => audienceView([...row.results, ...baseline.map((count, index) => ({ group: 'Not shared', rating: index - 2, count }))]));
-  return json({ comparison, audience: { gender: views[0], age: views[1], country: views[2] } });
+  return json({ comparison, audience: { gender: views[0], age: views[1], style: views[2] } });
 }

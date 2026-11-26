@@ -68,9 +68,7 @@
 .share-card-preview p { color: var(--muted); font-size: 14px; }
 .share-card-actions { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
 .disabled-link { opacity: .45; pointer-events: none; }
-.email-steps { display: flex; gap: 6px; margin: 20px 0; }
-.email-steps span { height: 5px; flex: 1; border-radius: 5px; background: #e4e8f2; }
-.email-steps .complete { background: #9f8ad7; }
+.email-step-badge { display: inline-flex; align-items: center; margin: 12px 0 2px; padding: 7px 12px; border-radius: 999px; background: #eee8fa; color: #70519d; font-size: 13px; font-weight: 700; line-height: 1.35; }
 .email-success { padding: 22px; border-radius: 18px; background: #e8f4ee; color: #3e715c; text-align: center; margin: 22px 0; overflow-wrap: anywhere; }
 .email-success svg { margin-bottom: 12px; }
 @keyframes modal-arrive { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: none; } }

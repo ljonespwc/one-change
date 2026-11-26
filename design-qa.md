@@ -439,3 +439,18 @@ Both hosted builds have the same 34-file client manifest. Live JavaScript, CSS a
 Production browser verification observed Tina's portrait stage at 796.47 px easing out with decreasing opacity and depth. The next fully loaded photo pair arrived together as the stage contracted through 712.11, 662.08 and 639.52 px toward its natural height. At 320 px with reduced motion, keyboard Skip reached another change with transform none, all images loaded, static character poses, heading focus and no horizontal overflow. Repeat voting was absent remotely. Captured browser errors were empty. Browser viewport/media overrides were reset and temporary release tabs closed.
 
 Public before/after checks preserved all six comparisons, three saved votes, content/framing/status, and all seven source-photo hashes. No live vote/report/email/upload was submitted. The local Repeat exception's authenticated non-loopback rejection passed in the disposable HTTP suite. Fresh hosted login and physical-device acceptance were not repeated. The follow-up documentation commit changes no application source.
+
+
+## 25 November 2026 — personal style replaces country locally
+
+Lance chose personal style as the third self-reported profile answer. The shared onboarding/account form now offers Mostly understated, A mix of both, Mostly bold, and Prefer not to say. The middle option is stored and shown in results as A mix of understated and bold; its shorter select label avoids clipping. The account Premium audience copy, private results dimension, API validation and canonical brief use personal style.
+
+Migration 0010 was applied only to the local database and generated for a later hosted release. Existing gender/age answers, votes, ownership, creator unlocks and earned credits are preserved. Style starts unanswered for older profiles, and the client and server require a valid choice before another vote is saved. Country remains unused legacy data; it is no longer collected, returned in session profiles or used to group results. Earlier votes without style appear as Not shared and remain subject to the same ten-per-populated-group privacy threshold. Paid targeting remains unbuilt.
+
+- Build and all 27 unit/schema checks passed, including a populated-database migration that preserves ten qualifying votes and earned access.
+- Disposable account HTTP suite passed: valid/invalid/missing style answers, old country-only submission rejection, returning-profile vote gating, style persistence, unknown-style grouping, ten-per-group suppression, owner privacy, and email/account continuity.
+- Disposable participation HTTP suite passed: first-vote/profile gate, ten-vote unlock, second-client state, feed extensions, publication/closing and preserved history.
+- In-app browser: first-vote sign-in, three questions, save, explicit confirmation, and saved vote; account editing and reload persistence; the compact middle label fits. At 320 px, account fields and Premium copy remain readable with no horizontal overflow. Viewport overrides were cleared.
+- Lance's existing local account retained its gender/age answers and has an unanswered style field. Its private results offer Personal style with the correct empty state. His profile and votes were not submitted or changed during browser verification. The account page was left open.
+
+No hosted migration or deployment. Historical migrations, archived briefs and prior QA records retain their original country references as historical evidence.

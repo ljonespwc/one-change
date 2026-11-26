@@ -2,8 +2,9 @@ import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './ema
 import { publicPage } from './publicPage';
 import { participation, extendFeed } from './participation';
 import { orderFeed, type FeedCandidate } from './feed';
-import { resendEmailChange } from './emailChange';
+import { isRecentSignIn, resendEmailChange } from './emailChange';
 import { creatorResults } from './results';
+import { hasCompleteProfile, type Profile } from '../src/profile';
 import { betterAuth } from "better-auth";
 import { magicLink, emailOTP } from "better-auth/plugins";
 
@@ -47,11 +48,11 @@ const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const isLocal = localMail;
 
-function authentication(request: Request, env: Env) {
+function authentication(request: Request, env: Env, verifyCurrentEmail = true) {
   const origin = env.APP_ORIGIN || new URL(request.url).origin;
   const send = (email: string, kind: string, body: string) => deliver(request,env,email,kind,body);
   return betterAuth({
-    appName: "One Change",
+    appName: "OneChange",
     database: env.DB,
     secret: env.AUTH_SECRET,
     baseURL: origin,
@@ -70,7 +71,7 @@ function authentication(request: Request, env: Env) {
         },
       }),
       emailOTP({
-        changeEmail: { enabled: true, verifyCurrentEmail: true },
+        changeEmail: { enabled: true, verifyCurrentEmail },
         expiresIn: 600,
         otpLength: 6,
         allowedAttempts: 5,
@@ -102,7 +103,7 @@ export default {
     try {
       const url = new URL(request.url);
       if (env.APP_ORIGIN && url.origin !== env.APP_ORIGIN) {
-        if (request.method !== 'GET' && request.method !== 'HEAD') return json({error:'Please open One Change at its main address.'},403);
+        if (request.method !== 'GET' && request.method !== 'HEAD') return json({error:'Please open OneChange at its main address.'},403);
         return Response.redirect(new URL(url.pathname+url.search,env.APP_ORIGIN).toString(),308);
       }
       if (url.pathname === '/api/health') {
@@ -129,16 +130,23 @@ export default {
         });
       }
       if (url.pathname.startsWith("/api/auth/")) {
-        const auth = authentication(request, env);
+        let auth = authentication(request, env);
         if (["/api/auth/email-otp/request-email-change", "/api/auth/email-otp/resend-email-change"].includes(url.pathname)) {
           if (request.method !== "POST" || request.headers.get("origin") !== url.origin) return json({ error: "Please refresh and try again." }, 403);
-          const current = await auth.api.getSession({ headers: request.headers });
+          const current = await auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true } });
           if (!current) return json({ error: "Sign in to change your email." }, 401);
           if (!mailReady(request, env)) return json({ error: "Email delivery is not configured." }, 503);
-          const body = await request.clone().json() as { newEmail?: unknown };
+          const body = await request.clone().json() as { newEmail?: unknown; otp?: unknown };
           if (url.pathname.endsWith("/resend-email-change")) return resendEmailChange(env.DB, current.user, body.newEmail, (email, code) => deliver(request,env,email,"code",code));
           if (typeof body.newEmail === "string" && await env.DB.prepare('SELECT id FROM user WHERE lower(email)=?').bind(body.newEmail.toLowerCase()).first())
             return json({ error: "That email is already connected to an account. Choose another address." }, 409);
+          if (!body.otp) {
+            if (!isRecentSignIn(current.session.createdAt))
+              return json({ code: "CURRENT_EMAIL_VERIFICATION_REQUIRED", error: "Confirm your current email before changing it." }, 403);
+            // Only this request may skip the old-mailbox OTP, based on the server session.
+            // The normal pending-change guard, new-mailbox OTP and old-address notice still apply.
+            auth = authentication(request, env, false);
+          }
         }
         const response = await auth.handler(request);
         if (url.pathname === '/api/auth/email-otp/change-email' && response.ok && !isLocal(request,env)) await flushNotices(env);
@@ -167,32 +175,26 @@ export default {
       const userId = session?.user.id;
       const profile = userId
         ? await env.DB.prepare(
-            "SELECT gender,age_range AS ageRange,country FROM profiles WHERE user_id=?",
+            "SELECT gender,age_range AS ageRange,personal_style AS personalStyle FROM profiles WHERE user_id=?",
           )
             .bind(userId)
-            .first()
+            .first<Profile>()
         : null;
       if (url.pathname === "/api/session")
-        return json({ user: session?.user ?? null, profile, participation:userId?await participation(env.DB,userId):null });
+        return json({ user: session?.user ?? null, profile, participation:userId?await participation(env.DB,userId):null, emailChangeRequiresCurrentVerification: !isRecentSignIn(session?.session.createdAt) });
       if (url.pathname === "/api/profile" && request.method === "PUT") {
         if (!userId) return json({ error: "Sign in to continue." }, 401);
-        const body = (await request.json()) as {
-          gender: string;
-          ageRange: string;
-          country: string;
-        };
+        const body = (await request.json()) as Profile;
         if (
           !genders.includes(body.gender) ||
           !ages.includes(body.ageRange) ||
-          typeof body.country !== "string" ||
-          !body.country.trim() ||
-          body.country.length > 80
+          !hasCompleteProfile(body)
         )
           return json({ error: "Please answer all three questions." }, 400);
         await env.DB.prepare(
-          "INSERT INTO profiles (user_id,gender,age_range,country) VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET gender=excluded.gender,age_range=excluded.age_range,country=excluded.country",
+          "INSERT INTO profiles (user_id,gender,age_range,country,personal_style) VALUES (?,?,?,'',?) ON CONFLICT(user_id) DO UPDATE SET gender=excluded.gender,age_range=excluded.age_range,personal_style=excluded.personal_style",
         )
-          .bind(userId, body.gender, body.ageRange, body.country.trim())
+          .bind(userId, body.gender, body.ageRange, body.personalStyle)
           .run();
         return json({ ok: true });
       }
@@ -261,7 +263,7 @@ export default {
         if (!userId) return json({ error: "Sign in to save your vote." }, 401);
         if (item.owner_id === userId) return json({ error: "You can’t vote on your own change. Other people can give their opinions." }, 403);
         if (!session?.user.emailVerified) return json({error:"Verify your email before voting."},403);
-        if (!profile)
+        if (!hasCompleteProfile(profile))
           return json({ error: "Answer the three profile questions before voting." }, 403);
         const { rating } = (await request.json()) as { rating: number };
         if (!Number.isInteger(rating) || rating < -2 || rating > 2)

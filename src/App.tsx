@@ -13,6 +13,7 @@ import {
 import {
   ArrowRight,
   ArrowUpRight,
+  CaretDown,
   Check,
   CheckCircle,
   EnvelopeSimple,
@@ -38,11 +39,12 @@ import { SiteSharePanel } from "./SiteSharePanel";
 import { SharePanel } from "./SharePanel";
 import { ParticipationProgress } from "./ParticipationProgress";
 import "./participation.css";
-type Profile = { gender: string; ageRange: string; country: string };
+import { hasCompleteProfile, personalStyles, type Profile } from "./profile";
 type Session = {
   user: { id: string; email: string } | null;
   profile: Profile | null;
   participation?: Participation | null;
+  emailChangeRequiresCurrentVerification?: boolean;
 };
 type Pending = { id: string; rating: number };
 type ModalName =
@@ -111,7 +113,7 @@ function requestedId() {
 }
 function Brand() {
   return (
-    <a className="brand" href="/" aria-label="One Change home — Humans Helping Humans">
+    <a className="brand" href="/" aria-label="OneChange home — Humans Helping Humans">
       <Intersect size={31} weight="duotone" aria-hidden="true" />
       <span className="brand-copy">
         <span className="brand-name">one<span className="brand-change">change</span><span className="brand-dot">.</span></span>
@@ -199,8 +201,8 @@ function MailPage() {
         <div className="mail-symbol">
           <EnvelopeSimple size={34} />
         </div>
-        <p className="eyebrow">ONE CHANGE</p>
-        <h1>Your One Change email</h1>
+        <p className="eyebrow">ONECHANGE</p>
+        <h1>Your OneChange email</h1>
         <p>
           {mail?.kind === "notice" ? "Account update" : `Your ${mail?.kind === "code" ? "code" : "sign-in link"}`} for{" "}
           <strong>{email}</strong>
@@ -220,7 +222,7 @@ function MailPage() {
             </>
           ) : (
             <a className="primary" href={mail.body}>
-              Sign in to One Change
+              Sign in to OneChange
             </a>
           )
         ) : (
@@ -420,65 +422,11 @@ function ProfileForm({
   account?: boolean;
 }) {
   const [value, setValue] = useState<Profile>(
-      initial || { gender: "", ageRange: "", country: "" },
+      initial || { gender: "", ageRange: "", personalStyle: "" },
     ),
     [saved, setSaved] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-  const countries = [
-    "CA",
-    "US",
-    "GB",
-    "AU",
-    "NZ",
-    "IE",
-    "FR",
-    "DE",
-    "NL",
-    "ES",
-    "IT",
-    "PT",
-    "SE",
-    "NO",
-    "DK",
-    "FI",
-    "PL",
-    "CH",
-    "AT",
-    "BE",
-    "GR",
-    "UA",
-    "IN",
-    "JP",
-    "KR",
-    "CN",
-    "TW",
-    "SG",
-    "MY",
-    "ID",
-    "PH",
-    "TH",
-    "VN",
-    "PK",
-    "BD",
-    "AE",
-    "SA",
-    "IL",
-    "TR",
-    "ZA",
-    "NG",
-    "KE",
-    "EG",
-    "MX",
-    "BR",
-    "AR",
-    "CL",
-    "CO",
-    "PE",
-  ]
-    .map((c) => regionNames.of(c)!)
-    .sort();
   async function save(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -520,6 +468,7 @@ function ProfileForm({
             <option key={v}>{v}</option>
           ))}
         </select>
+        {account && <CaretDown className="account-select-chevron" size={16} weight="bold" aria-hidden="true" />}
       </label>
       <label className="field">
         Age range
@@ -545,24 +494,24 @@ function ProfileForm({
             <option key={v}>{v}</option>
           ))}
         </select>
+        {account && <CaretDown className="account-select-chevron" size={16} weight="bold" aria-hidden="true" />}
       </label>
       <label className="field">
-        Country or region
+        Personal style
         <select
           disabled={busy}
           required
-          value={value.country}
-          onChange={(e) => setValue({ ...value, country: e.target.value })}
+          value={value.personalStyle ?? ""}
+          onChange={(e) => setValue({ ...value, personalStyle: e.target.value })}
         >
           <option value="" disabled>
             Choose an answer
           </option>
-          <option>Prefer not to say</option>
-          {countries.map((v) => (
-            <option key={v}>{v}</option>
+          {personalStyles.map((v) => (
+            <option key={v} value={v}>{v === "A mix of understated and bold" ? "A mix of both" : v}</option>
           ))}
-          <option>Elsewhere</option>
         </select>
+        {account && <CaretDown className="account-select-chevron" size={16} weight="bold" aria-hidden="true" />}
       </label>
       {error && (
         <p className="error" role="alert">
@@ -571,9 +520,9 @@ function ProfileForm({
       )}
       <div className={account ? "account-profile-actions" : undefined}>
         {account && <p className="account-profile-status" role="status">{saved ? "Your answers are saved." : ""}</p>}
-        <button className="primary full" disabled={busy}>
+        <button className={account ? "account-outline-button" : "primary full"} disabled={busy}>
           {busy ? "Saving…" : account || initial ? "Save answers" : "Save & continue"}
-          <ArrowRight size={18} aria-hidden="true" />
+          {!account && <ArrowRight size={18} aria-hidden="true" />}
         </button>
       </div>
     </form>
@@ -793,7 +742,7 @@ function VotingApp() {
     refresh()
       .then((account) => {
         if (active && !signInError && savedChoice() && account.user)
-          setModal(account.profile ? "confirm" : "profile");
+          setModal(hasCompleteProfile(account.profile) ? "confirm" : "profile");
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -835,7 +784,7 @@ function VotingApp() {
       setSession(account);
       setAuthNotice("");
       refresh().catch(() => {});
-      setModal(savedChoice() ? account.profile ? "confirm" : "profile" : null);
+      setModal(savedChoice() ? hasCompleteProfile(account.profile) ? "confirm" : "profile" : null);
     },
     [refresh],
   );
@@ -956,7 +905,7 @@ function VotingApp() {
       setModal("auth");
       return;
     }
-    if (!session.profile) {
+    if (!hasCompleteProfile(session.profile)) {
       setModal("profile");
       return;
     }
@@ -1044,7 +993,7 @@ function VotingApp() {
         </nav>
         <nav aria-label="Account">
           {session.user ? <a className="nav-button" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>
-            <UserCircle size={21} aria-hidden="true" />Your Account
+            <UserCircle size={21} aria-hidden="true" />Your account
           </a> : <button className="nav-button" onClick={() => setModal("auth")}>Sign In</button>}
         </nav>
       </header>
@@ -1056,7 +1005,7 @@ function VotingApp() {
           <p className="muted">Loading changes…</p>
         </main>
       ) : pathname === "/account" ? (
-        <AccountPage key={session.user?.id || "guest"} email={session.user?.email ?? null} signIn={() => setModal("auth")} signOut={signOut} refreshAccount={refreshAccount}>
+        <AccountPage key={session.user?.id || "guest"} email={session.user?.email ?? null} emailChangeRequiresCurrentVerification={session.emailChangeRequiresCurrentVerification ?? true} signIn={() => setModal("auth")} signOut={signOut} refreshAccount={refreshAccount}>
           <ProfileForm initial={session.profile} onDone={refreshAccount} account />
         </AccountPage>
       ) : pathname === "/create" && !session.participation?.unlocked ? (
@@ -1388,12 +1337,12 @@ function VotingApp() {
           </div>
         </main>
       ) : null}
-      {!loading && <footer className="site-footer"><button className="text-button" onClick={()=>setModal("site-share")}><PaperPlaneTilt size={17}/>Share One Change</button></footer>}
+      {!loading && <footer className="site-footer"><button className="text-button" onClick={()=>setModal("site-share")}><PaperPlaneTilt size={17}/>Share OneChange</button></footer>}
       {modal && (
         <Dialog
           kind={modal}
           title={
-            modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Share One Change" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
+            modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Share OneChange" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
               ? pending ? "Save your vote." : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
               : modal === "profile"
                 ? session.profile
@@ -1407,7 +1356,7 @@ function VotingApp() {
                       ? reported
                         ? "Thanks for looking out."
                         : "What doesn’t look right?"
-                      : "One Change"
+                      : "OneChange"
           }
           close={close}
         >

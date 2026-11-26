@@ -13,9 +13,11 @@ export async function deliver(request: Request, env: MailEnv, email: string, kin
     return;
   }
   if (!mailReady(request,env)) throw new Error('Email delivery is not configured');
-  const subject = kind === 'link' ? 'Your One Change sign-in link' : kind === 'code' ? 'Your One Change email code' : 'Your One Change email has changed';
-  const text = kind === 'link' ? `Sign in to One Change:\n\n${body}\n\nThis link expires in 10 minutes. If you didn’t ask for it, you can ignore this email.` : kind === 'code' ? `Your One Change code is ${body}.\n\nIt expires in 10 minutes. Keep this code to yourself. If you didn’t ask for it, you can ignore this email.` : body;
-  await env.EMAIL!.send({from:{email:env.EMAIL_FROM!,name:'One Change'},to:email,subject,text});
+  const subject = kind === 'link' ? 'Your OneChange sign-in link' : kind === 'code' ? 'Your OneChange email code' : 'Your OneChange email has changed';
+  // Old queued notices use the current brand when delivered; stored history stays intact.
+  if (kind === 'notice') body = body.replace(/^Your One Change sign-in email is now /, 'Your OneChange sign-in email is now ');
+  const text = kind === 'link' ? `Sign in to OneChange:\n\n${body}\n\nThis link expires in 10 minutes. If you didn’t ask for it, you can ignore this email.` : kind === 'code' ? `Your OneChange code is ${body}.\n\nIt expires in 10 minutes. Keep this code to yourself. If you didn’t ask for it, you can ignore this email.` : body;
+  await env.EMAIL!.send({from:{email:env.EMAIL_FROM!,name:'OneChange'},to:email,subject,text});
 }
 // Account-change notices are written atomically by the database trigger. No
 // sign-in tokens or codes enter this outbox in hosted environments.
