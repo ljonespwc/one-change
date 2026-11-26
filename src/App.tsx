@@ -18,8 +18,8 @@ import {
   CheckCircle,
   EnvelopeSimple,
   Flag,
-  Intersect,
   LockSimple,
+  List,
   PaperPlaneTilt,
   SkipForward,
   UserCircle,
@@ -113,13 +113,66 @@ function requestedId() {
 }
 function Brand() {
   return (
-    <a className="brand" href="/" aria-label="OneChange home — Humans Helping Humans">
-      <Intersect size={31} weight="duotone" aria-hidden="true" />
+    <a className="brand" href="/" aria-label="OneChange home — Humans helping humans">
+      <img className="brand-symbol" src="/brand/symbol.svg" width="75.2" height="60.45" alt="" aria-hidden="true" />
       <span className="brand-copy">
-        <span className="brand-name">one<span className="brand-change">change</span><span className="brand-dot">.</span></span>
-        <span className="brand-tagline">Humans Helping Humans</span>
+        <img className="brand-wordmark" src="/brand/wordmark.svg" width="176" height="30" alt="" aria-hidden="true" />
+        <span className="brand-tagline">Humans helping humans</span>
       </span>
     </a>
+  );
+}
+function AppHeader({ path, session, onSignIn }: { path: string; session: Session; onSignIn: () => void }) {
+  const pathname = path.split('?')[0];
+  const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: Event) => {
+      if (!headerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setOpen(false); toggleRef.current?.focus(); }
+    };
+    const desktop = matchMedia('(min-width: 1001px)');
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('keydown', escape);
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+      document.removeEventListener('keydown', escape);
+      desktop.removeEventListener('change', closeOnDesktop);
+    };
+  }, [open]);
+  return (
+      <header className="header app-header" ref={headerRef} onClick={event => {
+        const target = event.target as Element;
+        if (open && target.closest('a,button') && !toggleRef.current?.contains(target)) {
+          setOpen(false);
+          toggleRef.current?.focus();
+        }
+      }}>
+        <Brand />
+        <button className="menu-toggle" ref={toggleRef} type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="header-navigation" onClick={() => setOpen(value => !value)}>
+          {open ? <X size={24} aria-hidden="true" /> : <List size={24} aria-hidden="true" />}
+        </button>
+        <div className="header-navigation" id="header-navigation" data-open={open}>
+        <nav className="main-nav" aria-label="Main navigation">
+          <a href="/" aria-current={path.startsWith('/c/') || pathname === '/' ? 'page' : undefined}>Give an opinion</a>
+          <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Get opinions</a>
+          <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
+        </nav>
+        <nav aria-label="Account">
+          {session.user ? <a className="nav-button" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>
+            <UserCircle size={21} aria-hidden="true" />Your account
+          </a> : <button className="nav-button" onClick={onSignIn}>Sign In</button>}
+        </nav>
+        </div>
+      </header>
   );
 }
 function Dialog({
@@ -984,19 +1037,7 @@ function VotingApp() {
   }
   return (
     <div className="app-shell" onClick={localLink}>
-      <header className="header app-header">
-        <Brand />
-        <nav className="main-nav" aria-label="Main navigation">
-          <a href="/" aria-current={path.startsWith('/c/') || pathname === '/' ? 'page' : undefined}>Give an opinion</a>
-          <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Get opinions</a>
-          <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
-        </nav>
-        <nav aria-label="Account">
-          {session.user ? <a className="nav-button" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>
-            <UserCircle size={21} aria-hidden="true" />Your account
-          </a> : <button className="nav-button" onClick={() => setModal("auth")}>Sign In</button>}
-        </nav>
-      </header>
+      <AppHeader path={path} session={session} onSignIn={() => setModal("auth")} />
       {!loading && pathname!=="/create" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {loading ? (

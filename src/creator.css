@@ -1,4 +1,6 @@
-.header.app-header { gap: 24px; }
+.header.app-header { gap: 24px; position: relative; }
+.header-navigation { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+.menu-toggle { display: none; }
 .main-nav { display: flex; align-items: center; gap: 5px; margin-left: auto; }
 .main-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; padding: 10px 15px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .main-nav a:hover { background: #f4f5ff; }
@@ -114,19 +116,24 @@
 .library-actions .text-button { font-size: 12px; padding: 8px 0; }
 .manual-link { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
 .creator-error { margin-bottom: 20px; }
+@media (max-width: 1000px) {
+  .header.app-header { height: 88px; padding: 0 24px; gap: 16px; }
+  .menu-toggle { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; margin-left: auto; border: 1px solid #e5e3f3; border-radius: 14px; color: #4839ad; background: #f2f0ff; }
+  .menu-toggle:hover, .menu-toggle[aria-expanded="true"] { background: #e7e2ff; }
+  .header-navigation { display: none; position: absolute; z-index: 30; top: calc(100% - 3px); left: 18px; right: 18px; margin: 0; padding: 12px; border: 1px solid #e5e3f3; border-radius: 18px; background: #fff; box-shadow: 0 15px 36px #25204a1f; }
+  .header-navigation[data-open="true"] { display: grid; gap: 8px; animation: appear 160ms ease-out; }
+  .header-navigation .main-nav { flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
+  .header-navigation .main-nav a, .header-navigation .nav-button { justify-content: flex-start; width: 100%; min-height: 48px; padding: 12px 16px; font-size: 15px; white-space: nowrap; border-radius: 12px; }
+  .header-navigation > nav[aria-label="Account"] { padding-top: 8px; border-top: 1px solid #eeedf5; }
+}
+@media (max-width: 700px) { .header.app-header { height: 80px; } }
+@media (prefers-reduced-motion: reduce) { .header-navigation[data-open="true"] { animation: none; } }
 @media (max-width: 800px) {
-  .header.app-header { height: auto; min-height: 88px; flex-wrap: wrap; padding: 15px 24px 0; gap: 4px 12px; }
-  .app-header > .brand { order: 0; }
-  .app-header > nav[aria-label="Account"] { margin-left: auto; order: 1; }
-  .main-nav { order: 2; flex-basis: 100%; margin: 6px -5px 0; justify-content: flex-start; padding-bottom: 8px; }
-  .main-nav a { font-size: 13px; padding: 10px 10px; }
   .library-heading { display: block; }
   .library-heading > .primary { margin: 0 0 14px; display: inline-flex; }
 }
 @media (max-width: 600px) {
   .header.app-header { padding-inline: 18px; }
-  .app-header .brand { font-size: 23px; }
-  .app-header .nav-button { font-size: 12px; gap: 5px; padding-left: 0; }
   .creator-page { width: calc(100% - 36px); padding-top: 28px; }
   .creator-intro { margin-bottom: 25px; }
   .creator-intro h1 { letter-spacing: -1px; }
@@ -209,7 +216,5 @@ textarea:focus-visible, summary:focus-visible { outline: 3px solid #9caeff; outl
 @media(max-width:600px){.photo-guidance {padding:16px;}.close-success {font-size:13px;padding:14px;}}
 
 @media (max-width: 360px) {
-  .main-nav { gap: 3px; }
-  .app-header .main-nav a { padding-inline: 5px; font-size: 12px; }
   .photo-pair .photo-label { padding-inline: 9px; font-size: 11px; white-space: nowrap; }
 }

@@ -27,14 +27,14 @@ function wrap(ctx: CanvasRenderingContext2D, value: string, x: number, y: number
 }
 export async function renderShareCard(item: Comparison, purpose: SharePurpose, capturedAt: Date): Promise<Blob> {
   await Promise.all([document.fonts.load('800 51px Jakarta'), document.fonts.load('600 21px Jakarta'), document.fonts.load('400 18px Jakarta')]);
-  const images = await Promise.all([loadPhoto(item.originalImage || item.image), loadPhoto(item.editedImage || item.image)]);
+  const [original, edited, brand] = await Promise.all([loadPhoto(item.originalImage || item.image), loadPhoto(item.editedImage || item.image), loadPhoto('/brand/logo.svg')]);
+  const images = [original, edited];
   const ratio = item.framing?.ratio || 1;
   const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = ratio === 1 ? 1330 : 1500;
   const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('The image couldn’t be made in this browser. You can still copy the link.');
   ctx.fillStyle = '#f5f5ff'; ctx.fillRect(0, 0, 1200, canvas.height);
   rounded(ctx, 32, 32, 1136, canvas.height - 64, 44, '#ffffff');
-  ctx.fillStyle = '#243253'; ctx.font = '800 38px Jakarta, sans-serif'; ctx.fillText('onechange.', 78, 106);
-  ctx.fillStyle = '#66738f'; ctx.font = '600 18px Jakarta, sans-serif'; ctx.fillText('Humans Helping Humans', 78, 137);
+  ctx.drawImage(brand, 78, 64, 304, 73);
   ctx.fillStyle = '#243253';
   let titleSize = 51;
   do { ctx.font = `800 ${titleSize}px Jakarta, sans-serif`; if (wrap(ctx, item.description, 0, 0, 1044, 58, false) <= 3) break; titleSize -= 2; } while (titleSize >= 16);
@@ -74,12 +74,11 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
 
 export async function renderSiteShareCard():Promise<Blob> {
   await Promise.all([document.fonts.load('800 66px Jakarta'),document.fonts.load('600 28px Jakarta')]);
-  const pair=await loadPhoto('/images/jules-copper-hair-pair.webp');
+  const [pair,brand]=await Promise.all([loadPhoto('/images/jules-copper-hair-pair.webp'),loadPhoto('/brand/logo.svg')]);
   const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1200;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('The image couldn’t be made.');
   ctx.fillStyle='#f0f5f3';ctx.fillRect(0,0,1200,1200);rounded(ctx,35,35,1130,1130,46,'#ffffff');
-  ctx.fillStyle='#263358';ctx.font='800 37px Jakarta, sans-serif';ctx.fillText('onechange.',80,113);
-  ctx.fillStyle='#66738f';ctx.font='600 18px Jakarta, sans-serif';ctx.fillText('Humans Helping Humans',80,144);ctx.fillStyle='#263358';
+  ctx.drawImage(brand,80,60,336,80);ctx.fillStyle='#263358';
   ctx.font='800 68px Jakarta, sans-serif';ctx.fillText('Good change?',80,218);ctx.fillStyle='#5262c5';ctx.fillText('You tell us.',80,301);
   for(let i=0;i<2;i++) {
     const x=80+i*530,top=386,w=510,h=510;

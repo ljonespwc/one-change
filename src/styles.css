@@ -96,40 +96,35 @@ select {
   border-bottom: 1px solid #f0f1f6;
 }
 .brand {
-  min-height: 44px;
+  min-height: 76px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -1.2px;
-}
-.brand > svg {
-  color: var(--blue);
+  gap: 10px;
   flex-shrink: 0;
-  align-self: flex-start;
+}
+.brand-symbol {
+  display: block;
+  width: 75.2px;
+  height: auto;
+  flex-shrink: 0;
 }
 .brand-copy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
-.brand-name {
-  line-height: 1.15;
+.brand-wordmark {
+  display: block;
+  width: 176px;
+  height: auto;
 }
 .brand-tagline {
-  color: #66738f;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0.1px;
+  color: #091747;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
   white-space: nowrap;
-}
-.brand-change {
-  color: #263c8b;
-}
-.brand-dot {
-  color: #ea817d;
 }
 .nav-button {
   min-height: 44px;
@@ -229,7 +224,8 @@ figcaption {
 .photo-window {
   aspect-ratio: 1.05;
   position: relative;
-  overflow: hidden;
+  /* Clip the saved crop without allowing focus or scrollIntoView to pan it. */
+  overflow: clip;
   border: 3px solid #bdc8e8;
   border-radius: 22px;
   background: var(--soft);
@@ -1055,12 +1051,11 @@ figcaption {
     height: 74px;
     padding: 0 23px;
   }
-  .brand {
-    font-size: 23px;
-  }
-  .brand > svg {
-    width: 28px;
-  }
+  .brand { gap: 8px; min-height: 58px; }
+  .brand-symbol { width: 70px; height: auto; }
+  .brand-wordmark { width: 136px; }
+  .brand-tagline { font-size: 10px; }
+  .brand-copy { gap: 2px; }
   .nav-button {
     font-size: 14px;
   }
@@ -1316,3 +1311,10 @@ figcaption {
   .skip-nudge-dismiss { width: 44px; margin-top: -3px; }
 }
 @media (prefers-reduced-motion: reduce) { .skip-nudge { animation: none; } }
+
+@media (max-width: 360px) {
+  .brand { gap: 6px; }
+  .brand-symbol { width: 64px; height: auto; }
+  .brand-wordmark { width: 124px; }
+  .brand-tagline { font-size: 9.5px; }
+}

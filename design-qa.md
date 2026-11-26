@@ -475,3 +475,23 @@ The shared profile form now renders the account chevron in both the account and 
 The preceding local chevron fix is now live. Source a1f9fde passed clean-install CI, all 27 unit/schema checks, the build and the three disposable HTTP suites. Staging 9cd40119 and production d94a8ef7 serve identical client files; all 32 directly served assets on each host matched build hashes. Both databases were already current, so no migrations were applied.
 
 Hosted health, routes and private endpoint protection passed. Production's six public changes and seven photo hashes are unchanged; staging remains empty. The live account entry loaded the expected new bundles with no captured browser errors. Hosted browser verification was signed out; the exact six-control styling comparison and native modal menu interaction were covered locally before release. No live vote, profile answer, email or upload was submitted. Exact versions and rollback points are recorded in RELEASE.md.
+
+
+## 25 November 2026 — butterfly identity and mobile menu (local)
+
+Lance selected concept 23. The SVG & 3D Design workflow rebuilt the butterfly and outlined wordmark as editable paths, preserving concept 08’s purple/orange lettering direction and sentence-case caption. The desktop symbol was reduced 20% after Lance’s review. The shared header, favicon variants, Apple icon, opinion/results/site invitation cards, general-site social image and email templates use the new identity.
+
+Mobile/tablet (1000px and below) now has one header row with a 46px menu control and full-width navigation/account rows. The desktop keeps visible links. Browser checks at 390px and 320px confirmed 80px header height, no horizontal overflow, menu opening, keyboard Tab order, Escape dismissal returning focus, and navigation to Your results closing the panel. All account form content and native selectors remain unchanged; no answers were submitted. Desktop navigation, home link, opinion/results/site invitation image generation and loaded photos passed. No captured browser errors. Viewport overrides were cleared.
+
+The real email renderer produced dummy code/link/notice previews. The code email and logo loaded at desktop and 320px without overflow; HTML/plain-text credential and escaping checks passed. No real email was sent, and client-specific inbox rendering remains untested. Native favicon previews, light/dark symbol previews and representative independent wing recoloring passed. Asset details and provenance are in BRAND.md.
+
+TypeScript/Vite build, all 28 unit/schema checks, disposable hosted HTTP checks and diff whitespace checks passed. No migration, user-data mutation, dependency addition, commit or deployment.
+
+
+## 26 November 2026 — prevent photo frames from scrolling
+
+Lance reported mismatched framing after the mobile-menu checks. The current Marcus original image was shifted upward by 69px while its edited counterpart had zero internal scroll. A fresh load restored both. Repeating the automated image click from the menu check reproduced an 87px original-frame scroll; the frame used overflow:hidden, so the browser could scroll its oversized image into view. React reused that frame across Next change. No image/crop/transition source changes were present in the branding diff.
+
+Changed only photo-window overflow to clip (plus an explanatory comment). It preserves clipping and rounded corners without creating a scrollable photo viewport. The same browser action now leaves both scrollTop values at zero and both legacy images exactly 3px inside their frame border. Next change reached Tina’s saved 3:4 crop, then Maya; both loaded and remained stable. At 390px, Tina’s saved 155% zoom and individual top/left percentages were preserved; rendered offsets matched the CSS positions plus the border. No profile, vote, crop or photo was saved or modified.
+
+TypeScript/Vite build and diff whitespace checks passed; no browser errors were captured. Temporary viewport overrides were reset. Source photos, framing metadata, responsive ratios and animation code remain unchanged. Local fix only; not committed or deployed.

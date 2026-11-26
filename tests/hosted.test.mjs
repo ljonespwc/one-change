@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
-import {deliver,localMail,mailReady} from '../worker/email.ts';
+import {deliver,localMail,mailReady,renderEmail} from '../worker/email.ts';
 test('hosted migrations have identical schema and no local accounts, photos or synthetic votes',()=>{
  const setup=dir=>{const d=new DatabaseSync(':memory:');for(const f of readdirSync(new URL('../'+dir+'/',import.meta.url)).filter(f=>/^\d+.*\.sql$/.test(f)).sort())d.exec(readFileSync(new URL('../'+dir+'/'+f,import.meta.url),'utf8'));return d;};
  const local=setup('migrations'),hosted=setup('release-migrations');
@@ -25,4 +25,20 @@ test('local delivery needs both the private flag and loopback hostname',()=>{
  assert.equal(localMail(new Request('http://localhost'),{LOCAL_EMAIL:'true'}),true);
  assert.equal(localMail(new Request('http://localhost'),{}),false);
  assert.equal(localMail(new Request('https://localhost.example.com'),{LOCAL_EMAIL:'true'}),false);
+});
+
+test('branded email keeps credentials in readable HTML and plain text, with escaped links',()=>{
+ const origin='https://staging.example.com';
+ const code=renderEmail('code','012345',origin);
+ assert.match(code.text,/012345/);assert.match(code.html,/>012345</);
+ assert.match(code.html,/https:\/\/staging.example.com\/brand\/logo-email.png/);
+ assert.match(code.html,/alt="OneChange — Humans helping humans"/);
+ const url=origin+'/api/auth/magic-link/verify?token=TEST&callbackURL=%2F';
+ const link=renderEmail('link',url,origin);
+ assert.ok(link.text.includes(url));assert.ok(link.html.includes('token=TEST&amp;callbackURL=%2F'));
+ assert.match(link.html,/Sign in to OneChange/);
+ const notice=renderEmail('notice','Your One Change sign-in email is now a&b@example.com. <keep safe>',origin);
+ assert.match(notice.text,/Your OneChange/);assert.match(notice.html,/a&amp;b@example.com/);
+ assert.ok(notice.html.includes('&lt;keep safe&gt;'));assert.ok(!notice.html.includes('<keep safe>'));
+ assert.throws(()=>renderEmail('link','javascript:alert(1)',origin),/Invalid sign-in link/);
 });

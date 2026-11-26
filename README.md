@@ -31,6 +31,10 @@ Responsive Wanderlight interface with a prominent comparison headline, framed ph
 
 The approved Soft sculpted Blender characters are now integrated locally: larger animated voting buttons, a transparent character over the edited-photo wash, and matching faces in result distributions. Saved votes trigger the facial response; reduced motion uses static poses and immediate results. The new assets and browser checks are recorded in SPEC.md (C32) and design-qa.md. This character integration is deployed to staging and production; see the 25 November release in RELEASE.md. Sharing stays centered directly beneath the photos before and after voting. Below it, the question and five choices smoothly give way to a centered Next change button, with the chart underneath. Repeat voting keeps Next change between sharing and the five choices. The same order applies on phones, with full-width Next change; reduced motion swaps immediately.
 
+## Butterfly identity
+
+Concept 23 is implemented locally: editable SVG butterfly and OneChange wordmark, sentence-case Humans helping humans, favicons/Apple icon, branded share cards, a site social preview, and HTML authentication/account emails with plain-text alternatives. The desktop butterfly uses the approved 20% reduction. A compact menu keeps mobile/tablet navigation on one header row. See [BRAND.md](BRAND.md) for the asset inventory and [local brand/email previews](http://127.0.0.1:3440/implementation/) when the design server is running. These changes are not deployed; C43 records the local verification.
+
 ## Participation and feed
 
 An empty feed keeps the photo-led visual style: existing fictional hairstyle imagery, a clear no-new-looks message, refresh and site-sharing actions. First-time visitors see “Small change. Big opinions.”; returning visitors see the caught-up headline. Eligible creators can go to Get opinions or their existing results. No decorative image is added as a votable look, and the ten-vote rule is unchanged.
