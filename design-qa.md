@@ -463,3 +463,8 @@ The preceding local personal-style, account, branding and recent-sign-in changes
 Hosted health/privacy/routes and all 32 served static asset hashes passed on both environments. Production's six public changes, three saved votes and response distribution, profile/account/credit aggregates, foreign keys and seven photo hashes remained unchanged. The existing profile's style is unanswered, as intended. Staging remains empty. No personal-record export or hosted test submissions were used.
 
 Browser checks confirmed staging account/sign-in entry and production account entry, navigation, loaded photos and reaction images, corrected OneChange invitation copy, and 320 px account layout without overflow. There were no captured browser errors. The browser was signed out; authenticated writes and email-change completion were covered by disposable suites and prior local browser checks, not live mail in this release. Viewport overrides were cleared and the live account page was left open.
+
+
+## 25 November 2026 — consistent profile dropdown chevrons
+
+The shared profile form now renders the account chevron in both the account and modal variants. Native arrows are hidden for those three selects; native option menus and form semantics remain. Browser measurements matched across all six controls: 16px icon, 16px right inset, rgb(115, 125, 150), 44px text clearance, and pointer-events none. The modal menu opened normally; no profile answer or vote was submitted. The TypeScript/Vite build and diff whitespace check passed. This is a local presentation fix; no database change or deployment.

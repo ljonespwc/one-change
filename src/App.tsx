@@ -443,7 +443,7 @@ function ProfileForm({
     }
   }
   return (
-    <form onSubmit={save} className={account ? "account-profile-form" : undefined} onChange={() => setSaved(false)}>
+    <form onSubmit={save} className={account ? "profile-form account-profile-form" : "profile-form"} onChange={() => setSaved(false)}>
       <p className="dialog-copy">
         Help creators understand who’s voting. Only group totals are shown.
       </p>
@@ -468,7 +468,7 @@ function ProfileForm({
             <option key={v}>{v}</option>
           ))}
         </select>
-        {account && <CaretDown className="account-select-chevron" size={16} weight="bold" aria-hidden="true" />}
+        <CaretDown className="profile-select-chevron" size={16} weight="bold" aria-hidden="true" />
       </label>
       <label className="field">
         Age range
@@ -494,7 +494,7 @@ function ProfileForm({
             <option key={v}>{v}</option>
           ))}
         </select>
-        {account && <CaretDown className="account-select-chevron" size={16} weight="bold" aria-hidden="true" />}
+        <CaretDown className="profile-select-chevron" size={16} weight="bold" aria-hidden="true" />
       </label>
       <label className="field">
         Personal style
@@ -511,7 +511,7 @@ function ProfileForm({
             <option key={v} value={v}>{v === "A mix of understated and bold" ? "A mix of both" : v}</option>
           ))}
         </select>
-        {account && <CaretDown className="account-select-chevron" size={16} weight="bold" aria-hidden="true" />}
+        <CaretDown className="profile-select-chevron" size={16} weight="bold" aria-hidden="true" />
       </label>
       {error && (
         <p className="error" role="alert">
