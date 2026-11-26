@@ -523,3 +523,71 @@ A source audit found no remaining old subtitle in application code, static metad
 ## 26 November 2026 — refined identity release verification
 
 Source 826b84f passed clean-install local checks and GitHub CI, then staging and production verification. All 42 directly served assets match both builds; client manifests are identical. Health, private routes, metadata and all six production comparisons passed. Three votes, seven exact photo hashes and saved framing remain unchanged. Staging stays empty. Production browser verified the new header/artwork, 320px subtitle/menu and invitation sharing dialog; Tina’s crop offsets and zero internal scroll remain intact after the prior image-click trigger. No captured browser errors. No live emails, votes or account changes were made. Both Worker versions are active at 100%; full identifiers, rollback versions and evidence location are in RELEASE.md.
+
+
+## 26 November 2026 — First-visit homepage (local only)
+
+- Reviewed the actual app at 127.0.0.1:3436 and a signed-out localhost:3436 origin. Existing signed-in account, saved votes, uploads, profile, sound and Repeat voting preferences were preserved. No form submission, email send or vote write was performed.
+- First-time root shows the homepage. Header Give an opinion and homepage actions enter the feed/creator unlock. An already-unlocked account enters the photo step from Get opinions. Back restores the homepage. Signed-in root entry continues directly to a comparison; About OneChange and the logo reopen /welcome.
+- Five photo selectors update the matching pair, question, selection state and colour. All referenced photos load. The decorative character sticker was moved below the photo labels after the initial review. Desktop, 390 px and 320 px layouts were reviewed; no page-level horizontal overflow at either phone width. The phone example strip scrolls independently and choosing an example brings its main pair into view.
+- A new guest shared-change visit keeps /c/maya-fringe and shows the inline welcome. Meet OneChange and Back to this change return to that exact ID. Public results retain ?view=results. Dismissal removes the welcome and focuses the result heading. Reload keeps it dismissed; a subsequent root visit enters voting directly.
+- Example selection works with Enter. Reduced motion reports no pair entrance animation and uses rest.webp for every reaction character. No captured browser console errors. Phone dimensions were emulated; physical devices were not part of this local pass.
+- Build, type checking, all 29 existing unit/schema tests and git diff --check pass. No new dependencies, server changes, migrations, deployment or archived screenshot updates. C51 awaits Lance’s review.
+
+
+### First homepage feedback — 26 November (local only)
+
+- Hero now has one purple Start giving your opinion button; removed its secondary upload action, unlock note and yellow-character reassurance. The action was clicked through to voting and browser Back returned to the homepage.
+- All five example buttons were checked: copper → into-it, glasses → the-one, shave → undo, jacket → not-quite, earrings → toss-up. Photo/question selection remains in place.
+- Three editable purple/orange SVG icons replace the value-section faces. Reviewed together in the rendered page at their 56 × 56 px delivery size. Transparent 56 × 56 browser PNG rasterizations measured 1,851 / 985 / 2,214 bytes for show-change / honest-opinions / your-decision, respectively; every SVG is smaller than its PNG. Each icon has its own viewBox and no cross-file IDs, embedded raster content or external references.
+- Footer contains only Share OneChange; the logo still opens the homepage. No separate ideas list was added.
+- Build and diff checks pass. Desktop and 390/320 px checks show exactly one hero button, three loaded value icons and no horizontal page overflow; the phone button fits at 354/284 px. No captured console errors. This presentation refinement did not rerun the earlier 29 backend/unit tests or change any account, vote, upload or hosted state. Nothing deployed.
+
+
+### Homepage copy and reaction-card polish — 26 November (local only)
+
+Removed the example helper and its unused styles. The hero sticker now has a darker lavender border, a defined lower edge and a soft raised shadow; its placement still clears both photo captions. The bottom invitation reads “Just here to share your opinion?”, “Perfect. Your honest take could help someone decide today.”, and “Give your opinions”. Desktop and 390 px browser review confirm the copy and styling; 320 px has no horizontal overflow. Build and diff checks pass. No routing/data changes or deployment.
+
+
+### Homepage response labels and value copy — 26 November (local only)
+
+The lower button now reads “Give your opinion”. Each example’s floating face uses its actual shared voting label: copper → I’m into it, glasses → That’s the one!, shave → Undo. Immediately., jacket → Not quite, earrings → Toss-up. All five pairings were verified in the browser. Supporting value copy now reads “Compare your photo with your proposed change.”, “Find out what people really think.” and “Decide with more confidence.”
+
+The longest response label was visually checked at 320 px: the card clears the photo captions and the document has no horizontal overflow. Viewport override was reset and the local preview remains open for review. TypeScript/Vite build and git diff --check pass. This copy/presentation pass did not rerun the earlier 29 unit/schema tests. No routing/data changes or deployment.
+
+
+### Approved homepage wording — 26 November (local only)
+
+Applied Lance’s selected examples heading, “That change you keep thinking about.”, plus “Your two looks, side by side.” and “Get an honest take.” The remaining approved value text is unchanged. Desktop and 320 px browser review confirmed the exact wording; the examples heading wraps to two lines on the phone and there is no horizontal document overflow. Viewport override was reset. TypeScript/Vite build and git diff --check pass. No new tests, functional changes or deployment.
+
+
+### Get started and giving/receiving copy — 26 November (local only)
+
+The approved hero CTA now reads “Get started”. The paragraph explains giving feedback before uploading: “Share your take on other people’s changes. Then upload your photos and get honest opinions on yours.” The first value line now says “Your two photos, side by side.” Browser review confirmed the rendered copy and the 320 px hero layout with no horizontal overflow; the viewport override was reset. TypeScript/Vite build and git diff --check pass. No routing or participation behaviour changed. Reassurance wording and a possible first-vote introduction remain proposals for discussion, not implemented features. Nothing deployed.
+
+
+### Reassurance band and lighter refinement — 26 November (local only)
+
+Added a peach band between the five examples and the three value propositions. Following Lance’s immediate review, all three statements omit trailing periods: “Feedback on your change”, “No comments” and “No attractiveness scores”. Desktop keeps decorative dot separators; phones stack the statements. Reduced desktop text from 21 px/800 weight to 15 px/500 and padding from 25 to 12 px vertically; the rendered band is 47 px tall, down from 81 px. The phone band uses 14 px text and is about 99 px tall, down from 142 px.
+
+The initial layout passed desktop/820/320 px checks; the final lighter version was visually checked on desktop and at 320 px with no document overflow. Accessibility exposes the statements without decorative dots. Viewport override was reset and the local preview remains open. TypeScript/Vite build and git diff --check pass. Existing upload-unlock/progress behaviour, user data and hosted state were not changed. No new tests or deployment.
+
+
+### Varied homepage photographs and playful CTA — 26 November (local only)
+
+Generated five fictional originals using the previous portraits as identity references, then generated a separate single-feature edit from each original. Jules has copper hair in a park; Priya tries a silver nose ring at a café; Marcus is clean-shaven at home; Owen tries an upper-arm botanical tattoo on a patio; Elena tries fuller lips in a parked-car selfie. The lip edit was regenerated once for a clearer visible difference. All ten selected images are saved as 816 × 1088 WebP files in public/images/homepage (1,405,590 bytes combined); prompts, generated source paths and the unused first lip edit are recorded in asset-provenance/homepage-photos-2026-11-26.json. Composition, subject identity, expression and setting were visually compared within each pair. These are generated illustrations, not pixel-identical masked composites or participant submissions.
+
+The homepage renders two independent images per comparison and thumbnail, replacing the old split-diptych styling. All five controls were exercised: each pair, question and matching reaction loads correctly. The tattoo framing includes the full upper arm; original and proposed images have identical dimensions. Desktop, 390 px nose-ring and 320 px tattoo views were checked, with no horizontal document overflow. No stored comparison, source fixture, vote, account or participant upload was modified.
+
+Lance’s follow-up changes the lower CTA to “Go have some fun” and adds a 3 px white gap between the two images in each of the five smaller cards. Desktop review confirms all five gaps and ten loaded thumbnail images; the CTA fits at 320 px. Viewport overrides were reset and the local homepage remains open. TypeScript/Vite builds and git diff --check pass. This presentation/assets pass did not rerun earlier backend tests. Nothing committed or deployed.
+
+
+## Homepage social-preview preparation — 26 November 2026 (local)
+
+- Replaced the homepage metadata's logo-only card with a dedicated 1200 × 630 JPEG (141,374 bytes), composed from approved existing logo, typography, copper-hair pair and green reaction. Inspected the rendered card: readable headline, complete paired portraits, a clear divider, original/proposed labels and no clipped content. The reproducible source is `scripts/render-homepage-social.mjs`; the published asset is `public/brand/homepage-social-20261126.jpg`.
+- Root and `/welcome` return one consistent set of initial-HTML Open Graph/X tags, with canonical root URLs, description, image alternative, actual dimensions/type and existing Apple icon. Query strings are excluded from canonical metadata; no JavaScript, cookies or account state are needed. Added `/welcome` to all three Worker-first route lists.
+- Preview-specific robots groups allow Twitterbot, facebookexternalhit and LinkedInBot to retrieve public pages and assets; API/mail exclusions and the general indexing policy remain. Live-image endpoints keep their existing access checks.
+- `npm run build`, all 29 existing `npm test` checks, expanded `node tests/hosted-http.mjs`, and `git diff --check` passed. Disposable hosted tests cover four user agents across root/welcome and query-bearing URLs (16 cases), HEAD, unique metadata, production-origin URLs, canonicalization, JPEG dimensions/size, robot groups, escaped shared questions, exact results links, uploaded edited-photo URLs, retired-link privacy and clean fixture state. These tests use no live accounts, mail, votes or uploads.
+- Actual HTTP requests to the running local app returned 200 with the new title/card/canonical on `/`, `/welcome` and a return-bearing welcome URL, including Facebook-style Range requests. The JPEG URL returned 200, `image/jpeg`, and all 141,374 bytes.
+- Primary platform references reviewed: [LinkedIn sharing requirements](https://www.linkedin.com/help/linkedin/answer/a521928), [Meta sharing metadata](https://developers.facebook.com/documentation/sharing/webmasters), [Meta crawler access](https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers), and [Apple Messages rich previews](https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages). Open Graph is returned without client scripting; X receives explicit `summary_large_image` title/description/image/alternative fields.
+- Card is ready for Lance's review. No commit, push, deployment or external sharing-platform submission was performed. Actual LinkedIn/Facebook/X/Messages presentation and cache refresh remain post-release checks.

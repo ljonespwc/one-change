@@ -1,5 +1,5 @@
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
-import { publicPage } from './publicPage';
+import { publicPage, robotsTxt } from './publicPage';
 import { participation, extendFeed } from './participation';
 import { orderFeed, type FeedCandidate } from './feed';
 import { isRecentSignIn, resendEmailChange } from './emailChange';
@@ -110,7 +110,7 @@ export default {
         await env.DB.prepare('SELECT 1 FROM comparisons LIMIT 1').first();
         return json({ok:true,emailReady:mailReady(request,env)});
       }
-      if (url.pathname === '/robots.txt') return new Response(env.NO_INDEX === 'true' ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nDisallow: /api/\nDisallow: /mail\n', {headers:{'Content-Type':'text/plain'}});
+      if (url.pathname === '/robots.txt') return new Response(robotsTxt(env.NO_INDEX === 'true'), {headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}});
       if (url.pathname === '/mail' && !isLocal(request,env)) return new Response('Not found',{status:404});
       // Previously issued links also sign in directly, without a landing screen.
       if (url.pathname === "/auth/confirm") {

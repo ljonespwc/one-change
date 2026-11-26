@@ -1,4 +1,5 @@
 import { FeedEmpty } from "./FeedEmpty";
+import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
 import { AccountPage } from "./AccountPage";
 import {
   useCallback,
@@ -113,7 +114,7 @@ function requestedId() {
 }
 function Brand() {
   return (
-    <a className="brand" href="/" aria-label="OneChange home — For a change, ask a human.">
+    <a className="brand" href="/welcome" aria-label="OneChange home — For a change, ask a human.">
       <img className="brand-symbol" src="/brand/symbol.svg" width="75.2" height="60.45" alt="" aria-hidden="true" />
       <span className="brand-copy">
         <img className="brand-wordmark" src="/brand/wordmark.svg" width="176" height="31" alt="" aria-hidden="true" />
@@ -613,9 +614,10 @@ function VotingApp() {
     const link = (event.target as Element).closest('a');
     if (!link || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/create', '/your-comparisons', '/account'].includes(url.pathname))) return;
+    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/welcome', '/create', '/your-comparisons', '/account'].includes(url.pathname))) return;
     event.preventDefault();
-    if(url.pathname==="/create" && !session.participation?.unlocked) {setModal("unlock");return;}
+    if (url.pathname === "/" && showHomepage) { enterVoting(); return; }
+    if(url.pathname==="/create" && !session.participation?.unlocked && !showHomepage) {rememberIntroduction();setModal("unlock");return;}
     if (url.pathname + url.search !== routeRef.current) goPage(url.pathname + url.search);
     else setModal(null);
   }
@@ -644,6 +646,21 @@ function VotingApp() {
     [reaction, setReaction] = useState<(Pending & { sequence: number }) | null>(
       null,
     );
+  const [introduced, setIntroduced] = useState(hasSeenIntroduction);
+  const rememberIntroduction = useCallback(() => {
+    setIntroduced(true);
+    saveIntroductionSeen();
+  }, []);
+  useEffect(() => {
+    const update = (event: StorageEvent) => {
+      if (event.key === introductionKey || event.key === null) setIntroduced(hasSeenIntroduction());
+    };
+    window.addEventListener('storage', update);
+    return () => window.removeEventListener('storage', update);
+  }, []);
+  const showHomepage = pathname === '/welcome' || (pathname === '/' && !introduced && !session.user && !pending && !authNotice);
+  const returnTo = new URLSearchParams(path.split('?')[1]).get('returnTo') || '';
+  const homeReturn = /^\/c\/[a-zA-Z0-9-]{1,80}(?:\?view=results)?$/.test(returnTo) ? returnTo : null;
   const characterMotion = useCharacterMotion();
   const [showVoteReaction, setShowVoteReaction] = useState(false);
   const focusSavedVote = useRef(false);
@@ -723,6 +740,10 @@ function VotingApp() {
             (previewRating !== null ? 1 : 0),
         }
       : storedItem;
+  useEffect(() => {
+    if (showHomepage) document.title = 'OneChange — Small change. Big possibilities.';
+    else if (pathname.startsWith('/c/') && storedItem) document.title = `${storedItem.description} — OneChange`;
+  }, [showHomepage, pathname, storedItem?.description]);
   const results = item && (item.myVote !== null || item.isOwner) && !editing;
   const activeReaction = reaction?.id === item?.id ? reaction : null;
   const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion && !repeatVoting);
@@ -823,22 +844,23 @@ function VotingApp() {
     };
   }, [refresh, cancelFeed]);
   useEffect(() => {
-    if (!currentId && firstFeedId.current && items.some(c=>c.id===firstFeedId.current) && location.pathname === "/") {
+    if (!loading && !showHomepage && !feedBusy && !currentId && firstFeedId.current && items.some(c=>c.id===firstFeedId.current) && location.pathname === "/") {
       setCurrentId(firstFeedId.current);
       const nextPath = `/c/${firstFeedId.current}`;
       history.replaceState(null, "", nextPath);
       routeRef.current = nextPath;
       setPath(nextPath);
     }
-  }, [currentId, items, path]);
+  }, [currentId, items, path, loading, showHomepage, feedBusy]);
   const signedIn = useCallback(
     (account: Session) => {
+      rememberIntroduction();
       setSession(account);
       setAuthNotice("");
       refresh().catch(() => {});
       setModal(savedChoice() ? hasCompleteProfile(account.profile) ? "confirm" : "profile" : null);
     },
-    [refresh],
+    [refresh, rememberIntroduction],
   );
   function close() {
     if(closing)return;
@@ -865,6 +887,7 @@ function VotingApp() {
   function navigate(id: string) { goPage(`/c/${id}`); }
   function goPage(destination: string, fromFeed = false) {
     if (!canLeaveDraft()) return;
+    if (destination.split('?')[0] !== '/welcome') rememberIntroduction();
     if(destination.split("?")[0]==="/") {void loadNext();return;}
     const nextPath = destination;
     if (!fromFeed) cancelFeed();
@@ -926,8 +949,21 @@ function VotingApp() {
       if (feedRequest.current === request) { feedRequest.current = null; setFeedBusy(false); }
     }
   }
-  function next() {playSound("next");void loadNext();}
+  function enterVoting() {
+    rememberIntroduction();
+    if (homeReturn) { goPage(homeReturn); return; }
+    const first = firstFeedId.current;
+    if (first && items.some(value => value.id === first && value.status !== 'retired')) navigate(first);
+    else void loadNext(true);
+  }
+  function dismissIntroduction() {
+    rememberIntroduction();
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  }
+  function next() {rememberIntroduction();playSound("next");void loadNext();}
   function startRating() {
+    rememberIntroduction();
     // Unlock progress needs saved votes; the local preview switch remains available.
     setRepeatVoting(false);localStorage.setItem('one-change-repeat-voting','off');clearReaction();
     setModal(null);void loadNext(true);
@@ -943,7 +979,7 @@ function VotingApp() {
     } catch(e) {setError((e as Error).message);api<Session>('/api/session').then(setSession).catch(()=>{});}
     finally {setExtending(false);}
   }
-  function tryLook() {if(session.participation?.unlocked)goPage('/create');else setModal('unlock');}
+  function tryLook() {rememberIntroduction();if(session.participation?.unlocked)goPage('/create');else setModal('unlock');}
   function skip() {
     if (!item || busy || feedRequest.current) return;
     if (item.myVote === null) setConsecutiveSkips(count => Math.min(count + 1, 5));
@@ -951,6 +987,7 @@ function VotingApp() {
   }
   async function vote(rating: number, id = item?.id) {
     if (!id || busy || (!repeatVoting && items.find(i => i.id === id)?.isOwner)) return;
+    rememberIntroduction();
     prepareSound();
     keepPending({ id, rating });
     if (!session.user) {
@@ -1037,13 +1074,16 @@ function VotingApp() {
   return (
     <div className="app-shell" onClick={localLink}>
       <AppHeader path={path} session={session} onSignIn={() => setModal("auth")} />
-      {!loading && pathname!=="/create" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && !showHomepage && pathname!=="/create" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && !introduced && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {loading ? (
         <main className="standalone">
           <div className="loading-dot" />
           <p className="muted">Loading changes…</p>
         </main>
+      ) : showHomepage ? (
+        <Homepage onVote={enterVoting} returnToChange={!!homeReturn} busy={feedBusy} error={error}/>
       ) : pathname === "/account" ? (
         <AccountPage key={session.user?.id || "guest"} email={session.user?.email ?? null} emailChangeRequiresCurrentVerification={session.emailChangeRequiresCurrentVerification ?? true} signIn={() => setModal("auth")} signOut={signOut} refreshAccount={refreshAccount}>
           <ProfileForm initial={session.profile} onDone={refreshAccount} account />
