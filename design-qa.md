@@ -454,3 +454,12 @@ Migration 0010 was applied only to the local database and generated for a later 
 - Lance's existing local account retained its gender/age answers and has an unanswered style field. Its private results offer Personal style with the correct empty state. His profile and votes were not submitted or changed during browser verification. The account page was left open.
 
 No hosted migration or deployment. Historical migrations, archived briefs and prior QA records retain their original country references as historical evidence.
+
+
+## 25 November 2026 — account and personal-style release verification
+
+The preceding local personal-style, account, branding and recent-sign-in changes are now released under SPEC C41. Source 7233143 passed a clean dependency install, all 27 unit/schema checks, all three disposable HTTP suites and GitHub CI. Staging 4a737c9d and production 711e86cb have both migrations 0009/0010 and matching client files; exact versions and rollback references are in RELEASE.md.
+
+Hosted health/privacy/routes and all 32 served static asset hashes passed on both environments. Production's six public changes, three saved votes and response distribution, profile/account/credit aggregates, foreign keys and seven photo hashes remained unchanged. The existing profile's style is unanswered, as intended. Staging remains empty. No personal-record export or hosted test submissions were used.
+
+Browser checks confirmed staging account/sign-in entry and production account entry, navigation, loaded photos and reaction images, corrected OneChange invitation copy, and 320 px account layout without overflow. There were no captured browser errors. The browser was signed out; authenticated writes and email-change completion were covered by disposable suites and prior local browser checks, not live mail in this release. Viewport overrides were cleared and the live account page was left open.
