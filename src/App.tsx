@@ -11,7 +11,6 @@ import {
   type MouseEvent,
 } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
   CaretDown,
   Check,
@@ -1050,7 +1049,7 @@ function VotingApp() {
           <ProfileForm initial={session.profile} onDone={refreshAccount} account />
         </AccountPage>
       ) : pathname === "/create" && !session.participation?.unlocked ? (
-        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Start voting <ArrowRight size={18}/></button>{error && <p className="error" role="alert">{error}</p>}</main>
+        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Give an opinion</button>{error && <p className="error" role="alert">{error}</p>}</main>
       ) : pathname === "/create" ? (
         <CreateComparison key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
@@ -1408,7 +1407,7 @@ function VotingApp() {
             <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
-          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Start voting</button></>}
+          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Give an opinion</button></>}
           {(modal === "auth" || modal === "profile") && pending && <div className={`pending-pick result-tone-${pending.rating + 2}`}><span>Your pick</span><strong>{labels[pending.rating + 2]}</strong></div>}
           {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} voting={!!pending} />}
           {modal === "profile" && (

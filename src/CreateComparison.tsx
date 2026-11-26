@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Copy, ImageSquare, Sparkle, UploadSimple } from '@phosphor-icons/react';
+import { ArrowLeft, Check, Copy, ImageSquare, Sparkle, UploadSimple } from '@phosphor-icons/react';
 import { UploadAllowance } from './UploadAllowance';
 import { ComparisonPair } from './ComparisonImage';
 import { PhotoEditor, type Photo } from './PhotoEditor';
@@ -11,7 +11,7 @@ const prompt = `Edit the photo I uploaded. Make only this one change to my appea
 [DESCRIBE ONE CHANGE HERE]
 
 Except for that change, preserve the same person, facial features, skin texture, expression, pose, clothing, background, lighting, camera angle, and framing. Do not smooth my skin, reshape my face or body, or add other improvements. Make the requested change look plausible in the existing photo. Return one edited image, without text, labels, or a side-by-side layout.`;
-const ideas = ['Shorter hair', 'A curly fringe', 'New glasses', 'Darker hair', 'A clean shave', 'A different jacket'];
+const ideas = ['Shorter hair', 'A bold hair colour', 'New glasses', 'A clean shave', 'A different outfit', 'Fuller lips', 'A nose piercing', 'A tattoo'];
 
 export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }: { signedIn: boolean; signIn: () => void; onCreated: (item: Comparison) => void; onDirtyChange: (dirty: boolean) => void }) {
   const [step, setStep] = useState(0), [original, setOriginal] = useState<Photo | null>(null), [edited, setEdited] = useState<Photo | null>(null);
@@ -83,27 +83,27 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
       <details className="prompt-helper"><summary><Sparkle size={19} /> Make your edit in ChatGPT</summary><div><p>Upload your original to ChatGPT. Paste the prompt, add your one change, and bring the edited photo back here.</p><textarea readOnly aria-label="ChatGPT editing prompt" value={prompt} rows={8} /><button className="text-button" onClick={async () => { try { await navigator.clipboard.writeText(prompt); setCopied(true); } catch { setError('Select the prompt above to copy it.'); } }}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? 'Prompt copied!' : 'Copy the prompt'}</button><p className="ideas-label">A few changes to try</p><div className="idea-chips">{ideas.map(idea => <button key={idea} onClick={() => setChange(idea)} aria-pressed={change === idea}>{idea}</button>)}</div></div></details>
       <div className="frame-choice"><div><h2>Line up your photos.</h2><p>Match your size and position in both frames.</p></div><div className="segmented" role="group" aria-label="Frame shape"><button type="button" aria-pressed={ratio === .75} onClick={() => setRatio(.75)}>Portrait <span>3:4</span></button><button type="button" aria-pressed={ratio === 1} onClick={() => setRatio(1)}>Square <span>1:1</span></button></div></div>
       <div className="upload-pair">{(['original', 'edited'] as const).map(side => { const photo = side === 'original' ? original : edited; const label = side === 'original' ? 'Original' : 'Proposed change'; const update = side === 'original' ? setOriginal : setEdited; return <PhotoDropZone key={side} label={label} disabled={!!loadingPhoto} onFile={file => { void loadPhoto(file, side); }} onError={setError}>
-        <div className="upload-heading"><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{label}</span><button type="button" className="text-button file-label" disabled={!!loadingPhoto} onClick={() => inputs.current[side]?.click()}>{photo ? 'Swap photo' : 'Choose photo'}</button></div>
+        <div className="upload-heading"><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{label}</span><button type="button" className="text-button file-label" disabled={!!loadingPhoto} onClick={() => inputs.current[side]?.click()}>{photo ? 'Change photo' : 'Choose photo'}</button></div>
         <input ref={node => { inputs.current[side] = node; }} className="file-input" id={`upload-${side}`} type="file" accept="image/jpeg,image/png,image/webp" aria-label={`Upload ${label}`} disabled={!!loadingPhoto} onChange={e => { void loadPhoto(e.target.files?.[0], side); e.target.value = ''; }} />
         {photo ? <PhotoEditor key={`${side}-${ratio}`} photo={photo} ratio={ratio} label={label} onChange={crop => update({ ...photo, crop })} /> : <label className={`upload-target ${side}`} style={{ aspectRatio: ratio }} htmlFor={`upload-${side}`}><span className="upload-icon"><UploadSimple size={34} weight="duotone" /></span><strong>{loadingPhoto === side ? 'Getting your photo ready…' : side === 'original' ? 'Start with the real you.' : 'Show us the change.'}</strong><span>{'Choose a photo or drop it here'}</span></label>}
       </PhotoDropZone>; })}</div>
 
-      <div className="creator-footer"><button className="primary" disabled={!original || !edited || !!loadingPhoto} onClick={() => go(1)}>Add your question <ArrowRight size={18} /></button></div>
+      <div className="creator-footer"><button className="primary" disabled={!original || !edited || !!loadingPhoto} onClick={() => go(1)}>Add your question</button></div>
     </>}
     {step === 1 && <form onSubmit={event => { event.preventDefault(); go(2); }} className="details-form">
       <label className="field"><span>Your public name</span><input required maxLength={40} value={name} onChange={e => setName(e.target.value)} placeholder="First name or nickname" autoComplete="nickname" /></label>
-      <label className="field"><span>What changed?</span><input required maxLength={60} value={change} onChange={e => setChange(e.target.value)} placeholder="A shorter haircut, new glasses, a different jacket…" /></label>
+      <label className="field"><span>What changed?</span><input required maxLength={60} value={change} onChange={e => setChange(e.target.value)} placeholder="A shorter haircut, new glasses, a different outfit…" /></label>
       <label className="field"><span>Your question</span><textarea required maxLength={160} rows={3} value={question} onChange={e => { setQuestion(e.target.value); setQuestionEdited(true); }} placeholder="Should I go for shorter hair?" /></label>
-      <div className="creator-footer"><button type="button" className="text-button" onClick={() => go(0)}><ArrowLeft size={18} /> Back to photos</button><button className="primary" disabled={!name.trim() || !change.trim() || !question.trim()}>Preview your change <ArrowRight size={18} /></button></div>
+      <div className="creator-footer"><button type="button" className="text-button" onClick={() => go(0)}><ArrowLeft size={18} /> Back to photos</button><button className="primary" disabled={!name.trim() || !change.trim() || !question.trim()}>Preview your change</button></div>
     </form>}
     {step === 2 && preview && <>
       <div className="preview-toolbar"><div className="segmented" role="group" aria-label="Preview size"><button aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button><button aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button></div></div>
       <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2><ComparisonPair item={preview} /><p>Compared with the original, how does the change look?</p></div>
-      <div className="photo-guidance final-photo-check"><p>Same pose, lighting and framing? That makes the change easier to judge.</p><button className="text-button" onClick={()=>go(0)}><ArrowLeft size={17}/>Check my photos</button></div>
+      <div className="photo-guidance final-photo-check"><p>Same pose, lighting and framing? That makes the change easier to judge.</p><button className="text-button" onClick={()=>go(0)}><ArrowLeft size={17}/>Edit photos</button></div>
       <div className="publish-panel"><label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} disabled={busy} /><span>That’s me in the original, and I have permission to share both photos publicly.</span></label>
         {current && <div className="replacement-card"><strong>Voting on this change will close</strong><h3>{current.description}</h3><p>{current.total.toLocaleString()} {current.total === 1 ? 'vote' : 'votes'} so far. You can have one change open for votes at a time. Replacing it closes its public link. You’ll keep the results in Your results.</p><label className="consent"><input type="checkbox" checked={replace} disabled={busy} onChange={e => setReplace(e.target.checked)} /><span>Close voting on this change and post my new one.</span></label></div>}
 
-        <div className="creator-footer"><button className="text-button" disabled={busy} onClick={() => go(1)}><ArrowLeft size={18} /> Edit question</button><button className="primary" disabled={busy || !consent || !library || !!library.nextPostAt || !!(current && !replace)} onClick={publish}>{busy ? 'Posting your change…' : current ? 'Replace & post' : 'Post my change'}<ArrowRight size={18} /></button></div>
+        <div className="creator-footer"><button className="text-button" disabled={busy} onClick={() => go(1)}><ArrowLeft size={18} /> Edit question</button><button className="primary" disabled={busy || !consent || !library || !!library.nextPostAt || !!(current && !replace)} onClick={publish}>{busy ? 'Posting your change…' : current ? 'Replace & post' : 'Post my change'}</button></div>
         {current && <a className="text-button cancel-creation" href="/your-comparisons">Keep my current change</a>}
       </div>
     </>}
