@@ -19,3 +19,9 @@ test('variety changes near-equal choices without discarding the only eligible lo
  assert.equal(changeCategory('A clean shave'),'facial hair');
  assert.equal(changeCategory('A warmer hair colour'),'hair');
 });
+
+test('local preview includes owned and previously rated changes but respects closed, seen and feed-cap exclusions',()=>{
+ const candidates=[look('own',{owner_id:'me'}),look('rated',{myVote:1}),look('closed',{status:'retired'}),look('seen'),look('done',{total:100})];
+ assert.deepEqual(orderFeed(candidates,'me',['seen'],[],now,()=>0,true).map(c=>c.id),['own','rated']);
+ assert.deepEqual(orderFeed(candidates,'me',['seen'],[],now,()=>0).map(c=>c.id),[]);
+});

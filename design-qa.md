@@ -397,3 +397,34 @@ Released source 21b3493 after all 24 tests, local build, isolated participation/
 - No live vote, report, email, profile save or upload was submitted. The preceding disposable browser checks and release HTTP suites cover authenticated saves, email changes, vote-success reactions and data rules. Fresh hosted mailbox completion, physical-device/native sharing and external social previews were not repeated.
 
 No production data, secrets, schema or access settings were changed. RELEASE.md records the previous Worker versions for code rollback. Documentation changes after the release are separate from the deployed application source.
+
+
+## 25 November 2026 — paired-photo navigation (local review)
+
+Implemented idea 6 as a browser effect, with no new Blender assets or dependencies. Idea 5 is deferred following Lance’s decision that the existing photo character and You marker make an extra travelling reaction less useful. Source is uncommitted and not deployed.
+
+Verification used the built app at localhost:3437 with disposable in-memory D1/R2. Maya (square) and Theo (portrait) used separate original/edited image routes with saved crop metadata. No participant photos, saved votes, profiles or normal local database records were changed. The normal dev server at 127.0.0.1:3436 was independently checked for the new stage and loaded images; Lance’s existing Sound and Repeat settings were preserved.
+
+- Build and all 24 existing unit/schema tests passed; git diff whitespace check passed.
+- Desktop 1280 px: square-to-portrait sampled stage height progressed from 642.81 through 706.84, 745.91, 764.38 and 778.08 px toward its natural height. Individual photo boxes switched atomically from 461 × 461 to 461 × 615; they did not stretch with the stage. Both images always identified the same comparison.
+- Mobile 390 px: portrait-to-square changed natural photo boxes from 171 × 228 to 171 × 171 while stage height contracted. Sharing remained centered at 195 px, and no horizontal overflow appeared. At 320 px, Next was 284 px wide; no horizontal overflow.
+- Observed outgoing opacity/depth and incoming transform decay to the resting state. Scene clipping keeps incoming images above the sharing row during height interpolation.
+- Normal disposable saved vote still showed the character reaction, then results and Next; Next opened the next unrated pair without the previous response overlay. Repeat Next and normal Skip passed. Keyboard Next focused the new question.
+- Emulated reduced motion: immediate swap after photo readiness, computed scene transform none, correct new sources and heading focus.
+- Forced image 503: current Alex pair stayed loaded at the same URL, error appeared, Next re-enabled. Retrying after restoring delivery succeeded.
+- Delayed both next photos by 4.5 seconds: current pair remained fully opaque and intact, and double-clicking did not skip ahead. Navigating to Your Account cancelled the pending transition; the account page remained after delayed responses arrived. Browser Back restored Alex with working Next; retry then revealed both loaded Maya photos together.
+- Test session signed out; temporary tabs closed; media/cache/viewport overrides reset; disposable server stopped. The normal dev server remains available for review.
+
+Limits: desktop browser responsive emulation, not physical iOS/Android hardware. The explicit 15-second timeout and resize/background settling were reviewed in code, not separately time/fault-injected in the browser. No hosted deployment or production data changes.
+
+
+## 25 November 2026 — Tina in the local Repeat voting feed
+
+Tina's local record was already live, with baseline [0,0,0,0,0], zero saved votes and a 100-vote feed threshold. Anonymous local feed membership passed; Your results showed Being shown to voters. Close voting was the action button. Her ownership excluded her from Lance's feed, including in the former Repeat mode.
+
+The existing local Repeat switch now sends a preview request for both initial and subsequent feed loads. Only a loopback host with LOCAL_EMAIL=true can use the override; owned and previously rated changes become eligible while live/seen/cap rules remain. Normal self-vote protection is unchanged.
+
+- Build and 25 unit/schema tests passed.
+- Isolated participation HTTP suite passed, including owner inclusion locally, previously rated inclusion, normal-feed exclusion, and the same authenticated session on a non-loopback origin ignoring the preview flag.
+- Signed-in local browser: Give an opinion and Next change from Alex both reached Tina. Both source photos loaded, all response controls were available in Repeat mode, and the displayed total remained zero.
+- No votes were cast or removed, no ownership/status/crop/source records changed, and nothing was deployed. Tina's local page was left available for review.

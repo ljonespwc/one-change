@@ -173,6 +173,28 @@ select {
   font-weight: 600;
   line-height: 1.5;
 }
+.comparison-stage {
+  perspective: 1400px;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  overflow-anchor: none;
+}
+.comparison-scene {
+  display: flow-root;
+  transform-origin: 50% 45%;
+}
+.comparison-scene h1:focus { outline: none; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .photo-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

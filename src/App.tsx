@@ -26,8 +26,9 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { playFeedbackSound, type FeedbackSound } from "./sounds";
-import { type Comparison, type Participation, responseLabels, RequestError } from "./comparison";
+import { type Comparison, type Participation, responseLabels, RequestError, readResponse } from "./comparison";
 import { ComparisonImage } from "./ComparisonImage";
+import { prepareComparisonPhotos, useComparisonTransition } from "./useComparisonTransition";
 import { ReactionCharacter, useCharacterMotion } from "./ReactionCharacter";
 import { CreateComparison } from "./CreateComparison";
 import { YourComparisons } from "./YourComparisons";
@@ -585,6 +586,15 @@ function VotingApp() {
   const pathname = path.split("?")[0];
   const [authNotice, setAuthNotice] = useState("");
   const [feedBusy,setFeedBusy]=useState(false), [extending,setExtending]=useState(false);
+  const feedRequest = useRef<AbortController | null>(null);
+  const photoTransition = useComparisonTransition();
+  const cancelFeed = useCallback(() => {
+    feedRequest.current?.abort();
+    feedRequest.current = null;
+    setFeedBusy(false);
+    photoTransition.cancel();
+  }, [photoTransition.cancel]);
+  useEffect(() => () => { feedRequest.current?.abort(); }, []);
   const seen=useRef<string[]>([]), recent=useRef<string[]>([]), firstFeedId=useRef<string|null>(null);
   const [closeCandidate,setCloseCandidate]=useState<Comparison|null>(null),[closing,setClosing]=useState(false),[closeError,setCloseError]=useState(''),[resultsVersion,setResultsVersion]=useState(0),[closedNotice,setClosedNotice]=useState(false);
   const closedNoticeRef=useRef<HTMLDivElement>(null);
@@ -744,7 +754,7 @@ function VotingApp() {
   const refresh = useCallback(async () => {
     const directId=routeRef.current.match(/^\/c\/([^/?]+)/)?.[1];
     const [comparisons, account, direct] = await Promise.all([
-      api<Comparison[]>("/api/feed"), api<Session>("/api/session"),
+      api<Comparison[]>(`/api/feed${localVotingControls && localStorage.getItem("one-change-repeat-voting") === "on" ? "?preview=1" : ""}`), api<Session>("/api/session"),
       directId?api<Comparison>(`/api/comparisons/${directId}`).catch(()=>null):null,
     ]);
     firstFeedId.current=comparisons[0]?.id ?? null;
@@ -798,6 +808,7 @@ function VotingApp() {
       setModal(null);
       setResultShare(null);
       navigationVersion.current++;
+      cancelFeed();
       clearReaction();
       setCurrentId(requestedId());
       setFinished(location.pathname === '/' && !firstFeedId.current);
@@ -809,7 +820,7 @@ function VotingApp() {
       active = false;
       window.removeEventListener("popstate", back);
     };
-  }, [refresh]);
+  }, [refresh, cancelFeed]);
   useEffect(() => {
     if (!currentId && firstFeedId.current && items.some(c=>c.id===firstFeedId.current) && location.pathname === "/") {
       setCurrentId(firstFeedId.current);
@@ -851,10 +862,11 @@ function VotingApp() {
     } catch(e){setCloseError((e as Error).message);}finally{setClosing(false);}
   }
   function navigate(id: string) { goPage(`/c/${id}`); }
-  function goPage(destination: string) {
+  function goPage(destination: string, fromFeed = false) {
     if (!canLeaveDraft()) return;
     if(destination.split("?")[0]==="/") {void loadNext();return;}
     const nextPath = destination;
+    if (!fromFeed) cancelFeed();
     navigationVersion.current++;
     setUnavailableId(null);setClosedNotice(false);
     clearReaction();
@@ -871,20 +883,31 @@ function VotingApp() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   async function loadNext(restart=false) {
-    if(feedBusy) return;
-    const startedAt=navigationVersion.current;
+    if (feedRequest.current || busy) return;
+    const request = new AbortController();
+    feedRequest.current = request;
+    const startedAt = navigationVersion.current;
+    const timeout = window.setTimeout(() => request.abort('timeout'), 15000);
     setFeedBusy(true);setError('');
     try {
       const excluded=restart?[]:seen.current;
       const query=new URLSearchParams({seen:excluded.join(','),recent:recent.current.join(',')});
-      const feed=await api<Comparison[]>(`/api/feed?${query}`);
-      if(navigationVersion.current!==startedAt) return;
-      if(restart) seen.current=[];
-      firstFeedId.current=feed[0]?.id ?? null;
-      if(feed[0]) {
-        setItems(list=>[...list.filter(c=>!feed.some(f=>f.id===c.id)),...feed]);
-        navigate(feed[0].id);
+      if (localVotingControls && repeatVoting && !restart) query.set('preview','1');
+      const feed = await fetch(`/api/feed?${query}`, { credentials: 'same-origin', signal: request.signal }).then(readResponse<Comparison[]>);
+      if (navigationVersion.current !== startedAt || request.signal.aborted) return;
+      if (feed[0]) {
+        await prepareComparisonPhotos(feed[0], request.signal);
+        window.clearTimeout(timeout);
+        if (navigationVersion.current !== startedAt || request.signal.aborted) return;
+        await photoTransition.transitionTo(() => {
+          if(restart) seen.current=[];
+          firstFeedId.current=feed[0].id;
+          setItems(list=>[...list.filter(c=>!feed.some(f=>f.id===c.id)),...feed]);
+          goPage(`/c/${feed[0].id}`, true);
+        }, request.signal);
       } else {
+        if(restart) seen.current=[];
+        firstFeedId.current=null;
         navigationVersion.current++;
         setCurrentId(null);setUnavailableId(null);setClosedNotice(false);
         if (location.pathname + location.search !== '/') history.pushState(null, '', '/');
@@ -892,7 +915,15 @@ function VotingApp() {
         setModal(null);setResultShare(null);setFinished(true);setEditing(false);setMessage('');clearReaction();
         window.scrollTo({top:0,behavior:'instant'});
       }
-    } catch(e) {if(navigationVersion.current===startedAt)setError((e as Error).message);} finally {setFeedBusy(false);}
+    } catch(e) {
+      if (navigationVersion.current === startedAt && (!request.signal.aborted || request.signal.reason === 'timeout')) {
+        setError(request.signal.reason === 'timeout' ? 'The next change is taking too long to load. Please try again.' : (e as Error).message);
+      }
+    } finally {
+      window.clearTimeout(timeout);
+      request.abort();
+      if (feedRequest.current === request) { feedRequest.current = null; setFeedBusy(false); }
+    }
   }
   function next() {playSound("next");void loadNext();}
   function startRating() {
@@ -913,7 +944,7 @@ function VotingApp() {
   }
   function tryLook() {if(session.participation?.unlocked)goPage('/create');else setModal('unlock');}
   function skip() {
-    if (!item || busy) return;
+    if (!item || busy || feedRequest.current) return;
     if (item.myVote === null) setConsecutiveSkips(count => Math.min(count + 1, 5));
     next();
   }
@@ -1060,9 +1091,11 @@ function VotingApp() {
       ) : finished ? (
         <FeedEmpty participation={session.participation ?? null} hasBrowsed={seen.current.length > 0} busy={feedBusy} onCheck={() => void loadNext(true)} onCreate={tryLook} onResults={() => goPage("/your-comparisons")} onShare={() => setModal("site-share")}/>
       ) : item ? (
-        <main className="comparison" key={item.id}>
+        <main className="comparison">
+          <div className="comparison-stage" ref={photoTransition.stage}>
+          <div className="comparison-scene" ref={photoTransition.scene}>
           <section className="intro" aria-labelledby="page-title">
-            <h1 id="page-title">{item.description}</h1>
+            <h1 id="page-title" tabIndex={-1}>{item.description}</h1>
           </section>
           <div className="photo-pair">
             <figure>
@@ -1110,8 +1143,10 @@ function VotingApp() {
               </div>
             </figure>
           </div>
+          </div></div>
+          <p className="sr-only" role="status">{feedBusy ? "Loading the next change…" : ""}</p>
           <div className="comparison-share">
-            <button className="share-action" onClick={() => setModal("share")}>
+            <button className="share-action" disabled={feedBusy} onClick={() => setModal("share")}>
               <PaperPlaneTilt size={19} aria-hidden="true" />
               Send this change to a friend
             </button>
@@ -1130,7 +1165,7 @@ function VotingApp() {
                 <div className="vote-stage-clip">
                   <div className="comparison-actions post-vote-actions">
                     <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>
-                      Next change <ArrowRight size={24} />
+                      {feedBusy ? "Loading…" : "Next change"} <ArrowRight size={24} />
                     </button>
                   </div>
                 </div>
@@ -1163,7 +1198,7 @@ function VotingApp() {
                         key={label}
                         className={`rating rating-${index} ${item.myVote === index - 2 ? "rating-selected" : ""}`}
                         aria-pressed={item.myVote === index - 2}
-                        disabled={busy || holdingVote}
+                        disabled={busy || holdingVote || feedBusy}
                         onClick={() => vote(index - 2)}
                       >
                         <ReactionCharacter index={index} variant="button" play={activeReaction?.rating === index - 2 ? activeReaction.sequence : undefined} />
@@ -1212,6 +1247,7 @@ function VotingApp() {
                         {!repeatVoting && !item.isOwner && (
                           <button
                             className="text-button change-vote"
+                            disabled={feedBusy}
                             onClick={() => {
                               setEditing(true);
                               setReaction(null);
@@ -1302,7 +1338,7 @@ function VotingApp() {
             <div className="comparison-actions pre-vote-actions">
               <div className="quiet-actions">
                 <button onClick={skip} disabled={busy || feedBusy}>
-                  Skip <SkipForward size={17} />
+                  {feedBusy ? "Loading…" : "Skip"} <SkipForward size={17} />
                 </button>
               </div>
             </div>
@@ -1325,7 +1361,7 @@ function VotingApp() {
                   className="repeat-toggle"
                   role="switch"
                   aria-checked={repeatVoting}
-                  disabled={busy}
+                  disabled={busy || feedBusy}
                   onClick={toggleRepeatVoting}
                 >
                   <span className="switch-track" aria-hidden="true">
@@ -1338,6 +1374,7 @@ function VotingApp() {
             <div className="quiet-actions">
               <button
                 aria-label="Report this change"
+                disabled={feedBusy}
                 onClick={() => {
                   setReported(false);
                   setReason("");

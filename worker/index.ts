@@ -230,7 +230,10 @@ export default {
           (SELECT rating FROM votes WHERE user_id=? AND comparison_id=c.id) AS myVote
           FROM comparisons c WHERE status='live'`).bind(userId ?? '').all<Comparison & FeedCandidate>();
         const recent=ids('recent',3).flatMap(id=>rows.results.filter(c=>c.id===id));
-        const ordered=orderFeed(rows.results,userId,ids('seen',200),recent).slice(0,20);
+        // Only the existing loopback-only testing mode can browse owned/rated changes.
+        // Vote writes still enforce ownership and one saved vote per person.
+        const preview=isLocal(request,env) && url.searchParams.get('preview')==='1';
+        const ordered=orderFeed(rows.results,userId,ids('seen',200),recent,Date.now(),Math.random,preview).slice(0,20);
         return json(await Promise.all(ordered.map(item=>summary(env,item,userId))));
       }
       const imageMatch = url.pathname.match(/^\/api\/comparisons\/([^/]+)\/image\/(original|edited)$/);

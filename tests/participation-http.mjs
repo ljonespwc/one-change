@@ -8,9 +8,9 @@ const workerRoot=fileURLToPath(new URL('../dist/worker/',import.meta.url));
 const workerModules=['index.js',...readdirSync(workerRoot+'assets').filter(n=>n.endsWith('.js')).map(n=>'assets/'+n)].map(n=>({type:'ESModule',path:workerRoot+n,contents:readFileSync(workerRoot+n,'utf8')}));
 const mf=new Miniflare(convertV4MiniflareOptions({scriptPath:fileURLToPath(new URL('../dist/worker/index.js',import.meta.url)),modules:workerModules,modulesRoot:workerRoot,compatibilityDate:'2026-11-23',compatibilityFlags:['nodejs_compat'],d1Databases:['DB'],r2Buckets:['IMAGES'],bindings:{AUTH_SECRET:'participation-isolated-testing-secret-123456789',LOCAL_EMAIL:'true'}}));
 const base='http://localhost';
-function client(){const cookies=new Map();return async(path,body,method='POST',origin=base)=>{
+function client(){const cookies=new Map();return async(path,body,method='POST',origin=base,requestBase=base)=>{
  const multipart=body instanceof FormData;
- const request=new Request(base+path,{method:body===undefined?'GET':method,redirect:'manual',headers:{origin,'cf-connecting-ip':'127.0.0.1',cookie:[...cookies].map(([k,v])=>k+'='+v).join('; '),...(!multipart&&body!==undefined?{'content-type':'application/json'}:{})},body:body===undefined?undefined:multipart?body:JSON.stringify(body)});
+ const request=new Request(requestBase+path,{method:body===undefined?'GET':method,redirect:'manual',headers:{origin,'cf-connecting-ip':'127.0.0.1',cookie:[...cookies].map(([k,v])=>k+'='+v).join('; '),...(!multipart&&body!==undefined?{'content-type':'application/json'}:{})},body:body===undefined?undefined:multipart?body:JSON.stringify(body)});
  const r=await mf.dispatchFetch(request.url,{method:request.method,redirect:'manual',headers:Object.fromEntries(request.headers),body:body===undefined?undefined:await request.arrayBuffer()});
  for(const line of r.headers.getSetCookie()){const [key,...value]=line.split(';')[0].split('=');cookies.set(key,value.join('='));}
  return {status:r.status,data:(r.headers.get('content-type')||'').includes('json')?await r.json():await r.arrayBuffer()};
@@ -38,6 +38,16 @@ try {
  let posted=await owner('/api/comparisons',body(id));assert.equal(posted.status,201,JSON.stringify(posted.data));assert.equal(posted.data.feedLimit,110);assert.equal(posted.data.total,0);
  assert.equal((await owner('/api/comparisons',body(id))).data.feedLimit,110);
  assert.equal((await owner('/api/comparisons/'+id+'/vote',{rating:0})).status,403);
+ assert.equal((await owner('/api/feed')).data.some(c=>c.id===id),false);
+ const previewPath='/api/feed?preview=1&seen='+Array.from({length:99},(_,n)=>'qa-'+(n+1)).join(',');
+ const previewFeed=(await owner(previewPath)).data;
+ assert.equal(previewFeed.some(c=>c.id===id),true);
+ assert.equal(previewFeed.some(c=>c.id==='qa-0'),true);
+ assert.equal((await owner('/api/session',undefined,'GET','http://qa.example','http://qa.example')).data.user.email,'owner@example.com');
+ const hostedFeed=await owner(previewPath,undefined,'GET','http://qa.example','http://qa.example');
+ assert.equal(hostedFeed.status,200);
+ assert.equal(hostedFeed.data.some(c=>c.id===id || c.id==='qa-0'),false);
+
  assert.equal((await guest('/api/comparisons/'+id+'/extend',{feedLimit:110})).status,401);
  assert.equal((await other('/api/comparisons/'+id+'/extend',{feedLimit:110})).status,409);
  for(let n=10;n<20;n++)await owner('/api/comparisons/qa-'+n+'/vote',{rating:0});

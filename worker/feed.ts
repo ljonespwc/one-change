@@ -8,9 +8,9 @@ export function changeCategory(change:string) {
   if (/makeup|lipstick|brow/i.test(change)) return 'makeup';
   return 'other';
 }
-export function orderFeed<T extends FeedCandidate>(candidates:T[], userId:string|undefined, seen:string[], recent:T[], now=Date.now(), random=Math.random):T[] {
+export function orderFeed<T extends FeedCandidate>(candidates:T[], userId:string|undefined, seen:string[], recent:T[], now=Date.now(), random=Math.random, preview=false):T[] {
   const excluded=new Set(seen);
-  return candidates.filter(c=>c.status==='live' && (!userId || c.owner_id!==userId) && c.myVote===null && c.total<c.feed_limit && !excluded.has(c.id))
+  return candidates.filter(c=>c.status==='live' && (preview || ((!userId || c.owner_id!==userId) && c.myVote===null)) && c.total<c.feed_limit && !excluded.has(c.id))
     .map(c=>{
       const timestamp=Date.parse(c.created_at.includes('T')?c.created_at:c.created_at.replace(' ','T')+'Z');
       const ageHours=Number.isFinite(timestamp)?Math.max(0,(now-timestamp)/3600000):0;
