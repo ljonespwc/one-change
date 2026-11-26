@@ -2,6 +2,23 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Creator screenshot review release — 26 November 2026
+
+Lance approved committing, pushing and deploying the completed C01–C32 feedback after finishing all screenshot categories. Source [9b381c9](https://github.com/ljonespwc/one-change/commit/9b381c92a69d58509517f08570738530d97a069e) removes forward button arrows, uses **Give an opinion** on creator unlock entry and its modal, expands the idea chips to eight approved suggestions, renames **Change photo** and **Edit photos**, and underlines the allowance-error retry action. Left-facing back arrows remain. Idea selection still fills the change and suggested question; the copied ChatGPT prompt remains a blank template. **N20** records eventual removal of the pilot posting allowlist; that task is not started and the restriction remains active.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `6e6ce60c-f253-4c5e-bc03-e23776457f42` | `d63d0777-5658-4813-ac57-92a4aae75587` |
+| Production | `e7e829f0-c050-49e7-a3ec-384b63b04a8a` | `107feb1a-bc82-4d73-9a78-5fefcb93db8c` |
+
+Both versions are verified active at 100% traffic. Clean dependency installation, all 29 unit/schema tests, TypeScript/Vite build, and the participation/account/hosted disposable HTTP suites passed. [GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/45888290583). Staging passed before production, including explicit binding checks. Both builds have identical 43-file client manifests; all 42 directly served assets match on each host. Health/email readiness, creator/account/results entry, private endpoint denial and missing-change recovery passed.
+
+No migration was needed or applied; both hosted ledgers match through 0011 and foreign keys are valid. Production retains six comparisons, three votes with identical distribution, one account/profile and unchanged public content/framing and photo hashes. Staging remains empty. Deployment preserved runtime settings and secrets with `--keep-vars`; no upload gate, indexing, resource, billing or database configuration was changed. Verification submitted no live vote, report, email, profile or upload.
+
+Isolated local browser checks confirmed all eight suggestions, selection of Fuller lips populating the change and suggested question, an unchanged blank prompt, both Change photo buttons, arrow-free forward actions, retained left arrows on Edit photos/Edit question, draft-photo preservation on return, and the 1px retry underline with a 4px offset. Live staging and production browser checks confirmed the creator entry’s Give an opinion button without an arrow; production has no horizontal overflow at the existing desktop viewport. Authenticated creator states were checked on isolated fixtures and verified through exact deployed assets; fresh hosted sign-in/email and physical-device tests were not repeated.
+
+The gallery now displays **All screens reviewed**, with zero active screens and no category entries. Existing screenshot files/manifests are retained as an archive. No screenshots were regenerated for these feedback changes. Private release evidence: `.wrangler/release-checkpoints/2026-11-26-creator-review/`. The previous versions above are code rollback points; this release needs no database restore. The documentation follow-up does not change deployed application source.
+
 ## Feed, voting, sharing and results review release — 26 November 2026
 
 Lance approved committing, pushing and releasing the completed F/P/V/S/R review batch before starting the C screenshot category. Source [ff561c7](https://github.com/ljonespwc/one-change/commit/ff561c7b0c40a71edc6e6aa73a54bced32e65410) fixes initial feed-error recovery, removes reviewed action arrows, clarifies earned votes and vote editing, simplifies sharing while retaining card previews, and improves results status/recovery copy and error-card layout. X review required no application changes. The local review gallery now contains only C01–C32; it remains outside the application repository and its screenshots are unchanged.
@@ -17,7 +34,7 @@ No migration was needed or applied. Both hosted ledgers match all generated migr
 
 Live browser checks confirmed staging’s empty feed, site-sharing card and signed-out results entry. Production checks confirmed Get opinions / Share results tabs, the approved friend-copy, retained image previews and View link disclosure, removal of Save image, arrow-free public-results actions, loaded images without horizontal overflow, and the revised R33 recovery message. The preceding local checks verified F08/F09 recovery and the R31 layout/retry behavior. Authenticated private-result states were covered by source review, exact deployed assets and isolated integration checks; fresh hosted sign-in/email delivery and physical-device sharing were not repeated. Review screenshots were not regenerated.
 
-Private evidence: `.wrangler/release-checkpoints/2026-11-26-results-review/`. Previous Worker versions above are code rollback points; no database restore is needed for this UI release. The documentation follow-up records verification without changing deployed application source. C screenshot review remains the next local work.
+Private evidence: `.wrangler/release-checkpoints/2026-11-26-results-review/`. Previous Worker versions above are code rollback points; no database restore is needed for this UI release. The documentation follow-up records verification without changing deployed application source. The C screenshot category was subsequently reviewed and released in the creator entry above.
 
 ## Account, email and report review release — 26 November 2026
 
