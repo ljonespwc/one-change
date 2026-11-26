@@ -33,9 +33,9 @@ The approved Soft sculpted Blender characters are now integrated locally: larger
 
 ## Butterfly identity
 
-Concept 23 is live on staging and production: editable SVG butterfly and OneChange wordmark, sentence-case Humans helping humans, favicons/Apple icon, branded share cards, a site social preview, and HTML authentication/account emails with plain-text alternatives. The desktop butterfly uses the approved 20% reduction. A compact menu keeps mobile/tablet navigation on one header row. See [BRAND.md](BRAND.md) for the asset inventory and [local brand/email previews](http://127.0.0.1:3440/implementation/) when the design server is running. C43–C45 record implementation and the 26 November release. Photo frames now prevent unintended internal scrolling; the original regression was repeated successfully on production.
+Concept 23 is live on staging and production: editable SVG butterfly and the refined OneChange wordmark with **For a change, ask a human.**, favicons/Apple icon, branded share cards, a site social preview, and HTML authentication/account emails with plain-text alternatives. The desktop butterfly uses the approved 20% reduction. A compact menu keeps mobile/tablet navigation on one header row. See [BRAND.md](BRAND.md) for the asset inventory and [local brand/email previews](http://127.0.0.1:3440/implementation/) when the design server is running. C43–C45 record implementation and the 26 November release. Photo frames now prevent unintended internal scrolling; the original regression was repeated successfully on production.
 
-Approved refinement under C46: smoother, slightly heavier custom SVG lettering with **For a change, ask a human.** This identity now covers the shared header, combined logo, sharing dialogs/cards, social metadata and HTML/plain-text email. The butterfly and site footer are unchanged. C47 tracks the authorized staging/production release.
+Approved refinement under C46: smoother, slightly heavier custom SVG lettering with **For a change, ask a human.** This identity now covers the shared header, combined logo, sharing dialogs/cards, social metadata and HTML/plain-text email. The butterfly and site footer are unchanged. C47 records the verified staging/production release; source 826b84f, passing GitHub CI and rollback versions are in RELEASE.md.
 
 ## Participation and feed
 

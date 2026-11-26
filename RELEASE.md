@@ -18,6 +18,23 @@ Staging: https://one-change-staging.lancecj-github.workers.dev
 Production: https://onechange.me
 Zone: `19fa428e3978883dc88688b8bf44c1d0` (Free domain plan).
 
+## Refined lettering and human subtitle — 26 November 2026
+
+Lance approved the smoother, slightly heavier SVG wordmark and **For a change, ask a human.**, then requested applying them everywhere, committing/pushing, and releasing through staging to production. Source [`826b84f`](https://github.com/ljonespwc/one-change/commit/826b84fc455bff90af00ab266b2586109483a132) covers the shared header, combined logo, email PNG, social image, share-dialog cards/native copy, page metadata, HTML email alt text and plain-text email branding. Butterfly/favicons, site footer and photo-framing protection remain intact.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `74d5be60-c352-49b9-ade6-14917ed5e733` | `52c0489b-cb7f-4d99-9df2-049279de46a2` |
+| Production | `f548f1a1-e101-437a-a293-a4274bcdc97c` | `cc067aab-95b6-4da3-8f05-7d17ce2078f4` |
+
+Both versions are independently verified active at 100% traffic. A fixed export of the exact source passed npm ci, hosted-schema generation, all 28 unit/schema tests, TypeScript/Vite builds and all three disposable HTTP suites. [GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/45777077149) before production. Staging passed first; both builds have identical 43-file client manifests, and all 42 directly served static assets match each host. One initial production logo response was briefly stale immediately after deployment; subsequent custom-domain/origin checks and the complete asset audit passed. Email/social image references carry a revision query for the new artwork.
+
+Health/email readiness, account/create/results entry, missing-change recovery and private endpoints pass on both environments. No pending migrations and none applied. Production retains six changes, three votes, exact saved framing and all seven photo hashes; staging remains empty. No runtime secret, upload gate, resource, billing, profile, account or database change.
+
+Browser checks confirmed staging account/header and sign-in dialog; production header, default/social metadata, loaded artwork, 320px single-line subtitle/menu, and the updated invitation sharing dialog/card. Tina’s saved portrait crop offsets match the stored percentages and border offsets. Repeating the image click leaves both scroll positions at zero; newly loaded feed photos also retain overflow:clip and zero scroll. No captured browser errors; viewport override reset. The three real email renderers were exercised with dummy content and the code-email preview inspected locally; no live email, vote or profile was submitted. Physical mail-client/device and third-party social-cache refresh behavior remain outside this verification.
+
+Private evidence is retained in `.wrangler/release-checkpoints/2026-11-26-wordmark/`. Previous Worker versions above are rollback points; no database restore is needed. The follow-up documentation commit records the release without changing deployed application source.
+
 ## Butterfly identity, mobile menu and photo framing — 26 November 2026
 
 Lance explicitly requested committing, pushing and releasing all reviewed changes, with an independent live check of the photo-framing fix. Source commit [`90e78e7`](https://github.com/ljonespwc/one-change/commit/90e78e70902ea812753a8b73f7c75ab4bcf9af06) contains the editable butterfly identity, favicons/Apple icon, mobile navigation, branded sharing/social assets and HTML emails, plus non-scrollable photo frames (SPEC C43–C44).

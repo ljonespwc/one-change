@@ -1,12 +1,12 @@
 # OneChange butterfly identity
 
-Selected by Lance on 25 November 2026: concept 23, with concept 08’s wordmark direction. Current approved subtitle: **For a change, ask a human.** The refined identity is implemented across the app, sharing, metadata and email; its release is tracked under C47 in SPEC.md. The earlier butterfly release is recorded in RELEASE.md.
+Selected by Lance on 25 November 2026: concept 23, with concept 08’s wordmark direction. Current approved subtitle: **For a change, ask a human.** The refined identity is released to staging and production across the app, sharing, metadata and email; C47 and RELEASE.md record verification. The earlier butterfly release is recorded in RELEASE.md.
 
 ## Approved refinement · 26 November
 
 The selected subtitle is now **For a change, ask a human.** After reviewing the first heavier-font preview, Lance requested a smoother finish closer to the generated lettering. The shared header and full-logo exports now use nine custom filled glyph paths with rounder corners, more even bowls and a slightly heavier stem weight. Weight is built into the contours; there is no painted stroke, blur or embedded raster. Whole-pixel wordmark boxes and a fixed symbol column reduce fractional placement at the checked header sizes. The butterfly, its dimensions and the footer remain unchanged. Lance approved applying this treatment everywhere and releasing it on 26 November. The combined SVG, email PNG, social image, share-modal cards, native sharing copy, default metadata, email alt text and plain-text email branding now use the approved identity. Email and social-image URLs have a new revision query to distinguish them from older cached images.
 
-Current wordmark source: **176 × 31** intrinsic, `0 0 880 155` viewBox, **2,390 SVG bytes** versus **2,419 bytes** for its actual transparent 176 × 31 PNG export. Mobile boxes are 136 × 24 and 124 × 22, with aspect ratio preserved. Original, initial heavier and refined SVG/PNG files plus authoring/export scripts are retained in `design-explorations/2026-11-26/wordmark-refinement/`. Desktop, 390px and 320px browser checks passed with single-line captions, no overflow, functional mobile menu and no console errors. C46 records the implementation; C47 tracks release verification.
+Current wordmark source: **176 × 31** intrinsic, `0 0 880 155` viewBox, **2,390 SVG bytes** versus **2,419 bytes** for its actual transparent 176 × 31 PNG export. Mobile boxes are 136 × 24 and 124 × 22, with aspect ratio preserved. Original, initial heavier and refined SVG/PNG files plus authoring/export scripts are retained in `design-explorations/2026-11-26/wordmark-refinement/`. Desktop, 390px and 320px browser checks passed with single-line captions, no overflow, functional mobile menu and no console errors. C46 records the implementation; C47 records the verified release.
 
 ## Source and use
 
