@@ -180,6 +180,10 @@ select {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.intro p.comparison-context {
+  color: #35415f;
+  font-size: 17px;
+}
 .comparison-stage {
   perspective: 1400px;
   overflow: clip;
