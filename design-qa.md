@@ -428,3 +428,14 @@ The existing local Repeat switch now sends a preview request for both initial an
 - Isolated participation HTTP suite passed, including owner inclusion locally, previously rated inclusion, normal-feed exclusion, and the same authenticated session on a non-loopback origin ignoring the preview flag.
 - Signed-in local browser: Give an opinion and Next change from Alex both reached Tina. Both source photos loaded, all response controls were available in Repeat mode, and the displayed total remained zero.
 - No votes were cast or removed, no ownership/status/crop/source records changed, and nothing was deployed. Tina's local page was left available for review.
+
+
+## 25 November 2026 — paired-photo release verification
+
+Released source 7165d17 after the build, all 25 unit/schema checks, three isolated HTTP suites and clean-install GitHub CI passed. Staging 879fabc6 and production 341f6944 are recorded fully in RELEASE.md. No migrations were pending or applied.
+
+Both hosted builds have the same 34-file client manifest. Live JavaScript, CSS and all 15 character files matched the manifest. Health/email readiness, account/create/results entry, hidden local inbox routes and missing comparisons passed on both environments. Staging remained empty and its browser account/empty-feed routes passed.
+
+Production browser verification observed Tina's portrait stage at 796.47 px easing out with decreasing opacity and depth. The next fully loaded photo pair arrived together as the stage contracted through 712.11, 662.08 and 639.52 px toward its natural height. At 320 px with reduced motion, keyboard Skip reached another change with transform none, all images loaded, static character poses, heading focus and no horizontal overflow. Repeat voting was absent remotely. Captured browser errors were empty. Browser viewport/media overrides were reset and temporary release tabs closed.
+
+Public before/after checks preserved all six comparisons, three saved votes, content/framing/status, and all seven source-photo hashes. No live vote/report/email/upload was submitted. The local Repeat exception's authenticated non-loopback rejection passed in the disposable HTTP suite. Fresh hosted login and physical-device acceptance were not repeated. The follow-up documentation commit changes no application source.

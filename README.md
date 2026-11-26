@@ -43,7 +43,7 @@ Migrations `0005_participation.sql` and `0006_voting_samples.sql` preserve exist
 
 ## Paired-photo navigation
 
-Next change and Skip preload both incoming photos, then move the question/photo pair together with a short depth transition. The stage smoothly adjusts between square and portrait framing without stretching either crop; sharing stays centered below it. Reduced motion swaps immediately. Failed or slow loads retain the current pair, and navigating elsewhere cancels pending work. Normal voting, Skip and local Repeat voting use the same path. Lance approved this change for release on 25 November; its staging/production status is tracked in SPEC.md and RELEASE.md. Idea 5’s travelling vote reaction is deferred. See C38 in SPEC.md and the 25 November paired-photo entry in design-qa.md.
+Next change and Skip preload both incoming photos, then move the question/photo pair together with a short depth transition. The stage smoothly adjusts between square and portrait framing without stretching either crop; sharing stays centered below it. Reduced motion swaps immediately. Failed or slow loads retain the current pair, and navigating elsewhere cancels pending work. Normal voting, Skip and local Repeat voting use the same path. Released to staging and production on 25 November; see C40 in SPEC.md and the photo-transition release in RELEASE.md. The Repeat voting feed exception remains local only. Idea 5’s travelling vote reaction is deferred. See C38 in SPEC.md and the 25 November paired-photo entry in design-qa.md.
 
 ## Gentle encouragement after skipping
 

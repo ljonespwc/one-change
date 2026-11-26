@@ -18,6 +18,23 @@ Staging: https://one-change-staging.lancecj-github.workers.dev
 Production: https://onechange.me
 Zone: `19fa428e3978883dc88688b8bf44c1d0` (Free domain plan).
 
+## Photo transitions and local Repeat feed release — 25 November 2026
+
+Lance approved the locally reviewed photo-pair transitions and Repeat voting fix, then explicitly requested the usual commit/push and staging/production release. Source commit [`7165d17`](https://github.com/ljonespwc/one-change/commit/7165d17ffbb625aea178bbb9d710b4006f7fba95) contains SPEC C38–C39. The paired-photo effect is live; the owned/previously-rated feed exception remains restricted to local Repeat voting and cannot be enabled on hosted origins.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `879fabc6-58bb-49e3-a71b-28dc3c0e8325` | `02bdc6e0-f05d-4a27-b950-a5f677316258` |
+| Production | `341f6944-7355-4019-a528-249c4f0f7a9f` | `f7926d8b-9484-4dcb-85ff-9b16c286f4b6` |
+
+Source review, 25 unit/schema checks, TypeScript/Vite build and the three isolated participation/account/hosted HTTP suites passed. [Clean-install GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/45753842123) before production. Both databases reported no pending migrations; none were applied. Build-time database, bucket, origin and access flags matched their intended environments. All 34 client files matched between staging and production builds, and both hosts serve the expected JavaScript/CSS and all 15 character assets.
+
+Staging health, empty feed and standalone account entry passed. Production health/privacy/routes and live browser navigation passed: Tina's portrait pair eased out, the next pair arrived together with loaded images and a smooth height change; 320 px reduced-motion keyboard navigation switched immediately, kept heading focus and showed no horizontal overflow. The local Repeat switch is absent on production. Captured browser errors were empty.
+
+Production retains all six approved changes, all three pre-release saved votes, the same public content/status/framing, and matching hashes for all seven underlying photo assets. Staging remains empty. No votes, accounts, profiles, photos, sessions, schema, secrets, upload allowlists, no-index settings or billing were changed by release verification. The normal local dev server and ignored participant data remain in place.
+
+The following documentation-only commit records this release and does not change the deployed application source. Saved-vote Next, loading failures/cancellation, both square/portrait directions and local Repeat behavior were covered by the preceding disposable browser checks. Hosted verification did not submit votes, reports, emails or uploads; fresh hosted email sign-in and physical-device acceptance were not repeated. Idea 5 remains deferred.
+
 ## Account, reactions and wording release — 25 November 2026
 
 Lance explicitly authorized committing/pushing all pending work, staging then production deployment, and leaving a clean working tree. Source commit [`21b3493`](https://github.com/ljonespwc/one-change/commit/21b3493cb3065440cc0ad35108d37c44f9f873e4) contains the standalone account page, Soft sculpted reaction characters and 15 WebP assets, fixed sharing/post-vote layout, “change” terminology, neutral Proposed change labels and Humans Helping Humans tagline (SPEC C32–C36).
@@ -100,7 +117,7 @@ For each release check `/api/health`, the homepage, a missing/closed look, `/api
 
 Before a schema change use `wrangler d1 time-travel info DATABASE --env ENV --config wrangler.jsonc` and record its bookmark privately. Roll back code with `wrangler rollback VERSION_ID --name EXACT_WORKER_NAME --config wrangler.jsonc --env ENV`. Inspect `wrangler deployments list` first. Code rollback does not undo database migrations or submitted votes. Never overwrite a live database with the local one; a D1 restore can erase newer user work and needs a specific recovery decision. For a DNS problem keep the Cloudflare zone and correct the Worker route first; reverting nameservers to parked GoDaddy DNS does not restore the app.
 
-## Current verification — 24 November 2026
+## Historical verification — 24 November 2026
 
 - Production: https://onechange.me, active Worker version `30a4d592-a284-448d-ba8d-d8d57743e5b1`. HTML and `/api/health` return HTTPS 200; health reports database access and email readiness. Browser review confirms the photo-led empty state, plain Sign In control, shorter onboarding copy and sharing actions above the preview. Earlier checks covered repaired empty-feed navigation/history, query-bearing routes, account modal dismissal and invalid-link recovery. The recovery dialog fits 390/320 px emulated widths. No schema or access-gate changes were made.
 - Staging: https://one-change-staging.lancecj-github.workers.dev, active version `2dce1d21-e5ee-4e96-a3f5-6494a2747dd4`; health/HTML verified. Its origin, database, bucket and secret remain separate.
