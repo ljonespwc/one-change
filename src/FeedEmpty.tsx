@@ -23,22 +23,22 @@ export function FeedEmpty({ participation, hasBrowsed, busy, onCheck, onCreate, 
       <div className="feed-empty-status">
         <span className="feed-empty-status-icon" aria-hidden="true"><Smiley size={25} weight="duotone"/></span>
         <div>
-          <h2>No new looks to rate right now.</h2>
-          <p>{hasLook ? 'Your look can still collect votes. See how it’s doing.' : canCreate ? 'Got a change in mind? Now it’s your turn.' : hasVoted ? 'Your votes are saved. Check back for more looks.' : 'Check back soon for fresh before-and-afters.'}</p>
+          <h2>No new changes to vote on right now.</h2>
+          <p>{hasLook ? 'Your change can still collect votes. See how it’s doing.' : canCreate ? 'Got a change in mind? Now it’s your turn.' : hasVoted ? 'Your votes are saved. Check back for more changes.' : 'Check back soon for new changes.'}</p>
         </div>
       </div>
       <div className="feed-empty-actions">
         {hasLook || canCreate ? <>
-          <button className="primary" onClick={hasLook ? onResults : onCreate}>{hasLook ? 'See your results' : 'Try a Look'}<ArrowRight size={19} aria-hidden="true"/></button>
+          <button className="primary" onClick={hasLook ? onResults : onCreate}>{hasLook ? 'See your results' : 'Get opinions'}<ArrowRight size={19} aria-hidden="true"/></button>
           <button className="text-button" onClick={onCheck} disabled={busy}><ArrowClockwise size={18} aria-hidden="true"/>{busy ? 'Checking…' : 'Check again'}</button>
         </> : <>
-          <button className="primary" onClick={onCheck} disabled={busy}><ArrowClockwise size={19} aria-hidden="true"/>{busy ? 'Checking…' : 'Check for new looks'}</button>
+          <button className="primary" onClick={onCheck} disabled={busy}><ArrowClockwise size={19} aria-hidden="true"/>{busy ? 'Checking…' : 'Check for new changes'}</button>
           <button className="text-button" onClick={onShare}><PaperPlaneTilt size={19} aria-hidden="true"/>Bring a friend</button>
         </>}
       </div>
     </div>
 
-    <div className="feed-empty-art" aria-label="A hairstyle what-if: dark hair changed to copper">
+    <div className="feed-empty-art" aria-label="A proposed hair colour change: dark hair to copper">
       <div className="feed-empty-halo" aria-hidden="true"/>
       <span className="feed-empty-question"><Sparkle size={19} weight="fill" aria-hidden="true"/>What if I went copper?</span>
       <div className="feed-empty-photos">
@@ -48,7 +48,7 @@ export function FeedEmpty({ participation, hasBrowsed, busy, onCheck, onCreate, 
         </figure>
         <figure className="feed-empty-photo after">
           <div className="feed-empty-photo-window"><img src="/images/jules-copper-hair-pair.webp" alt="The same hairstyle edited to a copper colour" draggable={false}/></div>
-          <figcaption><span><Sparkle size={14} weight="fill" aria-hidden="true"/> AI edit</span></figcaption>
+          <figcaption><span>Proposed change</span></figcaption>
         </figure>
       </div>
       <div className="feed-empty-reaction" aria-hidden="true"><span><SmileyWink size={32} weight="duotone"/></span>You tell us.</div>

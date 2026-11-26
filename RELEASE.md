@@ -18,6 +18,16 @@ Staging: https://one-change-staging.lancecj-github.workers.dev
 Production: https://onechange.me
 Zone: `19fa428e3978883dc88688b8bf44c1d0` (Free domain plan).
 
+## Approved comparison import — 25 November 2026
+
+Lance explicitly asked to add a handful of local test comparisons, including Tina, to the live site. Imported Tina (`4b388baf-5eb3-4e04-95eb-d834b700dbf4`), Maya (`maya-fringe`), Marcus (`marcus-clean-shave`), Priya (`priya-round-frames`), Owen (`owen-green-jacket`) and Elena (`elena-hoop-earrings`) into production only. This is a scoped authorized content import, separate from the clean migration pipeline below.
+
+Each look starts with `[0,0,0,0,0]`, a 100-vote feed threshold and the import publication time. No saved local votes, accounts, profiles, sessions or authentication data were copied. Tina’s existing comparison ID, question and portrait framing are preserved, and her owner maps by the matching email to Lance’s existing production account. The local creator’s existing unlock is retained, with no fabricated contribution votes or extension credits. Tina uses one live slot and one monthly publication; the five fictional fixtures are unowned. All five fictional image pairs were already deployed as static assets. Tina’s two exact WebP source files were copied to the production R2 bucket and their new keys saved on her row.
+
+Before writing, production had zero looks/votes and its D1 recovery bookmark was saved privately. A disposable clean-schema import verified the six rows, zero counts, ownership, foreign keys and repeat execution. Live verification passed all six public comparison APIs/pages and anonymous feed membership, exact image SHA-256 matches, zero stored baselines, owner mapping, foreign-key checks and health/email readiness. Browser inspection confirmed Tina’s saved crops and five voting controls. Genuine votes arrived during verification and were preserved. No test votes were cast in production.
+
+No Worker deployment, schema change, new resource, staging write or local-data mutation was needed. `PUBLISH_EMAILS` and `NO_INDEX` remain unchanged. Six comparisons do not provide enough distinct looks for a new user to complete the ten-vote unlock; this requested small inventory does not change that rule or open uploads. The five fictional pairs remain documented test content, not real participants. Historical empty-feed verification below describes the 24 November checkpoints.
+
 ## Deployment
 
 Node 22.16+ and npm. Use an authenticated Wrangler session with this account. No remote operation is needed for local development.
@@ -59,7 +69,7 @@ Hosted email uses the Cloudflare `EMAIL` binding, restricted to `hello@onechange
 
 Email change keeps the existing old-mailbox/new-mailbox checks and atomic invalidation. The notice to the previous address is an outbox entry, attempted after success and retried every five minutes. Sending is at least once: a failure after delivery but before the delivered marker can repeat a notice. Tokens and codes are not in that notice queue. No invitations or digests have been implemented.
 
-PUBLISH_EMAILS is an explicit comma-separated pilot allowlist; empty means hosted uploads remain closed. The general media sanitization, moderation, deletion/retention and guarantee operations work in SPEC.md is still outstanding. Do not silently set a broad upload gate or claim a public launch is complete. NO_INDEX=true keeps both initial hosted environments out of search indexes. It is not access control. Remote public results/feed begin empty; local fictional inventory and Tina’s private uploads remain on the Mac.
+PUBLISH_EMAILS is an explicit comma-separated pilot allowlist; empty means hosted uploads remain closed. The general media sanitization, moderation, deletion/retention and guarantee operations work in SPEC.md is still outstanding. Do not silently set a broad upload gate or claim a public launch is complete. NO_INDEX=true keeps both initial hosted environments out of search indexes. It is not access control. Remote public results/feed initially began empty. The explicitly approved 25 November import above adds only the six selected looks; remaining local inventory and local vote history stay on the Mac.
 
 ## DNS connection and recovery snapshot
 
@@ -69,7 +79,7 @@ GoDaddy now delegates to brenna.ns.cloudflare.com and darl.ns.cloudflare.com; it
 
 ## Verification and rollback
 
-For each release check `/api/health`, the homepage, a missing/closed look, `/api/mail`=404, exact-look og:url/title/image, email login and sign-out. Check owner-only results and images with separate accounts before enabling uploads. A fresh hosted feed should be empty unless genuine content or separately approved staging-only fixtures have been loaded. Smartphone inbox/native-share behavior still requires a device check.
+For each release check `/api/health`, the homepage, a missing/closed look, `/api/mail`=404, exact-look og:url/title/image, email login and sign-out. Check owner-only results and images with separate accounts before enabling uploads. A fresh hosted feed should be empty unless content has been explicitly approved and loaded for that environment; the six-look production exception is recorded above. Smartphone inbox/native-share behavior still requires a device check.
 
 Before a schema change use `wrangler d1 time-travel info DATABASE --env ENV --config wrangler.jsonc` and record its bookmark privately. Roll back code with `wrangler rollback VERSION_ID --name EXACT_WORKER_NAME --config wrangler.jsonc --env ENV`. Inspect `wrangler deployments list` first. Code rollback does not undo database migrations or submitted votes. Never overwrite a live database with the local one; a D1 restore can erase newer user work and needs a specific recovery decision. For a DNS problem keep the Cloudflare zone and correct the Worker route first; reverting nameservers to parked GoDaddy DNS does not restore the app.
 

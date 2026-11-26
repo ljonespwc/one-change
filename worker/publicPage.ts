@@ -6,8 +6,8 @@ export async function publicPage(request: Request,env: PageEnv) {
   const url=new URL(request.url), origin=env.APP_ORIGIN||url.origin;
   const match=url.pathname.match(/^\/c\/([a-zA-Z0-9-]{1,80})$/);
   const look=match?await env.DB.prepare("SELECT * FROM comparisons WHERE id=? AND status='live'").bind(match[1]).first<StoredComparison>():null;
-  const title=look?`${look.description} — One Change`:'One Change — one small change. What do you think?';
-  const description=look?'See the original and the AI edit. Rate the change, then see what everyone thinks.':'Thinking about a new look? Compare one real photo with one AI edit and find out what people think.';
+  const title=look?`${look.description} — One Change`:'One Change — Humans Helping Humans';
+  const description=look?'See the original and proposed change. Give your opinion, then see what everyone thinks.':'Humans Helping Humans. Share your original photo and proposed change to find out what people think.';
   // The exact edited photo is the preview; the destination always shows both.
   const image=look?(look.edited_key?`/api/comparisons/${look.id}/image/edited`:look.image):'/images/maya-pair.png';
   const canonical=new URL(look?`/c/${look.id}`:url.pathname,origin).toString();

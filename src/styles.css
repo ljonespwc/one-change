@@ -106,6 +106,24 @@ select {
 }
 .brand > svg {
   color: var(--blue);
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brand-name {
+  line-height: 1.15;
+}
+.brand-tagline {
+  color: #66738f;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
 }
 .brand-change {
   color: #263c8b;
@@ -914,21 +932,6 @@ figcaption {
 .report-success {
   color: var(--blue);
   margin: 22px 0 0;
-}
-.account-row {
-  border: 0;
-  border-top: 1px solid #edf0f5;
-  background: white;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 61px;
-  text-align: left;
-  font-size: 14px;
-}
-.account-row svg:last-child:not(:first-child) {
-  margin-left: auto;
 }
 @keyframes appear {
   from {

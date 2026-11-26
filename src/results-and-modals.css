@@ -57,9 +57,6 @@
 .dialog .primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #243eab; }
 .dialog .primary:disabled { box-shadow: none; }
 .dialog .text-button { min-height: 44px; }
-.dialog .account-row { padding: 13px 15px; margin-top: 10px; border: 1px solid #e2e6f1; border-radius: 14px; background: #fff9; font-size: 15px; }
-.dialog .account-row:hover { border-color: #b8c4e7; background: #f1f4ff; }
-.dialog .account-row > svg:first-child { color: #6b6ec4; }
 .dialog .report-options label { min-height: 51px; font-size: 14px; border-radius: 13px; background: #fff9; }
 .dialog .report-options label:has(input:checked) { background: #f0e9ff; border-color: #a38aca; }
 .dialog .chosen-response { background: var(--tone-bg); border: 1px solid var(--tone-edge); color: var(--tone-ink); border-radius: 18px; box-shadow: 0 4px 0 var(--tone-shadow); }

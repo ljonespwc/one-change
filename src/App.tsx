@@ -1,5 +1,5 @@
 import { FeedEmpty } from "./FeedEmpty";
-import { ChangeEmail } from "./ChangeEmail";
+import { AccountPage } from "./AccountPage";
 import {
   useCallback,
   useEffect,
@@ -20,14 +20,7 @@ import {
   Intersect,
   LockSimple,
   PaperPlaneTilt,
-  SignOut,
   SkipForward,
-  Smiley,
-  SmileySad,
-  SmileyMeh,
-  SmileyBlank,
-  SmileyWink,
-  Sparkle,
   UserCircle,
   UsersThree,
   X,
@@ -35,6 +28,7 @@ import {
 import { playFeedbackSound, type FeedbackSound } from "./sounds";
 import { type Comparison, type Participation, responseLabels, RequestError } from "./comparison";
 import { ComparisonImage } from "./ComparisonImage";
+import { ReactionCharacter, useCharacterMotion } from "./ReactionCharacter";
 import { CreateComparison } from "./CreateComparison";
 import { YourComparisons } from "./YourComparisons";
 import "./creator.css";
@@ -59,14 +53,11 @@ type ModalName =
   | "confirm"
   | "share"
   | "report"
-  | "account"
-  | "email"
   | null;
 const labels = responseLabels;
 const localVotingControls = ["localhost", "127.0.0.1", "[::1]"].includes(
   location.hostname,
 );
-const ratingIcons = [SmileySad, SmileyMeh, SmileyBlank, Smiley, SmileyWink];
 const thanks = [
   "Your take is in.",
   "Opinion delivered.",
@@ -119,11 +110,11 @@ function requestedId() {
 }
 function Brand() {
   return (
-    <a className="brand" href="/" aria-label="One Change home">
+    <a className="brand" href="/" aria-label="One Change home — Humans Helping Humans">
       <Intersect size={31} weight="duotone" aria-hidden="true" />
-      <span>
-        one<span className="brand-change">change</span>
-        <span className="brand-dot">.</span>
+      <span className="brand-copy">
+        <span className="brand-name">one<span className="brand-change">change</span><span className="brand-dot">.</span></span>
+        <span className="brand-tagline">Humans Helping Humans</span>
       </span>
     </a>
   );
@@ -180,7 +171,7 @@ function Dialog({
         >
           <X size={21} />
         </button>
-        <div className="modal-emblem" aria-hidden="true">{kind === "auth" || kind === "email" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : kind === "confirm" ? <CheckCircle size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>
+        <div className="modal-emblem" aria-hidden="true">{kind === "auth" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : kind === "confirm" ? <CheckCircle size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>
         <h2 id="dialog-title" tabIndex={-1}>{title}</h2>
         {children}
       </div>
@@ -316,7 +307,7 @@ function SignIn({ onDone, initialError = "", voting = false }: { onDone: (sessio
             <strong>{email}</strong>.
           </>
         ) : (
-          voting ? "Sign in to save your vote. No password needed." : "Rate looks, try your own, and keep your results. No password needed."
+          voting ? "Sign in to save your vote. No password needed." : "Give opinions, post a change, and keep your results. No password needed."
         )}
       </p>
       {error && (
@@ -421,13 +412,16 @@ function SignIn({ onDone, initialError = "", voting = false }: { onDone: (sessio
 function ProfileForm({
   initial,
   onDone,
+  account = false,
 }: {
   initial: Profile | null;
-  onDone: () => void;
+  onDone: () => void | Promise<void>;
+  account?: boolean;
 }) {
   const [value, setValue] = useState<Profile>(
       initial || { gender: "", ageRange: "", country: "" },
     ),
+    [saved, setSaved] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
@@ -488,9 +482,11 @@ function ProfileForm({
     event.preventDefault();
     setBusy(true);
     setError("");
+    setSaved(false);
     try {
       await api("/api/profile", value, "PUT");
-      onDone();
+      await onDone();
+      if (account) setSaved(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -498,13 +494,14 @@ function ProfileForm({
     }
   }
   return (
-    <form onSubmit={save}>
+    <form onSubmit={save} className={account ? "account-profile-form" : undefined} onChange={() => setSaved(false)}>
       <p className="dialog-copy">
         Help creators understand who’s voting. Only group totals are shown.
       </p>
       <label className="field">
         Gender
         <select
+          disabled={busy}
           required
           value={value.gender}
           onChange={(e) => setValue({ ...value, gender: e.target.value })}
@@ -526,6 +523,7 @@ function ProfileForm({
       <label className="field">
         Age range
         <select
+          disabled={busy}
           required
           value={value.ageRange}
           onChange={(e) => setValue({ ...value, ageRange: e.target.value })}
@@ -550,6 +548,7 @@ function ProfileForm({
       <label className="field">
         Country or region
         <select
+          disabled={busy}
           required
           value={value.country}
           onChange={(e) => setValue({ ...value, country: e.target.value })}
@@ -569,10 +568,13 @@ function ProfileForm({
           {error}
         </p>
       )}
-      <button className="primary full" disabled={busy}>
-        {busy ? "Saving…" : initial ? "Save answers" : "Save & continue"}
-        <ArrowRight size={18} />
-      </button>
+      <div className={account ? "account-profile-actions" : undefined}>
+        {account && <p className="account-profile-status" role="status">{saved ? "Your answers are saved." : ""}</p>}
+        <button className="primary full" disabled={busy}>
+          {busy ? "Saving…" : account || initial ? "Save answers" : "Save & continue"}
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      </div>
     </form>
   );
 }
@@ -594,14 +596,14 @@ function VotingApp() {
   const routeRef = useRef(path), dirtyDraft = useRef(false);
   const draftChanged = useCallback((dirty: boolean) => { dirtyDraft.current = dirty; }, []);
   function canLeaveDraft() {
-    return !dirtyDraft.current || window.confirm("Leave this look? Your photos and edits haven’t been saved.");
+    return !dirtyDraft.current || window.confirm("Leave this change? Your photos and edits haven’t been saved.");
   }
   function localLink(event: MouseEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element).closest('a');
     if (!link || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/create', '/your-comparisons'].includes(url.pathname))) return;
+    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/create', '/your-comparisons', '/account'].includes(url.pathname))) return;
     event.preventDefault();
     if(url.pathname==="/create" && !session.participation?.unlocked) {setModal("unlock");return;}
     if (url.pathname + url.search !== routeRef.current) goPage(url.pathname + url.search);
@@ -632,6 +634,15 @@ function VotingApp() {
     [reaction, setReaction] = useState<(Pending & { sequence: number }) | null>(
       null,
     );
+  const characterMotion = useCharacterMotion();
+  const [showVoteReaction, setShowVoteReaction] = useState(false);
+  const focusSavedVote = useRef(false);
+  const nextLookButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!reaction || !characterMotion) { setShowVoteReaction(false); return; }
+    const timer = setTimeout(() => setShowVoteReaction(false), 1700);
+    return () => clearTimeout(timer);
+  }, [reaction, characterMotion]);
   const audioContext = useRef<AudioContext | null>(null),
     soundPreference = useRef(soundEnabled),
     lastSoundAt = useRef(0);
@@ -703,8 +714,16 @@ function VotingApp() {
       : storedItem;
   const results = item && (item.myVote !== null || item.isOwner) && !editing;
   const activeReaction = reaction?.id === item?.id ? reaction : null;
-  const SelectedReactionIcon = item?.myVote != null ? ratingIcons[item.myVote + 2] : null;
+  const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion && !repeatVoting);
+  const showVoteControls = !results || repeatVoting || holdingVote;
+  const showVoteActions = repeatVoting || Boolean(results && !holdingVote);
+  useEffect(() => {
+    if (!results || holdingVote || !focusSavedVote.current) return;
+    focusSavedVote.current = false;
+    if (document.activeElement === document.body) nextLookButton.current?.focus({ preventScroll: true });
+  }, [results, holdingVote]);
   function clearReaction() {
+    focusSavedVote.current = false;
     setReaction(null);
     setPreviewVote(null);
   }
@@ -931,6 +950,8 @@ function VotingApp() {
       }
       if (currentId !== id) navigate(id);
       if (repeatVoting) setPreviewVote({ id, rating });
+      focusSavedVote.current = true;
+      setShowVoteReaction(characterMotion);
       setReaction({ id, rating, sequence: ++motionSequence.current });
       playSound("vote", rating);
       setMessage(
@@ -971,52 +992,44 @@ function VotingApp() {
       setBusy(false);
     }
   }
+  async function refreshAccount() {
+    setSession(await api<Session>("/api/session"));
+  }
   async function signOut() {
-    try {
-      await api("/api/auth/sign-out", {});
-      keepPending(null);
-      setModal(null);
-      await refresh();
-    } catch (e) {
-      setError((e as Error).message);
-    }
+    await api("/api/auth/sign-out", {});
+    keepPending(null);
+    setModal(null);
+    setSession({ user: null, profile: null });
+    await refresh().catch(() => {});
   }
   return (
     <div className="app-shell" onClick={localLink}>
       <header className="header app-header">
         <Brand />
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="/" aria-current={path.startsWith('/c/') || pathname === '/' ? 'page' : undefined}>Rate a Look</a>
-          <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Try a Look</a>
-          <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your Results</a>
+          <a href="/" aria-current={path.startsWith('/c/') || pathname === '/' ? 'page' : undefined}>Give an opinion</a>
+          <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Get opinions</a>
+          <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
         </nav>
         <nav aria-label="Account">
-          <button
-            className="nav-button"
-            onClick={() => setModal(session.user ? "account" : "auth")}
-          >
-            {session.user ? (
-              <>
-                <UserCircle size={21} />
-                Your Account
-              </>
-            ) : (
-              <>
-                Sign In
-              </>
-            )}
-          </button>
+          {session.user ? <a className="nav-button" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>
+            <UserCircle size={21} aria-hidden="true" />Your Account
+          </a> : <button className="nav-button" onClick={() => setModal("auth")}>Sign In</button>}
         </nav>
       </header>
-      {!loading && pathname!=="/create" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && pathname!=="/create" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {loading ? (
         <main className="standalone">
           <div className="loading-dot" />
-          <p className="muted">Loading looks…</p>
+          <p className="muted">Loading changes…</p>
         </main>
+      ) : pathname === "/account" ? (
+        <AccountPage key={session.user?.id || "guest"} email={session.user?.email ?? null} signIn={() => setModal("auth")} signOut={signOut} refreshAccount={refreshAccount}>
+          <ProfileForm initial={session.profile} onDone={refreshAccount} account />
+        </AccountPage>
       ) : pathname === "/create" && !session.participation?.unlocked ? (
-        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Rate 10 looks, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Let’s rate some looks <ArrowRight size={18}/></button>{error && <p className="error" role="alert">{error}</p>}</main>
+        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Start voting <ArrowRight size={18}/></button>{error && <p className="error" role="alert">{error}</p>}</main>
       ) : pathname === "/create" ? (
         <CreateComparison key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
@@ -1033,14 +1046,14 @@ function VotingApp() {
           <h1>
             {error && unavailableId!==currentId
               ? "Let’s try that again."
-              : "This look isn’t available."}
+              : "This change isn’t available."}
           </h1>
-          <p>{unavailableId===currentId?"It may have been closed or removed. Head back to see what’s available.":error || "Rate another look and help someone decide."}</p>
+          <p>{unavailableId===currentId?"It may have been closed or removed. Head back to see what’s available.":error || "Give an opinion and help someone decide."}</p>
           <button
             className="primary"
             disabled={feedBusy} onClick={() => (error && unavailableId!==currentId ? location.reload() : next())}
           >
-            {error && unavailableId!==currentId ? "Try again" : "Rate another look"}
+            {error && unavailableId!==currentId ? "Try again" : "Give another opinion"}
             <ArrowRight size={18} />
           </button>
         </main>
@@ -1063,8 +1076,7 @@ function VotingApp() {
             <figure>
               <figcaption>
                 <span className="photo-label edited-label">
-                  <Sparkle size={16} weight="fill" />
-                  AI edit
+                  Proposed change
                 </span>
               </figcaption>
               <div
@@ -1081,11 +1093,11 @@ function VotingApp() {
               >
                 <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
                   <ComparisonImage item={item} side="edited" priority />
-                  {results && SelectedReactionIcon && (
+                  {results && item.myVote !== null && (
                     <>
                       <span className="vote-wash" aria-hidden="true" />
                       <span className="photo-reaction" aria-hidden="true">
-                        <SelectedReactionIcon size={44} weight="duotone" />
+                        <ReactionCharacter index={item.myVote + 2} variant="photo" play={activeReaction?.sequence} delay={650} />
                       </span>
                     </>
                   )}
@@ -1098,17 +1110,33 @@ function VotingApp() {
               </div>
             </figure>
           </div>
+          <div className="comparison-share">
+            <button className="share-action" onClick={() => setModal("share")}>
+              <PaperPlaneTilt size={19} aria-hidden="true" />
+              Send this change to a friend
+            </button>
+          </div>
           <section
             className="voting"
             aria-label={
-              results && !repeatVoting ? "Votes and results" : undefined
+              results && !repeatVoting && !holdingVote ? "Votes and results" : undefined
             }
             aria-labelledby={
-              results && !repeatVoting ? undefined : "vote-question"
+              results && !repeatVoting && !holdingVote ? undefined : "vote-question"
             }
           >
-            {(!results || repeatVoting) && (
-              <>
+            <div className={`vote-stage ${repeatVoting ? "vote-stage-repeat" : ""}`}>
+              <div className={`vote-stage-pane vote-action-pane ${showVoteActions ? "is-open" : ""}`} inert={!showVoteActions} aria-hidden={!showVoteActions}>
+                <div className="vote-stage-clip">
+                  <div className="comparison-actions post-vote-actions">
+                    <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>
+                      Next change <ArrowRight size={24} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div className={`vote-stage-pane vote-controls-pane ${showVoteControls ? "is-open" : ""}`} inert={!showVoteControls} aria-hidden={!showVoteControls}>
+                <div className="vote-stage-clip"><div className="vote-controls-body">
                 {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && (
                   <aside className="skip-nudge" aria-label="A little encouragement">
                     <span className="skip-nudge-icon" aria-hidden="true"><UsersThree size={25} weight="duotone" /></span>
@@ -1130,21 +1158,15 @@ function VotingApp() {
                   aria-labelledby="vote-question"
                 >
                   {labels.map((label, index) => {
-                    const ReactionIcon = ratingIcons[index];
                     return (
                       <button
                         key={label}
                         className={`rating rating-${index} ${item.myVote === index - 2 ? "rating-selected" : ""}`}
                         aria-pressed={item.myVote === index - 2}
-                        disabled={busy}
+                        disabled={busy || holdingVote}
                         onClick={() => vote(index - 2)}
                       >
-                        <ReactionIcon
-                          className="rating-icon"
-                          size={30}
-                          weight="duotone"
-                          aria-hidden="true"
-                        />
+                        <ReactionCharacter index={index} variant="button" play={activeReaction?.rating === index - 2 ? activeReaction.sequence : undefined} />
                         <span className="rating-label">{label}</span>
                         {item.myVote === index - 2 && (
                           <Check
@@ -1171,15 +1193,16 @@ function VotingApp() {
                     Saving your vote…
                   </p>
                 )}
-              </>
-            )}
-            {results && (
+                </div></div>
+              </div>
+            </div>
+            {results && !holdingVote && (
               <div
                 className={`results-expansion ${activeReaction ? "results-reveal" : ""}`}
                 key={activeReaction?.sequence ?? "saved"}
               >
                 <div className="results-clip">
-                  <div className={`result-panel ${repeatVoting ? "repeat-results" : ""}`}>
+                  <div className="result-panel">
                     <div className="result-heading">
                       <div>
                         <p className="acknowledgement" role="status">
@@ -1211,7 +1234,6 @@ function VotingApp() {
                       aria-label="Voting results"
                     >
                       {labels.map((label, index) => {
-                        const ReactionIcon = ratingIcons[index];
                         const percent = item.total
                           ? (item.counts[index] / item.total) * 100
                           : 0;
@@ -1228,7 +1250,7 @@ function VotingApp() {
                           >
                             <span className="result-label" aria-hidden="true">
                               <span className="result-face">
-                                <ReactionIcon size={23} weight="duotone" />
+                                <ReactionCharacter index={index} play={yours ? activeReaction?.sequence : undefined} delay={800 + index * 40} />
                               </span>
                               <span>{label}</span>
                               {yours && (
@@ -1257,15 +1279,7 @@ function VotingApp() {
                       })}
                     </div>
                     {item.isOwner && <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See your full results <ArrowRight size={18} /></a>}
-                    <div className="comparison-actions">
-                      <button className="primary next-button" disabled={feedBusy} onClick={next}>
-                        Next look <ArrowRight size={24} />
-                      </button>
-                      <button className="share-action" onClick={() => setModal("share")}>
-                        <PaperPlaneTilt size={19} aria-hidden="true" />
-                        Send this look to a friend
-                      </button>
-                    </div>
+
                   </div>
                 </div>
               </div>
@@ -1284,12 +1298,8 @@ function VotingApp() {
               </p>
             )}
           </section>
-          {!results && (
+          {!results && !repeatVoting && (
             <div className="comparison-actions pre-vote-actions">
-              <button className="share-action" onClick={() => setModal("share")}>
-                <PaperPlaneTilt size={19} aria-hidden="true" />
-                Send this look to a friend
-              </button>
               <div className="quiet-actions">
                 <button onClick={skip} disabled={busy || feedBusy}>
                   Skip <SkipForward size={17} />
@@ -1327,7 +1337,7 @@ function VotingApp() {
             </div>
             <div className="quiet-actions">
               <button
-                aria-label="Report this look"
+                aria-label="Report this change"
                 onClick={() => {
                   setReported(false);
                   setReason("");
@@ -1346,8 +1356,8 @@ function VotingApp() {
         <Dialog
           kind={modal}
           title={
-            modal === "close-look" ? "Close voting on this look?" : modal === "site-share" ? "Share One Change" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
-              ? pending ? "Save your vote." : pathname === "/create" ? "Sign in to try a look." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : "Come on in."
+            modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Share One Change" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
+              ? pending ? "Save your vote." : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
               : modal === "profile"
                 ? session.profile
                   ? "Your profile answers"
@@ -1355,24 +1365,24 @@ function VotingApp() {
                 : modal === "confirm"
                   ? "Ready to cast your vote?"
                   : modal === "share"
-                    ? "Share this look"
+                    ? "Share this change"
                     : modal === "report"
                       ? reported
                         ? "Thanks for looking out."
                         : "What doesn’t look right?"
-                      : modal === "email" ? "Change your email" : "Your account"
+                      : "One Change"
           }
           close={close}
         >
           {modal === "close-look" && closeCandidate && <>
             <p className="close-look-question">{closeCandidate.description}</p>
-            <p className="dialog-copy">It will leave the voting feed, and its shared link will stop working. Your photos and results will stay in Your Results.</p>
-            <p className="dialog-copy">You can’t reopen this look. Posting a new one still uses your remaining posts.</p>
+            <p className="dialog-copy">It will leave the voting feed, and its shared link will stop working. Your photos and results will stay in Your results.</p>
+            <p className="dialog-copy">You can’t reopen this change. Posting a new one still uses your remaining posts.</p>
             {closeError && <p className="error" role="alert">{closeError}</p>}
             <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
-          {modal === "unlock" && <><p className="dialog-copy">Rate 10 looks to unlock your first upload and help your look get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Let’s rate some looks <ArrowRight size={18}/></button></>}
+          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Start voting <ArrowRight size={18}/></button></>}
           {(modal === "auth" || modal === "profile") && pending && <div className={`pending-pick result-tone-${pending.rating + 2}`}><span>Your pick</span><strong>{labels[pending.rating + 2]}</strong></div>}
           {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} voting={!!pending} />}
           {modal === "profile" && (
@@ -1421,13 +1431,13 @@ function VotingApp() {
                     next();
                   }}
                 >
-                  Rate another look <ArrowRight size={18} />
+                  Give another opinion <ArrowRight size={18} />
                 </button>
               </>
             ) : (
               <form onSubmit={report}>
                 <p className="dialog-copy">
-                  Tell us what’s wrong with this look.
+                  Tell us what’s wrong with this change.
                 </p>
                 <div className="report-options">
                   {[
@@ -1460,31 +1470,6 @@ function VotingApp() {
                 </button>
               </form>
             ))}
-          {modal === "email" && session.user && <ChangeEmail email={session.user.email} onChanged={async () => { await refresh(); }} />}
-          {modal === "account" && (
-            <>
-              <p className="dialog-copy">{session.user?.email}</p>
-              <a className="account-row" href="/your-comparisons"><UsersThree size={22} />Your Results<ArrowRight size={18} /></a>
-              <button
-                className="account-row"
-                onClick={() => setModal("profile")}
-              >
-                <UserCircle size={22} />
-                Edit profile answers
-                <ArrowRight size={18} />
-              </button>
-              <button className="account-row" onClick={() => setModal("email")}><EnvelopeSimple size={22} />Change your email<ArrowRight size={18} /></button>
-              <button className="account-row" onClick={signOut}>
-                <SignOut size={22} />
-                Sign out
-              </button>
-              {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
-              )}
-            </>
-          )}
         </Dialog>
       )}
     </div>

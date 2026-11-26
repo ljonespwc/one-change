@@ -13,7 +13,7 @@ export function FileDropGuard({ onError }: { onError: (message: string) => void 
     const drop = (event: globalThis.DragEvent) => {
       if (!hasFiles(event.dataTransfer)) return;
       event.preventDefault();
-      onError('Drop one photo into Original or AI edit.');
+      onError('Drop one photo into Original or Proposed change.');
     };
     window.addEventListener('dragover', over);
     window.addEventListener('drop', drop);
@@ -61,10 +61,10 @@ export function PhotoDropZone({ children, disabled, onFile, onError, label }: {
       setActive(false);
       if (disabled) { onError('Let that photo finish loading, then drop the next one.'); return; }
       const files = Array.from(event.dataTransfer.files);
-      if (files.length !== 1) { onError('One photo per frame. Use Original for your real photo and AI edit for the changed one.'); return; }
+      if (files.length !== 1) { onError('One photo per frame. Use Original for your starting photo and Proposed change for the second one.'); return; }
       onFile(files[0]);
     }}>
     {children}
-    {active && <span className="drop-message" aria-hidden="true">Drop your {label === 'Original' ? 'original' : 'AI edit'} here</span>}
+    {active && <span className="drop-message" aria-hidden="true">Drop your {label === 'Original' ? 'original photo' : 'second photo'} here</span>}
   </section>;
 }

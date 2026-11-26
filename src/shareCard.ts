@@ -34,6 +34,7 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
   ctx.fillStyle = '#f5f5ff'; ctx.fillRect(0, 0, 1200, canvas.height);
   rounded(ctx, 32, 32, 1136, canvas.height - 64, 44, '#ffffff');
   ctx.fillStyle = '#243253'; ctx.font = '800 38px Jakarta, sans-serif'; ctx.fillText('onechange.', 78, 106);
+  ctx.fillStyle = '#66738f'; ctx.font = '600 18px Jakarta, sans-serif'; ctx.fillText('Humans Helping Humans', 78, 137);
   ctx.fillStyle = '#243253';
   let titleSize = 51;
   do { ctx.font = `800 ${titleSize}px Jakarta, sans-serif`; if (wrap(ctx, item.description, 0, 0, 1044, 58, false) <= 3) break; titleSize -= 2; } while (titleSize >= 16);
@@ -41,7 +42,7 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
   const w = 510, h = w / ratio, top = 383;
   for (let i = 0; i < 2; i++) {
     const x = 78 + i * 534, side = i === 0 ? 'original' : 'edited', image = images[i], crop = item.framing?.[side];
-    ctx.font = '700 25px Jakarta, sans-serif'; ctx.fillStyle = i ? '#7350b0' : '#5c6780'; ctx.fillText(i ? 'AI edit' : 'Original', x, top - 22);
+    ctx.font = '700 25px Jakarta, sans-serif'; ctx.fillStyle = i ? '#7350b0' : '#5c6780'; ctx.fillText(i ? 'Proposed change' : 'Original', x, top - 22);
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, top, w, h, 24); ctx.clip();
     if (crop) {
       const scale = Math.max(w / crop.width, h / crop.height) * crop.zoom;
@@ -78,15 +79,16 @@ export async function renderSiteShareCard():Promise<Blob> {
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('The image couldn’t be made.');
   ctx.fillStyle='#f0f5f3';ctx.fillRect(0,0,1200,1200);rounded(ctx,35,35,1130,1130,46,'#ffffff');
   ctx.fillStyle='#263358';ctx.font='800 37px Jakarta, sans-serif';ctx.fillText('onechange.',80,113);
+  ctx.fillStyle='#66738f';ctx.font='600 18px Jakarta, sans-serif';ctx.fillText('Humans Helping Humans',80,144);ctx.fillStyle='#263358';
   ctx.font='800 68px Jakarta, sans-serif';ctx.fillText('Good change?',80,218);ctx.fillStyle='#5262c5';ctx.fillText('You tell us.',80,301);
   for(let i=0;i<2;i++) {
     const x=80+i*530,top=386,w=510,h=510;
-    ctx.fillStyle=i?'#7954ad':'#5d6881';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText(i?'AI edit':'Original',x,top-20);
+    ctx.fillStyle=i?'#7954ad':'#5d6881';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText(i?'Proposed change':'Original',x,top-20);
     ctx.save();ctx.beginPath();ctx.roundRect(x,top,w,h,24);ctx.clip();
     const half=pair.naturalWidth/2,side=Math.min(half,pair.naturalHeight);
     ctx.drawImage(pair,i*half+(half-side)/2,(pair.naturalHeight-side)/2,side,side,x,top,w,h);ctx.restore();
   }
   rounded(ctx,80,933,1040,145,25,'#f0edff');ctx.fillStyle='#384ab8';ctx.font='800 36px Jakarta, sans-serif';ctx.fillText('One change. Your honest opinion.',112,991);
-  ctx.fillStyle='#596785';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText('Open the link. Rate a look. Help someone decide.',112,1040);
+  ctx.fillStyle='#596785';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText('Open the link. Give an opinion. Help someone decide.',112,1040);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('The image didn’t save.')),'image/png'));
 }

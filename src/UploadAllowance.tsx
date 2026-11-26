@@ -12,9 +12,9 @@ export function UploadAllowance({library,refresh}:{library:Library;refresh:()=>v
   },[library.monthlyResetsAt,library.nextPostAt,refresh]);
   return <section className={`upload-allowance ${blocked?'at-limit':''}`} aria-label="Your posting allowance">
     <span className="allowance-symbol" aria-hidden="true">{blocked?<Clock size={26} weight="duotone"/>:<CalendarBlank size={26} weight="duotone"/>}</span>
-    <div><strong>{blocked?'You’ve used your posts for now.':`${remaining} ${remaining === 1 ? 'look' : 'looks'} left this month`}</strong>
+    <div><strong>{blocked?'You’ve used your posts for now.':`${remaining} ${remaining === 1 ? 'change' : 'changes'} left this month`}</strong>
       <p>{blocked?`You can post again ${when(library.nextPostAt!)}.`:`Resets ${when(library.monthlyResetsAt)}.`}</p>
-      {blocked && <p>{library.monthlyUsed>=library.monthlyLimit?`You’ve posted ${library.monthlyLimit} looks this month.`:`You’ve posted ${library.dailyLimit} looks in the past 24 hours.`} You can still rate looks and share your results.</p>}
+      {blocked && <p>{library.monthlyUsed>=library.monthlyLimit?`You’ve posted ${library.monthlyLimit} changes this month.`:`You’ve posted ${library.dailyLimit} changes in the past 24 hours.`} You can still give opinions and share your results.</p>}
     </div>
   </section>;
 }

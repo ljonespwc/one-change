@@ -207,3 +207,9 @@ textarea:focus-visible, summary:focus-visible { outline: 3px solid #9caeff; outl
 .final-photo-check { margin-top:24px; background:#f1f7f3; border-color:#dfece4; }
 .final-photo-check .text-button {font-size:13px;margin-top:12px;}
 @media(max-width:600px){.photo-guidance {padding:16px;}.close-success {font-size:13px;padding:14px;}}
+
+@media (max-width: 360px) {
+  .main-nav { gap: 3px; }
+  .app-header .main-nav a { padding-inline: 5px; font-size: 12px; }
+  .photo-pair .photo-label { padding-inline: 9px; font-size: 11px; white-space: nowrap; }
+}
