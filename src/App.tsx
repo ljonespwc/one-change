@@ -21,7 +21,6 @@ import {
   LockSimple,
   List,
   PaperPlaneTilt,
-  SkipForward,
   UserCircle,
   UsersThree,
   X,
@@ -704,6 +703,7 @@ function VotingApp() {
     navigationVersion = useRef(0);
   const counter = useRef(0),
     storedItem = items.find((i) => i.id === currentId && i.status!=="retired");
+  const isUnavailable = currentId !== null && unavailableId === currentId;
   const previewRating =
     previewVote?.id === currentId ? previewVote.rating : null;
   // Rehearse one replacement vote against the real totals; never mutate them.
@@ -1065,17 +1065,16 @@ function VotingApp() {
       ) : !item && !finished ? (
         <main className="standalone">
           <h1>
-            {error && unavailableId!==currentId
+            {error && !isUnavailable
               ? "Let’s try that again."
               : "This change isn’t available."}
           </h1>
-          <p>{unavailableId===currentId?"It may have been closed or removed. Head back to see what’s available.":error || "Give an opinion and help someone decide."}</p>
+          <p>{isUnavailable?"It may have been closed or removed. Head back to see what’s available.":error || "Give an opinion and help someone decide."}</p>
           <button
             className="primary"
-            disabled={feedBusy} onClick={() => (error && unavailableId!==currentId ? location.reload() : next())}
+            disabled={feedBusy} onClick={() => (error && !isUnavailable ? location.reload() : next())}
           >
-            {error && unavailableId!==currentId ? "Try again" : "Give another opinion"}
-            <ArrowRight size={18} />
+            {error && !isUnavailable ? "Try again" : "Give another opinion"}
           </button>
         </main>
       ) : finished ? (
@@ -1155,7 +1154,7 @@ function VotingApp() {
                 <div className="vote-stage-clip">
                   <div className="comparison-actions post-vote-actions">
                     <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>
-                      {feedBusy ? "Loading…" : "Next change"} <ArrowRight size={24} />
+                      {feedBusy ? "Loading…" : "Next change"}
                     </button>
                   </div>
                 </div>
@@ -1244,7 +1243,7 @@ function VotingApp() {
                               setMessage("");
                             }}
                           >
-                            Change vote
+                            Change my vote
                           </button>
                         )}
                       </div>
@@ -1304,7 +1303,7 @@ function VotingApp() {
                         );
                       })}
                     </div>
-                    {item.isOwner && <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See your full results <ArrowRight size={18} /></a>}
+                    {item.isOwner && <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See your full results</a>}
 
                   </div>
                 </div>
@@ -1328,7 +1327,7 @@ function VotingApp() {
             <div className="comparison-actions pre-vote-actions">
               <div className="quiet-actions">
                 <button onClick={skip} disabled={busy || feedBusy}>
-                  {feedBusy ? "Loading…" : "Skip"} <SkipForward size={17} />
+                  {feedBusy ? "Loading…" : "Skip"}
                 </button>
               </div>
             </div>
@@ -1409,7 +1408,7 @@ function VotingApp() {
             <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
-          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Start voting <ArrowRight size={18}/></button></>}
+          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Start voting</button></>}
           {(modal === "auth" || modal === "profile") && pending && <div className={`pending-pick result-tone-${pending.rating + 2}`}><span>Your pick</span><strong>{labels[pending.rating + 2]}</strong></div>}
           {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} voting={!!pending} />}
           {modal === "profile" && (

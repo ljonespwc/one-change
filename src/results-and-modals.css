@@ -35,8 +35,13 @@
 .results-bottom { margin-top: 54px; padding: 30px; background: #eef4ff; border-radius: 22px; display: flex; gap: 22px; justify-content: space-between; align-items: center; }
 .results-bottom h2 { font-size: 22px; letter-spacing: -.6px; }
 .results-bottom .primary { flex-shrink: 0; font-size: 14px; }
-.library-result-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; border-radius: 13px; background: #eef0ff; color: #4059bd; font-weight: 700; font-size: 14px; margin-top: 20px; }
+.library-result-link { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 15px 17px; border-radius: 13px; background: #eef0ff; color: #4059bd; font-weight: 700; font-size: 14px; margin-top: 20px; }
 .library-result-link:hover { background: #e5e9ff; }
+.library-page > .error .text-button { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.results-error-card h1 { max-width: 24ch; margin: 0 auto; font-size: clamp(26px,3vw,34px); line-height: 1.2; letter-spacing: -.7px; text-wrap: balance; }
+.results-error-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 28px; }
+.results-error-actions .primary { min-width: min(180px,100%); max-width: 100%; }
+.results-error-actions .text-button { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Shared modal language: the voting page's soft colour and tactile edges. */
 .dialog { width: min(488px,calc(100% - 28px)); border: 1px solid #dedff0; border-radius: 29px; box-shadow: 0 8px 0 #25335b12,0 25px 95px #16234635; animation: modal-arrive .23s cubic-bezier(.2,.9,.3,1.15); }
@@ -66,8 +71,6 @@
 .share-card-preview { display: grid; place-items: center; min-height: 210px; background: #eeeff8; border: 1px solid #dfe3f0; border-radius: 17px; padding: 17px; }
 .share-card-preview img { display: block; width: 240px; max-width: 100%; height: auto; box-shadow: 0 5px 17px #2633541c; border-radius: 7px; }
 .share-card-preview p { color: var(--muted); font-size: 14px; }
-.share-card-actions { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
-.disabled-link { opacity: .45; pointer-events: none; }
 .email-step-badge { display: inline-flex; align-items: center; margin: 12px 0 2px; padding: 7px 12px; border-radius: 999px; background: #eee8fa; color: #70519d; font-size: 13px; font-weight: 700; line-height: 1.35; }
 .email-success { padding: 22px; border-radius: 18px; background: #e8f4ee; color: #3e715c; text-align: center; margin: 22px 0; overflow-wrap: anywhere; }
 .email-success svg { margin-bottom: 12px; }
@@ -122,7 +125,6 @@
 .share-link-details input { font: 14px/1.5 Jakarta,sans-serif; }
 .share-card-preview { background: #f5f3fc; border: 0; }
 .share-card-preview img { width: 225px; }
-.share-card-actions { justify-content: center; margin-bottom: 0; }
 .share-panel .dialog-copy { margin-top: 0; }
 .share-panel .error { margin-top: 16px; }
 .create-steps { border: 0; padding: 0; margin-bottom: 24px; }
@@ -146,7 +148,6 @@
 .upload-allowance:not(.at-limit) > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; width: 100%; }
 .upload-allowance p { font-size: 14px; margin: 0; }
 .upload-allowance.at-limit p { margin-top: 6px; }
-.library-heading > .primary { margin-top: 0; }
 .library-caption, .look-status-detail, .audience-heading p, .audience-waiting p { font-size: 16px; line-height: 1.6; }
 @media(max-width:600px) {
   .app-header .nav-button { font-size: 14px; padding-inline: 10px; }

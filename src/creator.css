@@ -90,7 +90,6 @@
 .welcome-card p { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 15px auto 24px; max-width: 430px; }
 .welcome-card .primary { display: inline-flex; }
 .library-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 18px; }
-.library-heading > .primary { margin-top: 28px; flex-shrink: 0; font-size: 14px; }
 .library-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px; align-items: start; }
 .library-card { border: 1px solid #dce2ef; border-radius: 24px; padding: 22px; box-shadow: 0 5px 20px #25336206; }
 .library-card-top { margin-bottom: 16px; }
@@ -130,7 +129,6 @@
 @media (prefers-reduced-motion: reduce) { .header-navigation[data-open="true"] { animation: none; } }
 @media (max-width: 800px) {
   .library-heading { display: block; }
-  .library-heading > .primary { margin: 0 0 14px; display: inline-flex; }
 }
 @media (max-width: 600px) {
   .header.app-header { padding-inline: 18px; }

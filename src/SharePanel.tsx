@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, DownloadSimple, PaperPlaneTilt } from '@phosphor-icons/react';
+import { Check, Copy, PaperPlaneTilt } from '@phosphor-icons/react';
 import { readResponse, type Comparison } from './comparison';
 import { comparisonLink, renderShareCard, type SharePurpose } from './shareCard';
 
@@ -24,15 +24,14 @@ export function SharePanel({ item, initialPurpose = 'opinion' }: { item: Compari
     try {
       const file = card ? new File([card.blob], `one-change-${purpose}.png`, { type: 'image/png' }) : null;
       await navigator.share({ title: item.description, text: purpose === 'results' ? 'Here’s what people thought.' : 'Would you try this change?', url, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) });
-    } catch (e) { if ((e as Error).name !== 'AbortError') setError('Try Copy link or Save image.'); }
+    } catch (e) { if ((e as Error).name !== 'AbortError') setError('Try Copy link.'); }
   }
   return <div className="share-panel">
-    <div className="segmented share-purpose" role="group" aria-label="What to share"><button aria-pressed={purpose === 'opinion'} onClick={() => { setPurpose('opinion'); setCopied(false); }}>Ask a friend</button><button aria-pressed={purpose === 'results'} onClick={() => { setPurpose('results'); setCopied(false); }}>Share results</button></div>
-    <p className="dialog-copy">{purpose === 'results' ? 'Send the results so far. The link opens the latest votes.' : item.isOwner ? 'Send your change. Get their honest take.' : `Send ${item.name}’s change. Let them have their say.`}</p>
+    <div className="segmented share-purpose" role="group" aria-label="What to share"><button aria-pressed={purpose === 'opinion'} onClick={() => { setPurpose('opinion'); setCopied(false); }}>Get opinions</button><button aria-pressed={purpose === 'results'} onClick={() => { setPurpose('results'); setCopied(false); }}>Share results</button></div>
+    <p className="dialog-copy">{purpose === 'results' ? 'Send the results so far. The link opens the latest votes.' : item.isOwner ? 'Share your change and get a friend’s take.' : `Share ${item.name}’s change and get a friend’s take.`}</p>
     <div className="share-send-actions"><button className="primary" onClick={copy}>{copied ? <Check size={19} /> : <Copy size={19} />}<span aria-live="polite">{copied ? 'Copied. Pass it on!' : 'Copy link'}</span></button>{typeof navigator.share === 'function' && <button className="share-native" onClick={nativeShare}><PaperPlaneTilt size={19} />Send to a friend</button>}</div>
     {error && <div className="error" role="alert">{error}{!card && <button className="text-button" onClick={() => { setError(''); setRetry(v => v + 1); }}>Try the image again</button>}</div>}
     <details className="share-link-details" open={showLink} onToggle={e => setShowLink(e.currentTarget.open)}><summary>View link</summary><input className="manual-link" aria-label={purpose === 'results' ? 'Link to the latest results' : 'Link to this change'} readOnly value={url} onFocus={e => e.target.select()} /></details>
     <div className="share-card-preview">{card ? <img src={card.url} alt={`${purpose === 'results' ? 'Result snapshot' : 'Opinion request'}: ${item.description}. Original and proposed change side by side.${purpose === 'results' && snapshot ? ` ${snapshot.item.total} ${snapshot.item.total === 1 ? 'vote' : 'votes'}.` : ''}`} /> : <p role="status">{error ? 'The image couldn’t load.' : 'Getting the image ready…'}</p>}</div>
-    <div className="share-card-actions"><a className={`text-button ${!card ? 'disabled-link' : ''}`} aria-disabled={!card} href={card?.url} download={`one-change-${item.id}-${purpose}.png`}><DownloadSimple size={18} />Save image</a></div>
   </div>;
 }

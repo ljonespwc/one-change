@@ -1,4 +1,4 @@
-import { ArrowClockwise, ArrowRight, PaperPlaneTilt, Smiley, SmileyWink, Sparkle } from '@phosphor-icons/react';
+import { ArrowClockwise, PaperPlaneTilt, Smiley, SmileyWink, Sparkle } from '@phosphor-icons/react';
 import type { Participation } from './comparison';
 import './feed-empty.css';
 
@@ -29,7 +29,7 @@ export function FeedEmpty({ participation, hasBrowsed, busy, onCheck, onCreate, 
       </div>
       <div className="feed-empty-actions">
         {hasLook || canCreate ? <>
-          <button className="primary" onClick={hasLook ? onResults : onCreate}>{hasLook ? 'See your results' : 'Get opinions'}<ArrowRight size={19} aria-hidden="true"/></button>
+          <button className="primary" onClick={hasLook ? onResults : onCreate}>{hasLook ? 'See your results' : 'Get opinions'}</button>
           <button className="text-button" onClick={onCheck} disabled={busy}><ArrowClockwise size={18} aria-hidden="true"/>{busy ? 'Checking…' : 'Check again'}</button>
         </> : <>
           <button className="primary" onClick={onCheck} disabled={busy}><ArrowClockwise size={19} aria-hidden="true"/>{busy ? 'Checking…' : 'Check for new changes'}</button>

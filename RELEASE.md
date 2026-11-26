@@ -2,6 +2,12 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Approved feed, voting, sharing and results review release — 26 November 2026
+
+Lance approved committing, pushing and releasing the completed F/P/V/S/R review changes before starting the C screenshot category. The batch fixes initial feed-error recovery, removes reviewed action arrows, clarifies earned votes and vote editing, simplifies sharing while retaining card previews, and improves results status/recovery copy and error-card layout. X review required no application changes. The local review gallery now contains only C01–C32; it remains outside the application repository and its screenshots are unchanged.
+
+All 29 unit/schema checks, the TypeScript/Vite build and disposable participation/account/hosted HTTP suites passed. Generated hosted migrations are unchanged; this batch has no migration or Worker/backend code changes. Production verification is pending; staging must pass before releasing the same source to production. Runtime secrets, access gates and participant data are preserved.
+
 ## Account, email and report review release — 26 November 2026
 
 Lance approved committing, pushing and releasing the completed A/Q/L/E review batch, including migration 0011. Source [9908de2](https://github.com/ljonespwc/one-change/commit/9908de218a751641fa3cb222f54b0f7cd52c402a) includes clearer sign-in email retry copy, **Your email is never shared.** in the shared profile form, removal of right-facing arrows in the reviewed profile/report/account-email actions, removal of the extra all-caps brand line in local email views, and **Too many changes** in the report form and API. Delivered HTML email templates already omitted the extra brand line; the development inbox remains local-only.
