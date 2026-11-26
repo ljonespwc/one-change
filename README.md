@@ -35,6 +35,8 @@ The approved Soft sculpted Blender characters are now integrated locally: larger
 
 Concept 23 is live on staging and production: editable SVG butterfly and OneChange wordmark, sentence-case Humans helping humans, favicons/Apple icon, branded share cards, a site social preview, and HTML authentication/account emails with plain-text alternatives. The desktop butterfly uses the approved 20% reduction. A compact menu keeps mobile/tablet navigation on one header row. See [BRAND.md](BRAND.md) for the asset inventory and [local brand/email previews](http://127.0.0.1:3440/implementation/) when the design server is running. C43–C45 record implementation and the 26 November release. Photo frames now prevent unintended internal scrolling; the original regression was repeated successfully on production.
 
+Approved refinement under C46: smoother, slightly heavier custom SVG lettering with **For a change, ask a human.** This identity now covers the shared header, combined logo, sharing dialogs/cards, social metadata and HTML/plain-text email. The butterfly and site footer are unchanged. C47 tracks the authorized staging/production release.
+
 ## Participation and feed
 
 An empty feed keeps the photo-led visual style: existing fictional hairstyle imagery, a clear no-new-looks message, refresh and site-sharing actions. First-time visitors see “Small change. Big opinions.”; returning visitors see the caught-up headline. Eligible creators can go to Get opinions or their existing results. No decorative image is added as a votable look, and the ten-vote rule is unchanged.

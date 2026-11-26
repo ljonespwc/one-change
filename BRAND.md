@@ -1,12 +1,18 @@
 # OneChange butterfly identity
 
-Selected by Lance on 25 November 2026: concept 23, with concept 08’s wordmark direction. Tagline: **Humans helping humans**. Released to staging and production on 26 November 2026; see RELEASE.md.
+Selected by Lance on 25 November 2026: concept 23, with concept 08’s wordmark direction. Current approved subtitle: **For a change, ask a human.** The refined identity is implemented across the app, sharing, metadata and email; its release is tracked under C47 in SPEC.md. The earlier butterfly release is recorded in RELEASE.md.
+
+## Approved refinement · 26 November
+
+The selected subtitle is now **For a change, ask a human.** After reviewing the first heavier-font preview, Lance requested a smoother finish closer to the generated lettering. The shared header and full-logo exports now use nine custom filled glyph paths with rounder corners, more even bowls and a slightly heavier stem weight. Weight is built into the contours; there is no painted stroke, blur or embedded raster. Whole-pixel wordmark boxes and a fixed symbol column reduce fractional placement at the checked header sizes. The butterfly, its dimensions and the footer remain unchanged. Lance approved applying this treatment everywhere and releasing it on 26 November. The combined SVG, email PNG, social image, share-modal cards, native sharing copy, default metadata, email alt text and plain-text email branding now use the approved identity. Email and social-image URLs have a new revision query to distinguish them from older cached images.
+
+Current wordmark source: **176 × 31** intrinsic, `0 0 880 155` viewBox, **2,390 SVG bytes** versus **2,419 bytes** for its actual transparent 176 × 31 PNG export. Mobile boxes are 136 × 24 and 124 × 22, with aspect ratio preserved. Original, initial heavier and refined SVG/PNG files plus authoring/export scripts are retained in `design-explorations/2026-11-26/wordmark-refinement/`. Desktop, 390px and 320px browser checks passed with single-line captions, no overflow, functional mobile menu and no console errors. C46 records the implementation; C47 tracks release verification.
 
 ## Source and use
 
 The editable sources are `public/brand/symbol.svg`, `wordmark.svg`, and `logo.svg`. They contain closed vector paths, no embedded raster images and no runtime font dependency. The full logo groups butterfly, wordmark and tagline; each wing can be recolored independently. The symbol’s broad upper wings and small lower lobes reproduce the selected butterfly. Purple is `#604bff`, orange `#ff8200`, and wordmark navy is `#091747`. Flat fills intentionally remove incidental texture from the generated reference.
 
-The generated concept does not identify a commercial typeface. Lettering was rebuilt from the app’s existing Plus Jakarta Sans ExtraBold, with optical spacing; the outlined tagline uses the Regular face. Font license: `public/fonts/OFL.txt`. This is an optical reconstruction of the approved style, not a claim that the generated lettering was exactly that font.
+The generated concept does not identify a commercial typeface. The released lettering was rebuilt from the app’s existing Plus Jakarta Sans ExtraBold, with optical spacing; the released outlined tagline uses the Regular face. The approved refinement replaces those glyphs with custom curves throughout the header and combined logo. The current outlined subtitle continues to use Jakarta Regular. Font license: `public/fonts/OFL.txt`. This is an optical reconstruction of the approved style, not a claim that the generated lettering was exactly that font.
 
 The full logo preserves the reference’s large butterfly, extending above and below the lettering. For the app’s desktop header only, Lance requested a further 20% butterfly reduction: 75.2px wide, wordmark 176px wide. Phone variants use a 70px butterfly/136px wordmark, or 64px/124px below 361px. Keep the caption in sentence case. The mobile header uses a menu, rather than wrapping navigation labels.
 
@@ -15,7 +21,7 @@ The full logo preserves the reference’s large butterfly, extending above and b
 | File under public | Format / dimensions | Use |
 | --- | --- | --- |
 | brand/symbol.svg | SVG, 256 × 206 intrinsic | Independent editable butterfly |
-| brand/wordmark.svg | SVG, 440 × 75.06 intrinsic | Outlined wordmark; header uses live caption below it |
+| brand/wordmark.svg | SVG, 176 × 31 intrinsic | Custom filled letterforms; header uses live caption below them |
 | brand/logo.svg | SVG, 648 × 155 | Full logo, including outlined caption; canvas share cards |
 | brand/logo-email.png | PNG, 1296 × 310, opaque white | Email header; displayed around 304px wide |
 | brand/social.png | PNG, 1200 × 630, opaque white | General-site social preview |
@@ -30,6 +36,6 @@ Comparison-specific social metadata still uses that comparison’s image. No ima
 
 Reference: `design-explorations/2026-11-25/logo-wordmark/round-3/23-metamorphosis.png`. Original concepts, prompts and manifest are retained locally; exploratory artwork is ignored by Git. Production assets above are the authoritative editable files. Reproducible authoring/export scripts are preserved alongside the local implementation previews; they use FontTools and Sharp as one-time authoring tools, not app dependencies.
 
-SVG versus matching intrinsic-size PNG: symbol 432 / 6164 bytes; wordmark 5776 / 7175; full logo 15527 / 16869. All retain transparency and are smaller than their raster export. Native browser previews confirmed the 16px and 32px icons, light/dark symbol edges, and full wordmark. A representative wing recolor renders independently without affecting the orange wing. XML parsing checks unique IDs, closed paths and no embedded image/reference dependencies. The visual fidelity review scored silhouette/proportion 3, identity 3, palette 3, layering 3, selective detail 2 (deliberately flat fills) on the skill’s 0–3 scale.
+Current SVG versus matching intrinsic-size PNG: symbol 432 / 6164 bytes (256 × 206); wordmark 2390 / 2419 (176 × 31); full logo 13189 / 17974 (648 × 155). All retain transparency and are smaller than their raster export. Native browser previews confirmed the 16px and 32px icons, light/dark symbol edges, and full wordmark. A representative wing recolor renders independently without affecting the orange wing. XML parsing checks unique IDs, closed paths and no embedded image/reference dependencies. The visual fidelity review scored silhouette/proportion 3, identity 3, palette 3, layering 3, selective detail 2 (deliberately flat fills) on the skill’s 0–3 scale.
 
-Email previews are generated from the real renderer with dummy values in `design-explorations/2026-11-25/logo-wordmark/implementation/`. Browser review is not a physical-device or every-mail-client compatibility certification. Existing live email delivery was not exercised in this local brand pass.
+Email previews are generated from the real renderer with dummy values in `design-explorations/2026-11-25/logo-wordmark/implementation/refined/`. Browser review is not a physical-device or every-mail-client compatibility certification. Existing live email delivery was not exercised in this local brand pass.

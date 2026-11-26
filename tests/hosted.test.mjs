@@ -30,9 +30,10 @@ test('local delivery needs both the private flag and loopback hostname',()=>{
 test('branded email keeps credentials in readable HTML and plain text, with escaped links',()=>{
  const origin='https://staging.example.com';
  const code=renderEmail('code','012345',origin);
+ assert.match(code.text,/For a change, ask a human\./);
  assert.match(code.text,/012345/);assert.match(code.html,/>012345</);
  assert.match(code.html,/https:\/\/staging.example.com\/brand\/logo-email.png/);
- assert.match(code.html,/alt="OneChange — Humans helping humans"/);
+ assert.match(code.html,/alt="OneChange — For a change, ask a human."/);
  const url=origin+'/api/auth/magic-link/verify?token=TEST&callbackURL=%2F';
  const link=renderEmail('link',url,origin);
  assert.ok(link.text.includes(url));assert.ok(link.html.includes('token=TEST&amp;callbackURL=%2F'));
