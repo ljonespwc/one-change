@@ -18,6 +18,23 @@ Staging: https://one-change-staging.lancecj-github.workers.dev
 Production: https://onechange.me
 Zone: `19fa428e3978883dc88688b8bf44c1d0` (Free domain plan).
 
+## Account, reactions and wording release — 25 November 2026
+
+Lance explicitly authorized committing/pushing all pending work, staging then production deployment, and leaving a clean working tree. Source commit [`21b3493`](https://github.com/ljonespwc/one-change/commit/21b3493cb3065440cc0ad35108d37c44f9f873e4) contains the standalone account page, Soft sculpted reaction characters and 15 WebP assets, fixed sharing/post-vote layout, “change” terminology, neutral Proposed change labels and Humans Helping Humans tagline (SPEC C32–C36).
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `02bdc6e0-f05d-4a27-b950-a5f677316258` | `2dce1d21-e5ee-4e96-a3f5-6494a2747dd4` |
+| Production | `f7926d8b-9484-4dcb-85ff-9b16c286f4b6` | `30a4d592-a284-448d-ba8d-d8d57743e5b1` |
+
+All 24 unit/schema checks, the TypeScript/Vite build and the three isolated participation/account/hosted HTTP suites passed. [GitHub’s clean-install checks passed](https://github.com/ljonespwc/one-change/actions/runs/45750343266) before production. Both hosted databases reported no pending migrations, so none were applied. Environment-specific builds were checked against the intended database, bucket and origin before deployment. All 34 client files were byte-identical between staging and production builds; the live JavaScript, CSS and all 15 reaction files matched those hashes on both hosts.
+
+Both health endpoints report database/email readiness. Home, account, creation and results entry routes respond; private mail routes remain 404, and missing comparison APIs remain 404. Staging remains empty. Production retains all six approved changes and all three saved votes present before release, with unchanged public content, status and framing; hashes of the seven underlying photo assets also match. No account, profile, photo, vote or session records were written by release verification. No secrets, upload allowlists, no-index settings, billing, resources or schema changed.
+
+Browser checks verified staging’s empty feed, revised header and account/sign-in entry; production’s five loaded idle characters, mobile labels/controls, reduced-motion static poses, public result faces, generated share preview and standalone account entry. No captured browser errors or broken images. No live vote, report, email or upload was submitted. Authenticated account saves/email changes and vote-success reactions were covered by the isolated suites and the preceding disposable browser QA; fresh hosted email login, physical-device sharing and outside social previews were not repeated.
+
+The following documentation-only commit records this release; it does not change the deployed application source. N18 (vote-to-results motion) followed by N19 (paired-photo transitions) remain next and unstarted. Ignored local state, participant uploads and editable design/Blender sources remain on disk; they were not deleted, reset or force-added to Git.
+
 ## Approved comparison import — 25 November 2026
 
 Lance explicitly asked to add a handful of local test comparisons, including Tina, to the live site. Imported Tina (`4b388baf-5eb3-4e04-95eb-d834b700dbf4`), Maya (`maya-fringe`), Marcus (`marcus-clean-shave`), Priya (`priya-round-frames`), Owen (`owen-green-jacket`) and Elena (`elena-hoop-earrings`) into production only. This is a scoped authorized content import, separate from the clean migration pipeline below.

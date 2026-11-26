@@ -384,3 +384,16 @@ Verification:
 - Final source audit found no remaining product-object “look,” “comparison,” or “what-if” labels. Natural phrases such as “how does the change look?”, “Take another look,” and the sample question “What if I went copper?” remain. Optional AI-editing guidance remains factual. React review found no changed hooks, effects, data dependencies or account semantics.
 
 No production deployment or commit. Existing uncommitted account, reaction, layout and documentation work was preserved. Physical-device/native share delivery and external social-platform preview rendering were not newly tested.
+
+
+## 25 November 2026 — Staging and production release of account, reactions and copy
+
+Released source 21b3493 after all 24 tests, local build, isolated participation/account/hosted suites and GitHub clean-install CI passed. Neither hosted database had pending migrations. Staging version 02bdc6e0-f05d-4a27-b950-a5f677316258 passed before production f7926d8b-9484-4dcb-85ff-9b16c286f4b6 was deployed.
+
+- All 34 client build files match between environments; live JavaScript/CSS plus all 15 reaction files match the recorded release hashes on both hosts. Correct dedicated database, bucket, canonical origin, sender and unchanged upload/no-index settings were verified before each deploy.
+- Read-only checks confirm healthy database/email readiness, home/account/create/results routes, hidden private mail, missing-comparison recovery and exact comparison metadata. Staging remains empty. Production retains its six existing changes and three votes, with unchanged content/framing and byte-identical underlying photo assets (seven unique image paths).
+- Staging browser: empty feed and original/proposed labels, tagline/navigation, standalone signed-out account page, correct sign-in dialog, phone layout and no captured console errors.
+- Production browser: Maya’s exact comparison, all five loaded idle characters, fixed share control, generated result-share preview, public results with five character faces, and standalone signed-out account route. At 320 px both client and scroll width were 320 px; photo top edges and 27 px labels aligned. Reduced motion switched all five sources to rest.webp and disabled CSS animation. Emulation/viewport overrides were reset and temporary tabs closed. No broken images or captured console errors.
+- No live vote, report, email, profile save or upload was submitted. The preceding disposable browser checks and release HTTP suites cover authenticated saves, email changes, vote-success reactions and data rules. Fresh hosted mailbox completion, physical-device/native sharing and external social previews were not repeated.
+
+No production data, secrets, schema or access settings were changed. RELEASE.md records the previous Worker versions for code rollback. Documentation changes after the release are separate from the deployed application source.
