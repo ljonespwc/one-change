@@ -2,6 +2,21 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Voting context readability — 26 November 2026
+
+Lance approved committing, pushing and deploying the darker, slightly larger optional context on the voting page. Source [03fe968](https://github.com/ljonespwc/one-change/commit/03fe9681d2eee4b14924baed9270d6a3f0ea8185) scopes the text to #35415f at 17px, keeping the question, photo layout and response controls unchanged.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `657f8697-9c8c-4c58-bf95-c63f3b822942` | `74701293-cab9-4a17-9c51-f4c8edae6806` |
+| Production | `951a0d19-d2e4-4144-a308-7ca47ee3a6ee` | `59c5f8b5-651f-47dc-9259-53df80348e7a` |
+
+Both versions are verified active at 100% traffic. TypeScript/Vite builds, all 30 unit/schema tests, all four disposable HTTP suites and [GitHub clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/45913012040) passed. Staging passed before production; all 56 served assets match each reviewed build byte-for-byte, and the production client matches staging. Health/email readiness, homepage/creator/account/results entry, missing-change recovery, private inbox denial and unauthenticated private-results denial pass. Both builds target the intended database, bucket, origin and email binding; deployment used --keep-vars and runtime binding definitions match their preceding versions.
+
+No migration was needed or applied. The hosted migration ledgers remain through 0012 with valid foreign keys. Production retains six unchanged comparisons, three votes, one account/profile and seven matching photo hashes; staging remains empty. No upload, vote, report, email or profile edit was submitted for verification. The actual optional-context voting view was visually checked using disposable local data, including computed colour/size and desktop overflow; fresh hosted authentication, mobile/physical-device testing and a hosted context-bearing post were not repeated for this CSS-only change. Existing production posts have empty context; exact deployed CSS verification covers their future context display without modifying those posts.
+
+Private evidence is in `.wrangler/release-checkpoints/2026-11-26-context-readability/`. The previous Worker versions above are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Creator questions and optional context — 26 November 2026
 
 Lance approved committing, pushing and deploying the locally verified upload refinement. Source [c0fc94e](https://github.com/ljonespwc/one-change/commit/c0fc94e4ad71da1dca88d41e8cfbc8eda3a3554d) replaces the separate What changed? field with optional public context, keeps suggestion-to-question carry-forward until manual editing, displays context beneath the question in preview/voting/results/history, and gives the disabled Preview button a not-allowed cursor. New posts derive their internal change value from the final question; existing labels remain intact. The new disposable creator-context regression suite now runs in GitHub CI.

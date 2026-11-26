@@ -6,7 +6,7 @@ final result: passed
 
 - Lance requested more noticeable optional background text on the voting page. Its existing paragraph now uses #35415f and 17px (previously muted #626b81 and 16px); regular weight, line spacing and placement remain intact. The override is scoped to voting-page context.
 - The TypeScript/Vite build passed. In the disposable in-memory localhost preview, the actual voting page shows the longer sample context beneath the question; computed styles are 17px and rgb(53, 65, 95). At the existing 1534px desktop viewport, document width matches the viewport and the paragraph wraps within its 650px maximum. Photos and all five response controls render correctly. No votes or saved participant records were changed.
-- The updated preview is retained in the in-app browser for Lance; a screenshot is saved in the chat workspace, outside application source. Mobile/physical-device checks were not repeated for this small CSS adjustment. Release verification is recorded in RELEASE.md after deployment.
+- The updated preview is retained in the in-app browser for Lance; a screenshot is saved in the chat workspace, outside application source. Mobile/physical-device checks were not repeated for this small CSS adjustment. The approved change is now verified on staging and production; all 30 tests, four disposable HTTP suites, GitHub CI, served-asset comparisons and hosted health/privacy checks passed. RELEASE.md records the exact versions and preserved hosted data.
 
 ## 26 November — creator context release verification
 
