@@ -2,11 +2,22 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
-## Approved review batch — 26 November 2026
+## Account, email and report review release — 26 November 2026
 
-Lance approved committing, pushing and releasing the completed A/Q/L/E review changes through staging to production, including migration 0011. Release verification is in progress. The batch covers clearer sign-in email retry copy, profile privacy wording, removed right-facing action arrows in the reviewed flows, local email-view brand-line removal, and the **Too many changes** report reason.
+Lance approved committing, pushing and releasing the completed A/Q/L/E review batch, including migration 0011. Source [9908de2](https://github.com/ljonespwc/one-change/commit/9908de218a751641fa3cb222f54b0f7cd52c402a) includes clearer sign-in email retry copy, **Your email is never shared.** in the shared profile form, removal of right-facing arrows in the reviewed profile/report/account-email actions, removal of the extra all-caps brand line in local email views, and **Too many changes** in the report form and API. Delivered HTML email templates already omitted the extra brand line; the development inbox remains local-only.
 
-Data migration `0011_report_reason_too_many_changes.sql` renames existing `More than one change` report reasons; it does not change the schema or other report fields. The generated hosted copy lives in `release-migrations/`. Applied locally on 26 November: three existing reports renamed, three reports retained, no old-label rows remaining, and migration ledger verified. Staging and production application are pending. Existing screenshots remain unchanged unless Lance asks to refresh them. Subsequent category changes remain local until separately approved.
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `92ecbbb4-bed1-4c31-9887-1cd2cef53b10` | `74d5be60-c352-49b9-ade6-14917ed5e733` |
+| Production | `e7259409-6cb8-442c-914f-bd23b1601490` | `f548f1a1-e101-437a-a293-a4274bcdc97c` |
+
+Both versions are verified active at 100% traffic. All 29 tests, TypeScript/Vite builds and three disposable HTTP suites passed, including report acceptance/validation and account-email flows. [GitHub clean-install CI passed](https://github.com/ljonespwc/one-change/actions/runs/45862180474). Staging passed before production. The clean source commit and intended environment bindings were checked before production deployment. Both client builds have identical 43-file manifests; all 42 directly served assets match on each host. Live account HTML references the new JavaScript/CSS. Health/email readiness, account/create/results entry, private inbox/results denial and missing-change recovery pass.
+
+Migration 0011 only renames stored More than one change report reasons to Too many changes. Locally it renamed three reports while retaining all fields and history. Recovery bookmarks were saved before applying the generated hosted migration to staging and then production. Neither hosted database had reports to rename. Both ledgers include 0011, have no pending migrations and pass foreign-key checks. Production retains six comparisons, three votes with the same rating distribution, one account/profile and unchanged public data/framing. Staging remains empty. Verification submitted no live vote, report, email, profile or upload, and preserved runtime secrets/access flags.
+
+Automatic approval review rejected the browser tool's documentation-refresh step. This release's live checks used HTTP, database aggregates, deployment metadata and exact asset comparisons; no fresh rendered-browser or physical-device/mail-client acceptance is claimed. Prior local review and disposable integration checks cover the interactions. Screenshots were not regenerated. Subsequent categories remain local until Lance approves another batch release.
+
+Private evidence: `.wrangler/release-checkpoints/2026-11-26-review-batch/`. The previous versions above are code rollback points. The reason rename can remain during code rollback; do not restore the database merely to roll back the UI, since that could erase later user work. The documentation follow-up does not change deployed application source.
 
 ## Resources
 
