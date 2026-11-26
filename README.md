@@ -33,7 +33,7 @@ The approved Soft sculpted Blender characters are now integrated locally: larger
 
 ## Butterfly identity
 
-Concept 23 is implemented locally: editable SVG butterfly and OneChange wordmark, sentence-case Humans helping humans, favicons/Apple icon, branded share cards, a site social preview, and HTML authentication/account emails with plain-text alternatives. The desktop butterfly uses the approved 20% reduction. A compact menu keeps mobile/tablet navigation on one header row. See [BRAND.md](BRAND.md) for the asset inventory and [local brand/email previews](http://127.0.0.1:3440/implementation/) when the design server is running. These changes are not deployed; C43 records the local verification.
+Concept 23 is live on staging and production: editable SVG butterfly and OneChange wordmark, sentence-case Humans helping humans, favicons/Apple icon, branded share cards, a site social preview, and HTML authentication/account emails with plain-text alternatives. The desktop butterfly uses the approved 20% reduction. A compact menu keeps mobile/tablet navigation on one header row. See [BRAND.md](BRAND.md) for the asset inventory and [local brand/email previews](http://127.0.0.1:3440/implementation/) when the design server is running. C43–C45 record implementation and the 26 November release. Photo frames now prevent unintended internal scrolling; the original regression was repeated successfully on production.
 
 ## Participation and feed
 

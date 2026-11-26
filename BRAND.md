@@ -1,6 +1,6 @@
 # OneChange butterfly identity
 
-Selected by Lance on 25 November 2026: concept 23, with concept 08’s wordmark direction. Tagline: **Humans helping humans**. Implementation is local, not deployed.
+Selected by Lance on 25 November 2026: concept 23, with concept 08’s wordmark direction. Tagline: **Humans helping humans**. Released to staging and production on 26 November 2026; see RELEASE.md.
 
 ## Source and use
 

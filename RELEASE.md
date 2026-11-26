@@ -18,6 +18,23 @@ Staging: https://one-change-staging.lancecj-github.workers.dev
 Production: https://onechange.me
 Zone: `19fa428e3978883dc88688b8bf44c1d0` (Free domain plan).
 
+## Butterfly identity, mobile menu and photo framing — 26 November 2026
+
+Lance explicitly requested committing, pushing and releasing all reviewed changes, with an independent live check of the photo-framing fix. Source commit [`90e78e7`](https://github.com/ljonespwc/one-change/commit/90e78e70902ea812753a8b73f7c75ab4bcf9af06) contains the editable butterfly identity, favicons/Apple icon, mobile navigation, branded sharing/social assets and HTML emails, plus non-scrollable photo frames (SPEC C43–C44).
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `52c0489b-cb7f-4d99-9df2-049279de46a2` | `9cd40119-ecaf-4da9-8992-e73195030c36` |
+| Production | `cc067aab-95b6-4da3-8f05-7d17ce2078f4` | `d94a8ef7-0c7a-4983-8457-343abedb5a82` |
+
+A fixed export of the source commit passed a clean install, all 28 unit/schema checks, the TypeScript/Vite build and all three disposable HTTP suites. [GitHub clean-install CI passed](https://github.com/ljonespwc/one-change/actions/runs/45773045110) before production. Both databases had no pending migrations; none were applied. Staging passed first. Both builds have identical 43-file client manifests; all 42 directly served static assets match their builds on each host, including the CSS containing the photo-window overflow:clip fix. Active Worker versions were verified at 100% traffic after deployment.
+
+Both environments pass health/email readiness, account/create/results entry, missing-comparison handling and private inbox/results protections. Production retains the same six public changes, their saved framing and all seven exact photo hashes; saved totals remain three. Staging remains empty. No photos, crops, votes, accounts, profiles, runtime secrets, upload controls, resources or billing settings were modified by release verification.
+
+The live browser repeated the original image-click failure on Marcus: both frame scroll offsets remained zero, with the images exactly 3px inside their borders. The same check passed at 390px, mobile navigation opened and closed with Escape, and Skip reached another loaded pair without retaining an offset. Tina’s saved 155% portrait zoom and distinct top/left crop percentages were preserved; rendered offsets matched the intended CSS positions plus the border. No captured browser errors. Viewport overrides were cleared. Staging’s account entry and loaded brand images were also checked in-browser.
+
+HTML email code/link/notice payloads and escaping passed mocked tests, and email PNG bytes match production. No live email was sent; inbox-client-specific rendering and physical-device checks remain unverified. No live vote or profile was submitted. The following documentation-only commit records this release without changing its deployed application source. Previous Worker versions above are code rollback points; no database restore is needed. Private release evidence is retained under `.wrangler/release-checkpoints/2026-11-26-butterfly/`.
+
 ## Profile dropdown chevrons — 25 November 2026
 
 Lance explicitly requested the usual staging and production release of the reviewed modal dropdown fix. Source commit [`a1f9fde`](https://github.com/ljonespwc/one-change/commit/a1f9fde68de32fadf19a3bc2a8c1f406b7675b3c) shares the account page's inset down-chevron with the three profile-modal selects. Native option menus, labels, keyboard behavior and account styling remain unchanged.

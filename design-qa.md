@@ -495,3 +495,12 @@ Lance reported mismatched framing after the mobile-menu checks. The current Marc
 Changed only photo-window overflow to clip (plus an explanatory comment). It preserves clipping and rounded corners without creating a scrollable photo viewport. The same browser action now leaves both scrollTop values at zero and both legacy images exactly 3px inside their frame border. Next change reached Tina’s saved 3:4 crop, then Maya; both loaded and remained stable. At 390px, Tina’s saved 155% zoom and individual top/left percentages were preserved; rendered offsets matched the CSS positions plus the border. No profile, vote, crop or photo was saved or modified.
 
 TypeScript/Vite build and diff whitespace checks passed; no browser errors were captured. Temporary viewport overrides were reset. Source photos, framing metadata, responsive ratios and animation code remain unchanged. Local fix only; not committed or deployed.
+
+
+## 26 November 2026 — butterfly and framing release verification
+
+Source 90e78e7 passed clean-install tests (28), build, all three disposable HTTP suites and GitHub CI before the staging/production release. Both hosts serve all 42 static assets matching their builds; no migrations were pending or applied. Production retains six changes, three votes, identical framing/content and all seven photo hashes. Staging remains empty. Exact active versions and rollback points are in RELEASE.md.
+
+Live browser checks repeated the automated image click that formerly scrolled Marcus’s original frame. Both frames remained at scrollTop 0, with equal 3px border offsets on desktop and at 390px. The hamburger menu opened and closed with Escape, and Skip reached Maya with loaded images and no retained offsets. Tina’s saved 155% crop zoom, top/left positions and correct portrait framing survived the same click. No captured browser errors; viewport overrides were cleared. Staging account entry and brand-image loading passed.
+
+No live vote, profile, crop, image or email submission. HTML emails were tested with mocked payloads and local previews; production email-image bytes are verified, but individual mail clients and physical phones were not exercised. The follow-up documentation commit changes no deployed application code.
