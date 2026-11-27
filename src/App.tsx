@@ -22,7 +22,6 @@ import {
   LockSimple,
   List,
   PaperPlaneTilt,
-  UserCircle,
   UsersThree,
   X,
 } from "@phosphor-icons/react";
@@ -125,6 +124,9 @@ function Brand() {
 }
 function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
   const pathname = path.split('?')[0];
+  const opinions = session.participation?.votesGiven ?? 0;
+  const opinionsLabel = `${opinions.toLocaleString()} ${opinions === 1 ? 'opinion' : 'opinions'} given`;
+  const badgeCount = opinions < 1000 ? String(opinions) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: opinions < 10_000 ? 1 : 0 }).format(opinions);
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -168,8 +170,8 @@ function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; ses
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
         </nav>
         <nav aria-label="Account">
-          {session.user ? <a className="nav-button" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>
-            <UserCircle size={21} aria-hidden="true" />Your account
+          {session.user ? <a className="nav-button account-nav" href="/account" title={opinionsLabel} aria-label={`Your account, ${opinionsLabel}`} aria-current={pathname === "/account" ? "page" : undefined}>
+            <span className="account-vote-count" data-compact={opinions >= 1000} aria-hidden="true">{badgeCount}</span>Your account
           </a> : allowSignIn ? <button className="nav-button" onClick={onSignIn}>Sign In</button> : null}
         </nav>
         </div>

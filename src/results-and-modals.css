@@ -110,6 +110,10 @@
 .participation-wrap:empty { display: none; }
 .app-header .nav-button { min-height: 44px; padding: 10px 15px; border-radius: 12px; }
 .app-header .nav-button:hover { background: #f4f5ff; }
+.app-header .account-nav { padding-block: 6px; white-space: nowrap; }
+.account-vote-count { display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #d9cbf1; background: #eee6fa; color: #65439c; font-size: 13px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.account-vote-count[data-compact="true"] { font-size: 11px; letter-spacing: -.2px; }
+@media (max-width: 1000px) { .header-navigation .account-nav { min-height: 48px; padding: 8px 16px; } }
 .pending-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 22px; padding: 14px 17px; background: var(--tone-bg); color: var(--tone-ink); border: 1px solid var(--tone-edge); border-radius: 16px; font-size: 16px; }
 .pending-pick strong { margin-left: auto; }
 .dialog-kind-share .modal-emblem, .dialog-kind-site-share .modal-emblem { display: none; }
