@@ -2,6 +2,21 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Consistent Check again refresh — 26 November 2026
+
+Lance approved fixing and releasing the empty-feed refresh while retaining the header logo’s explicit homepage destination. Source [f859d47](https://github.com/ljonespwc/one-change/commit/f859d474635e82a6a6fd88d581820d32b5baac9f) makes Check again use the same current-visit seen exclusions as normal feed navigation. It stays empty when no new eligible unseen change exists and discovers genuinely new changes without restarting the visit. A later visit can still show unvoted changes.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `61716363-281e-401f-a4c3-343c1f05fe66` | `49cbeb35-ab0a-4788-9368-afb5794148ef` |
+| Production | `b841012d-5474-4cfd-920d-8252ab78f7a2` | `8625c6bf-44a0-4e13-b33d-35093d9623d0` |
+
+Both versions are verified active at 100% traffic. An isolated source export excluded concurrent homepage artwork; all 149 application/build/test files matched the source commit. All 33 unit/schema tests, TypeScript/Vite builds, five disposable HTTP suites and [GitHub clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/45922990534) passed. Staging passed first; the production client exactly matches staging, with all 56 served assets verified byte-for-byte on both hosts. Health/email readiness, public/creator/account/results entry, private inbox/results denial and missing-change recovery passed. Builds target the intended resources, and --keep-vars retained all runtime binding definitions and access settings.
+
+The actual browser regression used disposable D1/R2 and a local-email account at 1024 × 1366. With two saved opinions and one viewed-but-unvoted look, repeated Check again clicks stayed empty and preserved the same seen list. Adding a new test-only ID made that ID available without resurfacing old content. Skipping it and refreshing stayed empty; a full reload returned the unvoted looks. Captured browser errors/warnings were empty. Physical iPad Safari and authenticated hosted voting were not repeated; exact deployed assets cover the tested client behavior without creating live test data.
+
+No migration was needed or applied. Hosted ledgers remain through 0013, with valid foreign keys. Production retains six unchanged comparisons, five votes, one account/profile and seven matching photo hashes; staging remains empty. Verification wrote no production vote, post, report, profile or email. Private release/request evidence is in `.wrangler/release-checkpoints/2026-11-26-check-again/`. The preceding Worker versions above are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Progressive onboarding — 26 November 2026
 
 Lance approved committing, pushing, deploying to staging and promoting to production after reviewing the completed local onboarding and modal. Source [67a949b](https://github.com/ljonespwc/one-change/commit/67a949b70c4770db6bcfe223994bf63156592fb4) gives guests one complete turn before the sign-in invitation on Next, claims their first opinion once after email verification, asks for profile answers after three credited votes, and removes the extra vote-confirmation screen. Explicit account/results sign-in retains its wording and destination. The new disposable onboarding integration suite is included in GitHub CI.
