@@ -759,3 +759,10 @@ Verification on the final functional source:
 Browser record and screenshots: `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/admin-reports-2026-11-26/` (`browser-results.json`, `admin-reports-desktop.png`, `admin-review-desktop.png`, `admin-reports-mobile.png`, `admin-review-mobile.png`, `admin-reports-empty-mobile.png`, `admin-access-denied-mobile.png`). Screenshots use fictional disposable cases, not production reports. Pagination fixtures are removed before the browser pass so they do not crowd the 20-item feed response.
 
 Migration 0015 is applied to the existing local database without resetting content; the ordinary localhost:3436 app reports healthy and exposes `/admin`. Generated hosted migration and CI coverage are included. This feature is not committed or deployed.
+
+
+### Admin dashboard release — 26 November 2026
+
+Source 42f2aa7 is committed/pushed and released through staging to production. All 33 unit/schema checks, builds and seven HTTP suites passed again in clean-install GitHub CI. The isolated export matches 194 committed files; all 59 deployed assets match on both hosts. Migration 0015 preserves existing comparison/report/vote data and photo hashes, with valid foreign keys; runtime settings are unchanged. Both versions are active at 100%; RELEASE.md records identifiers and recovery limits.
+
+Fresh-route admin header checks pass at 1001/1024/1100/1180 px before the Admin bundle loads. Staged and production admin-entry/sign-in/Escape/private-API checks pass at desktop, 390 and 320 px, with homepage regression checks and no page errors. Initial production HTML briefly lagged deployment; reruns passed after propagation. Hosted checks did not send email or alter accounts/reports/votes; full authenticated moderation and real email-code login were tested on disposable Worker/D1 data. This supersedes the local-only release status above.

@@ -2,6 +2,25 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Admin reports and manual moderation — 26 November 2026
+
+Lance authorized committing, pushing and deploying the tested dashboard. Source [42f2aa7](https://github.com/ljonespwc/one-change/commit/42f2aa7d6a1a521adc09844ddc3a95083a5140c8) adds `/admin`, restricted on every API request to the authenticated, verified exact `lancecj@gmail.com` account. Reports enter the grouped Needs review queue without changing public visibility. Dismiss resolves reports; confirmed Remove hides public access; Restore respects creator closure and feed limits. Saved photos, votes, participation credit and posting usage are preserved.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `8549b019-8d82-4927-9ade-ac7806aa587a` | `ba13cd26-4c9f-4144-8aed-cc6b4472e6e8` |
+| Production | `cc336d00-4e7c-410e-82d2-1d05934c9f8d` | `3d016026-b299-4c19-805e-1765ed587a9e` |
+
+Both versions are verified active at 100%. [GitHub clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/45946329711) passed all 33 unit/schema checks, TypeScript/Vite builds and seven disposable HTTP suites. The new admin suite verifies exact verified-email access, actual email-change revocation, origin checks, report intake, visibility, dismissal, newer-report preservation, stale-tab conflicts, removal/restoration, uploaded-image privacy, concurrent vote/extension guards, pagination and history. Existing six suites cover milestones, onboarding, creator context, participation, account and hosted behavior.
+
+Real disposable browser flows cover guest reporting, email-code admin login, review, cancel/remove/restore, history, dismissal, ordinary-account denial and empty/resolved views. Eight widths from 320–1440 px, reduced motion and Escape pass; fresh non-admin-route header checks additionally pass at 1001/1024/1100/1180 px. Hosted checks on both environments cover the admin sign-in screen/modal, Escape and private API denial at 1440/390/320 px, plus the homepage. No recorded page errors. Authenticated moderation was tested with real disposable Worker/D1 accounts; hosted checks did not send email, sign in or mutate live reports. Physical devices were not tested.
+
+The isolated release export matches all 194 committed source files; all 59 directly served assets match their built bytes on both hosts and the staged/production client assets match. An initial production check briefly received the previous HTML during deployment propagation; fresh checks and browser reruns passed. Existing runtime bindings and launch settings are preserved with `--keep-vars` and before/after metadata comparison.
+
+Recovery bookmarks were recorded before applying the generated, fixture-free migration `0015_report_review.sql` to staging then production. Existing comparison fields, reports, votes and seven production photo hashes match before/after; foreign keys pass. New moderation fields default to visible, existing reports default to open. Production retains six comparisons, five votes and one account/profile; staging remains empty. No live test content, opinion, report, account or email was created.
+
+Private evidence: `.wrangler/release-checkpoints/2026-11-26-admin-reports/`. Browser evidence: the chat workspace's `outputs/admin-reports-2026-11-26/`. The preceding Worker versions predate moderation: **once a change has been removed, rolling back to those versions would expose it again.** Prefer a forward fix, or preserve moderation checks in any rollback build. The additive schema can remain; never restore an older database merely to undo code and erase later votes/reviews. This documentation follow-up changes no deployed application source.
+
 ## Public-results navigation highlight — 26 November 2026
 
 Lance authorized the fix, tests, commit, push and production deployment. Source [0dbb420](https://github.com/ljonespwc/one-change/commit/0dbb420988ba303804ac8049709ece167475472d) keeps all main-navigation items unselected on public comparison results (`?view=results`). Voting still highlights Give an opinion; private results highlight Your results; uploading highlights Get opinions. The shared header now uses the same results query check as the page router.
