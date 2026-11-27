@@ -1162,7 +1162,7 @@ function VotingApp() {
           </button>
         </main>
       ) : finished ? (
-        <FeedEmpty participation={session.participation ?? null} hasBrowsed={seen.current.length > 0} busy={feedBusy} onCheck={() => void loadNext(true)} onCreate={tryLook} onResults={() => goPage("/your-comparisons")} onShare={() => setModal("site-share")}/>
+        <FeedEmpty participation={session.participation ?? null} hasBrowsed={seen.current.length > 0} busy={feedBusy} onCheck={() => void loadNext()} onCreate={tryLook} onResults={() => goPage("/your-comparisons")} onShare={() => setModal("site-share")}/>
       ) : item ? (
         <main className="comparison">
           <div className="comparison-stage" ref={photoTransition.stage}>
