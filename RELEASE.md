@@ -2,6 +2,23 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Homepage promise seal — 26 November 2026
+
+Lance approved the final upper-right corner placement and requested commit, push and full production deployment. Source [b6c0b8b](https://github.com/ljonespwc/one-change/commit/b6c0b8b3a4c512e2bcc70c6324ddfe895270e814) adds the orange SVG promise seal reading **100 opinions within 72 hours**, with refined letter spacing, a raised number, and responsive clearance around the card heading, photos and header. The preceding Check again release was confirmed complete before this deployment began.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `0f0536d3-6b19-474d-ac1a-3cc58202fbe0` | `61716363-281e-401f-a4c3-343c1f05fe66` |
+| Production | `0c9f8ce3-87d5-44da-bc91-bdb55dd1567d` | `b841012d-5474-4cfd-920d-8252ab78f7a2` |
+
+Both versions are verified active at 100% traffic. An isolated export of the source commit passed a clean install, all 33 unit/schema tests, TypeScript/Vite build and all five disposable HTTP suites. [GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/45923612638). Staging passed before production; every one of the 57 directly served assets matches its build byte-for-byte, and both client manifests are identical. Environment database/bucket/origin targets were checked before deployment. --keep-vars retained all runtime binding definitions, secrets and access settings, confirmed by before/after version metadata.
+
+Local browser checks covered ten widths from 320 to 1440 px and all five example headings at five representative widths (25 non-overlap checks). Live staging verified the loaded seal at the card corner. Live production verified desktop, 390 and 320 px layouts, no horizontal overflow, loaded artwork, and switching examples with the matching reaction label. No captured browser errors; viewport overrides reset. The production screenshot is in the attached Codex project at `outputs/promise-seal-review/production-desktop.jpg`.
+
+Health/email readiness, public/account/creator/results entry, homepage social metadata, exact comparison/results metadata, private inbox denial and missing-change recovery pass. Staging remains empty. Production retains six comparisons, five votes and seven byte-identical photo files; pre-existing public fields and framing are unchanged. No migration, live vote, upload, report, account change or email was submitted. This release adds presentation; operational guarantee work remains under SPEC N03. Fresh hosted email delivery and physical-device/native-sharing acceptance were not repeated.
+
+Private evidence is in `.wrangler/release-checkpoints/2026-11-26-promise-seal/`. The preceding Worker versions above are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Consistent Check again refresh — 26 November 2026
 
 Lance approved fixing and releasing the empty-feed refresh while retaining the header logo’s explicit homepage destination. Source [f859d47](https://github.com/ljonespwc/one-change/commit/f859d474635e82a6a6fd88d581820d32b5baac9f) makes Check again use the same current-visit seen exclusions as normal feed navigation. It stays empty when no new eligible unseen change exists and discovers genuinely new changes without restarting the visit. A later visit can still show unvoted changes.
