@@ -2,6 +2,17 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+
+## PostHog analytics — staging verified, 27 November 2026
+
+Source [5a678a0](https://github.com/ljonespwc/one-change/commit/5a678a095de55aa78e4fbed05f97d5074b45f14b) is isolated on `codex/onechange-analytics`. It adds explicit page/funnel events, strict privacy filtering, runtime configuration and tests. No schema migration or business-rule change. [Clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/46063035894) passed 37 unit/schema checks, the build and seven disposable HTTP suites.
+
+Staging version `8a448c69-5ab5-4e92-8310-56911299f5d8` was deployed and verified: healthy database/email readiness, hosted inbox denied, all five JavaScript/CSS assets match the build, homepage/empty-feed/upload-lock navigation works, and real browser events arrive in project 772698 as staging/test traffic. Existing runtime bindings were compared and preserved; only `POSTHOG_PROJECT_TOKEN` and `ANALYTICS_ENVIRONMENT` were added, using `--keep-vars`. Previous staging version: `8549b019-8d82-4927-9ade-ac7806aa587a`.
+
+The [launch dashboard](https://us.posthog.com/project/772698/dashboard/2422874) has five saved reports with production/test filters. MCP read queries and dashboard creation are verified. A complete disposable homepage-to-saved-opinion journey and photos-to-publication journey each convert through every step. Final test events contain no IP address, email, name, private text or authentication URL. Voting still saves with analytics/config blocked; edits arrive as `opinion_updated`. See ANALYTICS.md for definitions and limitations. Hosted verification made no account, vote, upload or email writes.
+
+**Production is pending.** The separately authorized contact/footer commit `38d507e` reached main during this release, so the analytics-only push was safely rejected. No production deployment occurred from this branch. An attempted reconciliation was stopped by automatic approval review because the current instruction requires analytics isolation. The merge attempt was aborted, leaving a clean analytics branch. User clarification is requested before applying analytics on the new contact/footer production baseline; verify that release and preserve it, recheck the resulting source in CI/staging, then deploy. The production version observed before this race was `cc336d00-4e7c-410e-82d2-1d05934c9f8d`; re-inspect it before any later rollout. Concurrent canonical contact/premium edits were untouched.
+
 ## Admin reports and manual moderation — 26 November 2026
 
 Lance authorized committing, pushing and deploying the tested dashboard. Source [42f2aa7](https://github.com/ljonespwc/one-change/commit/42f2aa7d6a1a521adc09844ddc3a95083a5140c8) adds `/admin`, restricted on every API request to the authenticated, verified exact `lancecj@gmail.com` account. Reports enter the grouped Needs review queue without changing public visibility. Dismiss resolves reports; confirmed Remove hides public access; Restore respects creator closure and feed limits. Saved photos, votes, participation credit and posting usage are preserved.

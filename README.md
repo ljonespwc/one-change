@@ -158,4 +158,4 @@ Migration 0015 is applied locally and to staging/production. Source 42f2aa7 is r
 
 ## Product analytics
 
-OneChange uses explicit PostHog page views and funnel events, with production/test separation, a launch dashboard and scoped MCP reporting. See [ANALYTICS.md](ANALYTICS.md) for configuration, event definitions, privacy controls and verification; [RELEASE.md](RELEASE.md) records deployment status. Missing or blocked analytics never blocks voting or uploads.
+PostHog instrumentation is verified on staging; production rollout is pending. It adds explicit page views and funnel events, with production/test separation, a launch dashboard and scoped MCP reporting. See [ANALYTICS.md](ANALYTICS.md) for configuration, event definitions, privacy controls and verification; [RELEASE.md](RELEASE.md) records deployment status. Missing or blocked analytics never blocks voting or uploads.
