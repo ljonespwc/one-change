@@ -43,7 +43,7 @@ try {
   const publicItem=(await guest('/api/comparisons/'+first)).data;assert.equal(publicItem.isOwner,false);assert.equal(publicItem.owner_id,undefined);assert.equal(publicItem.original_key,undefined);
   assert.equal((await guest(publicItem.originalImage)).status,200);
   assert.equal((await voter('/api/my-comparisons')).data.comparisons.length,0);
-  assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:2})).status,403);
+  assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:2})).status,200);
   await voter('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',personalStyle:'Prefer not to say'},'PUT');
   assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:0})).data.total,1);
   assert.equal((await creator('/api/comparisons',body(crypto.randomUUID()))).status,409);

@@ -47,7 +47,7 @@ try {
   assert.equal((await owner('/api/session')).data.profile.personalStyle,null);
   assert.equal((await owner('/api/comparisons',upload(ids[0]))).status,201);
   assert.equal((await taken('/api/comparisons',upload(ids[1]))).status,201);
-  assert.equal((await owner(`/api/comparisons/${ids[1]}/vote`,{rating:0})).status,403);
+  assert.equal((await owner(`/api/comparisons/${ids[1]}/vote`,{rating:0})).status,200);
   assert.equal((await owner('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'},'PUT')).status,200);
   assert.equal((await owner('/api/session')).data.profile.personalStyle,'Mostly understated');
   assert.equal((await db.prepare('SELECT country FROM profiles WHERE user_id=?').bind(ownerId).first()).country,'Canada');

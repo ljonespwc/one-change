@@ -54,7 +54,6 @@
 .modal-emblem { display: grid; place-items: center; width: 57px; height: 57px; border-radius: 18px; margin: 0 0 23px 2px; transform: rotate(-7deg); background: #e0e6ff; color: #5470cf; box-shadow: 0 4px 0 #cbd6f0; }
 .dialog-kind-profile .modal-emblem { background: #eadcfa; color: #9265b3; box-shadow: 0 4px 0 #decaee; }
 .dialog-kind-report .modal-emblem { background: #f9e3d7; color: #a66d53; box-shadow: 0 4px 0 #efd1c1; }
-.dialog-kind-confirm .modal-emblem { background: #dbefe7; color: #438970; box-shadow: 0 4px 0 #c3e2d5; }
 .dialog .close-button { top: 18px; right: 18px; background: #fff9; border: 1px solid #dfe4f0; }
 .dialog .dialog-copy { font-size: 15px; line-height: 1.65; margin: 15px 0 24px; }
 .dialog .field { font-size: 14px; }
@@ -65,7 +64,6 @@
 .dialog .text-button { min-height: 44px; }
 .dialog .report-options label { min-height: 51px; font-size: 14px; border-radius: 13px; background: #fff9; }
 .dialog .report-options label:has(input:checked) { background: #f0e9ff; border-color: #a38aca; }
-.dialog .chosen-response { background: var(--tone-bg); border: 1px solid var(--tone-edge); color: var(--tone-ink); border-radius: 18px; box-shadow: 0 4px 0 var(--tone-shadow); }
 .dialog-kind-share { width: min(530px,calc(100% - 28px)); }
 .share-purpose { display: flex; width: 100%; margin-bottom: 20px; }
 .share-purpose button { flex: 1; }
@@ -160,4 +158,19 @@
   .share-send-actions > button { flex-basis: 100%; }
   .upload-allowance strong, .upload-allowance p { font-size: 14px; }
   .creator-footer > .text-button { margin: 0 auto; }
+}
+
+/* First-turn invitation: one friendly face, one promise, one email field. */
+.dialog-kind-join { width: min(500px,calc(100% - 28px)); }
+.dialog-kind-join .dialog-inner { background: radial-gradient(ellipse at 85% 0,#e7f6e8,transparent 55%),linear-gradient(155deg,#f3edff,#fff 65%); padding-top: 24px; }
+.dialog-kind-join .modal-emblem { width: 106px; height: 100px; margin: 0 0 12px; background: none; box-shadow: none; transform: rotate(-8deg); }
+.dialog-kind-join .modal-emblem .reaction-character { width: 106px; height: 100px; }
+.dialog-kind-join h2 { font-size: clamp(29px,4vw,35px); letter-spacing: -1.2px; }
+.dialog-kind-join .dialog-copy { font-size: 16px; line-height: 1.65; margin-bottom: 23px; }
+.dialog-kind-join .primary { background: #7153c6; box-shadow: 0 4px 0 #503895; }
+.dialog-kind-join .primary:hover { background: #6446b8; }
+.dialog-kind-join .primary:active { box-shadow: 0 1px 0 #503895; }
+@media(max-width:380px) {
+  .dialog-kind-join .modal-emblem { width: 82px; height: 78px; margin-bottom: 10px; }
+  .dialog-kind-join .modal-emblem .reaction-character { width: 82px; height: 78px; }
 }

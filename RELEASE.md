@@ -237,6 +237,7 @@ npm ci
 npm run migrations:hosted
 npm test
 npm run build
+node tests/onboarding-http.mjs
 node tests/creator-context-http.mjs
 node tests/participation-http.mjs
 node tests/account-http.mjs

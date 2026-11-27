@@ -26,7 +26,7 @@ try {
  await signIn(owner,'owner@example.com');await signIn(device,'owner@example.com');await signIn(other,'other@example.com');
  const profile={gender:'Prefer not to say',ageRange:'Prefer not to say',personalStyle:'Prefer not to say'};
  const id=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(id))).status,403);
- assert.equal((await owner('/api/comparisons/maya-fringe/vote',{rating:0})).status,403);
+ assert.equal((await guest('/api/comparisons/maya-fringe/vote',{rating:0})).status,401);
  await owner('/api/profile',profile,'PUT');await other('/api/profile',profile,'PUT');
  // More inventory exists only inside this disposable runtime.
  for(let n=0;n<100;n++)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) SELECT ?,'QA','Hair','Question','','[0,0,0,0,0]',MAX(position)+1,CURRENT_TIMESTAMP FROM comparisons").bind('qa-'+n).run();

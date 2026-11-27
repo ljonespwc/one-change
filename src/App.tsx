@@ -1,3 +1,4 @@
+import { guestChoice, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
 import { FeedEmpty } from "./FeedEmpty";
 import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
 import { AccountPage } from "./AccountPage";
@@ -52,7 +53,6 @@ type ModalName =
   | "unlock"
   | "auth"
   | "profile"
-  | "confirm"
   | "share"
   | "report"
   | null;
@@ -123,7 +123,7 @@ function Brand() {
     </a>
   );
 }
-function AppHeader({ path, session, onSignIn }: { path: string; session: Session; onSignIn: () => void }) {
+function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
   const pathname = path.split('?')[0];
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -170,7 +170,7 @@ function AppHeader({ path, session, onSignIn }: { path: string; session: Session
         <nav aria-label="Account">
           {session.user ? <a className="nav-button" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>
             <UserCircle size={21} aria-hidden="true" />Your account
-          </a> : <button className="nav-button" onClick={onSignIn}>Sign In</button>}
+          </a> : allowSignIn ? <button className="nav-button" onClick={onSignIn}>Sign In</button> : null}
         </nav>
         </div>
       </header>
@@ -228,7 +228,7 @@ function Dialog({
         >
           <X size={21} />
         </button>
-        <div className="modal-emblem" aria-hidden="true">{kind === "auth" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : kind === "confirm" ? <CheckCircle size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>
+        <div className="modal-emblem" aria-hidden="true">{kind === "join" ? <ReactionCharacter index={3} variant="button" /> : kind === "auth" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>
         <h2 id="dialog-title" tabIndex={-1}>{title}</h2>
         {children}
       </div>
@@ -295,7 +295,7 @@ function MailPage() {
     </>
   );
 }
-function SignIn({ onDone, initialError = "", voting = false }: { onDone: (session: Session) => void; initialError?: string; voting?: boolean }) {
+function SignIn({ onDone, initialError = "", choice = null, continueVoting = false }: { onDone: (session: Session) => void | Promise<void>; initialError?: string; choice?: GuestChoice | null; continueVoting?: boolean }) {
   const [email, setEmail] = useState(""),
     [mode, setMode] = useState<"link" | "code">("link"),
     [sent, setSent] = useState(false),
@@ -310,7 +310,7 @@ function SignIn({ onDone, initialError = "", voting = false }: { onDone: (sessio
   }, [cooldown]);
   const check = useCallback(async () => {
     const account = await api<Session>("/api/session");
-    if (account.user) onDone(account);
+    if (account.user) await onDone(account);
     return !!account.user;
   }, [onDone]);
   useEffect(() => {
@@ -325,14 +325,22 @@ function SignIn({ onDone, initialError = "", voting = false }: { onDone: (sessio
     setBusy(true);
     setError("");
     try {
+      let token: string | null = null;
+      if (choice) {
+        try { token = (await api<{token:string}>("/api/onboarding/choice", {email,id:choice.id,rating:choice.rating})).token; }
+        catch(e) { if(!(e instanceof RequestError) || e.status!==404) throw e; }
+      }
+      const destination = continueVoting ? `/c/${choice!.id}` : location.pathname + location.search;
+      const callbackURL = token ? `${destination}#continue=${encodeURIComponent(token)}` : location.pathname + location.search;
       await api(
         mode === "link"
           ? "/api/auth/sign-in/magic-link"
           : "/api/auth/email-otp/send-verification-otp",
         mode === "link"
-          ? { email, callbackURL: location.pathname + location.search }
+          ? { email, callbackURL, errorCallbackURL: callbackURL }
           : { email, type: "sign-in" },
       );
+      saveContinuation(token);
       setSent(true);
       setCooldown(60);
     } catch (e) {
@@ -363,7 +371,7 @@ function SignIn({ onDone, initialError = "", voting = false }: { onDone: (sessio
             <strong>{email}</strong>.
           </>
         ) : (
-          voting ? "Sign in to save your vote. No password needed." : "Give opinions, post a change, and keep your results. No password needed."
+          continueVoting ? "See how your opinions stack up—and help someone decide. Every vote brings you closer to posting a change of your own." : "Give opinions, post a change, and keep your results. No password needed."
         )}
       </p>
       {error && (
@@ -390,7 +398,7 @@ function SignIn({ onDone, initialError = "", voting = false }: { onDone: (sessio
             {busy
               ? "Sending…"
               : mode === "link"
-                ? "Email me a link"
+                ? "Email me a sign-in link"
                 : "Send me an email code"}
           </button>
           <button
@@ -581,10 +589,17 @@ function ProfileForm({
   );
 }
 function VotingApp() {
+  const [guest, setGuest] = useState<GuestChoice | null>(guestChoice);
+  const [turnComplete, setTurnComplete] = useState(completedTurn);
+  const resuming = useRef(false);
+  const profileNext = useRef(false);
+  function finishGuestTurn() { rememberTurn(); setTurnComplete(true); }
+  function clearGuest() { saveGuest(null); setGuest(null); }
   const [consecutiveSkips, setConsecutiveSkips] = useState(0);
   const [skipNudgeDismissed, setSkipNudgeDismissed] = useState(false);
   const [path, setPath] = useState(location.pathname + location.search);
   const pathname = path.split("?")[0];
+  const votingRoute = pathname === "/" || pathname === "/welcome" || pathname.startsWith("/c/");
   const [authNotice, setAuthNotice] = useState("");
   const [feedBusy,setFeedBusy]=useState(false), [extending,setExtending]=useState(false);
   const feedRequest = useRef<AbortController | null>(null);
@@ -739,7 +754,9 @@ function VotingApp() {
             (storedItem.myVote !== null ? 1 : 0) +
             (previewRating !== null ? 1 : 0),
         }
-      : storedItem;
+      : storedItem && (!session.user || continuation()) && guest?.id === storedItem.id
+        ? {...storedItem, myVote: guest.rating}
+        : storedItem;
   useEffect(() => {
     if (showHomepage) document.title = 'OneChange — Small change. Big possibilities.';
     else if (pathname.startsWith('/c/') && storedItem) document.title = `${storedItem.description} — OneChange`;
@@ -813,9 +830,8 @@ function VotingApp() {
       setModal("auth");
     }
     refresh()
-      .then((account) => {
-        if (active && !signInError && savedChoice() && account.user)
-          setModal(hasCompleteProfile(account.profile) ? "confirm" : "profile");
+      .then(async (account) => {
+        if (active && !signInError && account.user && continuation()) await signedIn(account);
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -852,16 +868,30 @@ function VotingApp() {
       setPath(nextPath);
     }
   }, [currentId, items, path, loading, showHomepage, feedBusy]);
-  const signedIn = useCallback(
-    (account: Session) => {
-      rememberIntroduction();
-      setSession(account);
-      setAuthNotice("");
-      refresh().catch(() => {});
-      setModal(savedChoice() ? hasCompleteProfile(account.profile) ? "confirm" : "profile" : null);
-    },
-    [refresh, rememberIntroduction],
-  );
+  async function signedIn(account: Session) {
+    if(resuming.current)return;
+    resuming.current=true;
+    rememberIntroduction(); finishGuestTurn(); setSession(account); setAuthNotice("");
+    const token=continuation();
+    try {
+      if(token) {
+        const result=await api<{outcome:string;participation:Participation}>("/api/onboarding/claim",{token});
+        setSession({...account,participation:result.participation});
+        clearContinuation(); clearGuest(); keepPending(null); setModal(null);
+        if(!routeRef.current.startsWith('/c/')) await refresh();
+        else if(!hasCompleteProfile(account.profile) && result.participation.votesGiven>=3) {
+          await refresh(); profileNext.current=true; setModal('profile');
+        } else await loadNext();
+        if(result.outcome==='unavailable')setError('That first change has closed. Your next opinion is ready.');
+        if(result.outcome==='own')setError('That first change is yours. Give an opinion on someone else’s change.');
+      } else { setModal(null); clearGuest(); keepPending(null); await refresh(); }
+    } catch(e) {
+      if(e instanceof RequestError && e.status===428) { profileNext.current=true;setModal('profile'); }
+      else if(e instanceof RequestError && e.status===400) {
+        clearContinuation();clearGuest();keepPending(null);setModal(null);await refresh();setError(e.message);
+      } else { setModal(null);setError((e as Error).message); }
+    } finally {resuming.current=false;}
+  }
   function close() {
     if(closing)return;
     setCloseCandidate(null);setCloseError("");
@@ -961,7 +991,15 @@ function VotingApp() {
     const heading = document.querySelector<HTMLElement>('main h1');
     if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
-  function next() {rememberIntroduction();playSound("next");void loadNext();}
+  function next() {
+    rememberIntroduction();
+    if(session.user && continuation()) { void signedIn(session);return; }
+    if(!session.user && guest) { finishGuestTurn();setModal('auth');return; }
+    if(session.user && !hasCompleteProfile(session.profile) && (session.participation?.votesGiven ?? 0)>=3) {
+      profileNext.current=true;setModal('profile');return;
+    }
+    playSound("next");void loadNext();
+  }
   function startRating() {
     rememberIntroduction();
     // Unlock progress needs saved votes; the local preview switch remains available.
@@ -985,18 +1023,24 @@ function VotingApp() {
     if (item.myVote === null) setConsecutiveSkips(count => Math.min(count + 1, 5));
     next();
   }
-  async function vote(rating: number, id = item?.id) {
+  async function vote(rating: number, id = item?.id, account = session) {
     if (!id || busy || (!repeatVoting && items.find(i => i.id === id)?.isOwner)) return;
     rememberIntroduction();
     prepareSound();
-    keepPending({ id, rating });
-    if (!session.user) {
-      setModal("auth");
+    if (!account.user) {
+      if(repeatVoting) { setModal('auth');return; }
+      if(guest && guest.id!==id) { finishGuestTurn();setModal('auth');return; }
+      const choice={id,rating,expires:Date.now()+24*60*60_000};
+      setGuest(choice);saveGuest(choice);setEditing(false);setModal(null);
+      setConsecutiveSkips(0);setSkipNudgeDismissed(false);
+      focusSavedVote.current=true;setShowVoteReaction(characterMotion);
+      setReaction({id,rating,sequence:++motionSequence.current});
+      playSound('vote',rating);setMessage('Now see how everyone voted.');
       return;
     }
-    if (!hasCompleteProfile(session.profile)) {
-      setModal("profile");
-      return;
+    keepPending({ id, rating });
+    if (!hasCompleteProfile(account.profile) && (repeatVoting || ((account.participation?.votesGiven ?? 0)>=3 && items.find(i=>i.id===id)?.myVote==null))) {
+      profileNext.current=false;setModal("profile");return;
     }
     setBusy(true);
     setError("");
@@ -1032,7 +1076,9 @@ function VotingApp() {
       setModal(null);
       keepPending(null);
     } catch (e) {
-      if(e instanceof RequestError && e.status===404) {
+      if(e instanceof RequestError && e.status===428) {
+        await refresh();profileNext.current=false;setModal('profile');
+      } else if(e instanceof RequestError && e.status===404) {
         setItems(list=>list.filter(value=>value.id!==id));
         if(navigationVersion.current===startedAt){setUnavailableId(id);setModal(null);keepPending(null);setError('');}
       } else if(navigationVersion.current===startedAt)setError((e as Error).message);
@@ -1041,12 +1087,11 @@ function VotingApp() {
     }
   }
   async function profileDone() {
-    try {
-      await refresh();
-      setModal(pending ? "confirm" : null);
-    } catch (e) {
-      setError((e as Error).message);
-    }
+    const account=await refresh();
+    setModal(null);
+    if(continuation()) await signedIn(account);
+    else if(pending) await vote(pending.rating,pending.id,account);
+    else if(profileNext.current) { profileNext.current=false;await loadNext(); }
   }
   async function report(event: FormEvent) {
     event.preventDefault();
@@ -1066,14 +1111,14 @@ function VotingApp() {
   }
   async function signOut() {
     await api("/api/auth/sign-out", {});
-    keepPending(null);
+    keepPending(null);clearGuest();clearContinuation();
     setModal(null);
     setSession({ user: null, profile: null });
     await refresh().catch(() => {});
   }
   return (
     <div className="app-shell" onClick={localLink}>
-      <AppHeader path={path} session={session} onSignIn={() => setModal("auth")} />
+      <AppHeader path={path} session={session} allowSignIn={turnComplete || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
       {!loading && !showHomepage && pathname!=="/create" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {!loading && !introduced && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
@@ -1271,7 +1316,7 @@ function VotingApp() {
                       <div>
                         <p className="acknowledgement" role="status">
                           <CheckCircle size={22} weight="fill" />
-                          {item.isOwner && item.myVote === null ? item.total ? "Here’s how people voted." : "Ready for the first vote." : message || "Your vote is in."}
+                          {item.isOwner && item.myVote === null ? item.total ? "Here’s how people voted." : "Ready for the first vote." : message || (guest?.id===item.id ? "Now see how everyone voted." : "Your vote is in.")}
                         </p>
                         {!repeatVoting && !item.isOwner && (
                           <button
@@ -1352,7 +1397,7 @@ function VotingApp() {
             {error && !modal && (
               <p className="error" role="alert">
                 {error}
-                {pending && (
+                {session.user && continuation() ? <button className="text-button" onClick={() => void signedIn(session)}>Try again</button> : pending && (
                   <button
                     className="text-button"
                     onClick={() => vote(pending.rating, pending.id)}
@@ -1420,17 +1465,15 @@ function VotingApp() {
       {!loading && <footer className="site-footer"><button className="text-button" onClick={()=>setModal("site-share")}><PaperPlaneTilt size={17}/>Share OneChange</button></footer>}
       {modal && (
         <Dialog
-          kind={modal}
+          kind={modal === "auth" && guest && votingRoute ? "join" : modal}
           title={
             modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Share OneChange" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
-              ? pending ? "Save your vote." : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
+              ? guest && votingRoute ? "Ready for another?" : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
               : modal === "profile"
                 ? session.profile
                   ? "Your profile answers"
                   : "Three quick questions."
-                : modal === "confirm"
-                  ? "Ready to cast your vote?"
-                  : modal === "share"
+                : modal === "share"
                     ? "Share this change"
                     : modal === "report"
                       ? reported
@@ -1449,36 +1492,9 @@ function VotingApp() {
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
           {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Give an opinion</button></>}
-          {(modal === "auth" || modal === "profile") && pending && <div className={`pending-pick result-tone-${pending.rating + 2}`}><span>Your pick</span><strong>{labels[pending.rating + 2]}</strong></div>}
-          {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} voting={!!pending} />}
+          {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} choice={guest} continueVoting={!!guest && votingRoute} />}
           {modal === "profile" && (
             <ProfileForm initial={session.profile} onDone={profileDone} />
-          )}
-          {modal === "confirm" && pending && (
-            <>
-              <p className="dialog-copy">
-                {items.find((i) => i.id === pending.id)?.description}
-              </p>
-              <div className={`chosen-response result-tone-${pending.rating + 2}`}>
-                {labels[pending.rating + 2]}
-              </div>
-              {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
-              )}
-              <button
-                className="primary full"
-                disabled={busy}
-                onClick={() => vote(pending.rating, pending.id)}
-              >
-                {busy ? "Saving…" : "Confirm my vote"}
-                <Check size={19} />
-              </button>
-              <button className="text-button full" onClick={close}>
-                Take another look
-              </button>
-            </>
           )}
           {modal === "share" && (resultShare || storedItem) && <SharePanel key={(resultShare || storedItem)!.id} item={(resultShare || storedItem)!} initialPurpose={resultShare?.total ? "results" : "opinion"} />}
           {modal === "report" &&

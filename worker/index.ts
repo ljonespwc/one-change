@@ -4,6 +4,7 @@ import { participation, extendFeed } from './participation';
 import { orderFeed, type FeedCandidate } from './feed';
 import { isRecentSignIn, resendEmailChange } from './emailChange';
 import { creatorResults } from './results';
+import { choiceToken, readChoice } from './onboarding';
 import { hasCompleteProfile, type Profile } from '../src/profile';
 import { betterAuth } from "better-auth";
 import { magicLink, emailOTP } from "better-auth/plugins";
@@ -182,6 +183,31 @@ export default {
         : null;
       if (url.pathname === "/api/session")
         return json({ user: session?.user ?? null, profile, participation:userId?await participation(env.DB,userId):null, emailChangeRequiresCurrentVerification: !isRecentSignIn(session?.session.createdAt) });
+      if (url.pathname === '/api/onboarding/choice' && request.method === 'POST') {
+        const raw = await request.text();
+        if (raw.length > 4096) return json({error:'Please try that opinion again.'},400);
+        const {email,id,rating} = JSON.parse(raw) as {email?:unknown;id?:unknown;rating?:unknown};
+        if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(id) || !Number.isInteger(rating) || Number(rating)<-2 || Number(rating)>2)
+          return json({error:'Enter your email and choose a response.'},400);
+        if (!await env.DB.prepare("SELECT id FROM comparisons WHERE id=? AND status='live'").bind(id).first())
+          return json({error:'That change is no longer available. You can still sign in and keep going.'},404);
+        return json({token:await choiceToken(env.AUTH_SECRET,email,id,Number(rating))});
+      }
+      if (url.pathname === '/api/onboarding/claim' && request.method === 'POST') {
+        if (!userId || !session.user.emailVerified) return json({error:'Verify your email to save your opinion.'},401);
+        const raw = await request.text();
+        if(raw.length>4096)return json({error:'That saved opinion has expired. You are signed in and can keep voting.'},400);
+        const choice = await readChoice(env.AUTH_SECRET,session.user.email,(JSON.parse(raw) as {token?:unknown}).token);
+        if (!choice) return json({error:'That saved opinion has expired or belongs to another email. You are signed in and can keep voting.'},400);
+        const current = await env.DB.prepare("SELECT id,owner_id,status FROM comparisons WHERE id=?").bind(choice.id).first<{id:string;owner_id:string|null;status:string}>();
+        let outcome = 'unavailable';
+        if (current?.status === 'live' && current.owner_id !== userId) {
+          // A retried email link must never overwrite an opinion or add credit.
+          const result=await env.DB.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,?) ON CONFLICT(user_id,comparison_id) DO NOTHING").bind(userId,choice.id,choice.rating).run();
+          outcome=result.meta.changes?'saved':'existing';
+        } else if(current?.owner_id===userId) outcome='own';
+        return json({outcome,participation:await participation(env.DB,userId)});
+      }
       if (url.pathname === "/api/profile" && request.method === "PUT") {
         if (!userId) return json({ error: "Sign in to continue." }, 401);
         const body = (await request.json()) as Profile;
@@ -263,8 +289,6 @@ export default {
         if (!userId) return json({ error: "Sign in to save your vote." }, 401);
         if (item.owner_id === userId) return json({ error: "You can’t vote on your own change. Other people can give their opinions." }, 403);
         if (!session?.user.emailVerified) return json({error:"Verify your email before voting."},403);
-        if (!hasCompleteProfile(profile))
-          return json({ error: "Answer the three profile questions before voting." }, 403);
         const { rating } = (await request.json()) as { rating: number };
         if (!Number.isInteger(rating) || rating < -2 || rating > 2)
           return json({ error: "Choose one of the five responses." }, 400);
@@ -290,6 +314,7 @@ export default {
         return json(await summary(env, item, userId));
       return json({ error: "Not found" }, 404);
     } catch (error) {
+      if(error instanceof Error && error.message.includes('profile_required'))return json({error:'Three quick questions, then keep the opinions coming.'},428);
       if(error instanceof Error && error.message.includes('ineligible_vote'))return json({error:'This change is no longer open for votes.'},404);
       console.error(error instanceof Error ? error.message : "Request failed");
       return json({ error: "That didn’t go through. Please try again." }, 500);
