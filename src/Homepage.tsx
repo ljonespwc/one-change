@@ -68,8 +68,9 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       </div>
     </section>
 
-    <section className="home-reassurance" aria-label="How feedback works">
-      <p><span>Feedback on your change</span><span className="home-reassurance-dot" aria-hidden="true">·</span><span>No comments</span><span className="home-reassurance-dot" aria-hidden="true">·</span><span>No attractiveness scores</span></p>
+    <section className="home-reassurance" aria-labelledby="home-reassurance-title">
+      <h2 id="home-reassurance-title">An outside opinion, without the pressure</h2>
+      <p>People choose from five simple reactions to the change you’re considering. You see the overall response, without a comment section or anyone scoring your appearance.</p>
     </section>
 
     <section className="home-how" aria-label="How OneChange works">

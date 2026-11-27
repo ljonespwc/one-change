@@ -39,9 +39,9 @@
 .home-example-check { display: none; align-items: center; justify-content: center; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: #7545df; color: white; }
 .home-example-option[aria-pressed="true"] .home-example-check { display: flex; }
 .home-example-option > span:last-child { display: block; padding: 11px 4px 5px; font-size: 14px; font-weight: 600; }
-.home-reassurance { margin-top: 28px; padding: 12px 24px; background: #fde9da; border: 1px solid #f7d4b9; border-radius: 14px; color: #745947; }
-.home-reassurance p { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 15px; font-weight: 500; line-height: 1.4; text-align: center; }
-.home-reassurance-dot { color: #b57447; }
+.home-reassurance { margin-top: 28px; padding: 24px 36px; background: linear-gradient(115deg, #fff3e9, #fde9da); border: 1px solid #f4d8c1; border-radius: 20px; text-align: center; }
+.home-reassurance h2 { color: #4c3549; font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -.4px; text-wrap: balance; }
+.home-reassurance p { max-width: 760px; margin: 9px auto 0; color: #725748; font-size: 15px; font-weight: 400; line-height: 1.65; text-wrap: pretty; }
 .home-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 31px 0 29px; padding: 20px 0; }
 .home-how > div { display: flex; align-items: center; gap: 14px; }
 .home-value-icon { display: block; width: 56px; height: 56px; flex: 0 0 56px; }
@@ -80,8 +80,6 @@
   .home-actions .primary, .home-vote { font-size: 14px; padding: 12px 17px; }
   .home-example-options { gap: 10px; }
   .home-example-option > span:last-child { font-size: 12px; }
-  .home-reassurance { padding: 12px 18px; }
-  .home-reassurance p { gap: 14px; font-size: 14px; }
   .home-how { gap: 10px; }
   .home-how strong { font-size: 13px; }
   .home-how p > span { font-size: 11px; }
@@ -112,9 +110,9 @@
   .home-example-options { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 11px; padding: 5px 5px 13px; margin: -5px; }
   .home-example-option { flex: 0 0 145px; scroll-snap-align: start; }
   .home-example-option > span:last-child { font-size: 12px; }
-  .home-reassurance { margin-top: 24px; padding: 14px 16px; }
-  .home-reassurance p { flex-direction: column; gap: 5px; }
-  .home-reassurance-dot { display: none; }
+  .home-reassurance { margin-top: 24px; padding: 22px 20px; border-radius: 18px; }
+  .home-reassurance h2 { font-size: 20px; }
+  .home-reassurance p { font-size: 14px; margin-top: 10px; }
   .home-how { grid-template-columns: 1fr; width: fit-content; margin: 28px auto; gap: 15px; padding: 0; }
   .home-how strong { font-size: 15px; }
   .home-how p > span { font-size: 13px; }
