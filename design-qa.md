@@ -889,3 +889,11 @@ The isolated dependency installation, 41 unit/schema/contact tests, TypeScript/V
 Browser evidence: /Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-release-2026-11-27/. Eight routes each have one footer, correct links and no overflow. Responsive checks cover 1440, 1100, 1024, 900, 801, 768, 390 and 320 pixels. Removed a narrow desktop width cap that wrapped the right introduction; final checks show both links at exactly equal y coordinates at every tested desktop width. The 320-pixel homepage screenshot confirms the larger gap before the faint divider. Invite them opens the existing dialog, Contact us navigates correctly, Escape restores focus and no console errors were recorded. Source artwork and wording remain the reviewed contact-page design; shared integration adds no new visual direction. See local-checks.json and local-contact-desktop-final.jpg.
 
 final result: passed
+
+## Contact and shared-footer hosted release — 27 November 2026
+
+Source 38d507e is committed and pushed, then deployed through staging to production. Exact versions, CI and recovery points are recorded in RELEASE.md. All 65 assets match on both hosts, staged/production client manifests match, runtime bindings are preserved and no schema change was made. Existing production comparisons, votes, account/profile and photo hashes are unchanged.
+
+Production browser checks cover the voting footer, Contact us navigation, the contact page at desktop/390/320 px, required-field validation, a real successful submission and success-state focus. The resulting test note was independently found in Lance's Gmail Inbox. Staging contact/homepage footer, sharing dialog, Escape/focus and mobile layout also pass. No captured browser errors, broken images or horizontal overflow. Local coverage includes eight routes and eight viewport widths. Production screenshots: production-contact-desktop.jpg, production-contact-390.jpg, production-contact-success.jpg and production-voting-footer.jpg in outputs/contact-release-2026-11-27/ in the attached chat workspace. Physical-device testing was not performed.
+
+final result: passed
