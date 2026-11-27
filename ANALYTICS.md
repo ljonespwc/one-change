@@ -14,7 +14,7 @@ Events are browser observations, not an accounting ledger. Blocking, Do Not Trac
 
 | Event | Trigger and useful properties |
 | --- | --- |
-| `$pageview` | Loaded logical screen/route; repeated React effects are deduplicated. `screen`, `signed_in`, optional `comparison_id`. Screens include home, voting, feed_empty, change_unavailable, upload, upload_locked, your_results, account, public_results and private_results. Admin and local inbox screens are excluded. |
+| `$pageview` | Loaded logical screen/route; repeated React effects are deduplicated. `screen`, `signed_in`, optional `comparison_id`. Screens include home, voting, feed_empty, change_unavailable, upload, upload_locked, your_results, account, contact, public_results and private_results. Admin and local inbox screens are excluded. |
 | `homepage_started` | Homepage voting CTA activated. |
 | `guest_opinion_selected` | A provisional guest choice, before sign-in; not yet a saved opinion. |
 | `sign_in_viewed` | Sign-in dialog opens. |

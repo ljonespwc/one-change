@@ -11,7 +11,28 @@ Staging version `8a448c69-5ab5-4e92-8310-56911299f5d8` was deployed and verified
 
 The [launch dashboard](https://us.posthog.com/project/772698/dashboard/2422874) has five saved reports with production/test filters. MCP read queries and dashboard creation are verified. A complete disposable homepage-to-saved-opinion journey and photos-to-publication journey each convert through every step. Final test events contain no IP address, email, name, private text or authentication URL. Voting still saves with analytics/config blocked; edits arrive as `opinion_updated`. See ANALYTICS.md for definitions and limitations. Hosted verification made no account, vote, upload or email writes.
 
-**Production is pending.** The separately authorized contact/footer commit `38d507e` reached main during this release, so the analytics-only push was safely rejected. No production deployment occurred from this branch. An attempted reconciliation was stopped by automatic approval review because the current instruction requires analytics isolation. The merge attempt was aborted, leaving a clean analytics branch. User clarification is requested before applying analytics on the new contact/footer production baseline; verify that release and preserve it, recheck the resulting source in CI/staging, then deploy. The production version observed before this race was `cc336d00-4e7c-410e-82d2-1d05934c9f8d`; re-inspect it before any later rollout. Concurrent canonical contact/premium edits were untouched.
+**Production rollout is authorized.** Lance explicitly approved preserving the released contact/footer baseline and deploying analytics on 27 November. Contact source 38d507e and release documentation 04e0cfd are integrated; the production baseline is verified as ef37146e-cb3c-4a99-ab44-bd6a0ada1e8c. Revalidation and rollout are in progress. Concurrent premium source and migrations remain excluded.
+
+## Contact postcard and shared footer — 27 November 2026
+
+Lance approved committing, pushing and deploying the contact page and standardizing the reviewed footer across the site. Source [38d507e](https://github.com/ljonespwc/one-change/commit/38d507e2a7fcd3e57c2891cd3998d95edfb768a9) was isolated from remote main in `codex/contact-footer-release`. Billing, Stripe, credits, the upload prototype, analytics source and migrations 0016/0017 are excluded. Their original working files remain intact.
+
+The live [contact postcard](https://onechange.me/contact) uses the approved introduction, artwork and form. The shared footer has a faint dotted divider, orange P.S., Know someone with strong opinions? / Invite them and A question for the human behind this? / Contact us. Desktop introductions and links occupy aligned separate rows; phone groups stack. Invite them preserves the existing site-sharing dialog.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `785b1570-c0fd-4e3f-81b1-990b7d9f4cbe` | `8a448c69-5ab5-4e92-8310-56911299f5d8` |
+| Production | `ef37146e-cb3c-4a99-ab44-bd6a0ada1e8c` | `cc336d00-4e7c-410e-82d2-1d05934c9f8d` |
+
+Both released versions were verified active at 100%. [Clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/46063352983) passed all 41 unit/schema/contact checks, TypeScript/Vite build and seven disposable HTTP suites. The isolated local checks also passed. Eight local routes each render exactly one footer; eight viewport widths from 320 to 1440 px passed. Staging and production browser checks cover contact, shared-footer navigation, sharing dismissal/focus and narrow layouts, with no captured errors, broken images or horizontal overflow. Physical devices were not tested.
+
+All 65 served assets match each environment's build, and the full staged/production client manifests match. Health/email readiness, contact metadata/canonical routing and private endpoint denial pass. Production retains six comparisons, five votes, one account/profile and seven identical photo hashes. Existing aggregate data and schema snapshots match; no migration was applied, and both ledgers remain through 0015. `--keep-vars` preserved existing runtime bindings; the expected runtime routing change adds `/contact`.
+
+`POST /api/contact` sends to the fixed `lancecj@gmail.com` recipient through the existing Cloudflare email binding, from `hello@onechange.me`, with the visitor as Reply-To. No contact text is stored in D1. Same-origin, field/size, honeypot and existing-table rate limits protect delivery. A real production browser submission reached the success state and was independently confirmed in Lance's Gmail Inbox at 20:28:43 UTC on 27 November. This intentionally sent one release-test email and created contact rate-limit records; no live vote, account, report or comparison was created.
+
+A concurrent analytics release reached staging during preparation. The predeployment assertion detected it, but a newline-separated shell sequence continued into deployment after the assertion failed. The overlap was reviewed before production: analytics source remains separate and production was still on the prior admin release. The preceding staging analytics bindings were preserved. The last staging admin-only version was `8549b019-8d82-4927-9ade-ac7806aa587a`. Future gated release commands must stop on a failed assertion rather than continue to a deploy.
+
+Private snapshots and verification receipts are retained in the canonical checkout's ignored `.wrangler/release-checkpoints/2026-11-27-contact-footer/`. Browser screenshots are in the attached chat workspace's `outputs/contact-release-2026-11-27/`. The previous production Worker version is the code rollback point; no database restore is needed. This documentation follow-up changes no deployed application source.
 
 ## Admin reports and manual moderation — 26 November 2026
 

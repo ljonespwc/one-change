@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-27",
+  "method": "Built-in image_gen",
+  "purpose": "Contact postcard concept selected by Lance; approved contact implementation",
+  "reference": "/Users/lancejones/.codex/generated_images/01a21976-114c-7f10-b763-c4b4d2cb842b/exec-30f9a67b-8aff-4a52-8fb4-e3237d2ddb23.png",
+  "assets": [
+    {
+      "file": "public/contact/character.png",
+      "savedSource": "/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/character.png"
+    },
+    {
+      "file": "public/contact/stamp.png",
+      "savedSource": "/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/stamp.png"
+    },
+    {
+      "file": "public/contact/signature.png",
+      "savedSource": "/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/signature.png"
+    },
+    {
+      "file": "public/contact/emphasis.png",
+      "savedSource": "/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/emphasis.png"
+    },
+    {
+      "file": "public/contact/character-mobile.png",
+      "savedSource": "/Users/lancejones/.codex/generated_images/01a21976-114c-7f10-b763-c4b4d2cb842b/exec-eced2f07-a630-48b8-9142-27781ed19708.png",
+      "method": "Built-in image_gen edit",
+      "prompt": "Preserve the original green sculpted character identity; face directly forward with level eyes and no tilt, centered complete round head above two small symmetric hands resting on an imaginary horizontal card edge. Head above the edge, fingertips below it. Transparent background, no card or extra objects.",
+      "originalPoseSource": "/Users/lancejones/.codex/generated_images/01a21976-114c-7f10-b763-c4b4d2cb842b/exec-0c439361-91f2-4a1f-8790-61d4caf69bff.png",
+      "refinementPrompt": "Preserve the forward-facing character and both hand positions; remove the lowest curved chin crescent between the hands along a straight horizontal line, revealing transparency, so the head tucks behind the card while both hands remain in front."
+    }
+  ],
+  "notes": [
+    "Signature is a generated decorative Lance wordmark, not an authentic handwritten signature.",
+    "Emphasis mark reused with CSS hue rotation for the purple version.",
+    "Original generated raster files retained; no new app dependencies."
+  ]
+}

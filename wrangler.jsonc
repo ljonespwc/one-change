@@ -14,6 +14,7 @@
       "/auth/confirm",
       "/",
       "/welcome",
+      "/contact",
       "/c/*",
       "/create",
       "/your-comparisons",
@@ -51,6 +52,7 @@
           "/auth/confirm",
           "/",
           "/welcome",
+          "/contact",
           "/c/*",
           "/create",
           "/your-comparisons",
@@ -108,6 +110,7 @@
           "/auth/confirm",
           "/",
           "/welcome",
+          "/contact",
           "/c/*",
           "/create",
           "/your-comparisons",
@@ -162,5 +165,13 @@
         }
       ]
     }
-  }
+  },
+  "account_id": "d797a92605515e2f17988d4ce8ced066",
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL",
+      "destination_address": "lancecj@gmail.com",
+      "remote": true
+    }
+  ]
 }

@@ -23,6 +23,7 @@ test('analytics excludes participant content, auth data and nested automatic pro
   assert.equal(sanitizeProperties({ token: 'authentication-secret' }).token, undefined);
   assert.equal(safePath('/auth/confirm?token=secret'), '/other');
   assert.equal(safePath('/mail?email=private@example.com'), '/other');
+  assert.equal(safePath('/contact?email=private@example.com'), '/contact');
 });
 test('logical screen views ignore React rerenders and preserve actual return visits', () => {
   const view = createViewTracker();

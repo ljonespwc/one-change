@@ -766,3 +766,134 @@ Migration 0015 is applied to the existing local database without resetting conte
 Source 42f2aa7 is committed/pushed and released through staging to production. All 33 unit/schema checks, builds and seven HTTP suites passed again in clean-install GitHub CI. The isolated export matches 194 committed files; all 59 deployed assets match on both hosts. Migration 0015 preserves existing comparison/report/vote data and photo hashes, with valid foreign keys; runtime settings are unchanged. Both versions are active at 100%; RELEASE.md records identifiers and recovery limits.
 
 Fresh-route admin header checks pass at 1001/1024/1100/1180 px before the Admin bundle loads. Staged and production admin-entry/sign-in/Escape/private-API checks pass at desktop, 390 and 320 px, with homepage regression checks and no page errors. Initial production HTML briefly lagged deployment; reruns passed after propagation. Hosted checks did not send email or alter accounts/reports/votes; full authenticated moderation and real email-code login were tested on disposable Worker/D1 data. This supersedes the local-only release status above.
+
+
+## Contact postcard — local review, 27 November 2026
+
+Source visual truth: `/Users/lancejones/.codex/generated_images/01a21976-114c-7f10-b763-c4b4d2cb842b/exec-30f9a67b-8aff-4a52-8fb4-e3237d2ddb23.png`. Lance chose concept 2’s postcard layout, the concept 1 personality, “Hi, I’m Lance”, and the existing header/footer without a Back link. The revised reference reflects that combination.
+
+Implementation: http://127.0.0.1:3436/contact. Source and final implementation were opened together in one comparison input. The source is 1374×1145 pixels; `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/desktop-final.jpg` is the same 1374×1145 capture at a 1374×1145 CSS viewport. No density rescaling was required. Blank form, light theme. The implementation’s existing signed-in header includes Admin/account controls; the mock’s simplified header does not. This is an intentional preservation of the working app header, not a fidelity defect.
+
+### Findings and iteration history
+
+- [P2, resolved] The generic `.primary` style overrode the postcard button with blue and 14px text. `.contact-send.primary` now preserves the intended purple and 17px desktop/16px mobile text. Confirmed computed color rgb(117,69,223) and screenshot.
+- [P2, resolved] The initial desktop type and postcard width were too small against the source. Increased desktop title, postcard width, letter heading and about copy. The final source/implementation comparison retains the same hierarchy, two-column postcard, generous fields and personal/about sections.
+- [P2, resolved] The mobile character rotated the wrong direction. Corrected rotation to put both hands along the upper postcard edge; confirmed at 390 and 320 widths.
+- [P2, resolved] At 320px, the orange emphasis strokes overlapped the previous heading line. A narrow breakpoint places them beside “hello.” Final evidence: `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/mobile-320-final.jpg`.
+- [P2, resolved] At 768px, the green character clipped the viewport’s left edge slightly. Reduced its tablet size and adjusted its offset. Final evidence: `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/tablet-768-final.jpg`.
+
+### Required fidelity surfaces
+
+- Fonts/typography: existing locally served Jakarta regular/semibold/extrabold preserves the brand. Display hierarchy, concise labels, name/email input size and body line spacing remain readable. Desktop copy is slightly smaller than the raster mock to align with the working app’s typography; this is accepted, and wraps without truncation at all checked widths.
+- Spacing/layout: the split postcard follows the source, with a vertical divider and right-side stamp/address fields. At 700px and below it stacks with a horizontal divider. The green character moves above the card. About sections stack, and the footer remains reachable. No horizontal overflow at 320, 390, 700, 768, 1024, 1374 or 1440px. Native input/send hit areas are at least 49px high. Textarea is resizable.
+- Colors/tokens: peach card, warm ivory fields, navy typography, purple button and orange/purple marks retain the mock’s palette. The implementation uses a solid peach surface and simpler elevation instead of a paper texture. This is accepted for the working app; focus rings remain visible and helper copy readable.
+- Image quality/assets: generated transparent green character, butterfly stamp, decorative Lance signature and three-ray marks retain the intended subjects and soft 3D treatment. All assets loaded, with clean transparency and no visible placeholder art or halos. The generated signature is a decorative asset, not a claim to reproduce Lance’s actual signature. The smaller About heading omits the mock’s extra emphasis rays to keep that section quieter.
+- Copy/content: matches the revised reference, including “Send a little hello.”, “Dear Lance,”, “Your email is just so I can reply.”, “Hi, I’m Lance.” and the OneChange explanation. Success text acknowledges dispatch without promising a reply time. No Back link, mockup labels, implementation details or made-up response-time promise appear in the UI.
+
+The matched full-view captures render form labels, field edges, artwork and about copy clearly enough to judge those regions directly, so no separate cropped comparison was necessary. Additional mobile viewport screenshots check the form and about sections at readable size.
+
+### Behavior and validation
+
+- Required-field and invalid-email browser validation focus the right field.
+- A whitespace-only name exercises server validation: error is visible, name/email/message remain, and correction allows a real retry.
+- Submission immediately disables the fields/button and says “Sending your note…”. Success receives keyboard focus via `role=status`. “Send another note” clears the message, retains contact details, and focuses the message field.
+- Keyboard Tab order moves from message to name/email/send and skips the hidden honeypot. Visible focus ring checked.
+- Header logo navigates to the homepage; the homepage footer Contact link returns to the page. Contact title resets on navigation. Direct reload works. Share OneChange opens the existing dialog and Close returns to the page.
+- Two real browser submissions delivered to Gmail Inbox. First message ID `1a21e5296ebb2eb8`, final message ID `1a21e566ca030741`. Gmail metadata confirms From `OneChange <hello@onechange.me>`, To `lancecj@gmail.com`, and visitor Reply-To. The first received message also has SPF/DKIM/DMARC pass. Only relevant test messages were inspected.
+- Eight focused backend tests cover fixed recipient, Reply-To, escaped HTML/plain text, method/origin/content-type validation, size caps, injection/limits, honeypot, local/hosted binding isolation, provider failure/retry, concurrent per-visitor limits and daily cap.
+- `npm test`: 63 passed, zero failed. Final `npm run build` passed, including TypeScript. `git diff --check` passed. React review covered handler-owned mutations, duplicate-submit guard, named component/state, focus and native labels. No new dependencies or schema migration.
+- Final browser console checked: no error/warning entries. Existing unrelated billing and uploader work was preserved. No deployment occurred.
+
+Screenshots: `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/desktop-1440-final.jpg`, `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/mobile-top.jpg`, `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/mobile-bottom.jpg`, `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/mobile-320-final.jpg`, `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/tablet-700.jpg`, `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/tablet-768-final.jpg`, `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/desktop-1024.jpg`, `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/success-mobile.jpg`. Mobile screenshots use viewport captures; the browser’s full-page capture had blank content below the visible viewport, so it was not used as evidence.
+
+Residual test gaps: no physical-device or alternate browser-engine testing; hosted delivery/release remains a later authorized deployment step. These do not block this local review.
+
+Implementation checklist: layout/copy complete; email delivery verified; responsive/form checks passed; records updated; local review ready.
+
+final result: passed
+
+
+### Contact introduction refinement — 27 November 2026
+
+Lance’s subsequent direction supersedes the reference’s lower two-column section: remove “A little about OneChange” and center a constrained “Hi, I’m Lance” section with left-aligned copy. Implemented a 540px maximum-width personal introduction centered on the page, retaining its heading and signature. Mobile width remains fluid with 26px outer alignment at 390px.
+
+Compared the prior checked desktop screenshot and the revised screenshot together in one image input. At 1374×1145 the introduction bounds are x=417 through 957, exactly centered, and text-align is left. Header, postcard, fonts, peach/purple palette and artwork remain consistent with the reference. Copy is the existing personal introduction; the product description is removed. No actionable P0/P1/P2 findings. The full captures show the paragraph and signature clearly, so separate crops were unnecessary.
+
+Latest implementation evidence:
+- `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/desktop-centered-intro.jpg` — 1374×1145 CSS/pixels, blank form, light theme.
+- `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/mobile-centered-intro.jpg` — 390×844 CSS/pixels, scrolled to lower form/intro/footer. No horizontal overflow; centered intro is 338px wide with left-aligned text.
+
+Final build including TypeScript passed after this refinement. Email and form behavior were not changed; the earlier delivery and 63-test evidence still apply. Still local only.
+
+final result: passed
+
+
+### Contact introduction beside postcard — 27 November 2026
+
+Lance approved option 1: introduce him on the left, place a narrower/taller postcard on the right, and try the green character on the postcard’s right edge. This supersedes the preceding centered-below layout. The brief copy is split into two paragraphs, and the redundant subtitle under “Send a little hello.” is removed. On tablets and phones the DOM/visual order is introduction, then postcard. On phones the character peeks over its upper-right edge.
+
+Source visual target: the accepted postcard artwork and prior `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/desktop-centered-intro.jpg`, modified by Lance’s explicit layout direction above. Compared that prior capture with the new rendered desktop screenshot together in the same input. Both are 1374 CSS/pixel widths; the previous capture is 1145px tall and the new one 1000px tall because the revised page is shorter. No horizontal rescaling; the difference in overall page height is intentional. Blank form, same light theme and signed-in site header.
+
+Current screenshot evidence in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/`:
+- `side-intro-desktop.jpg`: 1374×1000; postcard is approximately 806×469px.
+- `side-intro-1024.jpg`: 1024×1000; two-column introduction/card remains legible.
+- `side-intro-768.jpg`: 768×1024; introduction precedes the postcard, right-edge character remains fully visible.
+- `side-intro-mobile-top.jpg` and `side-intro-mobile-form.jpg`: 390×844; intro/card sequence and the full stacked form.
+- `side-intro-320.jpg`: 320×568; narrow heading and personal copy remain readable.
+
+Fidelity review: Jakarta typography, peach/ivory surfaces, purple CTA, butterfly stamp, signature, and existing header/footer remain intact. The narrower postcard keeps its message/address divider and generous textarea. The original transparent character is mirrored with CSS on desktop so its hands grip the right edge; no substitute illustration was created. There is clear separation from the introduction and no image/text overlap. The revised copy is the approved personal introduction, without an extra site-about section. These deliberate layout/content changes supersede the original mock; the visual language is preserved. Full screenshots render the form labels and illustration edges clearly, so no separate crops were needed.
+
+Validation: no horizontal overflow at 320, 390, 768, 1024 or 1374px. Native required validation focuses the message field; Tab reaches name next. No console warnings/errors. `npm run build` including TypeScript and `git diff --check` passed. No new unit tests were needed for this layout-only refinement; submit/backend behavior and earlier real-email evidence are unchanged. No further test mail sent. The viewport was reset and the local page left open for review. No commit, push or deployment.
+
+No actionable P0/P1/P2 findings remain. Physical-device testing remains outside this local browser pass.
+
+final result: passed
+
+
+### Contact accents and tucked mobile character — 27 November 2026
+
+Lance requested closer orange rays beside “hello”, closer purple rays beside “Lance”, and an upright, forward-facing mobile character centered over the card. He then requested the chin tucked behind the edge while keeping both hands in place. Both accents now use tighter offsets and text-relative sizing. A dedicated transparent mobile source is selected at 700px and below; the desktop right-edge pose remains.
+
+Built-in image_gen produced the forward-facing pose from the existing mascot, then removed the chin crescent between the hands. Final asset: `public/contact/character-mobile.png` (1254×1254); source/prompt and first-pose source are recorded in `asset-provenance/contact-2026-11-27.json`. The card edge was raised 8px and the image offset compensated by 8px, retaining the hands’ page position while aligning the flat chin edge to the card. Face remains above the edge; fingers remain in front.
+
+Evidence in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/`: `tighter-accents-desktop.jpg` (1374×1000), `tighter-accents-320.jpg` (320×568), and `tucked-character-mobile.jpg` (390×844, scrolled to show head/card). Compared the earlier and current mobile renders together; the explicit new pose/crop direction supersedes the earlier tilted character. No gap below the chin, no lettering overlap, no viewport overflow. Both hands and the existing face identity/material remain clear.
+
+Checked desktop, 390px and 320px layouts; native picture source selected correctly on phones. Build including TypeScript passed after the markup/pose changes; subsequent changes only refined the PNG and its CSS edge alignment. `git diff --check` passed. Submit/backend behavior was not changed, and no further test email was sent. No deployment.
+
+final result: passed
+
+
+## Contact footer option 2 — 27 November 2026, local only
+
+Source visual: /Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/footer-concepts-2026-11-27/option-2.png (1798 x 875). Lance selected this layout, then requested a faint divider with more whitespace above, smaller regular-weight introductions, smaller matching links and P.S., no underlines/arrow, Invite them, tighter text-to-link spacing, and Know someone with strong opinions? These instructions intentionally supersede the mockup's original type and copy.
+
+Implementation: http://127.0.0.1:3436/contact. Evidence in /Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/footer-build-2026-11-27/: contact-desktop-final.jpg (1534 x 1609, 1 screenshot pixel per CSS pixel), footer-desktop-final.jpg, footer-comparison.jpg and contact-320-final.jpg. The focused comparison normalizes the source footer from 1710 pixels to the actual 1180 CSS-pixel content width. Full contact-page composition and the focused source/implementation comparison were inspected together. The source used homepage context; only its footer was implemented on contact as requested.
+
+Findings and iteration history: contact-desktop.jpg shows the initial heavier type; contact-desktop-refined.jpg shows the quieter revision. The final pass shortened both invitation lines, removed the arrow and underlines, and top-aligned both 44-pixel link targets with zero top margin. No actionable P0/P1/P2 issues remain. Both desktop introductions start at y=866.484375; both links start at y=893.484375. Introductory text and links occupy separate aligned rows.
+
+Fidelity surfaces: Existing Jakarta typography, 18-pixel regular introductions and 18-pixel semibold purple actions on desktop; smaller matching phone type. Layout uses a 76-pixel desktop / 60-pixel phone margin before the divider, two desktop groups and stacked phone groups. Purple and orange match the existing brand, with the deliberately faint neutral dotted rule. The P.S. uses a generated transparent asset, with no footer logo or colored panel. Copy matches the final requested wording and the contact paragraph ending Or just share some love. Heart emoji retained as requested.
+
+Checks: Invite them opens the existing sharing dialog. Escape/Close restores focus, and Tab reaches Contact us. No invitation or email was sent. Console returned no errors. Desktop and 390/320-pixel layouts were inspected; final 320-pixel overflow check passed. Local build passed after implementation and TypeScript passed after link simplification. No new tests for these presentation/copy changes; contact backend unchanged. Temporary viewport reset, contact tab kept open. No commit, push or deployment.
+
+Implementation checklist: selected contact-only footer complete; current copy, responsive layout and aligned desktop rows verified; sharing preserved; local status recorded. Site-wide adoption awaits Lance's decision.
+
+final result: passed
+
+
+## Shared footer and isolated release checks — 27 November 2026
+
+The approved contact/footer change is isolated on codex/contact-footer-release from remote main 73afda8. Billing, Stripe, credits, upload prototype, analytics configuration, unrelated roadmap notes and migrations 0016/0017 are excluded. The footer is shared across contact, welcome, voting, public results, account, create, private results and admin routes. The old colored footer and homepage-specific margin override were removed.
+
+The isolated dependency installation, 41 unit/schema/contact tests, TypeScript/Vite build and all seven disposable HTTP suites passed. The first concurrent creator-context run hit a local ECONNRESET; the standalone rerun passed. Built-Worker contact checks cover public routing, metadata, method/origin/field rejection and honest unavailable-email status without sending. No schema changes.
+
+Browser evidence: /Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-release-2026-11-27/. Eight routes each have one footer, correct links and no overflow. Responsive checks cover 1440, 1100, 1024, 900, 801, 768, 390 and 320 pixels. Removed a narrow desktop width cap that wrapped the right introduction; final checks show both links at exactly equal y coordinates at every tested desktop width. The 320-pixel homepage screenshot confirms the larger gap before the faint divider. Invite them opens the existing dialog, Contact us navigates correctly, Escape restores focus and no console errors were recorded. Source artwork and wording remain the reviewed contact-page design; shared integration adds no new visual direction. See local-checks.json and local-contact-desktop-final.jpg.
+
+final result: passed
+
+## Contact and shared-footer hosted release — 27 November 2026
+
+Source 38d507e is committed and pushed, then deployed through staging to production. Exact versions, CI and recovery points are recorded in RELEASE.md. All 65 assets match on both hosts, staged/production client manifests match, runtime bindings are preserved and no schema change was made. Existing production comparisons, votes, account/profile and photo hashes are unchanged.
+
+Production browser checks cover the voting footer, Contact us navigation, the contact page at desktop/390/320 px, required-field validation, a real successful submission and success-state focus. The resulting test note was independently found in Lance's Gmail Inbox. Staging contact/homepage footer, sharing dialog, Escape/focus and mobile layout also pass. No captured browser errors, broken images or horizontal overflow. Local coverage includes eight routes and eight viewport widths. Production screenshots: production-contact-desktop.jpg, production-contact-390.jpg, production-contact-success.jpg and production-voting-footer.jpg in outputs/contact-release-2026-11-27/ in the attached chat workspace. Physical-device testing was not performed.
+
+final result: passed

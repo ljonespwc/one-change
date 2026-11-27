@@ -26,7 +26,7 @@ export function safePath(raw: string): string {
     if (/^\/(?:c|your-comparisons)\/[a-zA-Z0-9-]{1,80}$/.test(url.pathname)) {
       return url.pathname + (url.pathname.startsWith('/c/') && url.searchParams.get('view') === 'results' ? '?view=results' : '');
     }
-    return ['/', '/welcome', '/create', '/your-comparisons', '/account'].includes(url.pathname) ? url.pathname : '/other';
+    return ['/', '/welcome', '/create', '/your-comparisons', '/account', '/contact'].includes(url.pathname) ? url.pathname : '/other';
   } catch { return '/other'; }
 }
 export function sanitizeProperties(properties: Record<string, unknown>): AnalyticsProperties {

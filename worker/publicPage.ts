@@ -24,10 +24,12 @@ export async function publicPage(request: Request, env: PageEnv) {
   const match = url.pathname.match(/^\/c\/([a-zA-Z0-9-]{1,80})$/);
   const look = match ? await env.DB.prepare("SELECT * FROM comparisons WHERE id=? AND status='live' AND moderation_status='visible'").bind(match[1]).first<StoredComparison>() : null;
   const isHomepage = url.pathname === '/' || url.pathname === '/welcome';
-  const title = look ? `${look.description} — OneChange` : 'OneChange — Small change. Big possibilities.';
-  const socialTitle = look ? title : 'Small change. Big possibilities.';
+  const isContact = url.pathname === '/contact';
+  const title = look ? `${look.description} — OneChange` : isContact ? 'Contact Lance — OneChange' : 'OneChange — Small change. Big possibilities.';
+  const socialTitle = look || isContact ? title : 'Small change. Big possibilities.';
   const description = look
     ? 'See the original and proposed change. Give your opinion, then see what everyone thinks.'
+    : isContact ? 'A question, a suggestion, or something we could do better? Send a note to Lance, the person behind OneChange.'
     : 'Thinking about a change? Find out what real people think. Honest opinions on your change, with no comments or attractiveness scores.';
   // Keep exact shared changes tied to their own edited photo.
   const imagePath = look ? (look.edited_key ? `/api/comparisons/${look.id}/image/edited` : look.image) : '/brand/homepage-social-20261126.jpg';
