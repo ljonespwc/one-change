@@ -49,12 +49,12 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
   return <main className="creator-page results-page">
     <a className="text-button results-back" href={ownerView ? '/your-comparisons' : `/c/${id}`}><ArrowLeft size={17} />{ownerView ? 'Your results' : 'Back to this change'}</a>
     <div className="results-intro"><h1>{item.description}</h1>{item.context && <p className="comparison-context">{item.context}</p>}</div>
-    {ownerView && item.status === 'live' && !item.inFeed && data.posting && <CompletedChangePrompt {...data.posting} onCreate={onCreate}/>}
+    {ownerView && item.status === 'live' && item.moderationStatus !== 'removed' && !item.inFeed && data.posting && <CompletedChangePrompt {...data.posting} onCreate={onCreate}/>}
     <div className="results-layout"><div className="results-photos"><ComparisonPair item={item} /><span className={`status-pill ${status.tone}`}>{ownerView?status.label:item.status==='retired'?'Voting closed':'Open for votes'}</span>{ownerView && <p className="look-status-detail">{status.detail}</p>}</div>
       <section className="results-score" aria-label="Overall results">
         <div className="results-total"><UsersThree size={30} weight="duotone" /><strong>{item.total.toLocaleString()}</strong><span>{item.total === 1 ? 'vote' : 'votes'}</span><button className="icon-button" aria-label="Refresh results" disabled={loading} onClick={() => setRefresh(v => v + 1)}><ArrowClockwise size={20} /></button></div>
         <h2>{item.status === 'retired' && !item.total ? 'No votes on this change.' : result.title}</h2><Distribution counts={item.counts} />
-        <div className="results-actions">{item.status !== 'retired' && <button className="primary" onClick={() => share(item)}><PaperPlaneTilt size={20} />{item.total ? 'Share results' : 'Send this change to a friend'}</button>}{!ownerView && <a className="text-button" href={`/c/${id}`}>Vote on this change</a>}</div>
+        <div className="results-actions">{item.status !== 'retired' && item.moderationStatus !== 'removed' && <button className="primary" onClick={() => share(item)}><PaperPlaneTilt size={20} />{item.total ? 'Share results' : 'Send this change to a friend'}</button>}{!ownerView && <a className="text-button" href={`/c/${id}`}>Vote on this change</a>}</div>
         {ownerView && item.status==='live' && <button className="text-button close-look-link" onClick={()=>closeLook(item)}>Close voting</button>}
         {loading && <span className="small muted" role="status">Refreshing…</span>}
       </section>

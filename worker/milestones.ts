@@ -20,12 +20,12 @@ export async function claimMilestone(env: CreatorEnv, userId: string, postingEna
     if (unlocked) return {milestone:{kind:'unlock'}, participation:await participation(env.DB,userId)};
   }
   const completed = await env.DB.prepare(`UPDATE comparisons SET completion_shown_at=CURRENT_TIMESTAMP
-    WHERE owner_id=? AND status='live' AND completion_shown_at IS NULL
+    WHERE owner_id=? AND status='live' AND moderation_status='visible' AND completion_shown_at IS NULL
     AND feed_limit <= (SELECT COUNT(*) FROM votes WHERE comparison_id=comparisons.id)
       + COALESCE((SELECT SUM(value) FROM json_each(comparisons.baseline)),0)
     RETURNING id`).bind(userId).first<{id:string}>();
   if (!completed) return null;
-  const item = await env.DB.prepare("SELECT * FROM comparisons WHERE id=? AND owner_id=? AND status='live'").bind(completed.id,userId).first<StoredComparison>();
+  const item = await env.DB.prepare("SELECT * FROM comparisons WHERE id=? AND owner_id=? AND status='live' AND moderation_status='visible'").bind(completed.id,userId).first<StoredComparison>();
   if (!item) return null;
   const [comparison, progress] = await Promise.all([summary(env,item,userId), participation(env.DB,userId)]);
   return {milestone:{kind:'complete',item:comparison,...posting},participation:progress};

@@ -1,3 +1,4 @@
+import { isAdministrator, reportQueue, reportDetail, reviewReport } from './admin';
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
 import { publicPage, robotsTxt } from './publicPage';
 import { claimMilestone } from './milestones';
@@ -175,6 +176,16 @@ export default {
       const auth = authentication(request, env);
       const session = await auth.api.getSession({ headers: request.headers });
       const userId = session?.user.id;
+      const admin = isAdministrator(session?.user);
+      if (url.pathname.startsWith('/api/admin/')) {
+        if (!userId) return json({error:"Sign in to open the admin dashboard."},401);
+        if (!admin) return json({error:"This account cannot open the admin dashboard."},403);
+        if (url.pathname === "/api/admin/reports" && request.method === "GET") return reportQueue(env,url);
+        const report = url.pathname.match(/^\/api\/admin\/reports\/([a-zA-Z0-9-]{1,80})$/);
+        if (report && request.method === "GET") return reportDetail(env,report[1]);
+        if (report && request.method === "POST") return reviewReport(request,env,report[1],userId);
+        return json({error:"Not found"},404);
+      }
       const postingEnabled = !!session && (isLocal(request,env) || (env.PUBLISH_EMAILS || '').split(',').map(email=>email.trim().toLowerCase()).includes(session.user.email.toLowerCase()));
       if (url.pathname === '/api/milestones/claim' && request.method === 'POST') {
         if (!userId || !session?.user.emailVerified) return json({error:'Sign in to see your milestones.'},401);
@@ -188,14 +199,14 @@ export default {
             .first<Profile>()
         : null;
       if (url.pathname === "/api/session")
-        return json({ user: session?.user ?? null, profile, participation:userId?await participation(env.DB,userId):null, emailChangeRequiresCurrentVerification: !isRecentSignIn(session?.session.createdAt) });
+        return json({ user: session?.user ?? null, isAdmin:admin, profile, participation:userId?await participation(env.DB,userId):null, emailChangeRequiresCurrentVerification: !isRecentSignIn(session?.session.createdAt) });
       if (url.pathname === '/api/onboarding/choice' && request.method === 'POST') {
         const raw = await request.text();
         if (raw.length > 4096) return json({error:'Please try that opinion again.'},400);
         const {email,id,rating} = JSON.parse(raw) as {email?:unknown;id?:unknown;rating?:unknown};
         if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(id) || !Number.isInteger(rating) || Number(rating)<-2 || Number(rating)>2)
           return json({error:'Enter your email and choose a response.'},400);
-        if (!await env.DB.prepare("SELECT id FROM comparisons WHERE id=? AND status='live'").bind(id).first())
+        if (!await env.DB.prepare("SELECT id FROM comparisons WHERE id=? AND status='live' AND moderation_status='visible'").bind(id).first())
           return json({error:'That change is no longer available. You can still sign in and keep going.'},404);
         return json({token:await choiceToken(env.AUTH_SECRET,email,id,Number(rating))});
       }
@@ -205,9 +216,9 @@ export default {
         if(raw.length>4096)return json({error:'That saved opinion has expired. You are signed in and can keep voting.'},400);
         const choice = await readChoice(env.AUTH_SECRET,session.user.email,(JSON.parse(raw) as {token?:unknown}).token);
         if (!choice) return json({error:'That saved opinion has expired or belongs to another email. You are signed in and can keep voting.'},400);
-        const current = await env.DB.prepare("SELECT id,owner_id,status FROM comparisons WHERE id=?").bind(choice.id).first<{id:string;owner_id:string|null;status:string}>();
+        const current = await env.DB.prepare("SELECT id,owner_id,status,moderation_status FROM comparisons WHERE id=?").bind(choice.id).first<{id:string;owner_id:string|null;status:string;moderation_status:string}>();
         let outcome = 'unavailable';
-        if (current?.status === 'live' && current.owner_id !== userId) {
+        if (current?.status === 'live' && current.moderation_status === 'visible' && current.owner_id !== userId) {
           // A retried email link must never overwrite an opinion or add credit.
           const result=await env.DB.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,?) ON CONFLICT(user_id,comparison_id) DO NOTHING").bind(userId,choice.id,choice.rating).run();
           outcome=result.meta.changes?'saved':'existing';
@@ -262,7 +273,7 @@ export default {
         const rows=await env.DB.prepare(`SELECT c.*,
           (SELECT COUNT(*) FROM votes WHERE comparison_id=c.id)+(SELECT SUM(value) FROM json_each(c.baseline)) AS total,
           (SELECT rating FROM votes WHERE user_id=? AND comparison_id=c.id) AS myVote
-          FROM comparisons c WHERE status='live'`).bind(userId ?? '').all<Comparison & FeedCandidate>();
+          FROM comparisons c WHERE status='live' AND moderation_status='visible'`).bind(userId ?? '').all<Comparison & FeedCandidate>();
         const recent=ids('recent',3).flatMap(id=>rows.results.filter(c=>c.id===id));
         // Only the existing loopback-only testing mode can browse owned/rated changes.
         // Vote writes still enforce ownership and one saved vote per person.
@@ -271,10 +282,10 @@ export default {
         return json(await Promise.all(ordered.map(item=>summary(env,item,userId))));
       }
       const imageMatch = url.pathname.match(/^\/api\/comparisons\/([^/]+)\/image\/(original|edited)$/);
-      if (imageMatch && request.method === "GET") return serveImage(env, imageMatch[1], imageMatch[2], userId);
+      if (imageMatch && request.method === "GET") return serveImage(env, imageMatch[1], imageMatch[2], userId, admin);
       if (url.pathname === "/api/comparisons" && request.method === "GET") {
         const items = await env.DB.prepare(
-          "SELECT * FROM comparisons WHERE status='live' ORDER BY position",
+          "SELECT * FROM comparisons WHERE status='live' AND moderation_status='visible' ORDER BY position",
         ).all<Comparison>();
         return json(
           await Promise.all(
@@ -289,7 +300,7 @@ export default {
       const item = await env.DB.prepare("SELECT * FROM comparisons WHERE id=?")
         .bind(match[1])
         .first<Comparison>();
-      if (!item || item.status !== "live")
+      if (!item || item.status !== "live" || item.moderation_status === "removed")
         return json({ error: "This change isn’t available." }, 404);
       if (match[2] === "vote" && request.method === "POST") {
         if (!userId) return json({ error: "Sign in to save your vote." }, 401);

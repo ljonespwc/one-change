@@ -6,7 +6,7 @@ export interface CreatorEnv { DB: D1Database; IMAGES: R2Bucket }
 export interface StoredComparison {
   id: string; name: string; change: string; description: string; context: string; image: string;
   baseline: string; position: number; owner_id: string | null; status: 'live' | 'retired';
-  feed_limit:number;
+  feed_limit:number; moderation_status:'visible'|'removed'; review_version:number;
   created_at: string; framing: string | null; original_key: string | null; edited_key: string | null;
 }
 export const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -20,9 +20,9 @@ export async function summary(env: CreatorEnv, item: StoredComparison, userId?: 
   for (const row of grouped.results) counts[row.rating + 2] += row.count;
   return {
     id: item.id, name: item.name, change: item.change, description: item.description, context: item.context || '', image: item.image,
-    feedLimit:item.feed_limit, inFeed:item.status==='live' && counts.reduce((a,b)=>a+b,0)<item.feed_limit,
+    feedLimit:item.feed_limit, inFeed:item.status==='live' && item.moderation_status!=='removed' && counts.reduce((a,b)=>a+b,0)<item.feed_limit,
     counts, total: counts.reduce((a, b) => a + b, 0), myVote: vote?.rating ?? null,
-    isOwner: !!userId && item.owner_id === userId, status: item.status, createdAt: item.created_at,
+    isOwner: !!userId && item.owner_id === userId, status: item.status, moderationStatus:item.moderation_status, createdAt: item.created_at,
     ...(item.framing ? { framing: JSON.parse(item.framing), originalImage: `/api/comparisons/${item.id}/image/original`, editedImage: `/api/comparisons/${item.id}/image/edited` } : {}),
   };
 }
@@ -144,9 +144,9 @@ export async function closeVoting(env:CreatorEnv,id:string,userId:string) {
   return json({comparison,participation:progress});
 }
 
-export async function serveImage(env: CreatorEnv, id: string, side: string, userId?: string) {
+export async function serveImage(env: CreatorEnv, id: string, side: string, userId?: string, administrator = false) {
   const item = await env.DB.prepare('SELECT * FROM comparisons WHERE id=?').bind(id).first<StoredComparison>();
-  if (!item || (item.status !== 'live' && item.owner_id !== userId)) return json({ error: 'Not found' }, 404);
+  if (!item || ((item.status !== 'live' || item.moderation_status === 'removed') && item.owner_id !== userId && !administrator)) return json({ error: 'Not found' }, 404);
   const key = side === 'original' ? item.original_key : item.edited_key;
   if (!key) return json({ error: 'Not found' }, 404);
   const object = await env.IMAGES.get(key);

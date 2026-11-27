@@ -22,7 +22,7 @@ export async function publicPage(request: Request, env: PageEnv) {
   if (!env.ASSETS) return new Response('Not found', {status: 404});
   const url = new URL(request.url), origin = env.APP_ORIGIN || url.origin;
   const match = url.pathname.match(/^\/c\/([a-zA-Z0-9-]{1,80})$/);
-  const look = match ? await env.DB.prepare("SELECT * FROM comparisons WHERE id=? AND status='live'").bind(match[1]).first<StoredComparison>() : null;
+  const look = match ? await env.DB.prepare("SELECT * FROM comparisons WHERE id=? AND status='live' AND moderation_status='visible'").bind(match[1]).first<StoredComparison>() : null;
   const isHomepage = url.pathname === '/' || url.pathname === '/welcome';
   const title = look ? `${look.description} — OneChange` : 'OneChange — Small change. Big possibilities.';
   const socialTitle = look ? title : 'Small change. Big possibilities.';

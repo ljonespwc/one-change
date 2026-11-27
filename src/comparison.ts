@@ -7,7 +7,7 @@ export type Comparison = {
   counts: number[]; total: number; myVote: number | null;
   originalImage?: string; editedImage?: string; framing?: Framing;
   feedLimit?: number; inFeed?: boolean;
-  isOwner?: boolean; status?: 'live' | 'retired'; createdAt?: string;
+  isOwner?: boolean; status?: 'live' | 'retired'; moderationStatus?: 'visible'|'removed'; createdAt?: string;
 };
 export type Participation = { votesGiven:number; opinionCounts:number[]; unlocked:boolean; availableExtensions:number; activeLook:{id:string;feedLimit:number;total:number}|null };
 export type Library = { postingEnabled?: boolean; comparisons: Comparison[]; monthlyLimit: number; monthlyUsed: number; dailyUsed: number; dailyLimit:number; monthlyResetsAt:string; nextPostAt:string|null; participation:Participation };

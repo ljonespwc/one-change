@@ -6,6 +6,8 @@ import { FeedEmpty } from "./FeedEmpty";
 import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
 import { AccountPage } from "./AccountPage";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useRef,
@@ -41,7 +43,9 @@ import { SharePanel } from "./SharePanel";
 import { ParticipationProgress } from "./ParticipationProgress";
 import "./participation.css";
 import { hasCompleteProfile, personalStyles, type Profile } from "./profile";
+const AdminPage = lazy(() => import('./AdminPage').then(module => ({default:module.AdminPage})));
 type Session = {
+  isAdmin?: boolean;
   user: { id: string; email: string } | null;
   profile: Profile | null;
   participation?: Participation | null;
@@ -192,7 +196,7 @@ export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: stri
     };
   }, [open]);
   return (
-      <header className="header app-header" ref={headerRef} onClick={event => {
+      <header className="header app-header" data-admin={!!session.isAdmin} ref={headerRef} onClick={event => {
         const target = event.target as Element;
         if (open && target.closest('a,button') && !target.closest('.account-opinions') && !toggleRef.current?.contains(target)) {
           setOpen(false);
@@ -208,6 +212,7 @@ export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: stri
           <a href="/" aria-current={!publicResults && (pathname.startsWith('/c/') || pathname === '/') ? 'page' : undefined}>Give an opinion</a>
           <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Get opinions</a>
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
+          {session.isAdmin && <a href="/admin" aria-current={pathname==='/admin'?'page':undefined}>Admin</a>}
         </nav>
         <nav aria-label="Account">
           {session.user ? <div className="account-nav-group" data-current={pathname === '/account'}>
@@ -613,7 +618,7 @@ function VotingApp() {
     const link = (event.target as Element).closest('a');
     if (!link || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/welcome', '/create', '/your-comparisons', '/account'].includes(url.pathname))) return;
+    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/welcome', '/create', '/your-comparisons', '/account', '/admin'].includes(url.pathname))) return;
     event.preventDefault();
     if (url.pathname === "/" && showHomepage) { enterVoting(); return; }
     if(url.pathname==="/create" && !session.participation?.unlocked && !showHomepage) {rememberIntroduction();setModal("unlock");return;}
@@ -1111,8 +1116,8 @@ function VotingApp() {
   }
   return (
     <div className="app-shell" onClick={localLink}>
-      <AppHeader path={path} session={session} allowSignIn={turnComplete || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
-      {!loading && !showHomepage && pathname!=="/create" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      <AppHeader path={path} session={session} allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
+      {!loading && !showHomepage && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {!loading && !introduced && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {loading ? (
@@ -1122,6 +1127,8 @@ function VotingApp() {
         </main>
       ) : showHomepage ? (
         <Homepage onVote={enterVoting} returnToChange={!!homeReturn} busy={feedBusy} error={error}/>
+      ) : pathname === "/admin" ? (
+        <Suspense fallback={<main className="standalone"><p>Loading dashboard…</p></main>}><AdminPage key={session.user?.id || "guest"} signedIn={!!session.user} allowed={!!session.isAdmin} signIn={()=>setModal("auth")} onChanged={()=>{setResultsVersion(value=>value+1);void refresh().catch(()=>{});}}/></Suspense>
       ) : pathname === "/account" ? (
         <AccountPage key={session.user?.id || "guest"} email={session.user?.email ?? null} emailChangeRequiresCurrentVerification={session.emailChangeRequiresCurrentVerification ?? true} signIn={() => setModal("auth")} signOut={signOut} refreshAccount={refreshAccount}>
           <ProfileForm initial={session.profile} onDone={refreshAccount} account />
