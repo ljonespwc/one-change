@@ -1,3 +1,4 @@
+import { CompletedChangePrompt } from './MilestoneCelebration';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowClockwise, PaperPlaneTilt, Sparkle, UsersThree } from '@phosphor-icons/react';
 import { ComparisonPair } from './ComparisonImage';
@@ -5,7 +6,7 @@ import { UploadAllowance } from './UploadAllowance';
 import { lookStatus } from './lookStatus';
 import { readResponse, type Comparison, type Library } from './comparison';
 
-export function YourComparisons({signedIn,signIn,share,closeLook,participationVersion}:{signedIn:boolean;signIn:()=>void;share:(item:Comparison)=>void;closeLook:(item:Comparison)=>void;participationVersion?:string}) {
+export function YourComparisons({signedIn,signIn,share,closeLook,participationVersion,onCreate}:{signedIn:boolean;signIn:()=>void;share:(item:Comparison)=>void;closeLook:(item:Comparison)=>void;participationVersion?:string;onCreate:()=>void}) {
   const [library,setLibrary]=useState<Library|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0),[refreshing,setRefreshing]=useState(false);
   const refresh=useCallback(()=>setRetry(value=>value+1),[]);
   useEffect(()=>{if(!signedIn)return;let active=true;setError('');setRefreshing(true);fetch('/api/my-comparisons').then(readResponse<Library>).then(data=>{if(active)setLibrary(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setRefreshing(false);});return()=>{active=false;};},[signedIn,retry,participationVersion]);
@@ -15,6 +16,7 @@ export function YourComparisons({signedIn,signIn,share,closeLook,participationVe
     {!signedIn?<div className="welcome-card"><UsersThree size={48} weight="duotone"/><h2>Your results, all in one place.</h2><p>Sign in to see your photos and results.</p><button className="primary" onClick={signIn}>Sign In</button></div>:<>
       {error&&<p className="error" role="alert">{error}<button className="text-button" onClick={refresh}>Try again</button></p>}
       {library?<><UploadAllowance library={library} refresh={refresh}/><div className="library-section-heading"><h2>{active.length?'Your current change':'Ready when you are'}</h2><button className="text-button" onClick={refresh} disabled={refreshing}><ArrowClockwise size={18}/>{refreshing?'Refreshing…':'Refresh results'}</button></div>
+        {active.some(item=>!item.inFeed) && <CompletedChangePrompt nextPostAt={library.nextPostAt} postingEnabled={library.postingEnabled} onCreate={onCreate}/>}
         {active.length?<div className="library-grid">{active.map(item=><LookCard key={item.id} item={item} share={share} closeLook={closeLook}/>)}</div>:<div className="welcome-card"><Sparkle size={42} weight="duotone"/><h2>{library.participation.unlocked?'Ready to get opinions?':'Your first change starts with ten votes.'}</h2><p>{library.participation.unlocked?'Add your original photo and a second photo showing one change. Let people help you decide.':'Vote on a few changes, then post your own.'}</p><a className="primary" href={library.participation.unlocked?'/create':'/'}>{library.participation.unlocked?'Get opinions':'Give an opinion'}</a></div>}
         {past.length>0&&<section className="past-looks"><div className="library-section-heading"><h2>Your past changes</h2><p>Voting is closed. Your results stay here.</p></div><div className="library-grid">{past.map(item=><LookCard key={item.id} item={item} share={share} closeLook={closeLook}/>)}</div></section>}
       </>:!error&&<p className="muted">Loading your results…</p>}

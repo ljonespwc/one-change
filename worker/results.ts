@@ -1,7 +1,8 @@
+import { postingAvailability } from './milestones';
 import { audienceView, type AudienceRow } from '../src/resultMath';
 import { json, summary, type CreatorEnv, type StoredComparison } from './creator';
 
-export async function creatorResults(env: CreatorEnv, id: string, userId: string) {
+export async function creatorResults(env: CreatorEnv, id: string, userId: string, postingEnabled = false) {
   const item = await env.DB.prepare('SELECT * FROM comparisons WHERE id=? AND owner_id=?').bind(id, userId).first<StoredComparison>();
   if (!item) return json({ error: 'This change isn’t in your results.' }, 404);
   const [comparison, ...rows] = await Promise.all([
@@ -10,5 +11,5 @@ export async function creatorResults(env: CreatorEnv, id: string, userId: string
   ]);
   const baseline = JSON.parse(item.baseline) as number[];
   const views = rows.map(row => audienceView([...row.results, ...baseline.map((count, index) => ({ group: 'Not shared', rating: index - 2, count }))]));
-  return json({ comparison, audience: { gender: views[0], age: views[1], style: views[2] } });
+  return json({ comparison, posting: await postingAvailability(env.DB,userId,postingEnabled), audience: { gender: views[0], age: views[1], style: views[2] } });
 }

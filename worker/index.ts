@@ -1,5 +1,6 @@
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
 import { publicPage, robotsTxt } from './publicPage';
+import { claimMilestone } from './milestones';
 import { participation, extendFeed } from './participation';
 import { orderFeed, type FeedCandidate } from './feed';
 import { isRecentSignIn, resendEmailChange } from './emailChange';
@@ -174,6 +175,11 @@ export default {
       const auth = authentication(request, env);
       const session = await auth.api.getSession({ headers: request.headers });
       const userId = session?.user.id;
+      const postingEnabled = !!session && (isLocal(request,env) || (env.PUBLISH_EMAILS || '').split(',').map(email=>email.trim().toLowerCase()).includes(session.user.email.toLowerCase()));
+      if (url.pathname === '/api/milestones/claim' && request.method === 'POST') {
+        if (!userId || !session?.user.emailVerified) return json({error:'Sign in to see your milestones.'},401);
+        return json(await claimMilestone(env,userId,postingEnabled));
+      }
       const profile = userId
         ? await env.DB.prepare(
             "SELECT gender,age_range AS ageRange,personal_style AS personalStyle FROM profiles WHERE user_id=?",
@@ -227,15 +233,15 @@ export default {
       const resultsMatch = url.pathname.match(/^\/api\/my-comparisons\/([^/]+)\/results$/);
       if (resultsMatch && request.method === "GET") {
         if (!userId) return json({ error: "Sign in to see your results." }, 401);
-        return creatorResults(env, resultsMatch[1], userId);
+        return creatorResults(env, resultsMatch[1], userId, postingEnabled);
       }
       if (url.pathname === "/api/my-comparisons" && request.method === "GET") {
         if (!userId) return json({ error: "Sign in to see your results." }, 401);
-        return json(await library(env, userId));
+        return json({...await library(env, userId), postingEnabled});
       }
       if (url.pathname === "/api/comparisons" && request.method === "POST") {
         if (!userId) return json({ error: "Sign in to post your change." }, 401);
-        if (!isLocal(request, env) && !(env.PUBLISH_EMAILS || '').split(',').map(email=>email.trim().toLowerCase()).includes(session!.user.email.toLowerCase())) return json({ error: "Posting new changes isn’t available here yet. Please check back soon." }, 503);
+        if (!postingEnabled) return json({ error: "Posting new changes isn’t available here yet. Please check back soon." }, 503);
         return publish(request, env, userId);
       }
       const closeMatch=url.pathname.match(/^\/api\/comparisons\/([^/]+)\/close$/);

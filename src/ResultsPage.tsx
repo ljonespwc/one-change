@@ -1,3 +1,5 @@
+import { CompletedChangePrompt } from './MilestoneCelebration';
+import type { PostingAvailability } from './milestones';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowClockwise, PaperPlaneTilt, UsersThree } from '@phosphor-icons/react';
 import { ComparisonPair } from './ComparisonImage';
@@ -18,8 +20,8 @@ export function Distribution({ counts }: { counts: number[] }) {
   })}</div>;
 }
 
-export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook }: { id: string; ownerView: boolean; signedIn: boolean; signIn: () => void; share: (item: Comparison) => void; closeLook:(item:Comparison)=>void }) {
-  const [data, setData] = useState<{ comparison: Comparison; audience?: Audience } | null>(null);
+export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook, onCreate }: { id: string; ownerView: boolean; signedIn: boolean; signIn: () => void; share: (item: Comparison) => void; closeLook:(item:Comparison)=>void; onCreate:()=>void }) {
+  const [data, setData] = useState<{ comparison: Comparison; audience?: Audience; posting?: PostingAvailability } | null>(null);
   const [error, setError] = useState(''), [refresh, setRefresh] = useState(0), [loading, setLoading] = useState(true);
   const [unavailable,setUnavailable]=useState(false);
   const [dimension, setDimension] = useState<keyof Audience>('gender');
@@ -27,7 +29,7 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook 
     if (ownerView && !signedIn) { setLoading(false); return; }
     let active = true; setLoading(true); setError('');setUnavailable(false);
     fetch(ownerView ? `/api/my-comparisons/${id}/results` : `/api/comparisons/${id}`)
-      .then(readResponse<Comparison | { comparison: Comparison; audience: Audience }>)
+      .then(readResponse<Comparison | { comparison: Comparison; audience: Audience; posting?: PostingAvailability }>)
       .then(value => { if (active) setData('comparison' in value ? value : { comparison: value }); })
       .catch(e => { if (active){setError(e.message);setUnavailable(e instanceof RequestError && e.status===404);} }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -47,6 +49,7 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook 
   return <main className="creator-page results-page">
     <a className="text-button results-back" href={ownerView ? '/your-comparisons' : `/c/${id}`}><ArrowLeft size={17} />{ownerView ? 'Your results' : 'Back to this change'}</a>
     <div className="results-intro"><h1>{item.description}</h1>{item.context && <p className="comparison-context">{item.context}</p>}</div>
+    {ownerView && item.status === 'live' && !item.inFeed && data.posting && <CompletedChangePrompt {...data.posting} onCreate={onCreate}/>}
     <div className="results-layout"><div className="results-photos"><ComparisonPair item={item} /><span className={`status-pill ${status.tone}`}>{ownerView?status.label:item.status==='retired'?'Voting closed':'Open for votes'}</span>{ownerView && <p className="look-status-detail">{status.detail}</p>}</div>
       <section className="results-score" aria-label="Overall results">
         <div className="results-total"><UsersThree size={30} weight="duotone" /><strong>{item.total.toLocaleString()}</strong><span>{item.total === 1 ? 'vote' : 'votes'}</span><button className="icon-button" aria-label="Refresh results" disabled={loading} onClick={() => setRefresh(v => v + 1)}><ArrowClockwise size={20} /></button></div>

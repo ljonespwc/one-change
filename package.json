@@ -14,7 +14,8 @@
     "build:staging": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=staging vite build",
     "build:production": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=production vite build",
     "deploy:staging": "npm run build:staging && wrangler deploy --config dist/worker/wrangler.json --name one-change-staging",
-    "deploy:production": "npm run build:production && wrangler deploy --config dist/worker/wrangler.json --name one-change-production"
+    "deploy:production": "npm run build:production && wrangler deploy --config dist/worker/wrangler.json --name one-change-production",
+    "preview:milestones": "node --experimental-strip-types scripts/preview-milestones.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",

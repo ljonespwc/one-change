@@ -1,3 +1,6 @@
+import { Dialog } from './Dialog';
+import { MilestoneCelebration } from './MilestoneCelebration';
+import { useMilestone } from './useMilestone';
 import { guestChoice, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
 import { FeedEmpty } from "./FeedEmpty";
 import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
@@ -9,7 +12,6 @@ import {
   useState,
   type CSSProperties,
   type FormEvent,
-  type ReactNode,
   type MouseEvent,
 } from "react";
 import {
@@ -162,7 +164,7 @@ function AccountOpinions({ value, path, navigationOpen }: { value: Participation
     </div>}
   </div>;
 }
-function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
+export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
   const pathname = path.split('?')[0];
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -214,65 +216,6 @@ function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; ses
         </nav>
         </div>
       </header>
-  );
-}
-function Dialog({
-  title,
-  children,
-  close,
-  kind,
-}: {
-  title: string;
-  kind?: string;
-  children: ReactNode;
-  close: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const previousKind = useRef(kind);
-  useEffect(() => {
-    if (previousKind.current !== kind) {
-      ref.current?.querySelector<HTMLElement>("h2")?.focus();
-      if (ref.current) ref.current.scrollTop = 0;
-      previousKind.current = kind;
-    }
-  }, [kind]);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement;
-    const dialog = ref.current;
-    dialog?.showModal();
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-      dialog?.close();
-      previous?.focus();
-    };
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className={`dialog dialog-kind-${kind || "default"}`}
-      aria-labelledby="dialog-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) close();
-      }}
-    >
-      <div className="dialog-inner">
-        <button
-          className="icon-button close-button"
-          onClick={close}
-          aria-label="Close"
-        >
-          <X size={21} />
-        </button>
-        <div className="modal-emblem" aria-hidden="true">{kind === "join" ? <ReactionCharacter index={3} variant="button" /> : kind === "auth" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>
-        <h2 id="dialog-title" tabIndex={-1}>{title}</h2>
-        {children}
-      </div>
-    </dialog>
   );
 }
 function MailPage() {
@@ -804,6 +747,15 @@ function VotingApp() {
   const results = item && (item.myVote !== null || item.isOwner) && !editing;
   const activeReaction = reaction?.id === item?.id ? reaction : null;
   const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion && !repeatVoting);
+  const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !extending && !holdingVote && !editing && !repeatVoting && !pending && !closedNotice && !isUnavailable
+    && (pathname === '/' || pathname.startsWith('/c/') || pathname.startsWith('/your-comparisons'));
+  const { notice: milestoneNotice, dismiss: dismissMilestone } = useMilestone(session.user?.id, milestoneReady,
+    `${path}:${session.participation?.votesGiven}:${session.participation?.activeLook?.feedLimit}:${resultsVersion}`);
+  useEffect(() => {
+    if (!milestoneNotice) return;
+    setSession(old => ({...old,participation:milestoneNotice.participation}));
+    if (milestoneNotice.milestone.kind === 'complete') setResultsVersion(value => value + 1);
+  }, [milestoneNotice]);
   const showVoteControls = !results || repeatVoting || holdingVote;
   const showVoteActions = repeatVoting || Boolean(results && !holdingVote);
   useEffect(() => {
@@ -1183,9 +1135,9 @@ function VotingApp() {
           goPage(`/c/${created.id}`);
         }} />
       ) : pathname === "/your-comparisons" ? (
-        <YourComparisons closeLook={askCloseLook} share={value=>{setResultShare(value);setModal("share");}} participationVersion={JSON.stringify(session.participation)+resultsVersion} key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} />
+        <YourComparisons onCreate={tryLook} closeLook={askCloseLook} share={value=>{setResultShare(value);setModal("share");}} participationVersion={JSON.stringify(session.participation)+resultsVersion} key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} />
       ) : privateResults || publicResults ? (
-        <ResultsPage closeLook={askCloseLook} key={path + (session.user?.id || 'guest')+resultsVersion} id={privateResults || currentId || ''} ownerView={!!privateResults} signedIn={!!session.user} signIn={() => setModal("auth")} share={value => { setResultShare(value); setModal("share"); }} />
+        <ResultsPage onCreate={tryLook} closeLook={askCloseLook} key={path + (session.user?.id || 'guest')+resultsVersion} id={privateResults || currentId || ''} ownerView={!!privateResults} signedIn={!!session.user} signIn={() => setModal("auth")} share={value => { setResultShare(value); setModal("share"); }} />
       ) : !item && !finished ? (
         <main className="standalone">
           <h1>
@@ -1503,6 +1455,10 @@ function VotingApp() {
         </main>
       ) : null}
       {!loading && <footer className="site-footer"><button className="text-button" onClick={()=>setModal("site-share")}><PaperPlaneTilt size={17}/>Share OneChange</button></footer>}
+      {milestoneNotice && milestoneReady && <MilestoneCelebration milestone={milestoneNotice.milestone} onClose={dismissMilestone}
+        onCreate={() => {dismissMilestone();goPage('/create');}}
+        onResults={() => {const milestone=milestoneNotice.milestone;dismissMilestone();if(milestone.kind==='complete')goPage(`/your-comparisons/${milestone.item.id}`);}}
+        onContinue={() => {dismissMilestone();goPage('/');}} />}
       {modal && (
         <Dialog
           kind={modal === "auth" && guest && votingRoute ? "join" : modal}
