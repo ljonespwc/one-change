@@ -2,6 +2,27 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Milestone celebrations and results cleanup — 26 November 2026
+
+Lance approved wiring both reviewed celebrations into the real flow, showing each once, testing, committing, pushing and deploying to production. Source [ddc12ba](https://github.com/ljonespwc/one-change/commit/ddc12bae5d93aabaea6585123c0f6115802769fa) includes the milestone implementation in 996b0c9 and his follow-up removal of the bottom Help someone else decide / Give an opinion section from detailed results.
+
+The tenth distinct saved qualifying opinion invites first-time eligible creators to **Get opinions on your own change**. Completion uses the change’s actual current feed target and total, with **See your results** primary and **Try another change** secondary when posting is available. The existing ready-to-post banner remains, as does the next-change card in completed private results and the results library. Existing posting limits, pilot access and replacement confirmation apply. No button periods, email reminders or notification subscription were added.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `6a598b68-221b-4634-a61e-870b2e1c50e3` | `dd8f7c5a-8b92-42de-b778-73b7255e341a` |
+| Production | `6104fe8a-1014-43a4-9d50-ea6761dc8d98` | `2410fbbf-293e-444a-8066-331af6b80e00` |
+
+Both released versions are verified active at 100% traffic. [Clean-install GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/45943052855): 33 unit/schema tests, TypeScript/Vite build and all six disposable HTTP suites. New milestone tests cover ninth/tenth vote, edits/invalid saves, concurrent devices, ownership/origin/authentication, 100/120/200 targets, later visits/shared votes/extensions, new changes, posting allowance and closed-change suppression. The separate preview TypeScript check passed. React review verified cleaned listeners/timers, one in-flight claim and account-scoped delivery.
+
+Database migration 0014 adds nullable delivery markers on participation and comparisons. A guarded UPDATE/RETURNING claims each once across devices; later dismissals, refreshes or shared votes do not replay it. The claim marks delivery rather than dismissal, so a lost successful response can miss the dialog; persistent banner/results entry points remain. Visible eligible pages check on entry/focus and every 30 seconds, outside existing dialogs/upload/vote feedback. Closed changes do not trigger completion. Existing creators do not receive a first-upload invitation.
+
+A complete local database backup and hosted D1 recovery bookmarks were recorded before migration. Migration 0014 was applied locally, to staging, then production through the generated fixture-free hosted pipeline. Every pre-existing local table row is unchanged. Hosted counts, existing comparison fields/framing, votes, public responses and seven production photo hashes match before/after; foreign keys pass. Production retains six comparisons, five votes and one account/profile; staging remains empty. No test votes, uploads, accounts or email were written to either hosted environment. --keep-vars preserved runtime bindings, secrets and launch settings.
+
+An isolated export of the final source was checked byte-for-byte against its commit. All 57 served assets match the built files on both hosts, and the production client exactly matches verified staging. Health/email readiness, public/account/creator/results entry, missing-change recovery, private inbox/results protection and anonymous milestone-claim denial pass. Browser tests used real built code with disposable local data: automatic tenth-vote celebration, upload destination, persistent banner, no premature completion at 119, automatic completion at 120, results/next-change buttons, replacement warning, refresh and second-tab non-replay, 390×844 layout, and absence of the removed bottom call to action. Earlier approved visual checks cover 320×568 scrolling, Escape and reduced motion. Hosted browser checks cover staged results access and production public results; physical iPad/Safari and fresh hosted sign-in/email were not repeated.
+
+Private evidence is in `.wrangler/release-checkpoints/2026-11-26-milestones/`. The previous Worker versions above are code rollback points. The additive nullable columns can remain during code rollback; do not restore a database and erase newer votes just to undo UI code. This documentation follow-up changes no deployed application source and preserves the concurrent approved SPEC planning edits.
+
 ## Homepage reassurance panel — 26 November 2026
 
 Lance approved the single reassurance message and explicitly authorized a homepage-only commit, push and production deployment, excluding concurrent milestone celebrations. Source [1b874bd](https://github.com/ljonespwc/one-change/commit/1b874bd253193c550a48fd394bb9971db2cf5adb) changes only `src/Homepage.tsx` and `src/homepage.css`: **An outside opinion, without the pressure**, followed by “People choose from five simple reactions to the change you’re considering. You see the overall response, without a comment section or anyone scoring your appearance.” A softly shaded peach panel replaces the three separate fragments and separators.

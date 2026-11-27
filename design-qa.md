@@ -733,3 +733,5 @@ Removed N26 from the build backlog. It incorrectly treated an optional custom pa
 - All browser fixture accounts/counts are disposable. No production test votes/photos, real email or account edits were used. Durable markers mean at-most-once delivery; a lost successful claim response can miss a dialog, while persistent banner/results entry points remain.
 
 Release follow-up: Lance requested removal of the bottom Help someone else decide / Give an opinion section from detailed results. Removed the block from real results and the visual harness, along with its unused CSS. This is included in the milestone release.
+
+Final release checks: the actual detailed results DOM has zero Help someone else decide headings and retains one Try another change action; groups, totals and sharing still render. Final-source CI, staged and production asset/health/privacy/schema/data checks passed; exact versions and test limits are recorded in RELEASE.md.
