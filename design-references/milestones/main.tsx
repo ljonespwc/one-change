@@ -36,7 +36,6 @@ function Preview() {
           <div className="results-photos"><ComparisonPair item={completed}/><span className="status-pill link-only">Voting open via shared link</span><p className="look-status-detail">Your change has finished its turn in the feed. Friends can still vote through your link.</p></div>
           <section className="results-score" aria-label="Overall results"><div className="results-total"><UsersThree size={30} weight="duotone"/><strong>120</strong><span>votes</span></div><h2>{resultSummary(completed.counts).title}</h2><Distribution counts={completed.counts}/><div className="results-actions"><button className="primary" onClick={() => setSharing(true)}><PaperPlaneTilt size={20}/>Share results</button></div></section>
         </div>
-        <div className="results-bottom"><h2>Help someone else decide.</h2><a className="primary" href="/">Give an opinion</a></div>
       </main>
     </div> : <App />}
     {open && <MilestoneCelebration milestone={completion ? {kind: 'complete', item: completed, nextPostAt: allowance.nextPostAt, postingEnabled: true} : {kind: 'unlock'}}
