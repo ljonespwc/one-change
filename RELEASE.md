@@ -2,6 +2,21 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Account opinions badge and response card — 26 November 2026
+
+Lance approved the lavender account count, commit, staging deployment and promotion after checks, then expanded the release to include a personal response breakdown. Source [742ca2e](https://github.com/ljonespwc/one-change/commit/742ca2eb7f3f72a8a35916b1c17ed473acf97773) includes both changes and the hover Escape-key fix. Your account remains a separate link; the number opens a card with the five response labels, characters and exact counts on hover, keyboard focus or mobile tap. The existing participation response now includes counts from the same qualifying-vote rows as the total; edits move one opinion between categories. No schema change.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `2fabd49b-9f37-412e-bac8-efae25cb96a4` | `0f0536d3-6b19-474d-ac1a-3cc58202fbe0` |
+| Production | `5e49b930-ca8a-4345-8b30-a2e44083a852` | `0c9f8ce3-87d5-44da-bc91-bdb55dd1567d` |
+
+Both versions are verified active at 100% traffic. Clean installation, all 33 unit/schema checks, TypeScript/Vite builds, all five disposable HTTP suites and [GitHub CI](https://github.com/ljonespwc/one-change/actions/runs/45932370724) pass. Expanded integration checks cover all five counts, zero history, edits, first-vote claim/retry, another account's isolation, second-device totals, owner self-vote exclusion and retained opinions on closed changes. Ten browser cases cover real disposable saves and edits, seven widths from 320–1440 px, hover into/away from the card, Escape with/without trigger focus, keyboard navigation and mobile taps. Staging passed before production; all 57 directly served assets match each build and the client manifests are identical.
+
+Hosted health/email readiness, homepage/account/creator/results entry, exact change/results metadata, private inbox/results denial and anonymous-session privacy pass. Both hosts were browser-checked at desktop, 390 and 320 px for the deployed card, dismissal and account navigation, with no page errors or horizontal overflow. The signed-in hosted UI used a browser-only session fixture; real authentication and saved-count behavior were verified on disposable Worker/D1 data. No live sign-in email, account, opinion, upload or profile mutation was created for verification. Physical devices were not tested.
+
+Runtime binding definitions, secrets and access settings are preserved through --keep-vars and before/after metadata checks. No migration was applied; both ledgers remain through 0013 with valid foreign keys. Production's six comparisons, five votes, account/profile/participation aggregates, public fields, framing and seven photo hashes are unchanged; staging remains empty. Private release evidence is in `.wrangler/release-checkpoints/2026-11-26-account-opinions/`. Previous Worker versions above are code rollback points; no database restore is needed. The following documentation commit changes no deployed application source.
+
 ## Homepage promise seal — 26 November 2026
 
 Lance approved the final upper-right corner placement and requested commit, push and full production deployment. Source [b6c0b8b](https://github.com/ljonespwc/one-change/commit/b6c0b8b3a4c512e2bcc70c6324ddfe895270e814) adds the orange SVG promise seal reading **100 opinions within 72 hours**, with refined letter spacing, a raised number, and responsive clearance around the card heading, photos and header. The preceding Check again release was confirmed complete before this deployment began.

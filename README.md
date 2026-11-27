@@ -49,6 +49,9 @@ Approved homepage sharing under C52 includes: a 1200 × 630 JPEG combines the ap
 
 ## Participation and feed
 
+The lavender number beside Your account shows your total opinions given. Hover, focus or tap it to see your counts for all five responses. Changing a vote moves it between categories without increasing the total. This badge and card are live on staging and production; SPEC C57 and RELEASE.md record verification.
+
+
 An empty feed keeps the photo-led visual style: existing fictional hairstyle imagery, a clear no-new-looks message, refresh and site-sharing actions. First-time visitors see “Small change. Big opinions.”; returning visitors see the caught-up headline. Eligible creators can go to Get opinions or their existing results. No decorative image is added as a votable look, and the ten-vote rule is unchanged.
 
 Ten distinct saved eligible votes unlock a new account’s first upload; earlier votes count and existing creators retain access. The first publication spends one earned ten to start at a 110-vote feed threshold. Each later ten can be claimed once on the live look, up to 200. Unspent credit is banked without expiry locally; replacements cannot reuse it. Shared links accept votes after feed exit. The upper bar shows remaining contributions and the earned action, without technical limit/total text.
