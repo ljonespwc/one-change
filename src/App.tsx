@@ -166,6 +166,7 @@ function AccountOpinions({ value, path, navigationOpen }: { value: Participation
 }
 export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
   const pathname = path.split('?')[0];
+  const publicResults = pathname.startsWith('/c/') && new URLSearchParams(path.split('?')[1]).get('view') === 'results';
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -204,7 +205,7 @@ export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: stri
         </button>
         <div className="header-navigation" id="header-navigation" data-open={open}>
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="/" aria-current={path.startsWith('/c/') || pathname === '/' ? 'page' : undefined}>Give an opinion</a>
+          <a href="/" aria-current={!publicResults && (pathname.startsWith('/c/') || pathname === '/') ? 'page' : undefined}>Give an opinion</a>
           <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Get opinions</a>
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
         </nav>

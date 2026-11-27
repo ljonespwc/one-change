@@ -735,3 +735,8 @@ Removed N26 from the build backlog. It incorrectly treated an optional custom pa
 Release follow-up: Lance requested removal of the bottom Help someone else decide / Give an opinion section from detailed results. Removed the block from real results and the visual harness, along with its unused CSS. This is included in the milestone release.
 
 Final release checks: the actual detailed results DOM has zero Help someone else decide headings and retains one Try another change action; groups, totals and sharing still render. Final-source CI, staged and production asset/health/privacy/schema/data checks passed; exact versions and test limits are recorded in RELEASE.md.
+
+
+## Public-results navigation highlight — 26 November 2026
+
+The shared AppHeader now checks `view=results` before marking Give an opinion active. Local browser checks on the actual app with fictional read-only fixture responses passed: public results have no active navigation item; voting has Give an opinion, private results have Your results, and upload has Get opinions. Query parameters before `view=results` behave correctly. At 390×844, the open mobile menu also has no selected item on public results. Desktop visual check and captured console error/warning check passed; viewport reset. All 33 unit/schema checks and TypeScript/Vite build passed. No new tests, dependency, schema or data changes were needed for this header-only fix. Staging/production release evidence is recorded in RELEASE.md.
