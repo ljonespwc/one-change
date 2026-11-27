@@ -2,6 +2,23 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Progressive onboarding — 26 November 2026
+
+Lance approved committing, pushing, deploying to staging and promoting to production after reviewing the completed local onboarding and modal. Source [67a949b](https://github.com/ljonespwc/one-change/commit/67a949b70c4770db6bcfe223994bf63156592fb4) gives guests one complete turn before the sign-in invitation on Next, claims their first opinion once after email verification, asks for profile answers after three credited votes, and removes the extra vote-confirmation screen. Explicit account/results sign-in retains its wording and destination. The new disposable onboarding integration suite is included in GitHub CI.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `49cbeb35-ab0a-4788-9368-afb5794148ef` | `657f8697-9c8c-4c58-bf95-c63f3b822942` |
+| Production | `8625c6bf-44a0-4e13-b33d-35093d9623d0` | `951a0d19-d2e4-4144-a308-7ca47ee3a6ee` |
+
+Both versions are verified active at 100% traffic. A fixed export of the source passed a clean dependency installation, all 33 unit/schema tests, TypeScript/Vite build, and all five disposable HTTP suites. [GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/45916100585). Staging passed before production, whose complete client manifest matches staging. All 56 directly served assets match each build byte-for-byte. Health/email readiness, public/account/creator/results routes, private inbox/results protection and the new onboarding endpoints pass. Production token signing was exercised without sending email or saving a vote. Environment database, bucket, origin, email and access settings were checked; deployment used --keep-vars, and runtime binding definitions match their preceding versions.
+
+D1 recovery bookmarks were saved before applying only generated hosted migration 0013 to staging, then production. It removes profile existence from earned-credit qualification and adds the atomic fourth-distinct-vote profile guard. Both migration ledgers are current, and foreign keys pass. Before/after aggregate checks match: production has six live comparisons, five votes with the same rating distribution, one account/profile, and unchanged participation totals/unlock/spent credit. All public comparison fields, framing and seven photo hashes match. Staging remains empty. No individual private account/profile/vote rows were exported; no local fixtures or synthetic votes were copied.
+
+Live Chrome browser checks at 1440, 390 and 320 px verified staging homepage/empty-feed/account entry and production's full guest reaction/results, sign-in invitation on Next, absence of extra confirmation, close/reload/reopen continuity, and responsive dialog bounds. No uncaught browser errors or application POST writes occurred. Standard Cloudflare analytics beacons were allowed. Staging has no comparison inventory, so it could not exercise a genuine guest comparison there. Complete verified-email/profile/vote-credit journeys, new-tab/separate-browser return, concurrent fourth-vote rejection, invalid-link recovery and retry behavior passed using the real built Worker and disposable local databases. Fresh external mailbox delivery, authenticated hosted voting/profile changes and physical devices were not repeated for this release.
+
+Private evidence is in `.wrangler/release-checkpoints/2026-11-26-progressive-onboarding/`. The previous Worker versions above are code rollback points. Migration 0013 can remain during code rollback: older code requires a completed profile earlier, and existing votes/credit remain intact. Do not restore the database just to roll back code, since that could erase subsequent votes. This documentation follow-up changes no deployed application source.
+
 ## Voting context readability — 26 November 2026
 
 Lance approved committing, pushing and deploying the darker, slightly larger optional context on the voting page. Source [03fe968](https://github.com/ljonespwc/one-change/commit/03fe9681d2eee4b14924baed9270d6a3f0ea8185) scopes the text to #35415f at 17px, keeping the question, photo layout and response controls unchanged.

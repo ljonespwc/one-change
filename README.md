@@ -129,10 +129,10 @@ Canonical path: `/Users/lancejones/projects/one-change-comparison-app`. The atta
 
 The product noun is **change**. Navigation uses **Give an opinion**, **Get opinions**, and **Your results**; the next action is **Next change**. Pages, dialogs, notices, account copy, accessibility labels, share cards and metadata use the same vocabulary. The voting question retains “how does the change look?” Photo labels are **Original** and **Proposed change**, with the purple styling preserved and the sparkle removed. Uploads accept a real or AI-edited second photo; the optional ChatGPT prompt remains available. Internal comparison/look identifiers, stored user content and historical emails are unchanged. This wording update is deployed to staging and production.
 
-## Progressive onboarding — local, not deployed
+## Progressive onboarding — live
 
 C54 implements the first guest turn, the **Ready for another?** sign-in invitation on Next change, portable first-opinion credit through magic links or codes, and profile questions after three distinct saved votes. Existing account/results sign-in keeps its destination. No extra vote-confirmation screen remains. The first guest choice does not change public totals until verified; the profile-free votes count toward the ten-vote upload unlock and feed-extension credit. Profile answers enrich earlier votes automatically.
 
-Apply local migration 0013 with `npm run db:migrate`. The matching hosted migration is generated, but has not been applied to staging or production. It must precede deploying the new Worker. The migration changes the credit view and adds an atomic fourth-vote profile guard; it does not rewrite existing votes, profiles, uploads or credit.
+Source 67a949b was released through staging to production on 26 November 2026. Migration 0013 is applied locally and on both hosted databases. It changes the credit view and adds an atomic fourth-vote profile guard without rewriting existing votes, profiles, uploads or credit. Live desktop/390/320 px guest-flow checks and all 56 served asset comparisons passed. See RELEASE.md for versions, recovery points and verification limits.
 
 Verification: `npm test` (33 checks), `npm run build`, and the disposable `onboarding-http.mjs`, `account-http.mjs`, `participation-http.mjs`, `creator-context-http.mjs`, and `hosted-http.mjs` suites. These integration tests use in-memory Worker/D1/R2 state, not the user's local database. See SPEC C54 and design-qa.md for browser evidence.
