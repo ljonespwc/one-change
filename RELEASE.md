@@ -2,6 +2,21 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Homepage reassurance panel — 26 November 2026
+
+Lance approved the single reassurance message and explicitly authorized a homepage-only commit, push and production deployment, excluding concurrent milestone celebrations. Source [1b874bd](https://github.com/ljonespwc/one-change/commit/1b874bd253193c550a48fd394bb9971db2cf5adb) changes only `src/Homepage.tsx` and `src/homepage.css`: **An outside opinion, without the pressure**, followed by “People choose from five simple reactions to the change you’re considering. You see the overall response, without a comment section or anyone scoring your appearance.” A softly shaded peach panel replaces the three separate fragments and separators.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `dd8f7c5a-8b92-42de-b778-73b7255e341a` | `2fabd49b-9f37-412e-bac8-efae25cb96a4` |
+| Production | `2410fbbf-293e-444a-8066-331af6b80e00` | `5e49b930-ca8a-4345-8b30-a2e44083a852` |
+
+Both versions are active at 100% traffic. An isolated export of the preceding released commit plus the two homepage files passed clean installation, all 33 unit/schema checks, TypeScript/Vite builds and all five disposable HTTP suites. [GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/45938893729). Staging passed before production; all 57 directly served assets match their builds and the complete client manifests match. The celebration components, preview server, package changes and App wiring were absent from the release export. Concurrent documentation changes were excluded from the release commits through selective staging.
+
+Browser checks cover local widths 1440, 1024, 768, 700, 390 and 320 px, staged desktop, and production desktop/390/320 px: the approved message is visible, wraps within the panel and causes no horizontal overflow. No broken images or captured browser errors. Production retains all six public comparisons, five votes, saved public fields/framing and seven identical photo hashes. Health/email readiness, public entry routes, shared-link metadata and private inbox denial pass. Runtime bindings/settings match the previous versions; deployment used `--keep-vars`. No migration or live test-data write was performed.
+
+Private release evidence is in `.wrangler/release-checkpoints/2026-11-26-homepage-reassurance/`. Previous Worker versions above are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Account opinions badge and response card — 26 November 2026
 
 Lance approved the lavender account count, commit, staging deployment and promotion after checks, then expanded the release to include a personal response breakdown. Source [742ca2e](https://github.com/ljonespwc/one-change/commit/742ca2eb7f3f72a8a35916b1c17ed473acf97773) includes both changes and the hover Escape-key fix. Your account remains a separate link; the number opens a card with the five response labels, characters and exact counts on hover, keyboard focus or mobile tap. The existing participation response now includes counts from the same qualifying-vote rows as the total; edits move one opinion between categories. No schema change.
