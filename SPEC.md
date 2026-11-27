@@ -15,7 +15,7 @@ This is the current product specification, not a release diary. Lance’s latest
 - **Open decisions:** unresolved policy, pricing or design choices. Existing implemented defaults remain in effect.
 - **Deferred / outside scope:** ideas not in the current build plan.
 
-The reviewed released baseline includes the account opinions badge/card, progressive onboarding, homepage/promise seal and reassurance panel, upload/context flow, voting, sharing, results, email and Cloudflare deployment. RELEASE.md records the latest release, application source `ddc12ba`, including C60 milestone celebrations and the detailed-results cleanup.
+The reviewed released baseline includes the account opinions badge/card, progressive onboarding, homepage/promise seal and reassurance panel, upload/context flow, voting, sharing, results, email and Cloudflare deployment. RELEASE.md records the latest release, application source `0dbb420`, including C60 milestone celebrations, the detailed-results cleanup and C61 public-results navigation.
 
 **Operating ownership:** Lance handles the 100-opinions-within-72-hours promise, including voter recruitment and fulfilment decisions. It is not a software build item. Hosted posting is still controlled by the pilot allowlist, a launch setting rather than an upload-readiness feature. The last verified production inventory contains six approved changes; seeding enough eligible changes for the ten-opinion unlock is also operating work.
 
@@ -123,10 +123,11 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | C59 | Homepage reassurance panel | Released: **An outside opinion, without the pressure** and one explanation of the five reactions, overall response, no comment section and no appearance scoring. Soft peach panel replaces three fragments. Source 1b874bd; six local viewport checks, staging/production checks and release verification in design-qa.md and RELEASE.md. |
 | C58 | Milestone celebration visual previews — local only | Approved reusable unlock/completion dialogs and next-change results card, plus a separate fictional-data review server. Desktop, 390×844, 320×568, Escape, reduced-motion and destination checks passed. `npm run preview:milestones` replays the designs without D1/R2 or email. C60 owns the real-flow integration. |
 | C60 | Milestone celebrations and results cleanup | Released: The tenth distinct saved qualifying opinion unlocks a once-per-account celebration when first posting is available. Its primary button is **Get opinions on your own change**, with **Keep voting** secondary and no button periods. Each live owned change gets one completion celebration when its current feed target is reached, showing its actual total; **See your results** is primary and **Try another change** secondary when posting is available. The existing ready-to-post banner stays. Completed private results and the results library retain a next-change card, with allowance/reset or pilot-unavailable messaging when necessary. Database migration 0014 uses guarded account/comparison delivery markers across devices. Migration 0014 is applied locally and to staging/production. All 33 checks, six HTTP suites, final-source CI, real-flow browser tests and hosted verification passed; design-qa.md and RELEASE.md record evidence and rollback. |
+| C61 | Public-results navigation | Released: no main-navigation highlight on public results; voting, private results and upload retain their matching active states. Local desktop/mobile and production browser checks, 33 unit/schema checks, build, six-suite CI and hosted verification passed. Source 0dbb420; RELEASE.md records versions and rollback. |
 
 ### In progress / local review
 
-**C61 — Public results navigation:** Remove the active Give an opinion state from public `?view=results` pages, with no main navigation item selected there. Voting and private results keep their existing highlights. Implementation and release verification in progress; commit, push and production deployment are authorized.
+None.
 
 ### Planned — not started
 

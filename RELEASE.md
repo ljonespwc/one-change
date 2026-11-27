@@ -2,6 +2,21 @@
 
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
+## Public-results navigation highlight — 26 November 2026
+
+Lance authorized the fix, tests, commit, push and production deployment. Source [0dbb420](https://github.com/ljonespwc/one-change/commit/0dbb420988ba303804ac8049709ece167475472d) keeps all main-navigation items unselected on public comparison results (`?view=results`). Voting still highlights Give an opinion; private results highlight Your results; uploading highlights Get opinions. The shared header now uses the same results query check as the page router.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `ba13cd26-4c9f-4144-8aed-cc6b4472e6e8` | `6a598b68-221b-4634-a61e-870b2e1c50e3` |
+| Production | `3d016026-b299-4c19-805e-1765ed587a9e` | `6104fe8a-1014-43a4-9d50-ea6761dc8d98` |
+
+Both versions are verified active at 100% traffic. All 33 unit/schema checks, TypeScript/Vite build and [clean-install CI with six disposable HTTP suites](https://github.com/ljonespwc/one-change/actions/runs/45944115550) passed. Local browser checks covered public results, reordered/additional query parameters, normal voting, private results, upload and the open 390×844 mobile menu. Production browser checks confirmed the unselected public-results header, normal voting selection and return to results without a highlight; no captured errors/warnings. Physical-device testing was not repeated.
+
+Staging passed before production. The isolated release export matches its commit, the production client exactly matches staged assets, and all 57 directly served assets match the built bytes on both hosts. Health/email readiness, public/account/creator/results entry, missing-change recovery and private endpoint protection pass. --keep-vars preserved all runtime binding definitions and access settings. Production retains six comparisons, five votes, one account/profile and seven unchanged photo hashes; staging remains empty. Existing comparison fields/framing, stored votes, public responses, migration ledgers through 0014 and foreign keys match before/after. No migration or test-data write was performed. The previous Worker versions above are code rollback points.
+
+Private release evidence is in `.wrangler/release-checkpoints/2026-11-26-public-results-nav/`. This documentation follow-up changes no deployed application source.
+
 ## Milestone celebrations and results cleanup — 26 November 2026
 
 Lance approved wiring both reviewed celebrations into the real flow, showing each once, testing, committing, pushing and deploying to production. Source [ddc12ba](https://github.com/ljonespwc/one-change/commit/ddc12bae5d93aabaea6585123c0f6115802769fa) includes the milestone implementation in 996b0c9 and his follow-up removal of the bottom Help someone else decide / Give an opinion section from detailed results.
