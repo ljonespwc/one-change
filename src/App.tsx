@@ -122,11 +122,42 @@ function Brand() {
     </a>
   );
 }
-function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
-  const pathname = path.split('?')[0];
-  const opinions = session.participation?.votesGiven ?? 0;
+function AccountOpinions({ value, path, navigationOpen }: { value: Participation | null | undefined; path: string; navigationOpen: boolean }) {
+  const opinions = value?.votesGiven ?? 0;
   const opinionsLabel = `${opinions.toLocaleString()} ${opinions === 1 ? 'opinion' : 'opinions'} given`;
   const badgeCount = opinions < 1000 ? String(opinions) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: opinions < 10_000 ? 1 : 0 }).format(opinions);
+  const [expanded, setExpanded] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { setExpanded(false); }, [path, navigationOpen]);
+  useEffect(() => {
+    if (!expanded) return;
+    const outside = (event: PointerEvent) => { if (!ref.current?.contains(event.target as Node)) setExpanded(false); };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [expanded]);
+  return <div className="account-opinions" ref={ref}
+    onPointerEnter={event => { if (event.pointerType === 'mouse') setExpanded(true); }}
+    onPointerLeave={() => { if (!ref.current?.contains(document.activeElement)) setExpanded(false); }}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}
+    onKeyDown={event => { if (event.key === 'Escape' && expanded) { event.preventDefault(); event.stopPropagation(); setExpanded(false); } }}>
+    <button className="account-count-trigger" type="button" aria-label={`${opinionsLabel}. Show response breakdown`}
+      aria-expanded={expanded} aria-controls="account-opinion-breakdown"
+      onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setExpanded(true); }}
+      onClick={() => setExpanded(current => !current)}>
+      <span className="account-vote-count" data-compact={opinions >= 1000} aria-hidden="true">{badgeCount}</span>
+    </button>
+    {expanded && <div className="opinion-breakdown-wrap" id="account-opinion-breakdown">
+      <section className="opinion-breakdown" aria-label="Your opinions">
+        <h2>Your opinions</h2>
+        <ul>{responseLabels.map((label, index) => <li key={label} className={`result-tone-${index}`}>
+          <ReactionCharacter index={index} /><span>{label}</span><strong>{(value?.opinionCounts?.[index] ?? 0).toLocaleString()}</strong>
+        </li>)}</ul>
+      </section>
+    </div>}
+  </div>;
+}
+function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
+  const pathname = path.split('?')[0];
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -154,7 +185,7 @@ function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; ses
   return (
       <header className="header app-header" ref={headerRef} onClick={event => {
         const target = event.target as Element;
-        if (open && target.closest('a,button') && !toggleRef.current?.contains(target)) {
+        if (open && target.closest('a,button') && !target.closest('.account-opinions') && !toggleRef.current?.contains(target)) {
           setOpen(false);
           toggleRef.current?.focus();
         }
@@ -170,9 +201,10 @@ function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; ses
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
         </nav>
         <nav aria-label="Account">
-          {session.user ? <a className="nav-button account-nav" href="/account" title={opinionsLabel} aria-label={`Your account, ${opinionsLabel}`} aria-current={pathname === "/account" ? "page" : undefined}>
-            <span className="account-vote-count" data-compact={opinions >= 1000} aria-hidden="true">{badgeCount}</span>Your account
-          </a> : allowSignIn ? <button className="nav-button" onClick={onSignIn}>Sign In</button> : null}
+          {session.user ? <div className="account-nav-group" data-current={pathname === '/account'}>
+            <AccountOpinions value={session.participation} path={path} navigationOpen={open} />
+            <a className="nav-button account-nav" href="/account" aria-current={pathname === "/account" ? "page" : undefined}>Your account</a>
+          </div> : allowSignIn ? <button className="nav-button" onClick={onSignIn}>Sign In</button> : null}
         </nav>
         </div>
       </header>

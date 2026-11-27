@@ -9,7 +9,7 @@ export type Comparison = {
   feedLimit?: number; inFeed?: boolean;
   isOwner?: boolean; status?: 'live' | 'retired'; createdAt?: string;
 };
-export type Participation = { votesGiven:number; unlocked:boolean; availableExtensions:number; activeLook:{id:string;feedLimit:number;total:number}|null };
+export type Participation = { votesGiven:number; opinionCounts:number[]; unlocked:boolean; availableExtensions:number; activeLook:{id:string;feedLimit:number;total:number}|null };
 export type Library = { comparisons: Comparison[]; monthlyLimit: number; monthlyUsed: number; dailyUsed: number; dailyLimit:number; monthlyResetsAt:string; nextPostAt:string|null; participation:Participation };
 export function cropStyle(crop: Crop, ratio: number): CSSProperties {
   const imageRatio = crop.width / crop.height;

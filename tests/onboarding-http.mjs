@@ -39,9 +39,11 @@ try {
  const verified=await voter(link);assert.equal(verified.status,302);assert.equal(new URL(verified.location,base).hash,'#continue='+token);
  const claimed=await voter('/api/onboarding/claim',{token});assert.equal(claimed.status,200);assert.equal(claimed.data.outcome,'saved');assert.equal(claimed.data.participation.votesGiven,1);
  assert.equal((await voter('/api/session')).data.profile,null);
+ assert.deepEqual(claimed.data.participation.opinionCounts,[0,0,0,1,0]);
  assert.equal((await voter('/api/comparisons/'+ids[0])).data.total,initialTotal+1);
  const retry=await voter('/api/onboarding/claim',{token});assert.equal(retry.data.outcome,'existing');assert.equal(retry.data.participation.votesGiven,1);
  await voter('/api/comparisons/'+ids[0]+'/vote',{rating:-1});await voter('/api/onboarding/claim',{token});assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,-1);
+ assert.deepEqual((await voter('/api/session')).data.participation.opinionCounts,[0,1,0,0,0]);
  await login(other,'other-onboarding@example.com');assert.equal((await other('/api/onboarding/claim',{token})).status,400);
  assert.equal((await voter('/api/onboarding/claim',{token:token+'x'})).status,400);
  const expired=await voter(link);assert.equal(expired.status,302);assert.match(expired.location,/INVALID_TOKEN/);

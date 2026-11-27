@@ -28,16 +28,23 @@ try {
  const id=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(id))).status,403);
  assert.equal((await guest('/api/comparisons/maya-fringe/vote',{rating:0})).status,401);
  await owner('/api/profile',profile,'PUT');await other('/api/profile',profile,'PUT');
+ assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[0,0,0,0,0]);
  // More inventory exists only inside this disposable runtime.
  for(let n=0;n<100;n++)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) SELECT ?,'QA','Hair','Question','','[0,0,0,0,0]',MAX(position)+1,CURRENT_TIMESTAMP FROM comparisons").bind('qa-'+n).run();
  for(let n=0;n<9;n++)assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating:0})).status,200);
  assert.equal((await owner('/api/comparisons/qa-0/vote',{rating:2})).data.participation.votesGiven,9);
+ assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[0,0,8,0,1]);
+ for(const [n,rating] of [[1,-2],[2,-1],[3,1]]) assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating})).status,200);
  assert.equal((await owner('/api/comparisons',body(id))).status,403);
  const tenth=await owner('/api/comparisons/qa-9/vote',{rating:0});assert.equal(tenth.data.participation.unlocked,true);
  assert.equal((await device('/api/session')).data.participation.votesGiven,10);
+ assert.deepEqual(tenth.data.participation.opinionCounts,[1,1,6,1,1]);
+ assert.deepEqual((await device('/api/session')).data.participation.opinionCounts,[1,1,6,1,1]);
+ assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,0,0,0,0]);
  let posted=await owner('/api/comparisons',body(id));assert.equal(posted.status,201,JSON.stringify(posted.data));assert.equal(posted.data.feedLimit,110);assert.equal(posted.data.total,0);
  assert.equal((await owner('/api/comparisons',body(id))).data.feedLimit,110);
  assert.equal((await owner('/api/comparisons/'+id+'/vote',{rating:0})).status,403);
+ assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[1,1,6,1,1]);
  assert.equal((await owner('/api/feed')).data.some(c=>c.id===id),false);
  const previewPath='/api/feed?preview=1&seen='+Array.from({length:99},(_,n)=>'qa-'+(n+1)).join(',');
  const previewFeed=(await owner(previewPath)).data;
@@ -85,6 +92,7 @@ try {
  assert.equal((await other('/api/comparisons/'+second+'/vote',{rating:-2})).status,404);
  assert.equal((await owner('/api/my-comparisons/'+second+'/results')).data.comparison.total,1);
  const afterClose=(await owner('/api/my-comparisons')).data;
+ assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,0,1,1,0]);
  assert.equal(afterClose.monthlyUsed,beforeClose.monthlyUsed);assert.equal(afterClose.dailyUsed,beforeClose.dailyUsed);
  assert.equal(afterClose.participation.unlocked,true);assert.equal(afterClose.participation.availableExtensions,beforeClose.participation.availableExtensions);
  assert.equal((await owner('/api/comparisons/'+second+'/extend',{feedLimit:100})).status,409);

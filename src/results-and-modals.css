@@ -110,10 +110,30 @@
 .participation-wrap:empty { display: none; }
 .app-header .nav-button { min-height: 44px; padding: 10px 15px; border-radius: 12px; }
 .app-header .nav-button:hover { background: #f4f5ff; }
-.app-header .account-nav { padding-block: 6px; white-space: nowrap; }
+.account-nav-group { display: flex; align-items: center; gap: 3px; border-radius: 12px; }
+.account-nav-group[data-current="true"] { background: #edf0ff; }
+.app-header .account-nav { padding: 10px 10px 10px 0; white-space: nowrap; }
+.account-opinions { position: relative; flex: 0 0 44px; }
+.account-count-trigger { display: grid; place-items: center; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.account-count-trigger:hover, .account-count-trigger[aria-expanded="true"] { background: #f4effc; }
+.account-count-trigger:focus-visible { outline: 2px solid #65439c; outline-offset: 2px; }
+.opinion-breakdown-wrap { position: absolute; z-index: 40; top: 100%; right: 0; width: 294px; padding-top: 10px; }
+.opinion-breakdown { padding: 18px; border: 1px solid #e1d7f1; border-radius: 20px; background: #fff; color: #172346; box-shadow: 0 12px 32px #30204a26; }
+.opinion-breakdown h2 { margin: 0 0 14px; font-size: 18px; line-height: 1.3; letter-spacing: -.4px; }
+.opinion-breakdown ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.opinion-breakdown li { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: center; gap: 8px; min-height: 42px; padding: 6px 10px; border-radius: 11px; background: var(--tone-bg); color: var(--tone-ink); font-size: 13px; font-weight: 600; }
+.opinion-breakdown strong { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.opinion-breakdown .reaction-character { width: 30px; height: 30px; margin: 0; }
 .account-vote-count { display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #d9cbf1; background: #eee6fa; color: #65439c; font-size: 13px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .account-vote-count[data-compact="true"] { font-size: 11px; letter-spacing: -.2px; }
-@media (max-width: 1000px) { .header-navigation .account-nav { min-height: 48px; padding: 8px 16px; } }
+@media (max-width: 1000px) {
+  .header-navigation .account-nav-group { padding-left: 10px; }
+  .header-navigation .account-nav { flex: 1; width: auto; min-height: 48px; padding: 8px 0; }
+  .account-opinions { position: static; }
+  .account-nav-group { position: relative; flex-wrap: wrap; }
+  .opinion-breakdown-wrap { top: 100%; left: 0; right: auto; width: 100%; }
+  .opinion-breakdown { padding: 14px; }
+}
 .pending-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 22px; padding: 14px 17px; background: var(--tone-bg); color: var(--tone-ink); border: 1px solid var(--tone-edge); border-radius: 16px; font-size: 16px; }
 .pending-pick strong { margin-left: auto; }
 .dialog-kind-share .modal-emblem, .dialog-kind-site-share .modal-emblem { display: none; }
