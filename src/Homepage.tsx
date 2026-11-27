@@ -45,6 +45,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
         {error && <p className="error" role="alert">{error}</p>}
       </div>
       <div className="home-showcase" ref={showcase} style={{ '--example-color': example.color, '--example-ink': example.ink } as CSSProperties}>
+        <img className="home-promise-seal" src="/brand/promise-seal.svg" width="400" height="400" alt="Our promise: 100 opinions within 72 hours" draggable={false}/>
         <div className="home-question" aria-live="polite" aria-atomic="true"><h2>{example.question}</h2></div>
         <div className="home-photo-pair" key={example.id} id="home-example">
           {(['original', 'proposed'] as const).map((side, index) => <figure key={side}>

@@ -4,14 +4,15 @@
 .home-copy h1 > span { color: #7545df; }
 .home-promise { font-size: 22px; line-height: 1.5; font-weight: 600; margin-top: 25px; }
 .home-description { max-width: 430px; font-size: 17px; line-height: 1.7; color: #59627a; margin-top: 13px; }
-.home-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+.home-actions { max-width: 280px; margin-top: 26px; }
+.home-promise-seal { position: absolute; z-index: 2; top: -88px; right: -24px; display: block; width: 160px; height: auto; user-select: none; }
 .home-actions .primary, .home-vote { min-height: 54px; border-radius: 15px; padding: 14px 23px; font-size: 16px; font-weight: 600; }
-.home-actions .home-start { min-width: min(100%, 320px); background: #7545df; box-shadow: 0 4px 0 #53309e; border: 1px solid #7545df; }
+.home-actions .home-start { min-width: 0; width: 100%; background: #7545df; box-shadow: 0 4px 0 #53309e; border: 1px solid #7545df; }
 .home-actions .home-start:hover { background: #6535cc; }
 .home-vote { background: white; border: 1px solid #d9d6e9; box-shadow: 0 3px 0 #eae7f1; transition: transform .18s, background .18s; }
 .home-vote:hover { background: #f4f0ff; }
 .home-vote:active { transform: translateY(2px); box-shadow: 0 1px 0 #eae7f1; }
-.home-showcase { position: relative; min-width: 0; padding: 27px 22px 37px; border-radius: 36px; background: var(--example-color); transform: rotate(1deg); transition: background 220ms ease; }
+.home-showcase { position: relative; min-width: 0; margin-top: 56px; padding: 27px 22px 37px; border-radius: 36px; background: var(--example-color); transform: rotate(1deg); transition: background 220ms ease; }
 .home-question { text-align: center; margin-bottom: 21px; }
 .home-question h2 { font-size: 21px; font-weight: 800; letter-spacing: -.5px; line-height: 1.35; color: var(--example-ink); }
 .home-photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: home-photo-in .25s ease-out; }
@@ -62,17 +63,20 @@
 .shared-introduction a { white-space: nowrap; color: #6740b7; text-decoration: underline; text-underline-offset: 3px; }
 .shared-introduction .icon-button { flex: 0 0 40px; width: 40px; height: 40px; }
 @keyframes home-photo-in { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1100px) {
+  .home-showcase { padding-top: 68px; }
+  .home-promise-seal { width: 144px; right: -12px; }
+}
 @media (max-width: 1000px) {
   .homepage { width: min(100% - 48px, 850px); padding-top: 38px; }
   .home-hero { gap: 26px; }
   .home-copy h1 { font-size: 46px; letter-spacing: -2px; }
   .home-promise { font-size: 18px; }
   .home-description { font-size: 15px; }
-  .home-showcase { padding: 22px 14px 29px; border-radius: 28px; }
+  .home-showcase { padding: 68px 14px 29px; border-radius: 28px; }
   .home-photo-pair { gap: 8px; }
   .home-photo-pair figcaption { font-size: 10px; }
   .home-question h2 { font-size: 17px; }
-  .home-actions { gap: 10px; }
   .home-actions .primary, .home-vote { font-size: 14px; padding: 12px 17px; }
   .home-example-options { gap: 10px; }
   .home-example-option > span:last-child { font-size: 12px; }
@@ -86,14 +90,15 @@
 }
 @media (max-width: 700px) {
   .homepage { width: min(100% - 36px, 520px); padding-top: 30px; }
-  .home-hero { grid-template-columns: 1fr; gap: 39px; }
+  .home-hero { grid-template-columns: 1fr; gap: 112px; }
   .home-copy { text-align: center; }
   .home-copy h1 { font-size: clamp(39px, 10.8vw, 55px); letter-spacing: -2px; }
   .home-promise { font-size: 18px; margin-top: 20px; }
   .home-description { font-size: 15px; margin: 12px auto 0; max-width: 350px; }
-  .home-actions { justify-content: center; gap: 10px; margin-top: 23px; }
+  .home-actions { max-width: 320px; margin: 24px auto 0; }
+  .home-promise-seal { right: -8px; }
   .home-actions .primary { width: 100%; padding-inline: 18px; }
-  .home-showcase { margin: 0 3px; padding: 22px 14px 27px; }
+  .home-showcase { margin: 0 3px; padding: 68px 14px 27px; }
   .home-question h2 { font-size: 20px; }
   .home-photo-pair figcaption { font-size: 11px; }
   .home-opinion-sticker { right: 1px; bottom: -42px; padding-right: 13px; }
