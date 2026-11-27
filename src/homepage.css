@@ -54,7 +54,6 @@
 .home-opinion-crew { display: flex; align-items: center; padding-right: 5px; }
 .home-opinion-crew .reaction-character { --character-size: 65px; margin-right: -21px; }
 .home-opinion-crew .reaction-character:nth-child(2) { transform: translateY(-9px); }
-.homepage + .site-footer { margin-top: 10px; }
 .shared-introduction { width: min(100% - 64px, 944px); margin: 23px auto 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; background: #f2edfc; border: 1px solid #e6dcf8; border-radius: 19px; }
 .shared-introduction .reaction-character { --character-size: 63px; }
 .shared-introduction > div { flex: 1; }

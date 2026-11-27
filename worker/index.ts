@@ -1,3 +1,4 @@
+import { contact, type ContactEnv } from './contact';
 import { isAdministrator, reportQueue, reportDetail, reviewReport } from './admin';
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
 import { publicPage, robotsTxt } from './publicPage';
@@ -13,7 +14,7 @@ import { magicLink, emailOTP } from "better-auth/plugins";
 
 import { summary, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
 
-interface Env extends MailEnv {
+interface Env extends MailEnv, ContactEnv {
   ASSETS?: Fetcher;
   APP_ORIGIN?: string;
   PUBLISH_EMAILS?: string;
@@ -155,6 +156,7 @@ export default {
         if (url.pathname === '/api/auth/email-otp/change-email' && response.ok && !isLocal(request,env)) await flushNotices(env);
         return response;
       }
+      if (url.pathname === '/api/contact') return contact(request,env);
       if (!url.pathname.startsWith('/api/')) return publicPage(request,env);
       // Reject browser cross-origin mutations; auth endpoints also apply Better Auth's checks.
       if (

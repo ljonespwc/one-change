@@ -25,6 +25,13 @@ try {
  assert.equal((await get('/api/mail?email=test@example.com')).status,404);
  assert.equal((await get('/mail?email=test@example.com')).status,404);
  assert.equal((await get('/api/health')).status,200);
+ const contactPage=await get('/contact');assert.equal(contactPage.status,200);
+ const contactMarkup=await contactPage.text();assert.match(contactMarkup,/<title>Contact Lance — OneChange<\/title>/);assert.ok(contactMarkup.includes('https://onechange.me/contact'));
+ assert.equal((await get('/api/contact')).status,405);
+ assert.equal((await mf.dispatchFetch('https://onechange.me/api/contact',{method:'POST',headers:{origin:'https://outside.example','content-type':'application/json'},body:'{}'})).status,403);
+ assert.equal((await mf.dispatchFetch('https://onechange.me/api/contact',{method:'POST',headers:{origin:'https://onechange.me','content-type':'application/json'},body:'{}'})).status,400);
+ assert.equal((await mf.dispatchFetch('https://onechange.me/api/contact',{method:'POST',headers:{origin:'https://onechange.me','content-type':'application/json'},body:JSON.stringify({name:'Contact check',email:'check@example.com',message:'This disposable runtime has no email binding.'})})).status,503);
+
  assert.deepEqual(await (await get('/api/feed')).json(),[]);
  assert.equal((await get('/c/missing')).status,404);
  const userAgents=['Twitterbot/1.0','facebookexternalhit/1.1','LinkedInBot/1.0','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15'];

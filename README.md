@@ -27,6 +27,19 @@ Open http://127.0.0.1:3436. The dev server binds to loopback. Votes, profiles, a
 
 Run `npm run preview:milestones` for the ten-opinion unlock, completed-vote-target celebration and follow-up results card. [Review links and scope](design-references/milestones/README.md). These visual previews use fictional data in a separate loopback server. The actual application now has automatic, database-backed milestone delivery; release status is recorded in RELEASE.md.
 
+## Contact page and shared footer
+
+Open [the local postcard contact page](http://127.0.0.1:3436/contact). It uses the existing header/footer, a peach postcard form, the green character, butterfly stamp, and left-side “Hi, I’m Lance” introduction beside a narrower postcard, with the character peeking from the right on desktop and facing forward above the card on phones (introduction first). Every application page now uses the approved P.S. footer with a faint dotted divider, matching introductory text and purple Invite them / Contact us links. Both rows align across desktop; phones stack the two groups. Release is authorized; hosted verification is recorded in RELEASE.md.
+
+`POST /api/contact` sends through the existing Cloudflare Email Service. The recipient is fixed server-side to `lancecj@gmail.com`, the sender is `OneChange <hello@onechange.me>`, and Reply-To is the visitor’s name/email. Messages have escaped HTML and plain-text versions. Contact text is not stored in D1. Existing rate-limit records cap attempts at three per visitor per 15 minutes and 60 total per day; origin, size, field and honeypot checks apply before delivery.
+
+For local real delivery, the root `CONTACT_EMAIL` binding in `wrangler.jsonc` uses `remote: true` and is restricted to Lance’s Gmail. Wrangler must be authenticated to the existing account. D1/R2 and account/login email retain their local behavior. Hosted contact delivery is wired to the existing enabled `EMAIL` binding; no new provider, resources, or migrations are required. Missing email configuration and provider failures show an error and retain the draft instead of displaying success.
+
+Verified on 27 November 2026: two actual browser submissions arrived in Lance’s Gmail Inbox. The received headers confirmed the sender, recipient and Reply-To; SPF, DKIM and DMARC passed. Eight focused contact tests and the complete 63-test suite passed, as did TypeScript and the final build. Responsive/form evidence is in [design-qa.md](design-qa.md).
+
+Research: Cloudflare’s [local real-email delivery](https://developers.cloudflare.com/email-service/observability/local-development/sending/), [Workers send API and Reply-To](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/), and [recipient-restricted bindings](https://developers.cloudflare.com/email-service/configuration/send-bindings/).
+
+
 ## Implemented
 
 The interface now leads with the creator’s question, without decorative eyebrows or sign-in arrows. The first guest opinion gets a full reaction and results reveal before the email invitation on Next. Its credit survives sign-in; profile questions come after three saved opinions. Creator steps use concise instructions and keyboard-accessible photo selectors; sharing puts Copy link and Send to a friend above the preview. Rules, reset dates, consent and private-result explanations remain readable. See design-qa.md for the verified journeys.

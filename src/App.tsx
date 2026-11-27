@@ -1,3 +1,4 @@
+import { ContactPage } from './ContactPage';
 import { Dialog } from './Dialog';
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { useMilestone } from './useMilestone';
@@ -618,7 +619,7 @@ function VotingApp() {
     const link = (event.target as Element).closest('a');
     if (!link || link.target || link.hasAttribute('download')) return;
     const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/welcome', '/create', '/your-comparisons', '/account', '/admin'].includes(url.pathname))) return;
+    if (url.origin !== location.origin || !(/^\/c\/[^/]+$/.test(url.pathname) || /^\/your-comparisons\/[^/]+$/.test(url.pathname) || ['/', '/welcome', '/contact', '/create', '/your-comparisons', '/account', '/admin'].includes(url.pathname))) return;
     event.preventDefault();
     if (url.pathname === "/" && showHomepage) { enterVoting(); return; }
     if(url.pathname==="/create" && !session.participation?.unlocked && !showHomepage) {rememberIntroduction();setModal("unlock");return;}
@@ -747,8 +748,9 @@ function VotingApp() {
         ? {...storedItem, myVote: guest.rating}
         : storedItem;
   useEffect(() => {
-    if (showHomepage) document.title = 'OneChange — Small change. Big possibilities.';
+    if (pathname === '/contact') document.title = 'Contact Lance — OneChange';
     else if (pathname.startsWith('/c/') && storedItem) document.title = `${storedItem.description} — OneChange`;
+    else document.title = 'OneChange — Small change. Big possibilities.';
   }, [showHomepage, pathname, storedItem?.description]);
   const results = item && (item.myVote !== null || item.isOwner) && !editing;
   const activeReaction = reaction?.id === item?.id ? reaction : null;
@@ -1117,10 +1119,10 @@ function VotingApp() {
   return (
     <div className="app-shell" onClick={localLink}>
       <AppHeader path={path} session={session} allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
-      {!loading && !showHomepage && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && !showHomepage && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {!loading && !introduced && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
-      {loading ? (
+      {pathname === "/contact" ? <ContactPage /> : loading ? (
         <main className="standalone">
           <div className="loading-dot" />
           <p className="muted">Loading changes…</p>
@@ -1462,7 +1464,21 @@ function VotingApp() {
           </div>
         </main>
       ) : null}
-      {!loading && <footer className="site-footer"><button className="text-button" onClick={()=>setModal("site-share")}><PaperPlaneTilt size={17}/>Share OneChange</button></footer>}
+      {(!loading || pathname === "/contact") && <footer className="site-footer">
+          <div className="postscript-invitation">
+            <span className="postscript-mark" aria-hidden="true"><img src="/contact/postscript.png" alt="" width="1484" height="1060" /></span>
+            <div className="postscript-copy">
+              <p>Know someone with strong opinions?</p>
+              <button className="postscript-share" onClick={() => setModal("site-share")}>
+                Invite them
+              </button>
+            </div>
+          </div>
+          <div className="postscript-contact">
+            <p>A question for the human behind this?</p>
+            <a href="/contact" aria-current={pathname === "/contact" ? "page" : undefined}>Contact us</a>
+          </div>
+      </footer>}
       {milestoneNotice && milestoneReady && <MilestoneCelebration milestone={milestoneNotice.milestone} onClose={dismissMilestone}
         onCreate={() => {dismissMilestone();goPage('/create');}}
         onResults={() => {const milestone=milestoneNotice.milestone;dismissMilestone();if(milestone.kind==='complete')goPage(`/your-comparisons/${milestone.item.id}`);}}
@@ -1471,7 +1487,7 @@ function VotingApp() {
         <Dialog
           kind={modal === "auth" && guest && votingRoute ? "join" : modal}
           title={
-            modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Share OneChange" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
+            modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Bring a friend" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
               ? guest && votingRoute ? "Ready for another?" : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
               : modal === "profile"
                 ? session.profile
