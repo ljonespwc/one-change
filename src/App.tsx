@@ -131,15 +131,21 @@ function AccountOpinions({ value, path, navigationOpen }: { value: Participation
   useEffect(() => { setExpanded(false); }, [path, navigationOpen]);
   useEffect(() => {
     if (!expanded) return;
-    const outside = (event: PointerEvent) => { if (!ref.current?.contains(event.target as Node)) setExpanded(false); };
+    const outside = (event: Event) => { if (!ref.current?.contains(event.target as Node)) setExpanded(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setExpanded(false); } };
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape, true);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape, true);
+    };
   }, [expanded]);
   return <div className="account-opinions" ref={ref}
     onPointerEnter={event => { if (event.pointerType === 'mouse') setExpanded(true); }}
     onPointerLeave={() => { if (!ref.current?.contains(document.activeElement)) setExpanded(false); }}
-    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}
-    onKeyDown={event => { if (event.key === 'Escape' && expanded) { event.preventDefault(); event.stopPropagation(); setExpanded(false); } }}>
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}>
     <button className="account-count-trigger" type="button" aria-label={`${opinionsLabel}. Show response breakdown`}
       aria-expanded={expanded} aria-controls="account-opinion-breakdown"
       onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setExpanded(true); }}
