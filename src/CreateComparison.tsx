@@ -1,3 +1,4 @@
+import { track } from './analytics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Copy, ImageSquare, Sparkle, UploadSimple } from '@phosphor-icons/react';
 import { UploadAllowance } from './UploadAllowance';
@@ -23,6 +24,13 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
   const refreshAllowance=useCallback(()=>setAllowanceVersion(value=>value+1),[]);
   const [loadingPhoto, setLoadingPhoto] = useState<string | null>(null);
   const id = useRef(crypto.randomUUID()), published = useRef(false), heading = useRef<HTMLHeadingElement>(null);
+  const trackedStep = useRef<number | null>(null);
+  useEffect(() => {
+    if (signedIn && trackedStep.current !== step) {
+      track('upload_step_viewed', { step: ['photos', 'question', 'preview'][step] });
+      trackedStep.current = step;
+    }
+  }, [step, signedIn]);
   const loadVersions = useRef({ original: 0, edited: 0 });
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
   const current = library?.comparisons.find(item => item.status === 'live');
@@ -33,10 +41,11 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
   useEffect(() => () => { if (edited) URL.revokeObjectURL(edited.url); }, [edited?.url]);
   useEffect(() => { const warn = (event: BeforeUnloadEvent) => { if (draft && !published.current) event.preventDefault(); }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, [draft]);
   function selectIdea(idea: string) {
+    track('upload_suggestion_selected');
     setSelectedIdea(idea);
     if (!questionEdited) setQuestion(`Should I try ${idea.toLowerCase()}?`);
   }
-  function go(next: number) { setStep(next); setError(''); window.scrollTo({ top: 0, behavior: 'instant' }); requestAnimationFrame(() => heading.current?.focus()); }
+  function go(next: number) { if (next > step) track('upload_step_completed', { step: ['photos', 'question', 'preview'][step], has_context: !!context.trim(), used_suggestion: !!selectedIdea }); setStep(next); setError(''); window.scrollTo({ top: 0, behavior: 'instant' }); requestAnimationFrame(() => heading.current?.focus()); }
   async function loadPhoto(file: File | undefined, side: 'original' | 'edited') {
     if (!file) return;
     setError('');
@@ -67,6 +76,7 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
     body.set('metadata', JSON.stringify({ id: id.current, name: preview.name, description: preview.description, context: preview.context, framing: preview.framing, replaceId: current?.id ?? null, consent }));
     try {
       const result = await fetch('/api/comparisons', { method: 'POST', body }).then(readResponse<Comparison>);
+      track('change_published', { comparison_id: result.id, $insert_id: `published:${result.id}`, has_context: !!result.context, used_suggestion: !!selectedIdea, is_replacement: !!current });
       published.current = true;
       onCreated(result);
     } catch (e) {

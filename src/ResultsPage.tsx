@@ -1,3 +1,4 @@
+import { pageview, track } from './analytics';
 import { CompletedChangePrompt } from './MilestoneCelebration';
 import type { PostingAvailability } from './milestones';
 import { useEffect, useState } from 'react';
@@ -34,6 +35,9 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
       .catch(e => { if (active){setError(e.message);setUnavailable(e instanceof RequestError && e.status===404);} }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id, ownerView, signedIn, refresh]);
+  useEffect(() => {
+    if (data && !loading && !error && !unavailable) pageview(ownerView ? 'private_results' : 'public_results', { comparison_id: id, signed_in: signedIn });
+  }, [data, loading, error, unavailable, id, ownerView, signedIn]);
   if (ownerView && !signedIn) return <main className="creator-page"><div className="welcome-card"><UsersThree size={48} weight="duotone" /><h1>Your results</h1><p>Sign in to see how people voted on your changes.</p><button className="primary" onClick={signIn}>Sign In</button></div></main>;
   if(unavailable)return <main className="creator-page"><div className="welcome-card"><h1>This change isn’t available.</h1><p>{ownerView?'See your current and past changes, along with their votes, in Your results.':'Head to the voting feed to give an opinion on another change.'}</p><a className="primary" href={ownerView?'/your-comparisons':'/'}>{ownerView?'Your results':'Give another opinion'}</a></div></main>;
   if (error) return <main className="creator-page"><div className="welcome-card results-error-card">
@@ -59,7 +63,7 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
         {loading && <span className="small muted" role="status">Refreshing…</span>}
       </section>
     </div>
-    {data.audience && <section className="audience-section" aria-labelledby="audience-title"><div className="audience-heading"><div><h2 id="audience-title">How different groups voted</h2><p>Only you can see these group results. Individual answers stay private.</p></div><div className="segmented" role="group" aria-label="Group results by">{(['gender', 'age', 'style'] as const).map(key => <button key={key} aria-pressed={dimension === key} onClick={() => setDimension(key)}>{key === 'gender' ? 'Gender' : key === 'age' ? 'Age' : 'Personal style'}</button>)}</div></div>
+    {data.audience && <section className="audience-section" aria-labelledby="audience-title"><div className="audience-heading"><div><h2 id="audience-title">How different groups voted</h2><p>Only you can see these group results. Individual answers stay private.</p></div><div className="segmented" role="group" aria-label="Group results by">{(['gender', 'age', 'style'] as const).map(key => <button key={key} aria-pressed={dimension === key} onClick={() => { setDimension(key); track('results_group_selected', { dimension: key, comparison_id: id }); }}>{key === 'gender' ? 'Gender' : key === 'age' ? 'Age' : 'Personal style'}</button>)}</div></div>
       {audience?.status === 'ready' ? <div className="audience-grid">{audience.groups.map(group => <article className="audience-card" key={group.label}><h3>{group.label}</h3><p>{group.total} votes</p><Distribution counts={group.counts} /></article>)}</div> : <div className="audience-waiting"><UsersThree size={36} weight="duotone" /><div><h3>{item.status === 'retired' ? 'Not enough votes to show this.' : 'More votes needed.'}</h3><p>{item.status === 'retired' ? 'Group results stay private unless every group with votes has at least 10.' : `${audience?.status === 'empty' ? 'No votes yet.' : 'Some groups still have fewer than 10 votes.'} This view appears once every group with votes has at least 10.`}</p></div></div>}
     </section>}
   </main>;

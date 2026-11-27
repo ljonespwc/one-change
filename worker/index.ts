@@ -1,3 +1,4 @@
+import { analyticsConfig, type AnalyticsEnv } from './analytics';
 import { isAdministrator, reportQueue, reportDetail, reviewReport } from './admin';
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
 import { publicPage, robotsTxt } from './publicPage';
@@ -13,7 +14,7 @@ import { magicLink, emailOTP } from "better-auth/plugins";
 
 import { summary, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
 
-interface Env extends MailEnv {
+interface Env extends MailEnv, AnalyticsEnv {
   ASSETS?: Fetcher;
   APP_ORIGIN?: string;
   PUBLISH_EMAILS?: string;
@@ -109,6 +110,7 @@ export default {
         if (request.method !== 'GET' && request.method !== 'HEAD') return json({error:'Please open OneChange at its main address.'},403);
         return Response.redirect(new URL(url.pathname+url.search,env.APP_ORIGIN).toString(),308);
       }
+      if (url.pathname === '/api/analytics/config' && request.method === 'GET') return json(analyticsConfig(request, env));
       if (url.pathname === '/api/health') {
         await env.DB.prepare('SELECT 1 FROM comparisons LIMIT 1').first();
         return json({ok:true,emailReady:mailReady(request,env)});

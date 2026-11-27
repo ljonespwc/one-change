@@ -1,3 +1,4 @@
+import { track } from './analytics';
 import { useEffect, useState } from 'react';
 import { Check, Copy, PaperPlaneTilt } from '@phosphor-icons/react';
 import { readResponse, type Comparison } from './comparison';
@@ -19,11 +20,12 @@ export function SharePanel({ item, initialPurpose = 'opinion' }: { item: Compari
     }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [snapshot, purpose]);
-  async function copy() { try { await navigator.clipboard.writeText(url); setCopied(true); setError(''); } catch { setShowLink(true); setError('Select the link below and copy it.'); } }
+  async function copy() { try { await navigator.clipboard.writeText(url); track('share_completed', { method: 'copy_link', purpose, comparison_id: item.id }); setCopied(true); setError(''); } catch { setShowLink(true); setError('Select the link below and copy it.'); } }
   async function nativeShare() {
     try {
       const file = card ? new File([card.blob], `one-change-${purpose}.png`, { type: 'image/png' }) : null;
       await navigator.share({ title: item.description, text: purpose === 'results' ? 'Here’s what people thought.' : 'Would you try this change?', url, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) });
+      track('share_completed', { method: 'native_share', purpose, comparison_id: item.id });
     } catch (e) { if ((e as Error).name !== 'AbortError') setError('Try Copy link.'); }
   }
   return <div className="share-panel">

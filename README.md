@@ -155,3 +155,7 @@ Open https://onechange.me/admin (or http://127.0.0.1:3436/admin locally) and sig
 The report queue groups flags by change, with Needs review/Resolved views, photos, reasons, timestamps and review history. Dismiss reports leaves visibility alone. Remove change requires confirmation and blocks public viewing/voting while keeping photos and votes; Restore change respects creator closure and normal feed limits. **Flags do not pause or hide changes.**
 
 Migration 0015 is applied locally and to staging/production. Source 42f2aa7 is released; RELEASE.md records verification and rollback limits. Run `node tests/admin-http.mjs` after the build for disposable auth/report/moderation checks. For hands-on testing without changing existing data, `ADMIN_PREVIEW_PORT=3442 node tests/admin-http.mjs` starts an isolated server with fictional cases and local-only email. C62 and design-qa.md record verification.
+
+## Product analytics
+
+OneChange uses explicit PostHog page views and funnel events, with production/test separation, a launch dashboard and scoped MCP reporting. See [ANALYTICS.md](ANALYTICS.md) for configuration, event definitions, privacy controls and verification; [RELEASE.md](RELEASE.md) records deployment status. Missing or blocked analytics never blocks voting or uploads.

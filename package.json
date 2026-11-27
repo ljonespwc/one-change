@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "wrangler d1 migrations apply one-change-local --local --config wrangler.jsonc --env \"\"",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/onboarding.test.mjs tests/votes.test.mjs tests/creator.test.mjs tests/results.test.mjs tests/profile.test.mjs tests/email-change.test.mjs tests/participation.test.mjs tests/feed.test.mjs tests/allowance.test.mjs tests/hosted.test.mjs",
+    "test": "node --experimental-strip-types --test tests/onboarding.test.mjs tests/votes.test.mjs tests/creator.test.mjs tests/results.test.mjs tests/profile.test.mjs tests/email-change.test.mjs tests/participation.test.mjs tests/feed.test.mjs tests/allowance.test.mjs tests/hosted.test.mjs tests/analytics.test.mjs",
     "migrations:hosted": "node scripts/hosted-migrations.mjs",
     "build:staging": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=staging vite build",
     "build:production": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=production vite build",
@@ -21,6 +21,7 @@
     "@phosphor-icons/react": "2.1.10",
     "@vitejs/plugin-react": "5.0.4",
     "better-auth": "1.7.27",
+    "posthog-js": "1.455.4",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "vite": "6.4.6"

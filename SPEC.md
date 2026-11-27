@@ -127,6 +127,8 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 
 | C62 | Admin report handling (priority 1, formerly N04) — released | Released and verified: `/admin`, server-validated access for verified `lancecj@gmail.com`, grouped report queue and resolved history, photo/reason review, quick dismissal, confirmed manual removal and restoration. Flags never pause or hide a change. Votes/photos are preserved; restoration respects creator closure and feed limits. Migration 0015 is applied locally and to staging/production. 33 unit/schema checks, seven HTTP suites, GitHub CI and desktop/mobile browser checks pass. Source 42f2aa7; see design-qa.md and RELEASE.md. |
 
+| C64 | PostHog analytics and MCP reporting | Implemented and locally verified: separate OneChange free-plan project 772698, explicit page views and voting/sign-in/upload/results/sharing/milestone events, production-only launch dashboard, and scoped MCP reporting. Privacy allowlists exclude participant text, photos, answers and auth URLs. Test traffic is tagged and filtered out; blocked analytics cannot block the app. No schema changes. See ANALYTICS.md for definitions and RELEASE.md for hosted rollout status. |
+
 ### In progress / local review
 
 None.
@@ -474,7 +476,7 @@ The feed should help looks get the votes they need while remaining varied and wo
 3. **Keep the sequence varied.** Avoid runs of the same change type or creator when alternatives exist—for example, several hair changes in a row. Use recent viewing history and simple change categories; choose their source and the exact window/weights under D10. Variety is a soft preference: relax it when inventory is small or a low-vote change needs attention, without bypassing eligibility.
 4. **Use randomness within priorities.** Small tie-breaks can keep sessions fresh. Do not use a uniform shuffle, popularity alone, favourable ratings, attractiveness or controversy as the organising rule. All five opinions remain equally valid.
 
-Test valid votes per impression, skips, continuation, returning voters/creators, exposure for new looks, and guarantee completion together. Tune for useful participation and retention without sacrificing fulfilment. Start with observed sessions and simple counts; no analytics integration or trained recommendation system is authorized by this document update.
+Test valid votes per impression, skips, continuation, returning voters/creators, exposure for new looks, and guarantee completion together. Tune for useful participation and retention without sacrificing fulfilment. Start with observed sessions and simple counts; C64 separately authorizes explicit product analytics; no trained recommendation system is selected.
 
 ### Content quality, authenticity, and moderation
 
@@ -520,7 +522,7 @@ Authentication/account delivery takes priority over invitations and digests when
 
 ### Participation and retention checks
 
-Distinguish creators returning for results from non-creators returning to vote. Observe ten-vote unlock completion and abandonment, recipient opens, first votes, continued voting, new submissions and later returns with clear denominators. A share click is intent, not proof someone opened the link; link entry does not establish a personal relationship. Check whether the unlock encourages useful opinions rather than rushed clicks. Start with observed sessions/simple counts; no analytics integration is authorized here.
+Distinguish creators returning for results from non-creators returning to vote. Observe ten-vote unlock completion and abandonment, recipient opens, first votes, continued voting, new submissions and later returns with clear denominators. A share click is intent, not proof someone opened the link; link entry does not establish a personal relationship. Check whether the unlock encourages useful opinions rather than rushed clicks. C64 connects explicit PostHog product analytics and scoped MCP reporting; ANALYTICS.md defines events, privacy controls and reporting limits.
 
 ## 5. Technical baseline and scope
 

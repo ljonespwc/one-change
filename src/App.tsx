@@ -1,3 +1,4 @@
+import { analyticsUser, pageview, signInSent, signedInAnalytics, track } from './analytics';
 import { Dialog } from './Dialog';
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { useMilestone } from './useMilestone';
@@ -329,6 +330,7 @@ function SignIn({ onDone, initialError = "", choice = null, continueVoting = fal
           ? { email, callbackURL, errorCallbackURL: callbackURL }
           : { email, type: "sign-in" },
       );
+      signInSent(mode);
       saveContinuation(token);
       setSent(true);
       setCooldown(60);
@@ -751,6 +753,22 @@ function VotingApp() {
     else if (pathname.startsWith('/c/') && storedItem) document.title = `${storedItem.description} — OneChange`;
   }, [showHomepage, pathname, storedItem?.description]);
   const results = item && (item.myVote !== null || item.isOwner) && !editing;
+  useEffect(() => {
+    if (loading) return;
+    if (session.user) signedInAnalytics(session.user.id);
+    else analyticsUser(null);
+    if (pathname === '/admin' || privateResults || publicResults) return;
+    const screen = showHomepage ? 'home' : pathname === '/create' ? (session.participation?.unlocked ? 'upload' : 'upload_locked')
+      : pathname === '/your-comparisons' ? 'your_results' : pathname === '/account' ? 'account'
+      : finished ? 'feed_empty' : isUnavailable ? 'change_unavailable'
+      : item && currentId ? 'voting' : null;
+    if (screen) pageview(screen, { signed_in: !!session.user, ...(screen === 'voting' && item ? { comparison_id: item.id } : {}) });
+  }, [loading, path, showHomepage, finished, isUnavailable, item?.id, session.user?.id, session.participation?.unlocked]);
+  const trackedModal = useRef<ModalName>(null);
+  useEffect(() => {
+    if (modal === 'auth' && trackedModal.current !== modal) track('sign_in_viewed');
+    trackedModal.current = modal;
+  }, [modal]);
   const activeReaction = reaction?.id === item?.id ? reaction : null;
   const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion && !repeatVoting);
   const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !extending && !holdingVote && !editing && !repeatVoting && !pending && !closedNotice && !isUnavailable
@@ -795,6 +813,8 @@ function VotingApp() {
       directId?api<Comparison>(`/api/comparisons/${directId}`).catch(()=>null):null,
     ]);
     firstFeedId.current=comparisons[0]?.id ?? null;
+    if (account.user) signedInAnalytics(account.user.id);
+    else analyticsUser(null);
     setItems(direct?[direct,...comparisons.filter(c=>c.id!==direct.id)]:comparisons);
     setSession(account);
     if(!directId && routeRef.current.split('?')[0]==='/') setFinished(comparisons.length===0);
@@ -869,11 +889,13 @@ function VotingApp() {
   async function signedIn(account: Session) {
     if(resuming.current)return;
     resuming.current=true;
+    if (account.user) signedInAnalytics(account.user.id);
     rememberIntroduction(); finishGuestTurn(); setSession(account); setAuthNotice("");
     const token=continuation();
     try {
       if(token) {
         const result=await api<{outcome:string;participation:Participation}>("/api/onboarding/claim",{token});
+        if (result.outcome === 'saved') track('opinion_saved', { source: 'guest_claim' });
         setSession({...account,participation:result.participation});
         clearContinuation(); clearGuest(); keepPending(null); setModal(null);
         if(!routeRef.current.startsWith('/c/')) await refresh();
@@ -978,6 +1000,7 @@ function VotingApp() {
     }
   }
   function enterVoting() {
+    track('homepage_started');
     rememberIntroduction();
     if (homeReturn) { goPage(homeReturn); return; }
     const first = firstFeedId.current;
@@ -1018,6 +1041,7 @@ function VotingApp() {
   function tryLook() {rememberIntroduction();if(session.participation?.unlocked)goPage('/create');else setModal('unlock');}
   function skip() {
     if (!item || busy || feedRequest.current) return;
+    if (item.myVote === null) track('change_skipped', { comparison_id: item.id });
     if (item.myVote === null) setConsecutiveSkips(count => Math.min(count + 1, 5));
     next();
   }
@@ -1028,6 +1052,7 @@ function VotingApp() {
     if (!account.user) {
       if(repeatVoting) { setModal('auth');return; }
       if(guest && guest.id!==id) { finishGuestTurn();setModal('auth');return; }
+      track('guest_opinion_selected', { comparison_id: id });
       const choice={id,rating,expires:Date.now()+24*60*60_000};
       setGuest(choice);saveGuest(choice);setEditing(false);setModal(null);
       setConsecutiveSkips(0);setSkipNudgeDismissed(false);
@@ -1048,6 +1073,11 @@ function VotingApp() {
       if (!repeatVoting) {
         const updated = await api<Comparison & {participation:Participation}>(`/api/comparisons/${id}/vote`, {
           rating,
+        });
+        analyticsUser(account.user.id);
+        track(previous == null ? 'opinion_saved' : 'opinion_updated', {
+          comparison_id: id, source: 'voting',
+          ...(previous == null ? { $insert_id: `vote:${account.user.id}:${id}` } : {}),
         });
         setItems((list) => list.map((i) => (i.id === id ? updated : i)));
         setSession(old=>({...old,participation:updated.participation}));
@@ -1086,6 +1116,7 @@ function VotingApp() {
   }
   async function profileDone() {
     const account=await refresh();
+    track('profile_completed');
     setModal(null);
     if(continuation()) await signedIn(account);
     else if(pending) await vote(pending.rating,pending.id,account);
@@ -1109,6 +1140,7 @@ function VotingApp() {
   }
   async function signOut() {
     await api("/api/auth/sign-out", {});
+    analyticsUser(null);
     keepPending(null);clearGuest();clearContinuation();
     setModal(null);
     setSession({ user: null, profile: null });

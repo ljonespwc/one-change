@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { track } from './analytics';
 import { Sparkle } from '@phosphor-icons/react';
 import { Dialog } from './Dialog';
 import { ComparisonImage } from './ComparisonImage';
@@ -27,6 +29,9 @@ export function MilestoneCelebration({ milestone, onClose, onCreate, onResults, 
   onResults: () => void;
   onContinue: () => void;
 }) {
+  const tracked = useRef(false);
+  useEffect(() => { if (!tracked.current) { tracked.current = true; track('milestone_viewed', { milestone: milestone.kind }); } }, [milestone.kind]);
+  function action(name: string, callback: () => void) { track('milestone_action', { milestone: milestone.kind, action: name }); callback(); }
   const completed = milestone.kind === 'complete' ? milestone : null;
   return <Dialog kind={`milestone-${milestone.kind}`} close={onClose}
     title={completed ? `${completed.item.total.toLocaleString()} opinions are in!` : 'Ten opinions given.\nNow it’s your turn.'}
@@ -40,8 +45,8 @@ export function MilestoneCelebration({ milestone, onClose, onCreate, onResults, 
       <p>{completed.item.description}</p>
     </div>}
     <div className="milestone-actions">
-      <button className="primary full" onClick={completed ? onResults : onCreate}>{completed ? 'See your results' : 'Get opinions on your own change'}</button>
-      <button className="text-button" onClick={completed && completed.postingEnabled && !completed.nextPostAt ? onCreate : onContinue}>{completed && completed.postingEnabled && !completed.nextPostAt ? 'Try another change' : 'Keep voting'}</button>
+      <button className="primary full" onClick={() => action(completed ? 'results' : 'create', completed ? onResults : onCreate)}>{completed ? 'See your results' : 'Get opinions on your own change'}</button>
+      <button className="text-button" onClick={() => action(completed && completed.postingEnabled && !completed.nextPostAt ? 'create' : 'continue', completed && completed.postingEnabled && !completed.nextPostAt ? onCreate : onContinue)}>{completed && completed.postingEnabled && !completed.nextPostAt ? 'Try another change' : 'Keep voting'}</button>
     </div>
     {completed && <p className="milestone-note">{!completed.postingEnabled ? 'Your shared link stays open. Posting another change isn’t available yet.' : completed.nextPostAt ? `You can post another change on ${postingDate(completed.nextPostAt)}.` : 'Your shared link stays open for more opinions.'}</p>}
   </Dialog>;

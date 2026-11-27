@@ -1,0 +1,65 @@
+/** Explicit product analytics only. Never send form content, titles or auth URLs. */
+export const analyticsEvents = [
+  '$pageview', '$identify', 'homepage_started', 'guest_opinion_selected',
+  'sign_in_viewed', 'sign_in_email_sent', 'sign_in_completed', 'profile_completed',
+  'opinion_saved', 'opinion_updated', 'change_skipped', 'upload_step_viewed',
+  'upload_step_completed', 'upload_suggestion_selected', 'change_published',
+  'results_group_selected', 'share_completed',
+  'milestone_viewed', 'milestone_action',
+] as const;
+export type AnalyticsEvent = typeof analyticsEvents[number];
+export type AnalyticsProperties = Record<string, string | number | boolean>;
+
+const allowed = new Set([
+  'token', 'distinct_id', '$anon_distinct_id', '$device_id', '$session_id', '$window_id',
+  '$insert_id', '$lib', '$lib_version', '$browser', '$browser_version', '$os',
+  '$os_version', '$device_type', '$screen_height', '$screen_width',
+  '$viewport_height', '$viewport_width', '$is_identified', '$process_person_profile',
+  '$current_url', '$pathname', '$host', '$referring_domain',
+  'environment', 'is_test', 'test_run', 'screen', 'signed_in', 'comparison_id',
+  'source', 'method', 'step', 'has_context', 'used_suggestion', 'is_replacement',
+  'purpose', 'dimension', 'milestone', 'action',
+]);
+export function safePath(raw: string): string {
+  try {
+    const url = new URL(raw, 'https://onechange.me');
+    if (/^\/(?:c|your-comparisons)\/[a-zA-Z0-9-]{1,80}$/.test(url.pathname)) {
+      return url.pathname + (url.pathname.startsWith('/c/') && url.searchParams.get('view') === 'results' ? '?view=results' : '');
+    }
+    return ['/', '/welcome', '/create', '/your-comparisons', '/account'].includes(url.pathname) ? url.pathname : '/other';
+  } catch { return '/other'; }
+}
+export function sanitizeProperties(properties: Record<string, unknown>): AnalyticsProperties {
+  const clean: AnalyticsProperties = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (!allowed.has(key) || !['string', 'number', 'boolean'].includes(typeof value)) continue;
+    if (typeof value === 'string' && value.length > 200) continue;
+    if (key === 'token' && !/^phc_[a-zA-Z0-9]+$/.test(String(value))) continue;
+    if (key === '$current_url') {
+      try { const url = new URL(String(value)); clean[key] = url.origin + safePath(url.href); } catch { /* Omit malformed URL. */ }
+    } else if (key === '$pathname') clean[key] = safePath(String(value)).split('?')[0];
+    else clean[key] = value as string | number | boolean;
+  }
+  clean.$geoip_disable = true;
+  return clean;
+}
+
+export function sanitizeEvent<T extends { event: string; properties: Record<string, unknown>; $set?: unknown; $set_once?: unknown }>(event: T): T | null {
+  if (!analyticsEvents.includes(event.event as AnalyticsEvent)) return null;
+  event.properties = sanitizeProperties(event.properties);
+  // Automatic person properties can also appear at the event root.
+  delete event.$set;
+  delete event.$set_once;
+  return event;
+}
+
+/** React effects may repeat; a genuine visit after another screen still counts. */
+export function createViewTracker() {
+  let last = '';
+  return (screen: string, path: string) => {
+    const key = `${screen}:${safePath(path)}`;
+    if (key === last) return false;
+    last = key;
+    return true;
+  };
+}
