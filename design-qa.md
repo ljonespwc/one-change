@@ -2,6 +2,13 @@
 
 final result: passed
 
+## Homepage copy, use cases and paragraph width — released, 28 November 2026
+
+- Verified approved hero: “A new look. / A big decision.”, followed by “You can love the idea of a change and still wonder if it’s right for you.” and “Weigh in on a few changes, then share yours. Find out what people beyond your friends and family think before you decide.” The smaller paragraph now uses the same desktop column as the supporting headline: both measured 564px at a 1280px viewport. Its existing mobile width rule remains.
+- The existing three-icon row now introduces For you, For a friend and For your partner using the purple/orange mirror, high-five and paired hearts SVGs. The friend text is “A fresh perspective might help.” The peach-panel top margin is 16px on desktop and 12px on phones. Original example heading, example behavior and CTA remain.
+- Staging and production desktop checks, plus production 390/320px checks, passed for copy, loaded icons, no horizontal overflow, example selection and Get started navigation. No live vote was submitted. Final desktop checks confirmed the width refinement on both hosts. Screenshots: `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/homepage-release-2026-11-27/production-final-hero.jpg` and `production-final-page.jpg`; mobile evidence is `production-390.jpg` and `production-320.jpg` in the same folder.
+- Exact-source CI for `37588d9` passed all 45 tests, seven disposable HTTP suites, migration parity and build. Both final hosts match all 69 built assets. Active versions, settings, existing data and photo hashes are verified in RELEASE.md. Only approved homepage source/assets and their release records were committed; concurrent local work was preserved.
+
 ## 26 November — voting context readability
 
 - Lance requested more noticeable optional background text on the voting page. Its existing paragraph now uses #35415f and 17px (previously muted #626b81 and 16px); regular weight, line spacing and placement remain intact. The override is scoped to voting-page context.

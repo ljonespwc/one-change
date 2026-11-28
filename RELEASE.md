@@ -3,6 +3,23 @@
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
 
+## Homepage copy and three use cases — released, 28 November 2026
+
+Lance approved the homepage preview and explicitly requested committing, pushing and deploying only the homepage changes. Source [37588d9](https://github.com/ljonespwc/one-change/commit/37588d9d587c68b80713075893ca53c1f2de6353), including [97510f1](https://github.com/ljonespwc/one-change/commit/97510f10e2790775ec4d6d4a9458fef278fc301b), was isolated from released main `181ffc2`. The application delta consists only of `src/Homepage.tsx`, `src/homepage.css` and three SVGs under `public/brand/icons/`: the approved hero copy, For you / For a friend / For your partner row, closer peach-panel spacing and the final supporting-paragraph width refinement. Existing analytics, contact/footer, submission flows and other application behavior are preserved. Concurrent billing, generation and upload work is excluded.
+
+| Environment | Final released Worker version | Version before this homepage release |
+| --- | --- | --- |
+| Staging | `30c349de-faf8-444f-95e2-a73c511ab498` | `e89611fa-a67a-4fd5-aa57-76a88d6d8d61` |
+| Production | `a6d3ea87-fc78-4d95-bc22-1ffebb9cdd75` | `41e22c33-7371-4026-8952-3e3229dee479` |
+
+Both final versions were verified active at 100%. The initial homepage deployment used staging `c74284af-b514-49c9-8414-ad384926aa74` and production `22173338-9d39-4e65-ad64-9f97e8c8bb54`; the final versions above also remove the smaller paragraph's 430px desktop cap. At a 1280px viewport, both supporting text blocks measure 564px, with no horizontal overflow. The existing phone width rule remains.
+
+Clean installation, all 45 unit/schema/contact/analytics tests and TypeScript/Vite builds passed. [Exact-source GitHub CI](https://github.com/ljonespwc/one-change/actions/runs/46118916111) also passed migration parity and all seven disposable HTTP suites. Staging passed before production; each final host matches all 69 built assets and the staging/production client manifests are identical. Desktop and 390/320px browser checks confirmed the approved copy, icons, example selection, peach-panel spacing and Get started navigation. Final desktop browser checks confirmed the wider paragraph on both hosts. Smoke visits used the analytics test marker; no live vote, account, upload or email was created.
+
+Deployment gates checked the exact remote source commit, clean release tree, five-file application scope, expected active version and target resources. Deployments used `--keep-vars`. Before/after snapshots confirm unchanged runtime bindings/settings, aggregate data and schema. Production retains six comparisons, five votes, one account/profile and seven identical photo hashes; staging remains empty. No hosted migration was applied; ledgers remain through 0015. The versions before this release are code rollback points; no database restore is needed.
+
+Private evidence is retained in the ignored `.wrangler/release-checkpoints/2026-11-27-homepage-copy/` and `2026-11-27-homepage-copy-width/` directories. Browser screenshots are in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/homepage-release-2026-11-27/`, including `production-final-hero.jpg` and `production-final-page.jpg`. This documentation follow-up changes no deployed application source.
+
 ## Footer font reduction — released, 27 November 2026
 
 Lance approved the local preview and explicitly requested an isolated commit, push and deployment. Source [2a22ed5](https://github.com/ljonespwc/one-change/commit/2a22ed56a22f5a7b849a5e327a13b1ae0fa97865) is based on the latest released main, 1ee0ae8. The only application delta is twelve font-size declarations in `src/creator.css`: both footer introductions and links move from 18 to 17px on desktop, 16 to 15px at the medium breakpoint, and 15 to 14px on phones. Existing analytics, contact flow, spacing, artwork and behavior are preserved. Unfinished billing/upload work is excluded.
