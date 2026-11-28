@@ -25,16 +25,16 @@ export async function publicPage(request: Request, env: PageEnv) {
   const look = match ? await env.DB.prepare("SELECT * FROM comparisons WHERE id=? AND status='live' AND moderation_status='visible'").bind(match[1]).first<StoredComparison>() : null;
   const isHomepage = url.pathname === '/' || url.pathname === '/welcome';
   const isContact = url.pathname === '/contact';
-  const title = look ? `${look.description} — OneChange` : isContact ? 'Contact Lance — OneChange' : 'OneChange — Small change. Big possibilities.';
-  const socialTitle = look || isContact ? title : 'Small change. Big possibilities.';
+  const title = look ? `${look.description} — OneChange` : isContact ? 'Contact Lance — OneChange' : 'OneChange — A new look. A big decision.';
+  const socialTitle = look || isContact ? title : 'A new look. A big decision.';
   const description = look
     ? 'See the original and proposed change. Give your opinion, then see what everyone thinks.'
     : isContact ? 'A question, a suggestion, or something we could do better? Send a note to Lance, the person behind OneChange.'
-    : 'Thinking about a change? Find out what real people think. Honest opinions on your change, with no comments or attractiveness scores.';
+    : 'Weigh in on a few changes, then share yours. See what people beyond your friends and family think before you decide.';
   // Keep exact shared changes tied to their own edited photo.
-  const imagePath = look ? (look.edited_key ? `/api/comparisons/${look.id}/image/edited` : look.image) : '/brand/homepage-social-20261126.jpg';
+  const imagePath = look ? (look.edited_key ? `/api/comparisons/${look.id}/image/edited` : look.image) : '/brand/homepage-social-20261128.jpg';
   const image = new URL(imagePath, origin).toString();
-  const imageAlt = look ? `Proposed change: ${look.description}` : 'OneChange: Small change. Big possibilities. Original brown hair beside a proposed copper hair colour, with an “I’m into it” reaction.';
+  const imageAlt = look ? `Proposed change: ${look.description}` : 'OneChange: A new look. A big decision. Original photo of Lena beside her proposed dark red lipstick, with an “I’m into it” reaction.';
   // Welcome and tracking/return query strings describe the same public homepage.
   const canonical = new URL(look ? `/c/${look.id}` : isHomepage ? '/' : url.pathname, origin).toString();
   const response = await env.ASSETS.fetch(new Request(new URL('/index.html', origin), {method: request.method === 'HEAD' ? 'HEAD' : 'GET'}));

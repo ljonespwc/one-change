@@ -1,5 +1,21 @@
 # OneChange
 
+## Seven marketing pairs — release approved, 28 November 2026
+
+The approved replacement is implemented locally: homepage Maya (default), Alex, Lou, Mike and Dalia; empty feed Nat; site-sharing card and default link preview Lena. Existing questions and app framing are preserved. Lance approved production release and removal of the five older fully AI-generated examples on 28 November. The release remains isolated from AI generation/Stripe; staging/production verification is in progress.
+
+The four supporting surfaces now use the approved homepage-aligned copy locally: both generic share cards lead with “A new look. A big decision.”; default title/description metadata matches; the fresh feed says “Ready to weigh in?” and the caught-up feed retains “All caught up. Still curious?”. Their actions are “Check again” and “Invite someone”, with existing owner/unlocked actions preserved. Saved-opinion reassurance appears only after a vote.
+
+The isolated visual server is running from the clean release checkout at `/Users/lancejones/.codex/worktrees/onechange-contact-footer-release/one-change-comparison-app`, with the same scoped source/asset changes mirrored here. It excludes the concurrent AI-generation/Stripe work.
+
+- Homepage: http://127.0.0.1:3468/welcome
+- Caught-up feed: http://127.0.0.1:3468/
+- Fresh empty feed: http://127.0.0.1:3468/?review=fresh
+- Sharing and link-preview review: http://127.0.0.1:3468/private/marketing-preview/index.html
+
+Restart the local review with `node private/marketing-preview/server.mjs` from that isolated checkout. The ignored preview harness serves the actual app components with read-only local fixture responses; it does not open D1/R2 or send email/analytics. `npm run build` and `node tests/hosted-http.mjs` pass. See SPEC C70 and design-qa.md for scope and verification.
+
+
 The canonical app, product brief, and design references live here. The brand is OneChange (one word). The spelling audit covers UI, titles, sharing, accessibility and email templates; migration 0009 updates future account-change notices. The account refinements, 30-minute email-change rule and personal-style migration are released to staging and production on 25 November 2026; see RELEASE.md. SPEC.md tracks Completed, In progress, Planned — not started, Acceptance checks, Open decisions, and Deferred work. Its implemented baseline follows the verified app; its future requirements do not imply implementation or deployment approval.
 
 - Live production: https://onechange.me · [Staging](https://one-change-staging.lancecj-github.workers.dev) · [Private GitHub](https://github.com/ljonespwc/one-change)

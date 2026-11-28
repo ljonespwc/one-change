@@ -20,7 +20,7 @@ async function signIn(client,label) {
   assert.equal((await client('/api/auth/sign-in/email-otp',{email,otp:mail.body})).status,200);
 }
 const crop={x:.2,y:.7,zoom:1.3,width:1536,height:1024};
-const photo=readFileSync(new URL('../public/images/nina-pair.png',import.meta.url));
+const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));
 function body(id,replaceId=null,ratio=1,bad=false) {
   const form=new FormData();form.set('metadata',JSON.stringify({id,name:'Creator check',change:'Shorter hair',description:'Would you go shorter?',framing:{ratio,original:crop,edited:{...crop,x:.8}},replaceId,consent:true}));
   form.set('original',new Blob([bad?'not an image':photo],{type:'image/png'}),'original.png');form.set('edited',new Blob([photo],{type:'image/png'}),'edited.png');return form;

@@ -1,0 +1,434 @@
+{
+  "date": "2026-11-28",
+  "status": "Local review; not deployed",
+  "method": "Resize and crop approved originals and approved edits using saved app framing. No new generation or retouching.",
+  "selections": [
+    {
+      "source_photo_id": "008",
+      "name": "Maya",
+      "comparison_id": "4cf878de-53ce-48fd-880d-aae6c22118e8",
+      "question": "Copper curls, yes or no??",
+      "placement": "homepage-default",
+      "source": {
+        "source": "Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Daniella_London_Dekel_2022.jpg",
+        "title": "Daniella London Dekel 2022.jpg",
+        "artist": "דניאלה לונדון דקל (צילום עצמי)",
+        "credit": "דניאלה לונדון דקל",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; photo-selection review does not establish publication clearance.",
+        "restrictions": "",
+        "source_photo_id": "008",
+        "modified": true,
+        "modification_notice": "Original photograph adapted with AI to show: Warm copper curls.",
+        "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Daniella_London_Dekel_2022.jpg/1280px-Daniella_London_Dekel_2022.jpg"
+      },
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1,
+          "width": 1280,
+          "height": 1707
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1,
+          "width": 1086,
+          "height": 1448
+        }
+      },
+      "assets": [
+        {
+          "side": "original",
+          "label": "original",
+          "path": "public/images/marketing/20261128/maya-original.webp",
+          "approved_source_sha256": "813883786c94cf9639dd2396cb730195b82bbaaee3a5d1473d38fd4650664bc2",
+          "sha256": "da156163a88666cd64b52ea744a944d753a1042955aaba5a541cbe2347c66fb5",
+          "width": 768,
+          "height": 1024,
+          "bytes": 167508
+        },
+        {
+          "side": "edited",
+          "label": "proposed",
+          "path": "public/images/marketing/20261128/maya-proposed.webp",
+          "approved_source_sha256": "26c11fe585beb11e874fc01d3fee8fafa4751ca7fc7f27540c20b51acebda70a",
+          "sha256": "7ea9599a9205d261dd160f7ea66ef406ac66f33f69d1d1c139c4d4e92b709408",
+          "width": 768,
+          "height": 1024,
+          "bytes": 108188
+        }
+      ]
+    },
+    {
+      "source_photo_id": "054",
+      "name": "Alex",
+      "comparison_id": "c69dceab-2812-449d-9836-e44990bd6141",
+      "question": "Should the beard go? You decide!",
+      "placement": "homepage",
+      "source": {
+        "source": "Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Self-portrait_of_Siarhei_Besarab_in_Jasmund_National_Park_R%C3%BCgen.jpg",
+        "title": "Self-portrait of Siarhei Besarab in Jasmund National Park Rügen.jpg",
+        "artist": "Siarhei Besarab",
+        "credit": "Own work",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; photo-selection review does not establish publication clearance.",
+        "restrictions": "",
+        "source_photo_id": "054",
+        "modified": true,
+        "modification_notice": "Original photograph adapted with AI to show: A clean shave.",
+        "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Self-portrait_of_Siarhei_Besarab_in_Jasmund_National_Park_R%C3%BCgen.jpg/1920px-Self-portrait_of_Siarhei_Besarab_in_Jasmund_National_Park_R%C3%BCgen.jpg"
+      },
+      "framing": {
+        "ratio": 1,
+        "original": {
+          "x": 0.86,
+          "y": 0.05,
+          "zoom": 1.3,
+          "width": 1920,
+          "height": 1080
+        },
+        "edited": {
+          "x": 0.86,
+          "y": 0.05,
+          "zoom": 1.3,
+          "width": 1672,
+          "height": 941
+        }
+      },
+      "assets": [
+        {
+          "side": "original",
+          "label": "original",
+          "path": "public/images/marketing/20261128/alex-original.webp",
+          "approved_source_sha256": "c7628befc0bbb9a4619fdc95c5e2ed68fb7a6966fa9ee763849b69c4377ac3b8",
+          "sha256": "2637e06b957ebab0d7581f7f189d710af7f2750dce5f1d5443fcfcfef8253a5a",
+          "width": 768,
+          "height": 768,
+          "bytes": 166102
+        },
+        {
+          "side": "edited",
+          "label": "proposed",
+          "path": "public/images/marketing/20261128/alex-proposed.webp",
+          "approved_source_sha256": "47b7b8b51717852335c45cef9420ff7fb781c2ddcc72c881d3602c98a2c9d895",
+          "sha256": "e346cc11857b60a86f84810cfd69048bce806e392f7096f1ee925d77c719e99c",
+          "width": 768,
+          "height": 768,
+          "bytes": 123040
+        }
+      ]
+    },
+    {
+      "source_photo_id": "122",
+      "name": "Lou",
+      "comparison_id": "65a96d4d-263e-4e6f-94b3-3e3cad09c436",
+      "question": "Would fuller lips work with my face?",
+      "placement": "homepage",
+      "source": {
+        "source": "Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Laurel_Ptak_Closeup.jpg",
+        "title": "Laurel Ptak Closeup.jpg",
+        "artist": "VGrigas (WMF)",
+        "credit": "Own work",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; photo-selection review does not establish publication clearance.",
+        "restrictions": "",
+        "source_photo_id": "122",
+        "modified": true,
+        "modification_notice": "Original photograph adapted with AI to show: Noticeably fuller lips.",
+        "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Laurel_Ptak_Closeup.jpg/1920px-Laurel_Ptak_Closeup.jpg"
+      },
+      "framing": {
+        "ratio": 1,
+        "original": {
+          "x": 0.58,
+          "y": 0.3,
+          "zoom": 1.3,
+          "width": 1920,
+          "height": 1280
+        },
+        "edited": {
+          "x": 0.58,
+          "y": 0.3,
+          "zoom": 1.3,
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      "assets": [
+        {
+          "side": "original",
+          "label": "original",
+          "path": "public/images/marketing/20261128/lou-original.webp",
+          "approved_source_sha256": "6030486cc782b4cf5571029701a9a97ecb4faa995e33a54778577a649d81c6b7",
+          "sha256": "bc065981d55a88558e930410512107f42dad0fe66ec28928c2c807fc8265fa57",
+          "width": 768,
+          "height": 768,
+          "bytes": 59176
+        },
+        {
+          "side": "edited",
+          "label": "proposed",
+          "path": "public/images/marketing/20261128/lou-proposed.webp",
+          "approved_source_sha256": "41407476252f6fc0d1bcbb6ef328c3263f4cf2def900ed26365816699fe4c1aa",
+          "sha256": "a9ca94903772f8f63818edc84aa6aae16231bb3a430893c596cd86f857a07549",
+          "width": 768,
+          "height": 768,
+          "bytes": 48868
+        }
+      ]
+    },
+    {
+      "source_photo_id": "105",
+      "name": "Mike",
+      "comparison_id": "cf2ec6ac-76a1-455f-b8ed-29179e391664",
+      "question": "How does this slimmer version look?",
+      "placement": "homepage",
+      "source": {
+        "source": "Flickr",
+        "source_page": "https://www.flickr.com/photos/waffleboy/43882947230/",
+        "title": "Mirror selfie",
+        "artist": "Steam Pipe Trunk Distribution Venue",
+        "credit": "Flickr account 65067366@N00",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "subject_permission": "Not verified; photo-selection review does not establish publication clearance.",
+        "restrictions": "",
+        "source_photo_id": "105",
+        "modified": true,
+        "modification_notice": "Original photograph adapted with AI to show: GLP-1 wording experiment — three months.",
+        "original_download_url": "https://live.staticflickr.com/4814/43882947230_e2fa7db44c_b.jpg"
+      },
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.8,
+          "y": 1,
+          "zoom": 1.18,
+          "width": 768,
+          "height": 1024
+        },
+        "edited": {
+          "x": 0.8,
+          "y": 1,
+          "zoom": 1.18,
+          "width": 1086,
+          "height": 1448
+        }
+      },
+      "assets": [
+        {
+          "side": "original",
+          "label": "original",
+          "path": "public/images/marketing/20261128/mike-original.webp",
+          "approved_source_sha256": "f44ca18c8741b1ff4a11e5ab73dd0903adda199020d81c9f8f14d2ea997e5689",
+          "sha256": "318680638298b32271b6a73322caccddad8ecb41ab82fe5ae19178ef255bb698",
+          "width": 768,
+          "height": 1024,
+          "bytes": 76832
+        },
+        {
+          "side": "edited",
+          "label": "proposed",
+          "path": "public/images/marketing/20261128/mike-proposed.webp",
+          "approved_source_sha256": "3cdaa66dee92577ead1293570a896ed464e5532f3e6aa78eb982863e563191c8",
+          "sha256": "b3a3bb3f0f779a53a2d79ad03c46a275f3a3f253f0ffde885a283c58b283106e",
+          "width": 768,
+          "height": 1024,
+          "bytes": 62984
+        }
+      ]
+    },
+    {
+      "source_photo_id": "118",
+      "name": "Dalia",
+      "comparison_id": "f8ebbbc9-a400-47c8-abb8-f9b9851a0494",
+      "question": "Should I go without the makeup more often?",
+      "placement": "homepage",
+      "source": {
+        "source": "Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:%D8%AF%D9%83%D8%AA%D9%88%D8%B1%D8%A9_%D9%86%D9%87%D9%84%D8%A9_%D9%83%D8%B1%D9%8A%D9%85.jpg",
+        "title": "دكتورة نهلة كريم.jpg",
+        "artist": "Enchry5",
+        "credit": "Own work",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; photo-selection review does not establish publication clearance.",
+        "restrictions": "",
+        "source_photo_id": "118",
+        "modified": true,
+        "modification_notice": "Original photograph adapted with AI to show: A bare-faced look.",
+        "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/%D8%AF%D9%83%D8%AA%D9%88%D8%B1%D8%A9_%D9%86%D9%87%D9%84%D8%A9_%D9%83%D8%B1%D9%8A%D9%85.jpg/960px-%D8%AF%D9%83%D8%AA%D9%88%D8%B1%D8%A9_%D9%86%D9%87%D9%84%D8%A9_%D9%83%D8%B1%D9%8A%D9%85.jpg"
+      },
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0,
+          "zoom": 1,
+          "width": 960,
+          "height": 1465
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0,
+          "zoom": 1,
+          "width": 1015,
+          "height": 1549
+        }
+      },
+      "assets": [
+        {
+          "side": "original",
+          "label": "original",
+          "path": "public/images/marketing/20261128/dalia-original.webp",
+          "approved_source_sha256": "b779f13bc0e5c8c6d56cb120b854ee726cf22ae2e1acfe632462f6556aed74ad",
+          "sha256": "f6fc1b9b522902d9b49111c5ff80e8504a1bf874e55a3cbda3eb8ab9bbc9ebc2",
+          "width": 768,
+          "height": 1024,
+          "bytes": 173544
+        },
+        {
+          "side": "edited",
+          "label": "proposed",
+          "path": "public/images/marketing/20261128/dalia-proposed.webp",
+          "approved_source_sha256": "b968748d44b8c936c9367b14c0053c5a4e04cfe8db9141e1793a0c1a8f279fc7",
+          "sha256": "e967a9246063891eea4619ddac1d79ea271bb9262fce37486ac02783db2600b7",
+          "width": 768,
+          "height": 1024,
+          "bytes": 180392
+        }
+      ]
+    },
+    {
+      "source_photo_id": "119",
+      "name": "Nat",
+      "comparison_id": "e9631d91-9d92-4a5a-9f99-8e9aa13011cc",
+      "question": "Curtain bangs... good idea?",
+      "placement": "empty-feed",
+      "source": {
+        "source": "Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:WikidataCon_2019_selfie_by_ArmAg_(1).jpg",
+        "title": "WikidataCon 2019 selfie by ArmAg (1).jpg",
+        "artist": "Armineaghayan",
+        "credit": "Own work",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; photo-selection review does not establish publication clearance.",
+        "restrictions": "",
+        "source_photo_id": "119",
+        "modified": true,
+        "modification_notice": "Original photograph adapted with AI to show: Full curtain bangs.",
+        "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/WikidataCon_2019_selfie_by_ArmAg_%281%29.jpg/1920px-WikidataCon_2019_selfie_by_ArmAg_%281%29.jpg"
+      },
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.15,
+          "zoom": 1.2,
+          "width": 1920,
+          "height": 2108
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.15,
+          "zoom": 1.2,
+          "width": 1198,
+          "height": 1313
+        }
+      },
+      "assets": [
+        {
+          "side": "original",
+          "label": "original",
+          "path": "public/images/marketing/20261128/nat-original.webp",
+          "approved_source_sha256": "096284f368c4ad78d57b0feaa9b612d1f3bbb649bf53d5e307e8062b40e1f0e5",
+          "sha256": "71f2d2d1e50a7160103e564a182e3695b1c5863e4f4faac3134a7604cfd84d83",
+          "width": 768,
+          "height": 1024,
+          "bytes": 114750
+        },
+        {
+          "side": "edited",
+          "label": "proposed",
+          "path": "public/images/marketing/20261128/nat-proposed.webp",
+          "approved_source_sha256": "61ea71f9cd548f34ee337677cb97e83c1ee7f1f390315a8d70641f80aa63a034",
+          "sha256": "9aa9ee15c2b46e870adf3f20bd9cf4251f1df11ad01e10a6a002c29be29e8b51",
+          "width": 768,
+          "height": 1024,
+          "bytes": 73000
+        }
+      ]
+    },
+    {
+      "source_photo_id": "036",
+      "name": "Lena",
+      "comparison_id": "71a21fb9-27cd-4637-93e1-760c59a9fce4",
+      "question": "does dark red lipstick suit me?",
+      "placement": "site-sharing-and-social-preview",
+      "source": {
+        "source": "Commons",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Dana_Fun_Luzon.jpg",
+        "title": "Dana Fun Luzon.jpg",
+        "artist": "דנה פאן לוזון (סלפי)",
+        "credit": "דנה פאן לוזון",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; photo-selection review does not establish publication clearance.",
+        "restrictions": "",
+        "source_photo_id": "036",
+        "modified": true,
+        "modification_notice": "Original photograph adapted with AI to show: Deep cherry-red lipstick.",
+        "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Dana_Fun_Luzon.jpg/960px-Dana_Fun_Luzon.jpg"
+      },
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.18,
+          "y": 0.4,
+          "zoom": 1,
+          "width": 960,
+          "height": 792
+        },
+        "edited": {
+          "x": 0.18,
+          "y": 0.4,
+          "zoom": 1,
+          "width": 1381,
+          "height": 1139
+        }
+      },
+      "assets": [
+        {
+          "side": "original",
+          "label": "original",
+          "path": "public/images/marketing/20261128/lena-original.webp",
+          "approved_source_sha256": "60569e07b7053a5e8bcbcc20f7d64fd113beaf927095da68fe0b6d8d0b85df8d",
+          "sha256": "00372472cbe66556b881d7be2eebd2c0a4981083a3f8e17c8108fb5f5ceef05b",
+          "width": 768,
+          "height": 1024,
+          "bytes": 79672
+        },
+        {
+          "side": "edited",
+          "label": "proposed",
+          "path": "public/images/marketing/20261128/lena-proposed.webp",
+          "approved_source_sha256": "7a3da05cda5a046880781cef060b025d118174ede117cb2cfdecf113a8ceb6a3",
+          "sha256": "e1a0cac08206600baf5ab3f42193ca99cad4db0c46fe288173490013c5eb28ff",
+          "width": 768,
+          "height": 1024,
+          "bytes": 97206
+        }
+      ]
+    }
+  ]
+}

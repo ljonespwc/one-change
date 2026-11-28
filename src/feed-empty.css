@@ -50,8 +50,7 @@
 .feed-empty-photo.before { --tilt: -7deg; transform: rotate(var(--tilt)) translateY(12px); animation: empty-card-arrive .75s cubic-bezier(.22,1,.36,1) both; }
 .feed-empty-photo.after { --tilt: 7deg; transform: rotate(var(--tilt)) translateY(12px); animation: empty-card-arrive .75s .1s cubic-bezier(.22,1,.36,1) both; }
 .feed-empty-photo-window { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 11px; background: #d7cabe; }
-.feed-empty-photo-window img { position: absolute; width: 200%; height: 100%; max-width: none; top: 0; left: 0; object-fit: cover; }
-.feed-empty-photo.after img { left: -100%; }
+.feed-empty-photo-window img { position: absolute; width: 100%; height: 100%; max-width: none; top: 0; left: 0; object-fit: cover; }
 .feed-empty-photo figcaption { display: flex; align-items: center; justify-content: space-between; height: 43px; padding: 0 5px; font-size: 13px; font-weight: 800; }
 .feed-empty-photo.after figcaption > span:first-child { color: #7455ab; display: flex; align-items: center; gap: 4px; }
 .feed-empty-question { position: absolute; top: 16px; left: 50%; transform: translateX(-50%) rotate(-5deg); display: flex; align-items: center; gap: 8px; padding: 13px 18px; border-radius: 15px 15px 15px 3px; background: #fff3cd; color: #735a2c; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 5px 0 #ead7aa66; }

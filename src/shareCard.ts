@@ -74,20 +74,21 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
 
 export async function renderSiteShareCard():Promise<Blob> {
   await Promise.all([document.fonts.load('800 66px Jakarta'),document.fonts.load('600 28px Jakarta')]);
-  const [pair,brand]=await Promise.all([loadPhoto('/images/jules-copper-hair-pair.webp'),loadPhoto('/brand/logo.svg')]);
+  const [original,proposed,brand]=await Promise.all([loadPhoto('/images/marketing/20261128/lena-original.webp'),loadPhoto('/images/marketing/20261128/lena-proposed.webp'),loadPhoto('/brand/logo.svg')]);
+  const photos=[original,proposed];
   const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1200;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('The image couldn’t be made.');
   ctx.fillStyle='#f0f5f3';ctx.fillRect(0,0,1200,1200);rounded(ctx,35,35,1130,1130,46,'#ffffff');
   ctx.drawImage(brand,80,60,336,80);ctx.fillStyle='#263358';
-  ctx.font='800 68px Jakarta, sans-serif';ctx.fillText('Good change?',80,218);ctx.fillStyle='#5262c5';ctx.fillText('You tell us.',80,301);
+  ctx.font='800 68px Jakarta, sans-serif';ctx.fillText('A new look.',80,218);ctx.fillStyle='#5262c5';ctx.fillText('A big decision.',80,301);
   for(let i=0;i<2;i++) {
     const x=80+i*530,top=386,w=510,h=510;
-    ctx.fillStyle=i?'#7954ad':'#5d6881';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText(i?'Proposed change':'Original',x,top-20);
+    ctx.fillStyle=i?'#7954ad':'#5d6881';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText(i?'Proposed change':'Original photo',x,top-20);
     ctx.save();ctx.beginPath();ctx.roundRect(x,top,w,h,24);ctx.clip();
-    const half=pair.naturalWidth/2,side=Math.min(half,pair.naturalHeight);
-    ctx.drawImage(pair,i*half+(half-side)/2,(pair.naturalHeight-side)/2,side,side,x,top,w,h);ctx.restore();
+    const photo=photos[i],side=Math.min(photo.naturalWidth,photo.naturalHeight);
+    ctx.drawImage(photo,(photo.naturalWidth-side)/2,(photo.naturalHeight-side)/2,side,side,x,top,w,h);ctx.restore();
   }
-  rounded(ctx,80,933,1040,145,25,'#f0edff');ctx.fillStyle='#384ab8';ctx.font='800 36px Jakarta, sans-serif';ctx.fillText('One change. Your honest opinion.',112,991);
-  ctx.fillStyle='#596785';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText('Open the link. Give an opinion. Help someone decide.',112,1040);
+  rounded(ctx,80,933,1040,145,25,'#f0edff');ctx.fillStyle='#384ab8';ctx.font='800 36px Jakarta, sans-serif';ctx.fillText('See what people think before you decide.',112,991);
+  ctx.fillStyle='#596785';ctx.font='600 25px Jakarta, sans-serif';ctx.fillText('Weigh in on a few changes, then share yours.',112,1040);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('The image didn’t save.')),'image/png'));
 }

@@ -25,7 +25,7 @@ The full logo preserves the reference’s large butterfly, extending above and b
 | brand/logo.svg | SVG, 648 × 155 | Full logo, including outlined caption; canvas share cards |
 | brand/logo-email.png | PNG, 1296 × 310, opaque white | Email header; displayed around 304px wide |
 | brand/social.png | PNG, 1200 × 630, opaque white | Previous logo-only preview, retained for existing URLs |
-| brand/homepage-social-20261126.jpg | JPEG, 1200 × 630, 141,374 bytes | Live homepage link preview under C52 |
+| brand/homepage-social-20261128.jpg | JPEG, 1200 × 630, 123,415 bytes | Approved Lena original/dark-red-lipstick homepage preview under C70 |
 | favicon.svg | SVG, 32 × 32 intrinsic | Scalable favicon; slightly wider wing gap for legibility |
 | favicon-16.png, favicon-32.png | Transparent PNG, 16 / 32 square | Small raster icons |
 | favicon.ico | ICO with 16 / 32 / 48 PNG entries | Browser fallback |
@@ -41,7 +41,11 @@ Current SVG versus matching intrinsic-size PNG: symbol 432 / 6164 bytes (256 × 
 
 Email previews are generated from the real renderer with dummy values in `design-explorations/2026-11-25/logo-wordmark/implementation/refined/`. Browser review is not a physical-device or every-mail-client compatibility certification. Existing live email delivery was not exercised in this local brand pass.
 
-## Homepage link preview — released 26 November
+## Homepage link preview — approved 28 November
+
+The current approved card uses Lena’s real original and approved dark red lipstick edit, “A new look. A big decision.”, and “Get a fresh perspective before you decide.” The square invitation card uses the same pair. Default metadata matches the homepage; exact change links retain their own question/photo. The previous fully AI-generated homepage JPEG and bundled fictional photo assets have been removed from the public build. Source/crop provenance is in `asset-provenance/marketing-photos-2026-11-28.json`. Release evidence is recorded in RELEASE.md.
+
+### Historical card — superseded 26 November
 
 The new homepage card combines the existing full logo, approved “Small change. Big possibilities.” headline, Jules’s original/copper photos and the green “I’m into it” character. It uses the shipped Jakarta fonts, cream/peach surfaces and purple headline. No additional image generation or app dependency was added. Rebuild with `node scripts/render-homepage-social.mjs`, which composites these local assets using the existing Sharp installation. Photo provenance remains in `asset-provenance/homepage-photos-2026-11-26.json`.
 

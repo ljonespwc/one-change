@@ -33,7 +33,7 @@ function client() {
     return { status: response.status, data: (response.headers.get('content-type') || '').includes('json') ? await response.json() : await response.arrayBuffer() };
   };
 }
-const photo = readFileSync(new URL('../public/images/nina-pair.png', import.meta.url));
+const photo = readFileSync(new URL('./fixtures/upload-photo.png', import.meta.url));
 const crop = { x: .2, y: .7, zoom: 1.55, width: 1536, height: 1024 };
 function upload(overrides = {}) {
   const form = new FormData();

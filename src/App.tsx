@@ -753,7 +753,7 @@ function VotingApp() {
   useEffect(() => {
     if (pathname === '/contact') document.title = 'Contact Lance — OneChange';
     else if (pathname.startsWith('/c/') && storedItem) document.title = `${storedItem.description} — OneChange`;
-    else document.title = 'OneChange — Small change. Big possibilities.';
+    else document.title = 'OneChange — A new look. A big decision.';
   }, [showHomepage, pathname, storedItem?.description]);
   const results = item && (item.myVote !== null || item.isOwner) && !editing;
   useEffect(() => {

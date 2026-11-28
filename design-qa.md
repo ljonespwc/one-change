@@ -1,5 +1,31 @@
 # One Change — local build verification
 
+## 28 November 2026 — marketing release and legacy cleanup preparation
+
+Lance approved all reviewed marketing/copy changes and explicitly requested removing the old fully AI-generated pairings. The isolated checkout starts at current remote main cfa4e4d. Its application delta is only the approved homepage, empty-feed, invitation canvas, social artwork and metadata. Twenty-two legacy public photo assets are removed (11 diptychs, 10 homepage derivatives, one old social JPEG). Existing upload tests now use a neutral 1536 × 1024 PNG fixture outside public assets. No generation/payment code, packages, bindings or migrations enter this release.
+
+All 65 tests, TypeScript/Vite build and all nine existing HTTP suites pass. Live read-only snapshots confirm staging has 110 approved rows; production has those 110, Tina and the five known unowned legacy examples, each with one vote. Private recovery bookmarks and protected-photo hashes (220 staging / 222 production) are saved. The exact cleanup SQL passes a disposable preservation test and refuses the full transaction if a target becomes owned. Deployment and cleanup verification remain pending.
+
+
+## 28 November 2026 — supporting copy, local review only
+
+Applied the approved copy to the actual site invitation canvas, wide social image, generic document/Open Graph/Twitter metadata, and fresh/caught-up FeedEmpty branches. Existing owner/unlocked CTAs and exact-change metadata remain intact. The voted branch says opinions are saved; browsing alone does not. Regenerated social JPEG: 1200 × 630, 123,415 bytes. Scoped copy edits and artwork are mirrored to canonical without replacing concurrent work.
+
+TypeScript/Vite build, existing disposable hosted-http metadata checks and diff whitespace checks pass. Reviewed the actual rendered square canvas and wide image, both desktop empty states, and the caught-up state at 390px with no horizontal overflow. Both Nat photos load; all four requested previews are left open in the in-app browser. The temporary viewport override was reset. React review: existing conditional state and renderers reused, no new effects or dependencies, invitation alt text updated. These are local fixture/component checks and disposable metadata tests, not a new production verification. No commit, push, deployment, real vote or external send.
+
+## 28 November 2026 — seven marketing pairs, local review only
+
+Implemented from the clean release checkout at cfa4e4d, preserving the concurrent AI-generation/Stripe source in the canonical checkout. Only the nine scoped source/test files and new approved marketing derivatives are mirrored back to canonical. No commit, push, remote data write or deployment.
+
+Placements: homepage Maya 008 (default), Alex 054, Lou 122, Mike 105, Dalia 118; empty-feed art Nat 119; site invitation canvas and default social preview Lena 036. Fourteen WebP files use saved app crop coordinates, with square Alex/Lou framing preserved. Source licenses, original/approved hashes and export hashes remain in `asset-provenance/marketing-photos-2026-11-28.json`. No image generation or additional retouching. The versioned 1200 × 630 social JPEG is 126,482 bytes.
+
+Verified in the in-app browser on the isolated local visual server: all five homepage buttons select the matching photos and exact approved questions; all fourteen source derivatives load; desktop and 320px homepage checks have no document overflow. Dalia's longer question initially collided with the promise seal; scoped desktop question spacing now prevents intersection, verified visually and by text/seal DOM bounds. The 390px Dalia view and Nat caught-up view preserve side-by-side photos and readable labels. Lena renders in the actual footer invitation dialog, the larger local review preview, and the wide social artwork. The review page also shows the social artwork at a smaller size. Temporary viewport overrides were reset.
+
+Validation: `npm run build` passes (TypeScript and client/worker builds); `node tests/hosted-http.mjs` passes using a disposable Miniflare database/runtime, including image dimensions/size, default homepage/welcome metadata, canonical URLs, matching Twitter/Open Graph fields, exact-change image preservation, and retired-change privacy. `git diff --check` passes. Applied the React review checklist: static data remains outside components, no new effects/state/dependencies, image alt text and intrinsic sizes are updated, and existing reduced-motion behavior is preserved.
+
+Local visual URLs: `/welcome` homepage, `/` caught up, `/?review=fresh` fresh empty state, `/private/marketing-preview/index.html` sharing review, all on `http://127.0.0.1:3468`. The Vite harness is ignored under `private/marketing-preview`, uses read-only fixture responses, and disables analytics. Browser checks are visual/component evidence, not production or database behavior checks. Lance's visual approval and any later authorized release remain outstanding.
+
+
 ## Launch release verification — 28 November 2026
 
 Application b733a8d passed 65 isolated-release unit/schema checks, nine HTTP suites and exact-source GitHub CI. Both live hosts match all 69 built client assets and preserve runtime settings. Desktop/390px staging and desktop/320px production checks show correct labels, prominent commentary, loaded photos and no horizontal overflow; production sharing creates its preview and closes with focus restored. No browser console warnings/errors were captured. Empty-context rendering was checked on staging photo 023.

@@ -5,11 +5,11 @@ import { responseLabels } from './comparison';
 import './homepage.css';
 
 const examples = [
-  { id: 'jules-copper-hair', title: 'Go copper?', question: 'Would copper suit me?', image: 'jules', original: 'Jules with dark brown hair in a leafy park', proposed: 'Jules in the same park photo with copper hair', color: '#f7dfd0', ink: '#8a4327' },
-  { id: 'priya-nose-ring', title: 'A nose ring?', question: 'Could I pull off a nose ring?', image: 'priya', original: 'Priya wearing glasses by a café window, without a nose piercing', proposed: 'Priya in the same café photo with a silver nose ring', color: '#e5defb', ink: '#6341a5' },
-  { id: 'marcus-clean-shave', title: 'Lose the beard?', question: 'Is it time for a clean shave?', image: 'marcus', original: 'Marcus with a beard at home beside a window', proposed: 'Marcus in the same living-room photo, clean-shaven', color: '#dceee3', ink: '#31654a' },
-  { id: 'owen-tattoo', title: 'My first tattoo?', question: 'Should I get this tattoo?', image: 'owen', original: 'Owen on a patio with a bare upper arm', proposed: 'Owen in the same patio photo with a botanical upper-arm tattoo', color: '#e1e9f9', ink: '#385c98' },
-  { id: 'elena-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips suit me?', image: 'elena', original: 'Elena taking a selfie in a parked car', proposed: 'Elena in the same car selfie with fuller lips', color: '#f9e9bc', ink: '#795b19' },
+  { id: 'maya-copper-curls', title: 'Go copper?', question: 'Copper curls, yes or no??', image: 'maya', reaction: 3, ratio: 0.75, original: 'Maya with natural grey and dark curls', proposed: 'Maya in the same photo with warm copper curls', color: '#f7dfd0', ink: '#8a4327' },
+  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', reaction: 0, ratio: 1, original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
+  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', reaction: 1, ratio: 1, original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
+  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'How does this slimmer version look?', image: 'mike', reaction: 4, ratio: 0.75, original: 'Mike taking a mirror selfie in a green shirt and cap', proposed: 'Mike in the same mirror selfie with a slimmer body shape', color: '#e1e9f9', ink: '#385c98' },
+  { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go without the makeup more often?', image: 'dalia', reaction: 2, ratio: 0.75, original: 'Dalia wearing a floral headscarf, lipstick and eye makeup', proposed: 'Dalia in the same photo without the lipstick and eye makeup', color: '#e5defb', ink: '#6341a5' },
 ] as const;
 
 export const introductionKey = 'one-change-introduced';
@@ -25,7 +25,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
 }) {
   const [selected, setSelected] = useState(0);
   const example = examples[selected];
-  const reactionIndex = (selected + 3) % 5;
+  const reactionIndex = example.reaction;
   const showcase = useRef<HTMLDivElement>(null);
   function selectExample(index: number) {
     setSelected(index);
@@ -49,8 +49,8 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
         <div className="home-question" aria-live="polite" aria-atomic="true"><h2>{example.question}</h2></div>
         <div className="home-photo-pair" key={example.id} id="home-example">
           {(['original', 'proposed'] as const).map((side, index) => <figure key={side}>
-            <div className="home-photo-window"><img src={`/images/homepage/${example.image}-${side}.webp`} alt={example[side]} fetchPriority={selected === 0 ? 'high' : undefined} width="816" height="1088" draggable={false}/></div>
-            <figcaption>{index ? 'Proposed change' : 'Original'}</figcaption>
+            <div className="home-photo-window" style={{ aspectRatio: example.ratio }}><img src={`/images/marketing/20261128/${example.image}-${side}.webp`} alt={example[side]} fetchPriority={selected === 0 ? 'high' : undefined} width="768" height={768 / example.ratio} draggable={false}/></div>
+            <figcaption>{index ? 'Proposed change' : 'Original photo'}</figcaption>
           </figure>)}
         </div>
         <div className="home-opinion-sticker"><ReactionCharacter key={reactionIndex} index={reactionIndex}/><span>{responseLabels[reactionIndex]}</span></div>
@@ -62,7 +62,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       <div className="home-examples-heading"><h2 id="home-examples-title">That change you keep thinking about…</h2></div>
       <div className="home-example-options">
         {examples.map((value, index) => <button key={value.id} type="button" className="home-example-option" aria-pressed={selected === index} aria-controls="home-example" onClick={() => selectExample(index)} style={{ '--example-color': value.color, '--example-ink': value.ink } as CSSProperties}>
-          <span className="home-example-thumbnail">{(['original', 'proposed'] as const).map(side => <img key={side} src={`/images/homepage/${value.image}-${side}.webp`} alt="" width="816" height="1088" loading="lazy" draggable={false}/>)}<span className="home-example-check" aria-hidden="true"><Check size={15} weight="bold"/></span></span>
+          <span className="home-example-thumbnail">{(['original', 'proposed'] as const).map(side => <img key={side} src={`/images/marketing/20261128/${value.image}-${side}.webp`} alt="" width="768" height={768 / value.ratio} loading="lazy" draggable={false}/>)}<span className="home-example-check" aria-hidden="true"><Check size={15} weight="bold"/></span></span>
           <span>{value.title}</span>
         </button>)}
       </div>
@@ -73,7 +73,8 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       <p>People choose from five simple reactions to the change you’re considering. You see the overall response, without a comment section or anyone scoring your appearance.</p>
     </section>
 
-    <section className="home-how" aria-label="A change for you, a friend, or your partner">
+    <section className="home-how" aria-labelledby="home-how-title">
+      <h2 id="home-how-title">Got someone in mind?</h2>
       <div><img className="home-value-icon" src="/brand/icons/for-you.svg" width="56" height="56" alt=""/><p><strong>For you</strong><span>See what people think before you decide.</span></p></div>
       <div><img className="home-value-icon" src="/brand/icons/for-friend.svg" width="56" height="56" alt=""/><p><strong>For a friend</strong><span>A fresh perspective might help.</span></p></div>
       <div><img className="home-value-icon" src="/brand/icons/for-partner.svg" width="56" height="56" alt=""/><p><strong>For your partner</strong><span>They’ve heard your take. Get a few more.</span></p></div>

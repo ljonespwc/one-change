@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import sharp from 'sharp';
-const socialPath='/brand/homepage-social-20261126.jpg';
+const socialPath='/brand/homepage-social-20261128.jpg';
 const socialBytes=readFileSync(new URL('../public'+socialPath,import.meta.url));
 const indexHtml=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
@@ -41,23 +41,23 @@ try {
    assert.equal(page.status,200);assert.equal(page.headers.get('Cache-Control'),'no-store');
    assert.equal(page.headers.get('X-Robots-Tag'),'noindex, nofollow');
    const markup=await page.text();
-   assert.match(markup,/<title>OneChange — Small change. Big possibilities.<\/title>/);
+   assert.match(markup,/<title>OneChange — A new look. A big decision.<\/title>/);
    assert.match(markup,/<link rel="canonical" href="https:\/\/onechange.me\/">/);
    const entries=[...markup.matchAll(/<meta\b[^>]*(?:name|property)="([^"]+)"[^>]*content="([^"]*)"[^>]*>/g)].map(m=>[m[1],m[2]]);
    const metadata=Object.fromEntries(entries);
    assert.equal(new Set(entries.map(e=>e[0])).size,entries.length,'Metadata must not be duplicated');
-   assert.equal(metadata['og:title'],'Small change. Big possibilities.');
+   assert.equal(metadata['og:title'],'A new look. A big decision.');
    assert.equal(metadata['og:site_name'],'OneChange');
    assert.equal(metadata['og:type'],'website');
    assert.equal(metadata['og:url'],'https://onechange.me/');
    assert.equal(metadata['og:image'],'https://onechange.me'+socialPath);
    assert.equal(metadata['og:image:type'],'image/jpeg');
    assert.equal(metadata['og:image:width'],'1200');assert.equal(metadata['og:image:height'],'630');
-   assert.match(metadata['og:description'],/no comments or attractiveness scores/);
+   assert.equal(metadata['og:description'],'Weigh in on a few changes, then share yours. See what people beyond your friends and family think before you decide.');
    assert.equal(metadata.description,metadata['og:description']);
    assert.equal(metadata['twitter:card'],'summary_large_image');
    for(const field of ['title','description','image','image:alt'])assert.equal(metadata['twitter:'+field],metadata['og:'+field]);
-   assert.match(metadata['og:image:alt'],/Original brown hair beside a proposed copper hair colour/);
+   assert.match(metadata['og:image:alt'],/Original photo of Lena beside her proposed dark red lipstick/);
    assert.match(markup,/rel="apple-touch-icon"/);
    assert.ok(markup.indexOf('property="og:image"')<1_000_000,'Previews must be in the initial HTML');
   }
@@ -81,7 +81,7 @@ try {
  assert.match(results,/property="og:url" content="https:\/\/onechange.me\/c\/exact"/);
  assert.match(results,/name="twitter:title" content="A &amp; B: a &lt;new&gt; look/);
  assert.match(results,/name="twitter:image" content="https:\/\/onechange.me\/images\/maya-pair.png"/);
- assert.doesNotMatch(results,/homepage-social-20261126/);
+ assert.doesNotMatch(results,/homepage-social-20261128/);
  // Hosted uploads use the exact public edited-image endpoint, not the site card.
  await db.prepare("UPDATE comparisons SET edited_key='private-upload.webp' WHERE id='exact'").run();
  const uploaded=await (await get('/c/exact')).text();

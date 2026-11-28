@@ -78,7 +78,7 @@ try {
   await changeAdminEmail('lancecj@gmail.com');
   passed('server enforces exact verified email, rejects guests/other accounts/aliases/spoofing/cross-origin actions, and revokes access after email changes');
   await db.prepare("INSERT OR REPLACE INTO participation(user_id,unlocked_at) VALUES(?,CURRENT_TIMESTAMP)").bind(ownerAccount.user.id).run();
-  const photo=readFileSync(new URL('../public/images/nina-pair.png',import.meta.url));
+  const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));
   await bucket.put('admin-test/original',photo,{httpMetadata:{contentType:'image/png'}});await bucket.put('admin-test/edited',photo,{httpMetadata:{contentType:'image/png'}});
   const crop={x:.5,y:.5,zoom:1,width:1536,height:1024};
   await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key) VALUES('admin-upload','Tess','Hair','Should Tess go shorter?','','[0,0,0,0,0]',99,?,'live',CURRENT_TIMESTAMP,?,'admin-test/original','admin-test/edited')")

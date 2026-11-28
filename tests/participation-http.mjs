@@ -17,7 +17,7 @@ function client(){const cookies=new Map();return async(path,body,method='POST',o
 };}
 async function signIn(c,email){assert.equal((await c('/api/auth/email-otp/send-verification-otp',{email,type:'sign-in'})).status,200);const mail=await c('/api/mail?email='+encodeURIComponent(email));assert.equal((await c('/api/auth/sign-in/email-otp',{email,otp:mail.data.body})).status,200);}
 const guest=client(),owner=client(),device=client(),other=client();
-function body(id,replaceId=null){const f=new FormData(),crop={x:.5,y:.5,zoom:1,width:1536,height:1024};const photo=readFileSync(new URL('../public/images/nina-pair.png',import.meta.url));f.set('original',new Blob([photo],{type:'image/png'}),'before.png');f.set('edited',new Blob([photo],{type:'image/png'}),'after.png');f.set('metadata',JSON.stringify({id,name:'API check',change:'Glasses',description:'Should I try these frames?',framing:{ratio:.75,original:crop,edited:crop},consent:true,replaceId}));return f;}
+function body(id,replaceId=null){const f=new FormData(),crop={x:.5,y:.5,zoom:1,width:1536,height:1024};const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));f.set('original',new Blob([photo],{type:'image/png'}),'before.png');f.set('edited',new Blob([photo],{type:'image/png'}),'after.png');f.set('metadata',JSON.stringify({id,name:'API check',change:'Glasses',description:'Should I try these frames?',framing:{ratio:.75,original:crop,edited:crop},consent:true,replaceId}));return f;}
 try {
  const db=await mf.getD1Database('DB');
  const sql=readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort().map(n=>readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8')).join('\n');

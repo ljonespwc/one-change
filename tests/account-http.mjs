@@ -24,7 +24,7 @@ async function mail(client,email){return (await client('/api/mail?email='+encode
 async function login(client,email){let r=await client('/api/auth/email-otp/send-verification-otp',{email,type:'sign-in'});assert.equal(r.status,200,JSON.stringify(r));r=await client('/api/auth/sign-in/email-otp',{email,otp:(await mail(client,email)).body});assert.equal(r.status,200,JSON.stringify(r));return (await client('/api/session')).data;}
 try {
  for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort())await sql(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));
-const photo=readFileSync(new URL('../public/images/nina-pair.png',import.meta.url));
+const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));
 function upload(id){const crop={x:.5,y:.5,zoom:1,width:1536,height:1024},form=new FormData();form.set('metadata',JSON.stringify({id,name:'Night check',change:'Shorter hair',description:'Would you go shorter?',framing:{ratio:.75,original:crop,edited:crop},replaceId:null,consent:true}));for(const side of ['original','edited'])form.set(side,new Blob([photo],{type:'image/png'}),side+'.png');return form;}
 const owner=client(),taken=client(),guest=client();
 const baseline=(await guest('/api/comparisons')).data.map(i=>({id:i.id,counts:i.counts}));
