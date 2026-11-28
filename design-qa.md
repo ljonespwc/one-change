@@ -1,5 +1,14 @@
 # One Change — local build verification
 
+## Launch release verification — 28 November 2026
+
+Application b733a8d passed 65 isolated-release unit/schema checks, nine HTTP suites and exact-source GitHub CI. Both live hosts match all 69 built client assets and preserve runtime settings. Desktop/390px staging and desktop/320px production checks show correct labels, prominent commentary, loaded photos and no horizontal overflow; production sharing creates its preview and closes with focus restored. No browser console warnings/errors were captured. Empty-context rendering was checked on staging photo 023.
+
+Production now contains 116 comparisons, five existing votes, one account/profile and zero completion emails. Every approved row and all 220 served seed-image hashes match final copy/framing. A live read-only feed walk reaches all 116 once, with the six eligible untagged existing rows before the 110 flagged seeds. Disposable tests establish member priority even with saved seed votes and member extensions, and 100-vote seed exit without email or data loss. After the public-ID correction, all seed fields except ID are unchanged, both feeds pass again, all 220 production images are reverified and public data contains no seed wording. Browser verification covers opaque canonical/social/image URLs and both opinion/results share links.
+
+Earlier local/staging-only entries below are historical. RELEASE.md owns current deployment and recovery status.
+
+
 final result: passed
 
 ## Founder completion emails — staging/production release, 28 November 2026

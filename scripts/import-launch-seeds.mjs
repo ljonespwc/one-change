@@ -23,7 +23,7 @@ if(hash(readFileSync(m.copy_source))!==m.copy_source_sha256)throw Error('Final c
 const finalRows=new Map(JSON.parse(readFileSync(m.copy_source,'utf8')).rows.map(r=>[r.id,r]));
 for(const row of m.rows){
  const v=row.values,p=finalRows.get(v.source_photo_id);
- if(!p||v.id!=='seed-20261127-'+p.id||v.name!==p.name||v.description!==p.question||v.context!==p.context||v.is_seed!==1||v.seed_batch!==m.seed_batch||v.owner_id!==null||v.baseline!=='[0,0,0,0,0]')throw Error('Invalid seed record '+v.id);
+ if(!p||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v.id)||v.name!==p.name||v.description!==p.question||v.context!==p.context||v.is_seed!==1||v.seed_batch!==m.seed_batch||v.owner_id!==null||v.baseline!=='[0,0,0,0,0]')throw Error('Invalid seed record '+v.id);
  for(const asset of Object.values(row.assets))if(hash(readFileSync(asset.path))!==asset.sha256)throw Error('Local image changed '+asset.key);
 }
 const credential=JSON.parse(execFileSync(root+'/node_modules/.bin/wrangler',['auth','token','--json','--config',root+'/wrangler.jsonc','--env',env],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}));

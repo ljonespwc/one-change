@@ -1,5 +1,25 @@
 # Cloudflare release runbook
 
+## Launch inventory, member-first feed and commentary — released, 28 November 2026
+
+All 110 approved pairs are live in production and staging with Lance's final export #11 copy, 59 contexts, exact approved framing/media and internal seed/provenance fields. Public IDs are ordinary random UUIDs; seed identity is not exposed in URLs, public APIs or metadata. The approved Original photo label, prominent creator commentary, member-first feed and expanded category matching are released as application source b733a8d. Production contains 116 changes: these 110 plus Tina and the five existing examples, with the five pre-existing votes preserved. Seeds started with zero votes. Billing, AI generation, premium services, removal of older examples and homepage replacement are excluded. Review: https://onechange.me/c/f9ecdaf8-e09d-4595-8260-59204e81ffb2.
+
+Lance explicitly authorized this release and then requested removing the public seed prefix. Application source [b733a8d](https://github.com/ljonespwc/one-change/commit/b733a8d5763d1989b7df6c5f85980668b560a3cf) was isolated from released main 46971b5. The application delta is confined to worker/feed.ts, src/styles.css and the voting-page photo label in src/App.tsx. All existing released homepage/contact/analytics/email code is preserved. Only additive migration 0023 was applied to production; staging already had it. Migrations 0016–0021 and all concurrent payment/generation source remain excluded.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `0700855c-b142-4165-8617-325698583946` | `39fad942-0e1c-4f8f-970e-3a710a09def9` |
+| Production | `9e42595e-8b87-4122-82c8-a7dbd9a8b15a` | `c03ef5d7-a849-4b9e-b22c-ff19dba03154` |
+
+Both are verified active at 100% traffic, with unchanged runtime bindings/settings using --keep-vars. The isolated release passed 65 unit/schema checks, all nine disposable HTTP suites, TypeScript/Vite builds and [exact-source clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/46177277911). All 69 built client assets match both hosts. Desktop and phone browser checks verify commentary, labels, loaded photos, no horizontal overflow and sharing preview/dismissal. No synthetic hosted votes, accounts or emails were created.
+
+Every production seed's final copy, framing, flags and all 220 served image hashes match the approved manifest. Originals are the approved real photos; selected edits are the approved lossless delivery files. The import transferred no staging accounts, sessions or votes. Seed owners remain null and baselines zero; feed limit is 100. Real member uploads stay ahead regardless of seed votes. A seed reaching its limit leaves the feed but retains its direct link/results and never sends a completion email. Eligibility and urgency weights are preserved. The six older untagged rows retain normal priority until the separately requested cleanup; they are not all real member uploads.
+
+The initial descriptive public IDs were corrected before any seed votes existed. An atomic update on each database replaced only the 110 seed IDs with matching random UUIDs, guarded against votes/reports/email or moderation references. Every non-ID field, all six existing production rows and foreign-key integrity were verified unchanged. Current change/share/results/image links and canonical/social metadata use opaque IDs. Old seed-prefixed links no longer resolve; the private review index and environment manifests use the new IDs. This was a data-only correction; no new routing or alias system was added. Internal batch/source/provenance flags remain available for later retirement; public seed presentation remains undecided.
+
+Private release evidence is in `.wrangler/release-checkpoints/2026-11-28-launch-seeds/`. Import manifests, exact copy SHA, upload/readback verification, recovery bookmarks and the old-to-new ID map are in `private/launch-photo-review-2026-11-27/production-import-2026-11-28/`; staging has its corresponding folder. The initial manifests and receipts are archived under before-public-id-fix. Code can roll back to the prior Worker versions while retaining the additive schema, current IDs, images and vote data. Do not restore an older database to undo code, and do not remove the older examples or alter homepage selection as part of this release.
+
+
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
 
