@@ -3,6 +3,21 @@
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
 
+## Footer font reduction — released, 27 November 2026
+
+Lance approved the local preview and explicitly requested an isolated commit, push and deployment. Source [2a22ed5](https://github.com/ljonespwc/one-change/commit/2a22ed56a22f5a7b849a5e327a13b1ae0fa97865) is based on the latest released main, 1ee0ae8. The only application delta is twelve font-size declarations in `src/creator.css`: both footer introductions and links move from 18 to 17px on desktop, 16 to 15px at the medium breakpoint, and 15 to 14px on phones. Existing analytics, contact flow, spacing, artwork and behavior are preserved. Unfinished billing/upload work is excluded.
+
+| Environment | Released Worker version | Previous code version |
+| --- | --- | --- |
+| Staging | `e89611fa-a67a-4fd5-aa57-76a88d6d8d61` | `7e818992-5714-482e-8846-69f210a6ba12` |
+| Production | `41e22c33-7371-4026-8952-3e3229dee479` | `6597aa9d-9334-411e-b772-53e13a79e024` |
+
+Both released versions were verified active at 100%. Clean installation, all 45 unit/schema/contact/analytics tests and TypeScript/Vite builds pass; [CI](https://github.com/ljonespwc/one-change/actions/runs/46115561046) also passes all seven disposable HTTP suites and migration parity. The source delta was independently checked against the preceding main: no other application/configuration/dependency/schema changes. Each deployment was gated on the expected live version, exact remote commit, clean working tree and correct build target; any failed gate stops deployment.
+
+Staging passed before production. All 66 directly served assets match their builds on both hosts; staging and production client manifests match exactly. Browser checks at 1280, 1024, 390 and 320px confirm all four footer text elements use the intended sizes, exactly aligned desktop rows, one footer and no horizontal overflow. Production homepage/footer and the sharing dialog, Escape and restored focus also pass; no captured console errors. Smoke visits used the existing analytics test marker so they are excluded from launch reporting. No new production account, vote, upload or email was created.
+
+Deployments used `--keep-vars`. Before/after comparisons confirm identical runtime bindings, runtime settings, existing aggregate data and schema. Production retains six comparisons, five votes, one account/profile and seven identical photo hashes; staging remains empty. No migration was applied; both ledgers remain through 0015. Private verification evidence and the production footer screenshot are in this checkout's ignored `.wrangler/release-checkpoints/2026-11-27-footer-font/`. Previous Worker versions above are code rollback points; no database restore is needed. This release-record follow-up changes no deployed application source.
+
 ## PostHog analytics — released, 27 November 2026
 
 Lance explicitly authorized preserving the deployed contact/footer release and taking analytics through production. Source [d4d1624](https://github.com/ljonespwc/one-change/commit/d4d1624e860334c3a24bda3271c3a4a04def32e3) reconciles analytics source 5a678a0 with the contact release 38d507e and its release record 04e0cfd. Relative to that production baseline, the change is analytics only. Unfinished premium/billing/upload work and migrations 0016/0017 remain excluded; the canonical dirty checkout was untouched.

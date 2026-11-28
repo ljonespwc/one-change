@@ -901,3 +901,7 @@ final result: passed
 ## Footer font reduction — 27 November 2026, local review
 
 Reduced both introduction lines and both links by 1px at each existing breakpoint: 18→17px, 16→15px and 15→14px. Local contact preview at http://127.0.0.1:3439/contact. Browser checks at 1280, 1024, 390 and 320px confirm matching computed sizes and no horizontal overflow; desktop introduction and link rows remain exactly aligned. Desktop and narrow screenshots were visually reviewed. TypeScript/Vite build and diff check pass. No new behavior tests, commit, push or deployment. Temporary viewport override reset; preview left running for review.
+
+### Footer font release verification — 27 November 2026
+
+Released source 2a22ed5 through staging to production, preserving the latest released analytics baseline. All 45 tests, builds, final-source CI and seven HTTP suites pass. Hosted browser checks at 1280/1024/390/320px confirm 17/15/14px footer type, aligned desktop rows, one footer and no overflow. Production homepage sharing, Escape/focus and console checks pass. All 66 assets match in both environments; settings, data, schema and seven production photo hashes are preserved. No migrations or live account/vote/upload/email writes. Exact versions and evidence are in RELEASE.md. Final result: passed.
