@@ -897,3 +897,7 @@ Source 38d507e is committed and pushed, then deployed through staging to product
 Production browser checks cover the voting footer, Contact us navigation, the contact page at desktop/390/320 px, required-field validation, a real successful submission and success-state focus. The resulting test note was independently found in Lance's Gmail Inbox. Staging contact/homepage footer, sharing dialog, Escape/focus and mobile layout also pass. No captured browser errors, broken images or horizontal overflow. Local coverage includes eight routes and eight viewport widths. Production screenshots: production-contact-desktop.jpg, production-contact-390.jpg, production-contact-success.jpg and production-voting-footer.jpg in outputs/contact-release-2026-11-27/ in the attached chat workspace. Physical-device testing was not performed.
 
 final result: passed
+
+## Footer font reduction — 27 November 2026, local review
+
+Reduced both introduction lines and both links by 1px at each existing breakpoint: 18→17px, 16→15px and 15→14px. Local contact preview at http://127.0.0.1:3439/contact. Browser checks at 1280, 1024, 390 and 320px confirm matching computed sizes and no horizontal overflow; desktop introduction and link rows remain exactly aligned. Desktop and narrow screenshots were visually reviewed. TypeScript/Vite build and diff check pass. No new behavior tests, commit, push or deployment. Temporary viewport override reset; preview left running for review.
