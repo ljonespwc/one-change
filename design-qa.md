@@ -1035,3 +1035,12 @@ Reduced both introduction lines and both links by 1px at each existing breakpoin
 ### Footer font release verification — 27 November 2026
 
 Released source 2a22ed5 through staging to production, preserving the latest released analytics baseline. All 45 tests, builds, final-source CI and seven HTTP suites pass. Hosted browser checks at 1280/1024/390/320px confirm 17/15/14px footer type, aligned desktop rows, one footer and no overflow. Production homepage sharing, Escape/focus and console checks pass. All 66 assets match in both environments; settings, data, schema and seven production photo hashes are preserved. No migrations or live account/vote/upload/email writes. Exact versions and evidence are in RELEASE.md. Final result: passed.
+
+
+### 28 November 2026 — Homepage results previews, local only
+
+Extended the selected hero card with a small See results action. The existing Dialog presents What 100 opinions can look like, the selected question and a tiny photo pair above the shared five-reaction Distribution chart. All five examples use different fixed counts totalling 100, ranging from strong support through mixed opinions to a toss-up. These presentation values never enter vote APIs or stored comparison data.
+
+In-app browser verification opened all five examples, checked the matching question and loaded thumbnails, and verified every displayed count/percentage and 100-vote total. Close, Back to the photos and Escape preserve the selected pair and return focus to See results. Network inspection across the five previews recorded no write requests. No console errors were observed. At 390x844, all five rows and the return action fit within the modal; at 320x568 the modal scrolls vertically, with no horizontal overflow and an operable return action. Temporary viewport overrides were reset and the copper-hair preview was left open for review. No physical-device test is claimed.
+
+TypeScript/Vite production build and diff whitespace checks passed. Changes are limited to Homepage.tsx, homepage.css and this task's SPEC/QA additions. Existing premium AI/Stripe source and local work were checked against the pre-task file hashes and preserved. No votes, database writes, generation, payments, commit, push or deployment were performed.

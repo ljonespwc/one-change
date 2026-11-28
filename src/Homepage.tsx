@@ -1,14 +1,17 @@
 import { useRef, useState, type CSSProperties } from 'react';
-import { Check, X } from '@phosphor-icons/react';
+import { ChartBar, Check, X } from '@phosphor-icons/react';
+import { Dialog } from './Dialog';
+import { Distribution } from './ResultsPage';
 import { ReactionCharacter } from './ReactionCharacter';
 import './homepage.css';
 
+// Illustrative homepage distributions only; never submitted or added to real votes.
 const examples = [
-  { id: 'maya-copper-curls', title: 'Go copper?', question: 'Copper curls, yes or no??', image: 'maya', ratio: 0.75, original: 'Maya with natural grey and dark curls', proposed: 'Maya in the same photo with warm copper curls', color: '#f7dfd0', ink: '#8a4327' },
-  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', ratio: 0.75, original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
-  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', ratio: 0.75, original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
-  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'How does this slimmer version look?', image: 'mike', ratio: 0.75, original: 'Mike taking a mirror selfie in a green shirt and cap', proposed: 'Mike in the same mirror selfie with a slimmer body shape', color: '#e1e9f9', ink: '#385c98' },
-  { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go without the makeup more often?', image: 'dalia', ratio: 0.75, original: 'Dalia wearing a floral headscarf, lipstick and eye makeup', proposed: 'Dalia in the same photo without the lipstick and eye makeup', color: '#e5defb', ink: '#6341a5' },
+  { id: 'maya-copper-curls', title: 'Go copper?', question: 'Copper curls, yes or no??', image: 'maya', ratio: 0.75, previewCounts: [4, 9, 13, 46, 28], original: 'Maya with natural grey and dark curls', proposed: 'Maya in the same photo with warm copper curls', color: '#f7dfd0', ink: '#8a4327' },
+  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', ratio: 0.75, previewCounts: [45, 29, 14, 9, 3], original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
+  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', ratio: 0.75, previewCounts: [14, 38, 23, 19, 6], original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
+  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'How does this slimmer version look?', image: 'mike', ratio: 0.75, previewCounts: [3, 7, 10, 25, 55], original: 'Mike taking a mirror selfie in a green shirt and cap', proposed: 'Mike in the same mirror selfie with a slimmer body shape', color: '#e1e9f9', ink: '#385c98' },
+  { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go without the makeup more often?', image: 'dalia', ratio: 0.75, previewCounts: [13, 16, 38, 22, 11], original: 'Dalia wearing a floral headscarf, lipstick and eye makeup', proposed: 'Dalia in the same photo without the lipstick and eye makeup', color: '#e5defb', ink: '#6341a5' },
 ] as const;
 
 const changeIdeas = [
@@ -35,6 +38,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
 }) {
   const [selected, setSelected] = useState(0);
   const [ideasExpanded, setIdeasExpanded] = useState(false);
+  const [resultsOpen, setResultsOpen] = useState(false);
   const example = examples[selected];
   const showcase = useRef<HTMLDivElement>(null);
   function selectExample(index: number) {
@@ -62,6 +66,11 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
             <div className="home-photo-window" style={{ aspectRatio: example.ratio }}><img src={`/images/marketing/20261128/${example.image}-${side}.webp`} alt={example[side]} fetchPriority={selected === 0 ? 'high' : undefined} width="768" height={768 / example.ratio} draggable={false}/></div>
             <figcaption>{index ? 'Proposed change' : 'Original photo'}</figcaption>
           </figure>)}
+        </div>
+        <div className="home-example-results-action">
+          <button className="home-see-results" type="button" aria-haspopup="dialog" onClick={() => setResultsOpen(true)}>
+            <ChartBar size={18} weight="duotone" aria-hidden="true"/>See results
+          </button>
         </div>
         <span className="home-spark home-spark-one" aria-hidden="true">✦</span><span className="home-spark home-spark-two" aria-hidden="true">✧</span>
       </div>
@@ -107,6 +116,16 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       <div><h2 id="home-invitation-title">Just here to share your opinion?</h2><p>Join a community helping each other decide. Your honest take could make someone’s next change a little easier.</p></div>
       <button className="home-vote" onClick={onVote} disabled={busy}>{returnToChange ? 'Back to this change' : 'Help someone decide'}</button>
     </section>
+    {resultsOpen && <Dialog title="What 100 opinions can look like" kind="home-results" emblem={<></>} close={() => setResultsOpen(false)}>
+      <div className="home-results-context">
+        <div className="home-results-mini-pair" aria-hidden="true">
+          {(['original', 'proposed'] as const).map(side => <img key={side} src={`/images/marketing/20261128/${example.image}-${side}.webp`} alt="" width="32" height="43"/>)}
+        </div>
+        <p>{example.question}</p>
+      </div>
+      <Distribution counts={[...example.previewCounts]}/>
+      <button className="home-results-close" type="button" onClick={() => setResultsOpen(false)}>Back to the photos</button>
+    </Dialog>}
   </main>;
 }
 
