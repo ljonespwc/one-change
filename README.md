@@ -1,5 +1,11 @@
 # OneChange
 
+## Homepage ideas and sincere voting reminder — live, 28 November 2026
+
+The 30 colourful change ideas (12 initially on phones), desktop tag movement, community invitation and “Help someone decide” action are live. Alex’s beard-removal and Lou’s fuller-lips pairs now use consistent portrait crops in both the cards and hero. The change page includes the approved muted reminder beneath its voting question, disappearing with the voting controls when results appear.
+
+Application source d41c706 passed staging, production, desktop/phone checks and exact-source CI. Premium AI/Stripe work remains local and excluded. No migration or content cleanup was part of this release. See SPEC C73–C76 and RELEASE.md for verification and rollback.
+
 ## Marketing photos and legacy cleanup — live, 28 November 2026
 
 The approved homepage, seven photo pairs, square invitation card, wide Open Graph/Twitter card, default metadata and both empty-feed copy versions are live on staging and production from source 3c9b25f. Homepage: Maya (default), Alex, Lou, Mike and Dalia; empty feed: Nat; sharing: Lena. The approved reactions, “Got someone in mind?” heading, spacing and card-coloured thumbnail letterboxing are included.

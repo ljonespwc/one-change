@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 28 November 2026 — homepage ideas and voting reminder release, passed
+
+Application source d41c706 is deployed and verified on staging and production. All 65 isolated-release tests, both environment builds, exact-source clean-install GitHub CI and all nine disposable HTTP suites passed. All 62 client assets match both hosts, with identical manifests. Runtime settings, migration ledgers and 110 staging / 111 production public changes are preserved.
+
+Hosted desktop and 390px checks verified the two portrait hero selections, ten loaded portrait thumbnail images, 30 desktop tags, 12/30 phone disclosure with correct aria-expanded and focus after collapse, community paragraph/CTA, and the exact 15px #626b81 reminder above the voting choices. Production desktop hover moved the tag to the opposite angle. No horizontal overflow or captured console warnings/errors. Existing local checks verify the reminder hides with results and returns during editing. No hosted test vote, account, report, email or upload was created. Analytics test markers were used; viewport overrides were restored. Premium/AI/Stripe work is excluded. RELEASE.md records versions and recovery points.
+
 ## 28 November 2026 — sincere voting reminder, local review
 
 Added the approved “A change can mean more than it seems. Your honest opinion can help someone decide.” directly beneath the voting question and above the reactions. Uses 15px normal-weight text, muted #626b81, centered balanced wrapping, an 8px question gap and 20px before the buttons. It lives inside the existing voting-controls pane and inherits its animation, hidden/inert state and return during vote editing; no extra state or voting logic was added.

@@ -1,6 +1,6 @@
 {
   "date": "2026-11-28",
-  "status": "Seven approved marketing pairs released; Alex and Lou portrait derivatives approved for release on 28 November 2026.",
+  "status": "Released on staging and production; Alex and Lou portrait crop update released as d41c706 on 28 November 2026.",
   "method": "Resize and crop approved originals and approved edits using saved app framing. No new generation or retouching.",
   "selections": [
     {
@@ -136,7 +136,7 @@
           }
         }
       ],
-      "local_revision": "28 November 2026: homepage portrait crop review; same full source pair, 3:4, zoom 1. Not deployed."
+      "revision": "28 November 2026: matched 3:4 homepage portrait crop from the same approved source pair, zoom 1; released as d41c706."
     },
     {
       "source_photo_id": "122",
@@ -210,7 +210,7 @@
           }
         }
       ],
-      "local_revision": "28 November 2026: homepage portrait crop review; same full source pair, 3:4, zoom 1. Not deployed."
+      "revision": "28 November 2026: matched 3:4 homepage portrait crop from the same approved source pair, zoom 1; released as d41c706."
     },
     {
       "source_photo_id": "105",

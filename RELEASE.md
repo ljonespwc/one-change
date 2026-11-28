@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Homepage ideas, portrait crops and voting reminder — released, 28 November 2026
+
+Lance approved all reviewed homepage changes and the sincere change-page reminder, then explicitly authorized committing, pushing and deploying through production. Application source [d41c706](https://github.com/ljonespwc/one-change/commit/d41c706d4d845ca039439f11495d5391ac8a4843) is isolated from released main feee08b. Premium/AI/Stripe source, dependencies, bindings and migrations are excluded.
+
+The homepage now includes all 30 approved pastel question tags under “Or maybe…”, with opposite-angle desktop hover movement and a 12-question phone view that expands to all 30. The purple invitation uses the community copy and “Help someone decide” action. Alex and Lou use matched 768 × 1024 portrait crops in the cards and hero. The voting page adds the approved sincere reminder in muted 15px text between the question and choices, inside the existing controls pane so it disappears with results and returns when editing a vote.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `d86247cc-8f50-4c1e-ac87-d0adc1b37036` | `efece8b4-7ade-4645-9c35-64919d1c3db2` |
+| Production | `9ecaa4e3-32e8-4d1b-892f-cdfd4bc33759` | `326f9d1f-c4dd-4a62-8260-27434a19ae7c` |
+
+Both versions are verified active at 100%. All 65 isolated-release tests, both environment builds and [exact-source clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/46200086897), including all nine disposable HTTP suites, pass. All 62 built client assets match each host byte-for-byte; staging and production manifests are identical. Runtime settings and migration ledgers are unchanged. Deployment used --keep-vars and applied no migrations. Public inventory remains 110 staging / 111 production, with existing copy, framing, image references and vote totals preserved.
+
+Hosted desktop/390px checks verified both portrait selections, loaded images, all 30 desktop tags, 12/30 phone expansion and collapse, community copy/action and the exact readable reminder without horizontal overflow or console warnings/errors. The desktop tag moved to the opposite angle on hover. Local browser verification covered the reminder disappearing with the real results transition and returning when editing; no hosted vote, account, report, email or upload was created. Smoke visits carried the analytics test marker, and viewport overrides were restored.
+
+Private receipts, snapshots, manifests and gates are in `.wrangler/release-checkpoints/2026-11-28-homepage-reminder/`. Previous Worker versions above are code rollback points; no database restore is needed. This release-record follow-up changes no deployed application source.
+
 ## Homepage refinements and paired-photo loading — released, 28 November 2026
 
 Lance authorized committing, pushing and deploying the reviewed homepage tweaks and slow-photo fix through staging to production. Application source [ad9f8ba](https://github.com/ljonespwc/one-change/commit/ad9f8ba4487239b6920f9d73f2bd58fe9c2b7a73) was isolated from released main 2b8d7d0 in the existing release checkout. Premium/AI/Stripe code, dependencies, bindings and migrations are excluded; canonical unfinished work is preserved.
