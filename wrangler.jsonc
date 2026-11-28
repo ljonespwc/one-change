@@ -21,7 +21,8 @@
       "/account",
       "/results/*",
       "/mail",
-      "/robots.txt"
+      "/robots.txt",
+      "/email-preferences/*"
     ]
   },
   "r2_buckets": [
@@ -59,7 +60,8 @@
           "/account",
           "/results/*",
           "/mail",
-          "/robots.txt"
+          "/robots.txt",
+          "/email-preferences/*"
         ]
       },
       "r2_buckets": [
@@ -81,7 +83,8 @@
         "EMAIL_FROM": "hello@onechange.me",
         "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",
-        "NO_INDEX": "true"
+        "NO_INDEX": "true",
+        "COMPLETION_EMAIL_ENABLED": "true"
       },
       "triggers": {
         "crons": [
@@ -117,7 +120,8 @@
           "/account",
           "/results/*",
           "/mail",
-          "/robots.txt"
+          "/robots.txt",
+          "/email-preferences/*"
         ]
       },
       "r2_buckets": [
@@ -139,7 +143,8 @@
         "EMAIL_FROM": "hello@onechange.me",
         "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",
-        "NO_INDEX": "true"
+        "NO_INDEX": "true",
+        "COMPLETION_EMAIL_ENABLED": "true"
       },
       "triggers": {
         "crons": [
@@ -173,5 +178,8 @@
       "destination_address": "lancecj@gmail.com",
       "remote": true
     }
-  ]
+  ],
+  "vars": {
+    "COMPLETION_EMAIL_ENABLED": "true"
+  }
 }

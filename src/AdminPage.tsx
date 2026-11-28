@@ -1,3 +1,4 @@
+import {CompletionEmailHistory} from './CompletionEmailHistory';
 import { useEffect, useState } from 'react';
 import { ArrowClockwise, CheckCircle, Flag, ShieldCheck } from '@phosphor-icons/react';
 import { Dialog } from './Dialog';
@@ -71,6 +72,7 @@ export function AdminPage({signedIn,allowed,signIn,onChanged}:{signedIn:boolean;
         {(offset>0||queue.hasMore)&&<div className="admin-pagination"><button className="text-button" disabled={offset===0||loading||!!busy} onClick={()=>setOffset(value=>Math.max(0,value-25))}>Previous</button><span>{offset+1}–{offset+queue.cases.length} of {queue.total}</span><button className="text-button" disabled={!queue.hasMore||loading||!!busy} onClick={()=>setOffset(value=>value+25)}>Next</button></div>}
       </>}
     </section>
+    <CompletionEmailHistory />
     {selected&&<Dialog title="Review change" kind="admin-review" emblem={<span className="admin-dialog-emblem"><Flag size={26}/></span>} close={()=>{if(!busy){setSelected(null);setDetail(null);}}}>
       {detailError&&<p className="error" role="alert">{detailError} <button className="text-button" disabled={!!busy} onClick={()=>setDetailRevision(value=>value+1)}>Reload report</button></p>}
       {!detail&&!detailError&&<p role="status">Loading this change…</p>}

@@ -1,3 +1,4 @@
+import {CompletionEmailPreference} from './CompletionEmailPreference';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle, EnvelopeSimple, Images, Sparkle, UsersThree, UserCircle } from '@phosphor-icons/react';
 import { ChangeEmail } from './ChangeEmail';
@@ -86,6 +87,7 @@ export function AccountPage({ email, emailChangeRequiresCurrentVerification, sig
           <ChangeEmail email={email} requiresCurrentVerification={emailChangeRequiresCurrentVerification} onChanged={async () => { await refreshAccount(); setEmailChanged(true); }} />
         </div>}
       </section>
+      <CompletionEmailPreference />
       <section className="account-premium" aria-labelledby="account-premium-title">
         <div className="account-premium-heading"><h2 id="account-premium-title">Premium</h2><p>More creative freedom. More say in who you reach.</p></div>
         <div className="premium-features">

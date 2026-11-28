@@ -1,3 +1,4 @@
+import { flushCompletionEmails, completionPreference, unsubscribeCompletion, completionEmailHistory, type CompletionEnv } from './completionEmails';
 import { analyticsConfig, type AnalyticsEnv } from './analytics';
 
 import { contact, type ContactEnv } from './contact';
@@ -16,7 +17,7 @@ import { magicLink, emailOTP } from "better-auth/plugins";
 
 import { summary, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
 
-interface Env extends MailEnv, ContactEnv, AnalyticsEnv {
+interface Env extends CompletionEnv, MailEnv, ContactEnv, AnalyticsEnv {
   ASSETS?: Fetcher;
   APP_ORIGIN?: string;
   PUBLISH_EMAILS?: string;
@@ -104,7 +105,7 @@ function authentication(request: Request, env: Env, verifyCurrentEmail = true) {
 }
 
 export default {
-  async scheduled(_event: ScheduledController, env: Env) { await flushNotices(env); },
+  async scheduled(_event: ScheduledController, env: Env) { await flushNotices(env); await flushCompletionEmails(env); },
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(request.url);
@@ -159,6 +160,8 @@ export default {
         if (url.pathname === '/api/auth/email-otp/change-email' && response.ok && !isLocal(request,env)) await flushNotices(env);
         return response;
       }
+      const unsubscribe = url.pathname.match(/^\/email-preferences\/([a-f0-9]{64})$/);
+      if (unsubscribe) return unsubscribeCompletion(request,env,unsubscribe[1]);
       if (url.pathname === '/api/contact') return contact(request,env);
       if (!url.pathname.startsWith('/api/')) return publicPage(request,env);
       // Reject browser cross-origin mutations; auth endpoints also apply Better Auth's checks.
@@ -181,10 +184,12 @@ export default {
       const auth = authentication(request, env);
       const session = await auth.api.getSession({ headers: request.headers });
       const userId = session?.user.id;
+      if (url.pathname === '/api/account/completion-emails') return completionPreference(request,env,session?.user);
       const admin = isAdministrator(session?.user);
       if (url.pathname.startsWith('/api/admin/')) {
         if (!userId) return json({error:"Sign in to open the admin dashboard."},401);
         if (!admin) return json({error:"This account cannot open the admin dashboard."},403);
+        if (url.pathname === '/api/admin/completion-emails' && request.method === 'GET') return completionEmailHistory(env,url);
         if (url.pathname === "/api/admin/reports" && request.method === "GET") return reportQueue(env,url);
         const report = url.pathname.match(/^\/api\/admin\/reports\/([a-zA-Z0-9-]{1,80})$/);
         if (report && request.method === "GET") return reportDetail(env,report[1]);

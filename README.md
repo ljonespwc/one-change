@@ -172,3 +172,15 @@ Migration 0015 is applied locally and to staging/production. Source 42f2aa7 is r
 ## Product analytics
 
 PostHog is live on staging and production with explicit page views and funnel events, with production/test separation, a launch dashboard and scoped MCP reporting. See [ANALYTICS.md](ANALYTICS.md) for configuration, event definitions, privacy controls and verification; [RELEASE.md](RELEASE.md) records deployment status. Missing or blocked analytics never blocks voting or uploads.
+
+## Founder completion emails
+
+The three inbox-approved founder messages are now wired to completion detection and the existing five-minute Worker schedule. The first accepted send introduces Lance and requests suggestions/optional testimonial permission; the second welcomes the creator back; third and later sends use the shorter results note. Sender is **Lance at OneChange <hello@onechange.me>**, with replies going to **lancecj@gmail.com**. No new email service or dependency is needed.
+
+A qualifying vote queues one durable record per change at its actual opinion target. Sending is independent of the in-app celebration and owner visits. The results button points to the exact private `/your-comparisons/{id}` page; sign-in returns there, and other accounts cannot retrieve its private results. Closing/replacing an already-completed change preserves the queued message; moderation removal and notification opt-out suppress pending sends. Later target extensions do not send another email for the same change.
+
+`/admin` now includes **Founder emails**: filter by creator email, see per-account send totals, the message version, target, time, attempts and delivery state. Accepted provider receipts are persisted; inbox delivery and opens are not tracked. Known pre-acceptance throttles get bounded retries. Interrupted or ambiguous sends are held for review rather than automatically repeated. **Your account → Email notifications** controls future messages; the email footer opens a confirmation page so automated link scanners cannot unsubscribe someone merely by opening it. Sign-in/account emails are unaffected.
+
+Migration `0022_completion_emails.sql` is applied locally and generated in `release-migrations/`; already-completed historical changes are recorded as skipped to prevent a backlog. `COMPLETION_EMAIL_ENABLED` is on locally and enabled in the approved staging/production release configuration. Hosted release is now authorized. Before deployment, isolate this feature from concurrent billing/upload work, apply only this feature's additive migration after the released schema, and explicitly enable its hosted flag.
+
+Checks: `npm test`, `npm run build`, and `node tests/completion-emails-http.mjs`. For isolated visual review, `node tests/completion-emails-http.mjs --serve` uses port 3458, disposable in-memory data and a local inbox; it sends no real email. The automated Worker test covers threshold votes, all three versions, exact private results, signed-out return, cross-account denial, preferences and admin authorization. See SPEC C66 and design-qa.md for verification.

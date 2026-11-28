@@ -2,6 +2,16 @@
 
 final result: passed
 
+## Founder completion email integration — locally verified, 28 November 2026
+
+- Approved HTML/plain-text content is implemented in `worker/completionEmailTemplate.ts`, with a dynamic question, actual target, exact private results link and notification opt-out footer. Delivery uses the existing email binding and five-minute scheduled handler. No new real emails were sent during integration testing.
+- Migration 0022 adds transactional vote-triggered queuing, unique per-change delivery records and stable-account preferences. It suppresses historical completions. All 77 unit/schema tests pass, including overlapping schedules, first/second/later selection, 100/120/200 targets, edits/extensions, closing after completion, moderation removal, account-email changes, opt-out, bounded retries, provider uncertainty and a database receipt failure after acceptance. The last case remains held and is never automatically resent.
+- TypeScript/build and eight disposable HTTP suites pass: completion-emails, admin, milestones, onboarding, creator-context, participation, account and hosted. The new integration suite uses the real compiled Worker, a qualifying vote, scheduled dispatch and local inbox. It verifies all three private destinations, owner access, guest/other-account denial, magic-link return to the exact change, admin authorization, preference CSRF checks and inert GET/confirmed POST opt-out.
+- Browser QA on the disposable 127.0.0.1:3458 fixture: opening `/your-comparisons/founder-first` while signed out, requesting a local code and signing in showed the exact question and 100-vote private results. Account notification toggling persisted through reload and was restored on. Admin history showed three versions, accurate targets/times/account totals; email filtering returned matching and empty states. The 390px account and admin layouts had no horizontal overflow. Desktop and mobile screenshots are in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/founder-emails-2026-11-28/integration/`. Temporary viewport override was reset.
+- Local additive migration applied; no hosted migration, deployment or activation. The staging/production flags are enabled in the approved release candidate; hosted verification follows. The UI explicitly distinguishes provider acceptance from inbox delivery/opens; later delivery events and opens are not tracked. Existing concurrent billing/upload/contact/homepage changes were preserved.
+
+
+
 ## Homepage copy, use cases and paragraph width — released, 28 November 2026
 
 - Verified approved hero: “A new look. / A big decision.”, followed by “You can love the idea of a change and still wonder if it’s right for you.” and “Weigh in on a few changes, then share yours. Find out what people beyond your friends and family think before you decide.” The smaller paragraph now uses the same desktop column as the supporting headline: both measured 564px at a 1280px viewport. Its existing mobile width rule remains.
