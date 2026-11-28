@@ -36,9 +36,9 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
   return <main className="homepage">
     <section className="home-hero" aria-labelledby="home-title">
       <div className="home-copy">
-        <h1 id="home-title">Small change.<br/><span>Big possibilities.</span></h1>
-        <p className="home-promise">Wondering if you could pull it off?<br/>Find out what real people think.</p>
-        <p className="home-description">Share your take on other people’s changes. Then upload your photos and get honest opinions on yours.</p>
+        <h1 id="home-title">A new look.<br/><span>A big decision.</span></h1>
+        <p className="home-promise">You can love the idea of a change and still wonder if it’s right for you.</p>
+        <p className="home-description">Weigh in on a few changes, then share yours. Find out what people beyond your friends and family think before you decide.</p>
         <div className="home-actions">
           <button className="primary home-start" onClick={onVote} disabled={busy}>{busy ? 'Getting a change…' : returnToChange ? 'Back to this change' : 'Get started'}</button>
         </div>
@@ -73,10 +73,10 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       <p>People choose from five simple reactions to the change you’re considering. You see the overall response, without a comment section or anyone scoring your appearance.</p>
     </section>
 
-    <section className="home-how" aria-label="How OneChange works">
-      <div><img className="home-value-icon" src="/brand/icons/show-change.svg" width="56" height="56" alt=""/><p><strong>Show your change.</strong><span>Your two photos, side by side.</span></p></div>
-      <div><img className="home-value-icon" src="/brand/icons/honest-opinions.svg" width="56" height="56" alt=""/><p><strong>Get an honest take.</strong><span>Find out what people really think.</span></p></div>
-      <div><img className="home-value-icon" src="/brand/icons/your-decision.svg" width="56" height="56" alt=""/><p><strong>You make the call.</strong><span>Decide with more confidence.</span></p></div>
+    <section className="home-how" aria-label="A change for you, a friend, or your partner">
+      <div><img className="home-value-icon" src="/brand/icons/for-you.svg" width="56" height="56" alt=""/><p><strong>For you</strong><span>See what people think before you decide.</span></p></div>
+      <div><img className="home-value-icon" src="/brand/icons/for-friend.svg" width="56" height="56" alt=""/><p><strong>For a friend</strong><span>A fresh perspective might help.</span></p></div>
+      <div><img className="home-value-icon" src="/brand/icons/for-partner.svg" width="56" height="56" alt=""/><p><strong>For your partner</strong><span>They’ve heard your take. Get a few more.</span></p></div>
     </section>
 
     <section className="home-invitation" aria-labelledby="home-invitation-title">

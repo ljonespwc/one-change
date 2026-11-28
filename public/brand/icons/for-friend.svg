@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 64 64" fill="none">
+<defs><linearGradient id="friend-purple" x1="18" y1="15" x2="30" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#a780f3"/><stop offset="1" stop-color="#7545df"/></linearGradient><linearGradient id="friend-orange" x1="43" y1="15" x2="34" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#ffc07a"/><stop offset="1" stop-color="#ee8a32"/></linearGradient></defs>
+<circle cx="32" cy="35" r="25" fill="#fff0e2"/>
+<path d="m8 48 14-14-4-7q-2-4 1-5 2-1 4 2l3 4-1-14q0-4 3-4t3 4l2 16q1 7-5 13L19 54Z" fill="#5930ad" transform="translate(1 2)"/>
+<path d="m8 48 14-14-4-7q-2-4 1-5 2-1 4 2l3 4-1-14q0-4 3-4t3 4l2 16q1 7-5 13L19 54Z" fill="url(#friend-purple)"/>
+<path d="m56 48-14-14 4-7q2-4-1-5-2-1-4 2l-3 4 1-14q0-4-3-4t-3 4l-2 16q-1 7 5 13l9 11Z" fill="url(#friend-orange)"/>
+<path d="m13 44 11 9-6 6q-2 2-4 0l-9-8q-2-2 0-4l3-3q2-2 5 0Z" fill="#d9c9f6"/>
+<path d="m51 44-11 9 6 6q2 2 4 0l9-8q2-2 0-4l-3-3q-2-2-5 0Z" fill="#f7cda5"/>
+<path d="m28 16 1 10" stroke="#cdb5fa" stroke-width="2" stroke-linecap="round"/>
+<path d="M32 2v4m-11-1 3 3m19-3-3 3" stroke="#7545df" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
