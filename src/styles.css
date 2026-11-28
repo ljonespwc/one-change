@@ -181,8 +181,27 @@ select {
   overflow-wrap: anywhere;
 }
 .intro p.comparison-context {
-  color: #35415f;
-  font-size: 17px;
+  position: relative;
+  max-width: 760px;
+  margin: 20px auto 0;
+  padding: 18px 24px 18px 54px;
+  border-radius: 16px;
+  background: #f5f0fc;
+  color: #493763;
+  font-size: clamp(18px, 1.8vw, 21px);
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: left;
+}
+.intro p.comparison-context::before {
+  content: "“";
+  position: absolute;
+  top: 11px;
+  left: 18px;
+  color: #9868d2;
+  font-family: Georgia, serif;
+  font-size: 42px;
+  line-height: 1;
 }
 .comparison-stage {
   perspective: 1400px;
@@ -1088,6 +1107,14 @@ figcaption {
     font-size: 15px;
     margin: 0;
     line-height: 1.5;
+  }
+  .intro p.comparison-context {
+    padding: 16px 18px 16px 46px;
+  }
+  .intro p.comparison-context::before {
+    top: 12px;
+    left: 15px;
+    font-size: 36px;
   }
   .photo-pair {
     gap: 12px;

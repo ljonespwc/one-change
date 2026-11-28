@@ -9,6 +9,12 @@ The canonical app, product brief, and design references live here. The brand is 
 - Working rules: [AGENTS.md](AGENTS.md)
 - Visual verification: [design-qa.md](design-qa.md)
 
+## Launch seed release
+
+The approved 110-pair inventory uses Lance’s final export #11 copy and exact approved media/framing. C67–C69 cover the internal seed flags, member-first feed, expanded categories and approved voting-page commentary/Original photo label. The production release is in progress; RELEASE.md records verified deployment status. Existing changes and homepage examples are preserved; billing and generation work are excluded.
+
+The scoped operator utility requires an explicit environment: `node scripts/import-launch-seeds.mjs check --env staging` (or `production`). `ONECHANGE_SEED_MANIFEST_DIR` can point to the private environment-specific manifest directory. Modes are check, schema (only 0023), upload (hash-verified, refuses conflicting objects), import (insert-only, skips exact matches) and verify (public copy/framing plus all 220 served images). Use `--expect-zero-votes` only for an initial import verification; later real votes must be preserved. Production execution requires explicit release authorization. Receipts and photos stay outside Git.
+
 ## Run locally
 
 Node 22.16+ and npm are used for this build.

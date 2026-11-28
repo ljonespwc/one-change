@@ -134,3 +134,22 @@ test('admin history shows per-account counts, versions, recipient, time, failure
  assert.equal(result.counts.sent,1);assert.equal(result.rows[0].accountSent,1);assert.equal(result.rows[0].sequence,1);assert.ok(result.rows[0].sentAt);assert.equal(result.rows[0].messageId,'provider-1');
  assert.equal((await completionEmailHistory(f.env,new URL('https://onechange.me/api/admin/completion-emails?offset=-1'))).status,400);f.sqlite.close();
 });
+
+test('unowned launch seeds send no completion emails and do not consume a member first-email sequence',async()=>{
+ const f=fixture();
+ try {
+  f.add('seed-at-target',100,null,99);
+  f.add('seed-catchup',100,null,100);
+  f.sqlite.prepare("UPDATE comparisons SET is_seed=1 WHERE id IN ('seed-at-target','seed-catchup')").run();
+  f.sqlite.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('voter','seed-at-target',1)").run();
+  assert.equal(f.row('seed-at-target'),undefined,'Vote trigger must not queue an unowned seed');
+  await flushCompletionEmails(f.env);
+  assert.equal(f.row('seed-at-target'),undefined);
+  assert.equal(f.row('seed-catchup'),undefined,'Scheduled catch-up must not queue an unowned seed');
+  assert.equal(f.sent.length,0);
+  f.finish('real-member-first');await flushCompletionEmails(f.env);
+  assert.equal(f.sent.length,1);assert.equal(f.sent[0].to,'owner@example.com');
+  assert.equal(f.row('real-member-first').sequence,1);
+  assert.match(f.sent[0].text,/I’m Lance/);
+ } finally {f.sqlite.close();}
+});

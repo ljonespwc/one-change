@@ -1209,7 +1209,7 @@ function VotingApp() {
           <div className="photo-pair">
             <figure>
               <figcaption>
-                <span className="photo-label">Original</span>
+                <span className="photo-label">Original photo</span>
               </figcaption>
               <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
                 <ComparisonImage item={item} side="original" priority />
