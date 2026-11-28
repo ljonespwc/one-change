@@ -5,10 +5,21 @@ import './homepage.css';
 
 const examples = [
   { id: 'maya-copper-curls', title: 'Go copper?', question: 'Copper curls, yes or no??', image: 'maya', ratio: 0.75, original: 'Maya with natural grey and dark curls', proposed: 'Maya in the same photo with warm copper curls', color: '#f7dfd0', ink: '#8a4327' },
-  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', ratio: 1, original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
-  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', ratio: 1, original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
+  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', ratio: 0.75, original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
+  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', ratio: 0.75, original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
   { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'How does this slimmer version look?', image: 'mike', ratio: 0.75, original: 'Mike taking a mirror selfie in a green shirt and cap', proposed: 'Mike in the same mirror selfie with a slimmer body shape', color: '#e1e9f9', ink: '#385c98' },
   { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go without the makeup more often?', image: 'dalia', ratio: 0.75, original: 'Dalia wearing a floral headscarf, lipstick and eye makeup', proposed: 'Dalia in the same photo without the lipstick and eye makeup', color: '#e5defb', ink: '#6341a5' },
+] as const;
+
+const changeIdeas = [
+  'Curtain bangs?', 'Grow a beard?', 'A whiter smile?', 'Go platinum?',
+  'Bolder glasses?', 'A nose ring?', 'Try a pixie cut?', 'Red lipstick?',
+  'A shoulder tattoo?', 'Let the gray show?', 'Just the moustache?', 'Lose the glasses?',
+  'Go pink?', 'Fuller brows?', 'A shaved head?', 'A septum ring?',
+  'Chop it to a bob?', 'Just stubble?', 'Winged eyeliner?', 'Go big with a tattoo?',
+  'Try a hairpiece?', 'Bigger curls?', 'A stronger chin?', 'Ditch the goatee?',
+  'Try cat-eye frames?', 'Remove a tattoo?', 'A smoother forehead?', 'A different nose?',
+  'Fuller cheeks?', 'A facelift?',
 ] as const;
 
 export const introductionKey = 'one-change-introduced';
@@ -23,6 +34,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
   onVote: () => void; returnToChange: boolean; busy: boolean; error: string;
 }) {
   const [selected, setSelected] = useState(0);
+  const [ideasExpanded, setIdeasExpanded] = useState(false);
   const example = examples[selected];
   const showcase = useRef<HTMLDivElement>(null);
   function selectExample(index: number) {
@@ -65,6 +77,19 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       </div>
     </section>
 
+    <section className="home-ideas" aria-labelledby="home-ideas-title">
+      <h2 id="home-ideas-title">Or maybe…</h2>
+      <ul className={`home-idea-tags${ideasExpanded ? ' is-expanded' : ''}`} id="home-idea-tags" role="list">
+        {changeIdeas.map(question => <li key={question}>{question}</li>)}
+      </ul>
+      <button className="home-ideas-more" type="button" aria-expanded={ideasExpanded} aria-controls="home-idea-tags" onClick={event => {
+        if (ideasExpanded) event.currentTarget.closest("section")?.scrollIntoView({ block: "start", behavior: "instant" });
+        setIdeasExpanded(expanded => !expanded);
+      }}>
+        {ideasExpanded ? 'Show fewer ideas' : '18 more ideas'}
+      </button>
+    </section>
+
     <section className="home-reassurance" aria-labelledby="home-reassurance-title">
       <h2 id="home-reassurance-title">An outside opinion, without the pressure</h2>
       <p>People choose from five simple reactions to the change you’re considering. You see the overall response, without a comment section or anyone scoring your appearance.</p>
@@ -79,8 +104,8 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
 
     <section className="home-invitation" aria-labelledby="home-invitation-title">
       <div className="home-opinion-crew" aria-hidden="true"><ReactionCharacter index={1}/><ReactionCharacter index={2}/><ReactionCharacter index={4}/></div>
-      <div><h2 id="home-invitation-title">Just here to share your opinion?</h2><p>Perfect. Your honest take could help someone decide today.</p></div>
-      <button className="home-vote" onClick={onVote} disabled={busy}>{returnToChange ? 'Back to this change' : 'Go have some fun'}</button>
+      <div><h2 id="home-invitation-title">Just here to share your opinion?</h2><p>Join a community helping each other decide. Your honest take could make someone’s next change a little easier.</p></div>
+      <button className="home-vote" onClick={onVote} disabled={busy}>{returnToChange ? 'Back to this change' : 'Help someone decide'}</button>
     </section>
   </main>;
 }

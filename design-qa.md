@@ -1,5 +1,41 @@
 # One Change — local build verification
 
+## 28 November 2026 — sincere voting reminder, local review
+
+Added the approved “A change can mean more than it seems. Your honest opinion can help someone decide.” directly beneath the voting question and above the reactions. Uses 15px normal-weight text, muted #626b81, centered balanced wrapping, an 8px question gap and 20px before the buttons. It lives inside the existing voting-controls pane and inherits its animation, hidden/inert state and return during vote editing; no extra state or voting logic was added.
+
+Verified on Tina’s actual local change page at desktop and 390px: exact copy and computed font/colour, one readable desktop line and two phone lines, no horizontal overflow. A browser-only guest choice exercised the real results transition: reminder and controls became hidden and aria-hidden together, and the reminder returned with Change my vote. Restored the initial guest/introduction/turn storage and reloaded the unvoted preview; no vote was written to the database. Used the localhost origin so the existing 127.0.0.1 sound/repeat-voting preferences were preserved. Restored the desktop viewport and left the change open with the reminder visible. No captured console warning/error logs. TypeScript and diff whitespace checks passed. No commit, push or deployment.
+
+## 28 November 2026 — matching homepage portrait crops, local review
+
+Recropped Alex’s beard-removal and Lou’s fuller-lips pairs directly from their hash-verified approved source photographs/edits. Four 768 × 1024 WebP exports replace the square marketing derivatives. Matching normalized framing uses the full source height with no extra zoom; exact source-pixel crop rectangles and output hashes are saved in marketing provenance. Both example ratios now use 3:4, and thumbnail images fill their frames.
+
+Verified both pairs in the local browser at desktop 1534px and phone 390px: faces and intended changes remain visible, both images load, cards have no top/bottom letterboxing, and the page has no horizontal overflow. All five desktop hero photo windows share 242 × 323px dimensions; both changed pairs share the same hero-pair height. The ten thumbnail images are all 768 × 1024. No captured warning/error logs. Restored the desktop viewport and left Fuller lips selected for review. Before-file backups and crop receipts are in private/homepage-portrait-crops-20261128. TypeScript and diff whitespace checks passed; all 14 marketing asset hashes match provenance. Only the nine intended files changed; all other tracked/untracked source files, including premium/AI/Stripe work, match their starting hashes. No commit, push, deployment or database changes.
+
+## 28 November 2026 — invitation CTA, local review
+
+Changed the purple community invitation’s default button from “Go have some fun” to “Help someone decide”. Its existing voting callback, disabled state and Back to this change variant remain intact. Verified the exact label, visible position and untruncated fit in the local in-app browser; left the section open. TypeScript and diff checks passed. Copy/spec/QA only; no commit, push, deployment or premium/AI/Stripe changes.
+
+## 28 November 2026 — community invitation copy, local review
+
+Replaced the purple invitation paragraph beneath “Just here to share your opinion?” with the approved copy: “Join a community helping each other decide. Your honest take could make someone’s next change a little easier.” Existing heading, styling, characters and Go have some fun action remain intact.
+
+Verified the exact text and wrapping in the actual local homepage at 1534px and 390px, with no horizontal overflow or clipped paragraph. Restored the desktop viewport and left the purple panel visible for review. TypeScript and diff checks passed. Only Homepage.tsx and SPEC/QA notes changed in this pass; the prior tags, hover/mobile behavior and premium/AI/Stripe work are preserved. No commit, push or deployment.
+
+## 28 November 2026 — stronger tag hover and shorter mobile list, local review
+
+All 30 tags now tilt to 5 degrees opposite their resting angle on desktop hover, using a 240ms CSS transition and returning on exit. Motion is limited to hover-capable fine pointers with no reduced-motion preference. Phones (up to 700px) start with 12 tags and an accessible “18 more ideas” toggle; “Show fewer ideas” restores the first 12 and keeps the section and focused control in view. All 30 remain on wider screens.
+
+Verified every tag with real pointer movement at 1534px: all 30 reached the opposite 5-degree angle and returned correctly. Reduced-motion emulation kept the hovered tag at its resting angle with a zero-duration transition. At 390px, the initial 12 form six rows of two; the section is about 390px tall, versus about 783px for the previous all-30 layout. At 320px, some rows contain one tag. Both widths have no horizontal overflow or clipped tags. Expand/collapse passed with pointer clicks and Enter; hidden tags leave the accessibility tree, aria-expanded follows the state, and collapse retains focus in view. All 30 and no toggle return on desktop. No captured console warnings/errors; media and viewport overrides were restored and the local preview remains open.
+
+Final TypeScript/Vite build and diff whitespace checks passed. Only Homepage.tsx, homepage.css and SPEC/QA notes changed. Existing premium/AI/Stripe files are byte-for-byte preserved. No commit, push or deployment.
+
+## 28 November 2026 — homepage idea tags, local review
+
+Added all 30 approved concise questions below the five photo examples and above the peach reassurance panel, headed “Or maybe…”. Six existing-style pastel colours, small fixed rotations, soft corners and centered wrapping rows give the section a loose arrangement. Tags are non-interactive list items with no hover or motion behavior.
+
+The actual local homepage at http://127.0.0.1:3436/welcome was visually reviewed at 1534px and 390px; layout measurements also covered 768px and 320px. All 30 questions appear in order, with no clipped or overlapping tags and no page horizontal overflow. The minimum tag text contrast is 5.20:1. Correct placement, readable mobile wrapping and no captured console warnings/errors were verified. The viewport override was reset and the desktop tag section left visible in the in-app browser. TypeScript/Vite build and diff whitespace checks passed; no new behavioral tests were needed for this static addition. Only Homepage.tsx, homepage.css and these SPEC/QA notes changed. Premium/AI/Stripe work remains byte-for-byte unchanged. No commit, push or deployment.
+
 ## 28 November 2026 — homepage and photo-readiness release, passed
 
 Application source ad9f8ba is deployed and verified in staging and production. All 65 isolated-release unit/schema checks, nine HTTP suites, both environment builds and exact-source GitHub CI pass. All 62 client files match both hosts; runtime settings, migration ledgers and 110 staging / 111 production changes are preserved.

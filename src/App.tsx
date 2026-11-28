@@ -1311,6 +1311,9 @@ function VotingApp() {
                 <h2 id="vote-question">
                   Compared with the original, how does the change look?
                 </h2>
+                <p className="vote-reminder">
+                  A change can mean more than it seems. Your honest opinion can help someone decide.
+                </p>
                 <div
                   className="rating-options"
                   role="group"

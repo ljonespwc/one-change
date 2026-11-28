@@ -1,6 +1,6 @@
 {
   "date": "2026-11-28",
-  "status": "Local review; not deployed",
+  "status": "Seven approved marketing pairs released; Alex and Lou portrait derivatives approved for release on 28 November 2026.",
   "method": "Resize and crop approved originals and approved edits using saved app framing. No new generation or retouching.",
   "selections": [
     {
@@ -86,18 +86,18 @@
         "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Self-portrait_of_Siarhei_Besarab_in_Jasmund_National_Park_R%C3%BCgen.jpg/1920px-Self-portrait_of_Siarhei_Besarab_in_Jasmund_National_Park_R%C3%BCgen.jpg"
       },
       "framing": {
-        "ratio": 1,
+        "ratio": 0.75,
         "original": {
           "x": 0.86,
           "y": 0.05,
-          "zoom": 1.3,
+          "zoom": 1,
           "width": 1920,
           "height": 1080
         },
         "edited": {
           "x": 0.86,
           "y": 0.05,
-          "zoom": 1.3,
+          "zoom": 1,
           "width": 1672,
           "height": 941
         }
@@ -108,22 +108,35 @@
           "label": "original",
           "path": "public/images/marketing/20261128/alex-original.webp",
           "approved_source_sha256": "c7628befc0bbb9a4619fdc95c5e2ed68fb7a6966fa9ee763849b69c4377ac3b8",
-          "sha256": "2637e06b957ebab0d7581f7f189d710af7f2750dce5f1d5443fcfcfef8253a5a",
+          "sha256": "ee0e100382117401d6995dd5187fab314de0e83a8337462d446144a15ca7befa",
           "width": 768,
-          "height": 768,
-          "bytes": 166102
+          "height": 1024,
+          "bytes": 224492,
+          "source_crop": {
+            "left": 955,
+            "top": 0,
+            "width": 810,
+            "height": 1080
+          }
         },
         {
           "side": "edited",
           "label": "proposed",
           "path": "public/images/marketing/20261128/alex-proposed.webp",
           "approved_source_sha256": "47b7b8b51717852335c45cef9420ff7fb781c2ddcc72c881d3602c98a2c9d895",
-          "sha256": "e346cc11857b60a86f84810cfd69048bce806e392f7096f1ee925d77c719e99c",
+          "sha256": "00ed8e8c6932aebedb6af8c2e7fb11dae872536fe3abe8079a1e805e8b1bcbd2",
           "width": 768,
-          "height": 768,
-          "bytes": 123040
+          "height": 1024,
+          "bytes": 157808,
+          "source_crop": {
+            "left": 832,
+            "top": 0,
+            "width": 705,
+            "height": 940
+          }
         }
-      ]
+      ],
+      "local_revision": "28 November 2026: homepage portrait crop review; same full source pair, 3:4, zoom 1. Not deployed."
     },
     {
       "source_photo_id": "122",
@@ -147,18 +160,18 @@
         "original_download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Laurel_Ptak_Closeup.jpg/1920px-Laurel_Ptak_Closeup.jpg"
       },
       "framing": {
-        "ratio": 1,
+        "ratio": 0.75,
         "original": {
           "x": 0.58,
           "y": 0.3,
-          "zoom": 1.3,
+          "zoom": 1,
           "width": 1920,
           "height": 1280
         },
         "edited": {
           "x": 0.58,
           "y": 0.3,
-          "zoom": 1.3,
+          "zoom": 1,
           "width": 1536,
           "height": 1024
         }
@@ -169,22 +182,35 @@
           "label": "original",
           "path": "public/images/marketing/20261128/lou-original.webp",
           "approved_source_sha256": "6030486cc782b4cf5571029701a9a97ecb4faa995e33a54778577a649d81c6b7",
-          "sha256": "bc065981d55a88558e930410512107f42dad0fe66ec28928c2c807fc8265fa57",
+          "sha256": "b00d652db6289e3080e80b71b05d9a9db2c995c53bb39a287f12acf088f81d05",
           "width": 768,
-          "height": 768,
-          "bytes": 59176
+          "height": 1024,
+          "bytes": 76508,
+          "source_crop": {
+            "left": 557,
+            "top": 0,
+            "width": 960,
+            "height": 1280
+          }
         },
         {
           "side": "edited",
           "label": "proposed",
           "path": "public/images/marketing/20261128/lou-proposed.webp",
           "approved_source_sha256": "41407476252f6fc0d1bcbb6ef328c3263f4cf2def900ed26365816699fe4c1aa",
-          "sha256": "a9ca94903772f8f63818edc84aa6aae16231bb3a430893c596cd86f857a07549",
+          "sha256": "3255fe0cc3f358d75b1a847bb296ee6d9d6c193a35e0a603b49693b1b830f113",
           "width": 768,
-          "height": 768,
-          "bytes": 48868
+          "height": 1024,
+          "bytes": 65102,
+          "source_crop": {
+            "left": 445,
+            "top": 0,
+            "width": 768,
+            "height": 1024
+          }
         }
-      ]
+      ],
+      "local_revision": "28 November 2026: homepage portrait crop review; same full source pair, 3:4, zoom 1. Not deployed."
     },
     {
       "source_photo_id": "105",

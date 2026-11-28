@@ -32,10 +32,20 @@
 .home-example-option:hover { transform: translateY(-4px); }
 .home-example-option[aria-pressed="true"] { border-color: #7545df; box-shadow: 0 0 0 3px #eee6fc; }
 .home-example-thumbnail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3px; background: var(--example-color); position: relative; border-radius: 11px; overflow: clip; aspect-ratio: 3 / 2; }
-.home-example-thumbnail > img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.home-example-thumbnail > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .home-example-check { display: none; align-items: center; justify-content: center; position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: #7545df; color: white; }
 .home-example-option[aria-pressed="true"] .home-example-check { display: flex; }
 .home-example-option > span:last-child { display: block; padding: 11px 4px 5px; font-size: 14px; font-weight: 600; }
+.home-ideas { margin: 32px 0 36px; text-align: center; }
+.home-ideas h2 { color: #62617b; font-size: 22px; font-weight: 600; line-height: 1.4; letter-spacing: -.4px; }
+.home-idea-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 17px 12px; max-width: 1080px; margin: 23px auto 0; padding: 5px 6px; list-style: none; }
+.home-idea-tags li { --tag-angle: -2deg; --tag-hover-angle: 5deg; --tag-offset: 0px; padding: 10px 17px; border-radius: 13px 16px 12px 17px; background: #eee5fc; color: #6341a5; font-size: 15px; font-weight: 600; line-height: 1.4; white-space: nowrap; transform: rotate(var(--tag-angle)) translateY(var(--tag-offset)); box-shadow: 0 2px 0 #3020440d; }
+.home-idea-tags li:nth-child(6n + 2) { background: #dceee3; color: #31654a; --tag-angle: 1.5deg; --tag-hover-angle: -5deg; --tag-offset: 2px; }
+.home-idea-tags li:nth-child(6n + 3) { background: #f9e9bc; color: #795b19; --tag-angle: -.8deg; }
+.home-idea-tags li:nth-child(6n + 4) { background: #e1e9f9; color: #385c98; --tag-angle: 2deg; --tag-hover-angle: -5deg; --tag-offset: 1px; }
+.home-idea-tags li:nth-child(6n + 5) { background: #f7dfd0; color: #8a4327; --tag-angle: -1.5deg; }
+.home-idea-tags li:nth-child(6n) { background: #f8e0e9; color: #914562; --tag-angle: .8deg; --tag-hover-angle: -5deg; --tag-offset: 3px; }
+.home-ideas-more { display: none; }
 .home-reassurance { margin-top: 16px; padding: 24px 36px; background: linear-gradient(115deg, #fff3e9, #fde9da); border: 1px solid #f4d8c1; border-radius: 20px; text-align: center; }
 .home-reassurance h2 { color: #4c3549; font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -.4px; text-wrap: balance; }
 .home-reassurance p { max-width: 760px; margin: 9px auto 0; color: #725748; font-size: 15px; font-weight: 400; line-height: 1.65; text-wrap: pretty; }
@@ -105,6 +115,13 @@
   .home-example-options { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 11px; padding: 5px 5px 13px; margin: -5px; }
   .home-example-option { flex: 0 0 145px; scroll-snap-align: start; }
   .home-example-option > span:last-child { font-size: 12px; }
+  .home-ideas { margin: 26px 0 30px; }
+  .home-ideas h2 { font-size: 21px; }
+  .home-idea-tags { gap: 13px 9px; margin-top: 19px; padding-inline: 2px; }
+  .home-idea-tags li { padding: 9px 12px; font-size: 13px; }
+  .home-idea-tags:not(.is-expanded) li:nth-child(n + 13) { display: none; }
+  .home-ideas-more { display: inline-block; margin-top: 17px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: #6740b7; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  .home-ideas-more:hover { color: #53309e; }
   .home-reassurance { margin-top: 12px; padding: 22px 20px; border-radius: 18px; }
   .home-reassurance h2 { font-size: 20px; }
   .home-reassurance p { font-size: 14px; margin-top: 10px; }
@@ -121,6 +138,10 @@
   .shared-introduction p { font-size: 12px; }
   .shared-introduction p strong { font-size: 13px; }
   .shared-introduction .icon-button { flex-basis: 30px; width: 30px; height: 34px; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-idea-tags li { transition: transform 240ms cubic-bezier(.22, .8, .3, 1); }
+  .home-idea-tags li:hover { transform: rotate(var(--tag-hover-angle)) translateY(var(--tag-offset)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-photo-pair { animation: none; }
