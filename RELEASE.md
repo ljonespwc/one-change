@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Homepage results previews — released, 28 November 2026
+
+Lance approved the local preview and authorized commit, push and production deployment. Application source [5198666](https://github.com/ljonespwc/one-change/commit/51986668cb32367e5964cc9012d109135e448246) changes only Homepage.tsx, homepage.css and its SPEC/QA records, isolated from main 912024a. Existing premium AI/Stripe source, dependencies, bindings and migrations are excluded.
+
+The selected homepage hero has a See results action. Its compact modal shows What 100 opinions can look like, the selected question and tiny photo pair, then the existing five-reaction chart. All five examples have different static distributions totalling 100; no votes are inserted into any comparison or account.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `15c6331f-64ed-4e0a-95b7-4dc71400e295` | `d86247cc-8f50-4c1e-ac87-d0adc1b37036` |
+| Production | `2a7e5ac0-66b1-4aa2-bfe0-886dd33b8e11` | `9ecaa4e3-32e8-4d1b-892f-cdfd4bc33759` |
+
+Both versions are verified active at 100%. All 65 isolated-release tests, both environment builds and [exact-source clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/46201541945), including nine disposable HTTP suites, passed. All 62 built assets match each host byte-for-byte, and staging/production manifests match. Runtime settings, migration ledgers and existing public content/framing/image references are preserved; public inventory remains 110 staging / 111 production. Deployment used --keep-vars, with no migrations or hosted test votes, accounts, uploads or emails.
+
+Browser checks opened all five previews on both hosts: selected questions, loaded thumbnails, counts and percentages match the approved local version. Close/Back to the photos and Escape preserve the selected example and restore trigger focus. The production 390px modal fits all rows and the return action without horizontal overflow; local 320px scrolling was verified before release. No captured console errors. Analytics test markers were used and viewport overrides were reset. Physical-device testing is not claimed.
+
+Private snapshots, manifests and receipts are in `.wrangler/release-checkpoints/2026-11-28-homepage-results/`. The previous Worker versions above are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Homepage ideas, portrait crops and voting reminder — released, 28 November 2026
 
 Lance approved all reviewed homepage changes and the sincere change-page reminder, then explicitly authorized committing, pushing and deploying through production. Application source [d41c706](https://github.com/ljonespwc/one-change/commit/d41c706d4d845ca039439f11495d5391ac8a4843) is isolated from released main feee08b. Premium/AI/Stripe source, dependencies, bindings and migrations are excluded.

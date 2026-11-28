@@ -1,5 +1,9 @@
 # OneChange
 
+## Homepage results previews — live, 28 November 2026
+
+See results beneath each homepage hero pair opens a compact preview of the five-reaction chart, with the selected question and tiny original/proposed thumbnails. Each example has a different illustrative distribution totalling 100. These values are homepage presentation data only; no stored votes were added. Source 5198666 passed staging, production, mobile checks and exact-source CI. Premium AI/Stripe work remains local and excluded. See SPEC C77 and RELEASE.md.
+
 ## Homepage ideas and sincere voting reminder — live, 28 November 2026
 
 The 30 colourful change ideas (12 initially on phones), desktop tag movement, community invitation and “Help someone decide” action are live. Alex’s beard-removal and Lou’s fuller-lips pairs now use consistent portrait crops in both the cards and hero. The change page includes the approved muted reminder beneath its voting question, disappearing with the voting controls when results appear.
