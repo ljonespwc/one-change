@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Homepage refinements and paired-photo loading — released, 28 November 2026
+
+Lance authorized committing, pushing and deploying the reviewed homepage tweaks and slow-photo fix through staging to production. Application source [ad9f8ba](https://github.com/ljonespwc/one-change/commit/ad9f8ba4487239b6920f9d73f2bd58fe9c2b7a73) was isolated from released main 2b8d7d0 in the existing release checkout. Premium/AI/Stripe code, dependencies, bindings and migrations are excluded; canonical unfinished work is preserved.
+
+The homepage removes all floating reaction stickers, tightens the examples gap, enlarges the two section headings, begins its supporting paragraph with “Weigh in on a few changes, then share your change.” and uses the uppercase GIVE YOUR OPINION CTA. Next/Skip now wait for both actual incoming image elements to decode, then move those same nodes into view. The existing 190ms outgoing and 520ms incoming/height animations remain. A slow, failed or timed-out load keeps the old pair and supports retry.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `efece8b4-7ade-4645-9c35-64919d1c3db2` | `a660b9a8-e3e9-4eee-8317-eb363c396a70` |
+| Production | `326f9d1f-c4dd-4a62-8260-27434a19ae7c` | `5ba04e92-2a85-4d49-926a-563e565509b4` |
+
+Both versions are verified active at 100%. All 65 isolated-release tests, nine disposable HTTP suites, environment builds and [exact-source clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/46196564321) pass. All 62 client assets match each host byte-for-byte; staging/production manifests match. Runtime settings and migration ledgers are unchanged; deployment used --keep-vars and applied no migrations. Public inventory/content remain 110 staging / 111 production changes, and saved vote totals did not decrease. Health, private-mail and missing-change boundaries pass.
+
+Local deterministic browser checks delayed each photo independently by three seconds and covered failure/retry, timeout, cancellation, reduced motion and mobile after a preview vote. Hosted staging reproduced timeout/retry under throttling; production repeated a slow transition at 390px. Both probes confirmed identical prepared/displayed nodes, both photos ready before the existing animation, no visible mixed/unready pair and correct heading focus. Homepage desktop/phone checks confirmed copy, type, spacing, removed stickers, loaded photos and no horizontal overflow. No captured console warnings/errors. Browser overrides were restored; no hosted vote, account, email, report or upload was created. Test page views were tagged. Physical-device performance was not separately tested.
+
+Private receipts, snapshots, manifests, gates and browser evidence are in the release checkout's ignored `.wrangler/release-checkpoints/2026-11-28-photo-homepage/`. Code rollback can use the previous Worker versions above; no database restore is needed. This release-record follow-up changes no deployed application source.
+
 ## Marketing photos, supporting copy and legacy cleanup — released, 28 November 2026
 
 Lance approved the reviewed homepage, seven real-original/approved-edit pairs, both generic sharing cards and both empty-feed copy states, and explicitly requested removal of the older fully AI-generated examples. Application source [3c9b25f](https://github.com/ljonespwc/one-change/commit/3c9b25f29b814368ac5552e357a9ec37f0d1ca9a) was isolated from current released main cfa4e4d. AI generation, Stripe, premium services, package changes, new bindings and schema migrations are excluded. Concurrent canonical work remains intact.

@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 28 November 2026 — homepage and photo-readiness release, passed
+
+Application source ad9f8ba is deployed and verified in staging and production. All 65 isolated-release unit/schema checks, nine HTTP suites, both environment builds and exact-source GitHub CI pass. All 62 client files match both hosts; runtime settings, migration ledgers and 110 staging / 111 production changes are preserved.
+
+Staging confirmed the homepage and a real-photo timeout/retry under network throttling. Retry at 500,000 bytes/second plus 500ms latency succeeded with identical prepared/displayed image nodes and both photos ready. Production verified the homepage at 1280px/390px, Tina as the first feed item, and a throttled mobile Skip into an approved seed. Both photos were ready before the preserved 190ms/520ms transition; no visible unready/mixed pair, horizontal overflow or captured console warnings/errors. Question focus was correct. Network/viewport/probe overrides were restored and the live homepage was left ready for review. No hosted vote, report, account, email or upload was created. See RELEASE.md for versions and recovery.
+
 ## 28 November 2026 — paired-photo loading fix, local verification passed
 
 Next/Skip now prepare the actual incoming image elements in a hidden, inert scene, then promote those same keyed nodes after both decode. The existing 190ms outgoing and 520ms incoming/height animations, framing, sharing position and question focus remain intact. The old pair stays visible during slow preparation. Failed loads, the 15-second timeout and navigation cancellation retain the correct route and recover the controls.
