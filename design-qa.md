@@ -1,5 +1,20 @@
 # One Change — local build verification
 
+## 28 November 2026 — paired-photo loading fix, local verification passed
+
+Next/Skip now prepare the actual incoming image elements in a hidden, inert scene, then promote those same keyed nodes after both decode. The existing 190ms outgoing and 520ms incoming/height animations, framing, sharing position and question focus remain intact. The old pair stays visible during slow preparation. Failed loads, the 15-second timeout and navigation cancellation retain the correct route and recover the controls.
+
+Browser regression uses `node tests/photo-transition-preview.mjs` on loopback port 3472 with the actual app, approved public marketing photos and read-only mocked API responses. It connects no database, email, AI or payment service. `/c/original-a` and `/c/edited-a` independently delay one incoming photo by three seconds; `/c/failure-a` fails once then retries; `/c/timeout-a` delays beyond 15 seconds; `/c/cancel-a` permits navigation away; `/c/reduced-a` covers reduced motion; `/c/mobile-a` uses an isolated fixture session and local preview vote before advancing. All passed. A passive animation-frame probe found no visible unready/mixed incoming pair; the prepared and promoted image nodes were identical. The mobile next pair fetched each image once despite private/no-store responses. Reduced motion waited for both images with no animation. Cancellation did not return to the late-arriving change. Temporary viewport/media settings and the test tab were cleared.
+
+Canonical validation: TypeScript/Vite build, all 88 unit/schema checks and disposable participation/feed HTTP suites passed. Hashes confirm the preceding homepage edits and premium/AI/Stripe files were untouched by this fix. No saved local data, external service calls or hosted changes were part of this local test. Physical-device performance is not claimed. Lance subsequently authorized releasing this fix with the homepage changes; isolated release verification is recorded separately.
+
+## 28 November 2026 — homepage hero simplification, local review
+
+Removed the hero floating reaction banner for all five photo examples and deleted the unused reaction assignments/import/sticker styles. The examples section moves up 26px on desktop and 20px on phones. Both requested section headings increase to 30px desktop / 28px phone. The hero body begins “Weigh in on a few changes, then share your change.” The hero CTA displays GIVE YOUR OPINION through a scoped uppercase style; loading and exact-change return states retain their prior behavior.
+
+Browser review at `http://127.0.0.1:3436/welcome` confirmed desktop (1534px), 390px and 320px layouts, no horizontal overflow, matching computed sizes/spacing, no broken images and no captured console errors. All five example selectors update the correct question/photos with no sticker. The viewport override was reset. TypeScript/Vite build and diff checks pass. No new behavioral tests were added for this scoped visual/copy change. Only Homepage.tsx, homepage.css and these spec/QA notes changed; the pre-existing premium/AI/Stripe work is preserved. No commit, push or deployment.
+
+
 ## 28 November 2026 — marketing release and legacy cleanup, passed
 
 Application 3c9b25f is live on staging and production. All 65 checks, nine HTTP suites, builds and exact-source CI passed. Both active Workers/settings are verified; all 62 served assets match both builds. The guarded cleanup removed five production legacy rows and their five votes, preserving every field of Tina and all 110 approved rows; all 222 production and 220 staging photo hashes match. No schema/account/profile/participation/email changes. Twenty-two obsolete public photo files are absent from the build and their live URLs no longer serve images. The full production feed reaches 111 changes with Tina first; former comparison APIs return 404 and the browser shows unavailable. Local cleanup removed only the eleven original unowned fixtures and their eight votes, retaining the other 26 local changes and account/access state.

@@ -204,6 +204,7 @@ select {
   line-height: 1;
 }
 .comparison-stage {
+  position: relative;
   perspective: 1400px;
   overflow: clip;
   overflow-clip-margin: 8px;
@@ -212,6 +213,13 @@ select {
 .comparison-scene {
   display: flow-root;
   transform-origin: 50% 45%;
+}
+/* The next pair loads in its final DOM nodes without changing the current layout. */
+.comparison-scene-pending {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  pointer-events: none;
 }
 .comparison-scene h1:focus { outline: none; }
 .sr-only {

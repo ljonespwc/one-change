@@ -18,6 +18,7 @@ import {
   type CSSProperties,
   type FormEvent,
   type MouseEvent,
+  type Ref,
 } from "react";
 import {
   ArrowUpRight,
@@ -35,7 +36,7 @@ import {
 import { playFeedbackSound, type FeedbackSound } from "./sounds";
 import { type Comparison, type Participation, responseLabels, RequestError, readResponse } from "./comparison";
 import { ComparisonImage } from "./ComparisonImage";
-import { prepareComparisonPhotos, useComparisonTransition } from "./useComparisonTransition";
+import { useComparisonTransition } from "./useComparisonTransition";
 import { ReactionCharacter, useCharacterMotion } from "./ReactionCharacter";
 import { CreateComparison } from "./CreateComparison";
 import { YourComparisons } from "./YourComparisons";
@@ -581,6 +582,65 @@ function ProfileForm({
     </form>
   );
 }
+function ComparisonScene({ item, activeReaction, results, pending, sceneRef }: {
+  item: Comparison; activeReaction: (Pending & { sequence: number }) | null;
+  results: boolean; pending: boolean; sceneRef: Ref<HTMLDivElement>;
+}) {
+  return <div className={`comparison-scene${pending ? ' comparison-scene-pending' : ''}`} ref={sceneRef}
+    data-comparison-id={item.id} aria-hidden={pending || undefined} inert={pending || undefined}>
+          <section className="intro" aria-labelledby={pending ? "pending-page-title" : "page-title"}>
+            <h1 id={pending ? "pending-page-title" : "page-title"} tabIndex={-1}>{item.description}</h1>
+            {item.context && <p className="comparison-context">{item.context}</p>}
+          </section>
+          <div className="photo-pair">
+            <figure>
+              <figcaption>
+                <span className="photo-label">Original photo</span>
+              </figcaption>
+              <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
+                <ComparisonImage item={item} side="original" priority />
+              </div>
+            </figure>
+            <figure>
+              <figcaption>
+                <span className="photo-label edited-label">
+                  Proposed change
+                </span>
+              </figcaption>
+              <div
+                key={activeReaction?.sequence ?? "rest"}
+                className={`edited-card ${item.myVote !== null ? `result-tone-${item.myVote + 2}` : ""} ${activeReaction ? "vote-pop" : ""}`}
+                style={
+                  {
+                    "--spring-scale":
+                      Math.abs(activeReaction?.rating ?? 0) === 2
+                        ? 1.025
+                        : 1.016,
+                  } as CSSProperties
+                }
+              >
+                <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
+                  <ComparisonImage item={item} side="edited" priority />
+                  {results && item.myVote !== null && (
+                    <>
+                      <span className="vote-wash" aria-hidden="true" />
+                      <span className="photo-reaction" aria-hidden="true">
+                        <ReactionCharacter index={item.myVote + 2} variant="photo" play={activeReaction?.sequence} delay={650} />
+                      </span>
+                    </>
+                  )}
+                </div>
+                {activeReaction && (
+                  <svg className="vote-trace" aria-hidden="true">
+                    <rect width="100%" height="100%" rx="19" pathLength="100" />
+                  </svg>
+                )}
+              </div>
+            </figure>
+          </div>
+  </div>;
+}
+
 function VotingApp() {
   const [guest, setGuest] = useState<GuestChoice | null>(guestChoice);
   const [turnComplete, setTurnComplete] = useState(completedTurn);
@@ -973,10 +1033,10 @@ function VotingApp() {
       const feed = await fetch(`/api/feed?${query}`, { credentials: 'same-origin', signal: request.signal }).then(readResponse<Comparison[]>);
       if (navigationVersion.current !== startedAt || request.signal.aborted) return;
       if (feed[0]) {
-        await prepareComparisonPhotos(feed[0], request.signal);
-        window.clearTimeout(timeout);
+        await photoTransition.prepare(feed[0], request.signal);
         if (navigationVersion.current !== startedAt || request.signal.aborted) return;
         await photoTransition.transitionTo(() => {
+          window.clearTimeout(timeout);
           if(restart) seen.current=[];
           firstFeedId.current=feed[0].id;
           setItems(list=>[...list.filter(c=>!feed.some(f=>f.id===c.id)),...feed]);
@@ -999,7 +1059,7 @@ function VotingApp() {
     } finally {
       window.clearTimeout(timeout);
       request.abort();
-      if (feedRequest.current === request) { feedRequest.current = null; setFeedBusy(false); }
+      if (feedRequest.current === request) { photoTransition.cancel(); feedRequest.current = null; setFeedBusy(false); }
     }
   }
   function enterVoting() {
@@ -1201,58 +1261,13 @@ function VotingApp() {
       ) : item ? (
         <main className="comparison">
           <div className="comparison-stage" ref={photoTransition.stage}>
-          <div className="comparison-scene" ref={photoTransition.scene}>
-          <section className="intro" aria-labelledby="page-title">
-            <h1 id="page-title" tabIndex={-1}>{item.description}</h1>
-            {item.context && <p className="comparison-context">{item.context}</p>}
-          </section>
-          <div className="photo-pair">
-            <figure>
-              <figcaption>
-                <span className="photo-label">Original photo</span>
-              </figcaption>
-              <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
-                <ComparisonImage item={item} side="original" priority />
-              </div>
-            </figure>
-            <figure>
-              <figcaption>
-                <span className="photo-label edited-label">
-                  Proposed change
-                </span>
-              </figcaption>
-              <div
-                key={activeReaction?.sequence ?? "rest"}
-                className={`edited-card ${item.myVote !== null ? `result-tone-${item.myVote + 2}` : ""} ${activeReaction ? "vote-pop" : ""}`}
-                style={
-                  {
-                    "--spring-scale":
-                      Math.abs(activeReaction?.rating ?? 0) === 2
-                        ? 1.025
-                        : 1.016,
-                  } as CSSProperties
-                }
-              >
-                <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
-                  <ComparisonImage item={item} side="edited" priority />
-                  {results && item.myVote !== null && (
-                    <>
-                      <span className="vote-wash" aria-hidden="true" />
-                      <span className="photo-reaction" aria-hidden="true">
-                        <ReactionCharacter index={item.myVote + 2} variant="photo" play={activeReaction?.sequence} delay={650} />
-                      </span>
-                    </>
-                  )}
-                </div>
-                {activeReaction && (
-                  <svg className="vote-trace" aria-hidden="true">
-                    <rect width="100%" height="100%" rx="19" pathLength="100" />
-                  </svg>
-                )}
-              </div>
-            </figure>
+          {(photoTransition.pending && photoTransition.pending.id !== item.id ? [item, photoTransition.pending] : [item]).map(value =>
+            <ComparisonScene key={value.id} item={value} pending={value.id !== item.id}
+              sceneRef={value.id !== item.id ? photoTransition.pendingScene : photoTransition.scene}
+              activeReaction={value.id === item.id ? activeReaction : null}
+              results={value.id === item.id && !!results} />
+          )}
           </div>
-          </div></div>
           <p className="sr-only" role="status">{feedBusy ? "Loading the next change…" : ""}</p>
           <div className="comparison-share">
             <button className="share-action" disabled={feedBusy} onClick={() => setModal("share")}>

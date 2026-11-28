@@ -1,15 +1,14 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { Check, X } from '@phosphor-icons/react';
 import { ReactionCharacter } from './ReactionCharacter';
-import { responseLabels } from './comparison';
 import './homepage.css';
 
 const examples = [
-  { id: 'maya-copper-curls', title: 'Go copper?', question: 'Copper curls, yes or no??', image: 'maya', reaction: 3, ratio: 0.75, original: 'Maya with natural grey and dark curls', proposed: 'Maya in the same photo with warm copper curls', color: '#f7dfd0', ink: '#8a4327' },
-  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', reaction: 0, ratio: 1, original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
-  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', reaction: 1, ratio: 1, original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
-  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'How does this slimmer version look?', image: 'mike', reaction: 4, ratio: 0.75, original: 'Mike taking a mirror selfie in a green shirt and cap', proposed: 'Mike in the same mirror selfie with a slimmer body shape', color: '#e1e9f9', ink: '#385c98' },
-  { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go without the makeup more often?', image: 'dalia', reaction: 2, ratio: 0.75, original: 'Dalia wearing a floral headscarf, lipstick and eye makeup', proposed: 'Dalia in the same photo without the lipstick and eye makeup', color: '#e5defb', ink: '#6341a5' },
+  { id: 'maya-copper-curls', title: 'Go copper?', question: 'Copper curls, yes or no??', image: 'maya', ratio: 0.75, original: 'Maya with natural grey and dark curls', proposed: 'Maya in the same photo with warm copper curls', color: '#f7dfd0', ink: '#8a4327' },
+  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', ratio: 1, original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
+  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', ratio: 1, original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
+  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'How does this slimmer version look?', image: 'mike', ratio: 0.75, original: 'Mike taking a mirror selfie in a green shirt and cap', proposed: 'Mike in the same mirror selfie with a slimmer body shape', color: '#e1e9f9', ink: '#385c98' },
+  { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go without the makeup more often?', image: 'dalia', ratio: 0.75, original: 'Dalia wearing a floral headscarf, lipstick and eye makeup', proposed: 'Dalia in the same photo without the lipstick and eye makeup', color: '#e5defb', ink: '#6341a5' },
 ] as const;
 
 export const introductionKey = 'one-change-introduced';
@@ -25,7 +24,6 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
 }) {
   const [selected, setSelected] = useState(0);
   const example = examples[selected];
-  const reactionIndex = example.reaction;
   const showcase = useRef<HTMLDivElement>(null);
   function selectExample(index: number) {
     setSelected(index);
@@ -38,9 +36,9 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       <div className="home-copy">
         <h1 id="home-title">A new look.<br/><span>A big decision.</span></h1>
         <p className="home-promise">You can love the idea of a change and still wonder if it’s right for you.</p>
-        <p className="home-description">Weigh in on a few changes, then share yours. Find out what people beyond your friends and family think before you decide.</p>
+        <p className="home-description">Weigh in on a few changes, then share your change. Find out what people beyond your friends and family think before you decide.</p>
         <div className="home-actions">
-          <button className="primary home-start" onClick={onVote} disabled={busy}>{busy ? 'Getting a change…' : returnToChange ? 'Back to this change' : 'Get started'}</button>
+          <button className="primary home-start" onClick={onVote} disabled={busy}>{busy ? 'Getting a change…' : returnToChange ? 'Back to this change' : 'Give your opinion'}</button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
       </div>
@@ -53,7 +51,6 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
             <figcaption>{index ? 'Proposed change' : 'Original photo'}</figcaption>
           </figure>)}
         </div>
-        <div className="home-opinion-sticker"><ReactionCharacter key={reactionIndex} index={reactionIndex}/><span>{responseLabels[reactionIndex]}</span></div>
         <span className="home-spark home-spark-one" aria-hidden="true">✦</span><span className="home-spark home-spark-two" aria-hidden="true">✧</span>
       </div>
     </section>
