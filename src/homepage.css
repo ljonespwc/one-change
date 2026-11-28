@@ -3,7 +3,7 @@
 .home-copy h1 { font-size: clamp(42px, 4.7vw, 65px); line-height: 1.08; letter-spacing: -2.9px; font-weight: 800; }
 .home-copy h1 > span { color: #7545df; }
 .home-promise { font-size: 22px; line-height: 1.5; font-weight: 600; margin-top: 25px; }
-.home-description { max-width: 430px; font-size: 17px; line-height: 1.7; color: #59627a; margin-top: 13px; }
+.home-description { max-width: none; font-size: 17px; line-height: 1.7; color: #59627a; margin-top: 13px; }
 .home-actions { max-width: 280px; margin-top: 26px; }
 .home-promise-seal { position: absolute; z-index: 2; top: -88px; right: -24px; display: block; width: 160px; height: auto; user-select: none; }
 .home-actions .primary, .home-vote { min-height: 54px; border-radius: 15px; padding: 14px 23px; font-size: 16px; font-weight: 600; }
