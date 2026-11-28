@@ -41,9 +41,9 @@ Current SVG versus matching intrinsic-size PNG: symbol 432 / 6164 bytes (256 × 
 
 Email previews are generated from the real renderer with dummy values in `design-explorations/2026-11-25/logo-wordmark/implementation/refined/`. Browser review is not a physical-device or every-mail-client compatibility certification. Existing live email delivery was not exercised in this local brand pass.
 
-## Homepage link preview — approved 28 November
+## Homepage link preview — released 28 November
 
-The current approved card uses Lena’s real original and approved dark red lipstick edit, “A new look. A big decision.”, and “Get a fresh perspective before you decide.” The square invitation card uses the same pair. Default metadata matches the homepage; exact change links retain their own question/photo. The previous fully AI-generated homepage JPEG and bundled fictional photo assets have been removed from the public build. Source/crop provenance is in `asset-provenance/marketing-photos-2026-11-28.json`. Release evidence is recorded in RELEASE.md.
+The current released card uses Lena’s real original and approved dark red lipstick edit, “A new look. A big decision.”, and “Get a fresh perspective before you decide.” The square invitation card uses the same pair. Default metadata matches the homepage; exact change links retain their own question/photo. The previous fully AI-generated homepage JPEG and bundled fictional photo assets have been removed from the public build. Source/crop provenance is in `asset-provenance/marketing-photos-2026-11-28.json`. Application 3c9b25f is verified on staging/production; release evidence is recorded in RELEASE.md.
 
 ### Historical card — superseded 26 November
 

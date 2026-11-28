@@ -1,5 +1,12 @@
 # One Change — local build verification
 
+## 28 November 2026 — marketing release and legacy cleanup, passed
+
+Application 3c9b25f is live on staging and production. All 65 checks, nine HTTP suites, builds and exact-source CI passed. Both active Workers/settings are verified; all 62 served assets match both builds. The guarded cleanup removed five production legacy rows and their five votes, preserving every field of Tina and all 110 approved rows; all 222 production and 220 staging photo hashes match. No schema/account/profile/participation/email changes. Twenty-two obsolete public photo files are absent from the build and their live URLs no longer serve images. The full production feed reaches 111 changes with Tina first; former comparison APIs return 404 and the browser shows unavailable. Local cleanup removed only the eleven original unowned fixtures and their eight votes, retaining the other 26 local changes and account/access state.
+
+Production browser: all five homepage choices show correct photos/questions/reactions; desktop and 390px have no horizontal overflow; invitation card shows Lena and approved copy; dismissal restores focus; Tina's preserved pair loads; no captured console warnings/errors. Staging homepage/dialog checks pass. Empty-feed visual evidence remains the approved local checks plus exact deployed asset identity. No hosted test account, opinion, upload, email or external sharing action. Temporary viewport reset; live homepage left open. See RELEASE.md for versions, CI and recovery evidence.
+
+
 ## 28 November 2026 — marketing release and legacy cleanup preparation
 
 Lance approved all reviewed marketing/copy changes and explicitly requested removing the old fully AI-generated pairings. The isolated checkout starts at current remote main cfa4e4d. Its application delta is only the approved homepage, empty-feed, invitation canvas, social artwork and metadata. Twenty-two legacy public photo assets are removed (11 diptychs, 10 homepage derivatives, one old social JPEG). Existing upload tests now use a neutral 1536 × 1024 PNG fixture outside public assets. No generation/payment code, packages, bindings or migrations enter this release.
