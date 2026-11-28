@@ -2,6 +2,14 @@
 
 final result: passed
 
+## Founder completion emails — staging/production release, 28 November 2026
+
+- Application source `050f81c` is committed, pushed and deployed through staging to production. The isolated release passed all 58 tests, eight disposable HTTP suites, build and exact-source GitHub CI. Existing released analytics/homepage/contact behavior is retained; unfinished billing/generation/upload code is excluded.
+- All 69 served assets match each reviewed build; both manifests match. Migration 0022 and its trigger are present, foreign keys pass, existing data/photos/settings are preserved, and the completion-email flag is enabled. One actual five-minute scheduled invocation succeeded with no exceptions on each host. There was no eligible completion, so this release created no production completion email.
+- Live browser checks confirmed staging account sign-in and production's exact private-results destination with its sign-in dialog; the route remained intact and no warnings/errors were captured. Authenticated owner-return, three-version delivery, preferences/history and 390px rendering are covered by the disposable local checks below. No new hosted login, vote, comparison or preference edit was submitted. Details and rollback are in RELEASE.md.
+
+
+
 ## Founder completion email integration — locally verified, 28 November 2026
 
 - Approved HTML/plain-text content is implemented in `worker/completionEmailTemplate.ts`, with a dynamic question, actual target, exact private results link and notification opt-out footer. Delivery uses the existing email binding and five-minute scheduled handler. No new real emails were sent during integration testing.

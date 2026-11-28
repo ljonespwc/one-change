@@ -3,6 +3,25 @@
 Lance authorized independent Cloudflare staging/production, real account email, GitHub and GoDaddy connection on 24 November 2026. Paid generation and billing remain unconnected. This file records infrastructure; SPEC.md remains the product source of truth.
 
 
+## Founder completion emails — released, 28 November 2026
+
+Lance approved the three inbox previews and explicitly requested committing, pushing and deploying the connected email feature. Application source [050f81c](https://github.com/ljonespwc/one-change/commit/050f81cc870e11fe9bfa8bb1c95fc29212fcbe18) was isolated from released main `192ec88`. It adds completion queuing, the approved HTML/plain-text templates, stable-account first/second/later version selection, exact private results links, send history in Admin, notification preferences and a scanner-safe opt-out page. Billing, generation, uploader changes and their migrations 0016–0021 are excluded; existing released homepage, analytics and contact code are preserved.
+
+| Environment | Released Worker version | Previous version |
+| --- | --- | --- |
+| Staging | `39fad942-0e1c-4f8f-970e-3a710a09def9` | `30c349de-faf8-444f-95e2-a73c511ab498` |
+| Production | `c03ef5d7-a849-4b9e-b22c-ff19dba03154` | `a6d3ea87-fc78-4d95-bc22-1ffebb9cdd75` |
+
+Both versions are verified active at 100% traffic. The isolated release passed 58 unit/schema/contact/analytics checks, TypeScript/Vite builds, all eight disposable HTTP suites and [exact-source clean-install GitHub CI](https://github.com/ljonespwc/one-change/actions/runs/46157222625). The larger canonical working tree's earlier 77-test result includes separate unreleased billing checks. Each host matches all 69 reviewed client assets byte-for-byte, and staged/production client manifests match.
+
+Only additive migration `0022_completion_emails.sql` was applied after the released 0015 schema. Recovery bookmarks were retained before migration. Historical completions are recorded as skipped, preventing a launch backlog. Existing data, schema guards, photo hashes and runtime bindings/settings are preserved, with only the intended `COMPLETION_EMAIL_ENABLED=true` variable and `/email-preferences/*` routing addition. Production still has six comparisons, five votes and one account/profile; staging remains empty. Foreign keys pass. Neither environment had an eligible completion or queued email at verification.
+
+The existing `*/5 * * * *` schedule is active. A real scheduled invocation on each released Worker completed with outcome `ok` and no exceptions. Automatic sending is enabled for future eligible completions. Tests exercise the actual vote → scheduled Worker → local email flow, all three versions, duplicate protection, retries and unknown send outcomes. No synthetic production votes, completions or email messages were created. The previous inbox previews established actual delivery of the approved templates; this release does not claim a new natural production-completion email has arrived.
+
+The private button targets `/your-comparisons/{id}`, with normal account authorization. Disposable integration tests verify signed-out magic-link return to that exact change, the owner receiving its results and other accounts being denied. Live checks verify unauthenticated private results/preferences/admin history denial, staging account entry and the production private-link sign-in dialog without changing its destination. Browser smoke checks used the analytics test marker and captured no warnings/errors. Account/preferences/history rendering and mobile behavior were verified with disposable local data in design-qa.md; no fresh hosted login or preference change was submitted.
+
+Private release evidence is in `.wrangler/release-checkpoints/2026-11-28-founder-emails/`; the production sign-in screenshot is in the chat workspace's `outputs/founder-emails-2026-11-28/release/` folder. To pause new sends, explicitly set `COMPLETION_EMAIL_ENABLED=false`. Code can be rolled back to the previous versions above while retaining the additive schema and send ledger. Never restore an older database merely to undo code, and never automatically resend `uncertain` records. This documentation follow-up changes no deployed application source.
+
 ## Homepage copy and three use cases — released, 28 November 2026
 
 Lance approved the homepage preview and explicitly requested committing, pushing and deploying only the homepage changes. Source [37588d9](https://github.com/ljonespwc/one-change/commit/37588d9d587c68b80713075893ca53c1f2de6353), including [97510f1](https://github.com/ljonespwc/one-change/commit/97510f10e2790775ec4d6d4a9458fef278fc301b), was isolated from released main `181ffc2`. The application delta consists only of `src/Homepage.tsx`, `src/homepage.css` and three SVGs under `public/brand/icons/`: the approved hero copy, For you / For a friend / For your partner row, closer peach-panel spacing and the final supporting-paragraph width refinement. Existing analytics, contact/footer, submission flows and other application behavior are preserved. Concurrent billing, generation and upload work is excluded.
