@@ -1,5 +1,24 @@
 # Cloudflare release runbook
 
+## Admin analytics, shared admin access and visitor photo enlargement — released, 29 November 2026
+
+Lance authorized committing and releasing both features through staging and production. Application source [9088a07](https://github.com/ljonespwc/one-change/commit/9088a07463ea18754c065b98bb9eeb59f8fb54be) is based on released main 1b6a0a6 and preserves the complete upload, generation and live Stripe release. The commit contains only the requested features and their tests/documentation; untracked upload-preview images remain excluded.
+
+Admin now includes verified new accounts, unique saved votes, member publications and confirmed live purchases, with 7/30/90-day Vancouver periods, prior-period comparisons, lifetime totals, daily trends and exact daily counts. Verified armonarani@gmail.com has the same Admin navigation and server permissions as Lance. The data comes from existing D1 records; seeded uploads, illustrative starter votes and sandbox payments are excluded. The reporting day uses explicit UTC-07:00, consistent with the released generation budget and Vancouver's current timezone.
+
+On visitor change pages at phone/compact tablet widths up to 1000px, either photo opens independently in the shared image viewer. Published framing is preserved, with zoom, Fit, pan and Close/outside-tap/Escape dismissal. Desktop photos keep their previous behavior, and the upload viewer retains its full-source mode.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `fb458e23-7faa-4ae7-a245-c8c8a08ad409` | `c203891f-05d9-4c69-bd85-fff7d940ffc6` |
+| Production | `bafa1f2a-0eba-43dc-bb59-02f147c9a797` | `853c6681-fd09-4ae5-9e15-d9346451c4b6` |
+
+Both versions are verified active at 100%. Clean installation, hosted-migration parity, 102 core tests, three human-verification tests, all 12 disposable HTTP suites, TypeScript and both hosted builds passed. [Exact-source GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/46308400175). All 64 deployable client assets match each host byte-for-byte and staging/production manifests match. Both deployments used --keep-vars. Runtime settings/bindings, migration ledgers, application record totals and public comparison content are preserved; foreign-key checks pass. No migration was applied and no preview dataset was copied.
+
+Staging and production browser checks verify both selected photos, loaded image sources, zoom/Fit, dismissal, restored focus/body scrolling, compact layout and hidden desktop controls. Production was checked at 390px and 320px without horizontal overflow. Existing crop, saved-vote, delayed-transition and upload-viewer behavior passed the local checks. The live production admin page loads its saved records; the 7-day selector and daily table work. Local full-auth tests verify both administrators, aliases/unverified/unauthorized denial and access revocation after email changes. Arman's actual hosted login was not impersonated. The production IAB session displayed and acknowledged its existing unlock celebration during navigation; no new vote, account, upload, payment, generation or email was submitted. Third-party Turnstile diagnostics appeared on staging; physical-device testing is not claimed. All temporary viewport overrides were cleared.
+
+The production dashboard includes retained historical activity, including the prior release's real paid checkout and closed test publication. This release does not erase those records or replace them with the local preview's fictional numbers. Private settings, data snapshots, manifests, logs and receipts are retained in `.wrangler/release-checkpoints/2026-11-29-admin-enlargement/`. The previous Worker versions above preserve live billing and are code rollback points; no database restore is needed. This release-record follow-up changes no deployed application source.
+
 ## Upload, AI photo creation and account release — 29 November 2026
 
 Released through [PR #1](https://github.com/ljonespwc/one-change/pull/1), merge e61360e, followed by the scoped close-dialog copy correction 1848c6c. The final application source is **1848c6c1de1400751f45de408fdd9320c8a96f2e**. [Exact-source CI passed](https://github.com/ljonespwc/one-change/actions/runs/46306540936).
