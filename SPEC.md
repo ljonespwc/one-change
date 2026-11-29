@@ -159,6 +159,8 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 
 | C80 | Human voting protection — released | Released as 076e323 on 28 November: detected Cloudflare Agents and supported Personal Agents are blocked; Search and Training remain unchanged. Managed Turnstile appears only when interaction is required and protects sign-in and both vote-saving routes, including edits and the first guest claim. Server checks host/action/freshness and atomically prevents replay. Both save routes share 30/minute account and 300/minute network limits. Failed checks preserve choices and support retry; reads and skips remain unaffected. All 71 unit/configuration tests, ten HTTP suites, browser recovery/mobile checks, real staging verification, exact-source CI and production asset/data checks pass. No migration or synthetic hosted vote. Detection is mitigation, not a guarantee of human identity. README.md, design-qa.md and RELEASE.md contain the details. |
 
+| C81 | Responsive homepage questions | The question uses the full card width at 1100px and below, where existing top padding already clears the promise seal. Wrapped questions use balanced lines. All five examples passed 11 viewport widths (320–1440px), including breakpoint boundaries and the reported 1086px size, with no overflow or badge overlap. Build passes. Approved for the isolated homepage release; hosted verification is recorded in RELEASE.md. |
+
 ### In progress / local review
 
 | ID | Work | Status |
@@ -223,6 +225,9 @@ Current implemented defaults stay in effect until deliberately changed. Listing 
 Native apps; comments; streaks, daily challenges, leaderboards or social graphs; AI-powered feed recommendations (initial rule-based sequencing is implemented in C18; tuning remains N08); sponsorship/ads/affiliates; separate friend-versus-stranger results; demographic cross-filters within results (audience targeting is planned in N11). Cast Me, Whose Is Whose, My Weird Thing and video challenges are separate concepts, not features of this app. AI-generated votes and five-vote/super-vote multipliers are excluded from the product.
 
 ## 3. What the app does now
+
+**Homepage refinement — C81, 28 November:** At 1100px and below, the question uses the full card width because the existing 68px top padding already clears the promise seal. Above 1100px it keeps the 120px right-side reservation. Balanced wrapping avoids isolated final words. Copy, font sizes, badge placement, photos and interactions are unchanged. See RELEASE.md for hosted status.
+
 
 ### Milestone celebrations
 

@@ -1085,3 +1085,13 @@ Local fresh Chrome Incognito checks passed tracked comparison → Meet OneChange
 
 
 Production fresh Chrome Incognito verification passed the original SMS/UTM link → Meet OneChange → hero Back to this change, returning to the beard-removal comparison rather than Tina/the general feed. A second fresh Incognito session passed the social-tracked public-results link → Meet OneChange → lower return button, preserving ?view=results with loaded original/proposed photos and the same results. A plain comparison return control also passed. No captured console errors or hosted vote/account/email/upload submissions. Test sessions were closed, preserving the user's normal browser sessions. Source 6078bdf is active at 100% in both environments. Final result: passed in production.
+
+
+### 28 November 2026 — Homepage question wrapping
+
+
+Moved the right-margin reset from the 700px breakpoint to the existing 1100px badge-clearance breakpoint. At the reported 1086px viewport, the heading now has 433px instead of 313px; Mike's full question fits on one centred line. Added text-wrap: balance so the longer Dalia question and other wrapped headings form balanced lines rather than leaving a final word alone. Desktop badge clearance above 1100px is preserved.
+
+Exercised all five actual example controls at 1440, 1101, 1100, 1086, 1001, 1000, 850, 701, 700, 390 and 320 CSS pixels: 55 final cases, all at the requested width. No horizontal page overflow, heading overflow, badge/heading overlap or unloaded pair images; no captured console errors. Desktop Mike/Dalia and phone Dalia screenshots were visually inspected. The temporary viewport override was reset, and the local homepage was left open with Mike selected. Evidence is in the chat workspace's artifacts/homepage-question-wrap-20261128/ (viewport-checks.json and three JPEGs).
+
+TypeScript/Vite build and diff whitespace check pass. File hashes confirm the only changed canonical files are src/homepage.css, SPEC.md and design-qa.md; pre-existing AI/Stripe work and Cloudflare files remain unchanged. The separate human-voting worktree and its browser tabs were not modified. Lance approved the result and authorized an isolated commit, push and deployment. No database changes are required. Final result: passed locally; hosted checks are recorded in RELEASE.md.
