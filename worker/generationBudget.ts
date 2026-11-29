@@ -9,4 +9,4 @@ export function budgetWindow(env: BudgetEnv, now = new Date()) {
   const start = new Date(Math.floor((now.getTime() - offset) / day) * day + offset);
   return { since: start.toISOString().slice(0,19).replace('T',' '), limit: Math.floor(Math.min(25, Math.max(0, Number(env.AI_DAILY_BUDGET_USD) || 0)) * 1e6) };
 }
-export const budgetUsage = "SELECT COALESCE(SUM(cost_micros),0) FROM generation_jobs WHERE created_at>=? OR status IN ('queued','running')";
+export const budgetUsage = "SELECT COALESCE(SUM(cost_micros),0) FROM generation_jobs WHERE COALESCE(started_at,created_at)>=? OR status IN ('queued','running')";

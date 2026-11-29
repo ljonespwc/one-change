@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
 import {fixture} from './billing-fixture.mjs';
 import {billingEnabled,reconcile} from '../worker/billing.ts';
@@ -34,4 +35,17 @@ test('daily ceiling resets at Vancouver midnight independent of host timezone da
  assert.equal(budgetWindow({...env,AI_DAILY_BUDGET_USD:undefined}).limit,0);
  assert.deepEqual(budgetWindow({BILLING_MODE:'test',AI_TEST_BUDGET_USD:'10'}),{since:'1970-01-01 00:00:00',limit:10000000});
  assert.match(budgetUsage,/status IN \('queued','running'\)/);
+});
+
+test('daily spend includes older queued work and charges jobs to the day the provider call starts',()=>{
+ const db=new DatabaseSync(':memory:');try {
+  db.exec("CREATE TABLE generation_jobs(created_at TEXT,started_at TEXT,status TEXT,cost_micros INTEGER)");
+  const insert=db.prepare('INSERT INTO generation_jobs VALUES(?,?,?,?)');
+  insert.run('2026-11-28 12:00:00','2026-11-28 12:00:01','completed',2000000);
+  insert.run('2026-11-29 12:00:00','2026-11-29 12:00:01','completed',3000000);
+  insert.run('2026-11-29 06:59:00','2026-11-29 06:59:01','running',2000000);
+  insert.run('2026-11-29 06:59:00',null,'queued',2000000);
+  insert.run('2026-11-29 06:59:00','2026-11-29 07:00:01','completed',4000000);
+  assert.equal(Object.values(db.prepare(budgetUsage).get('2026-11-29 07:00:00'))[0],11000000);
+ }finally{db.close();}
 });

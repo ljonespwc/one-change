@@ -679,6 +679,7 @@ function VotingApp() {
   const privateResults = pathname.match(/^\/your-comparisons\/([^/?]+)$/)?.[1];
   const publicResults = path.startsWith("/c/") && new URLSearchParams(path.split("?")[1]).get("view") === "results";
   const routeRef = useRef(path), dirtyDraft = useRef(false);
+  const [createVisit, setCreateVisit] = useState(0);
   const draftChanged = useCallback((dirty: boolean) => { dirtyDraft.current = dirty; }, []);
   function canLeaveDraft() {
     return !dirtyDraft.current || window.confirm("Leave this change? Your photos and edits haven’t been saved.");
@@ -693,7 +694,10 @@ function VotingApp() {
     if (url.pathname === "/" && showHomepage) { enterVoting(); return; }
     if(url.pathname==="/create" && !session.participation?.unlocked && !showHomepage) {rememberIntroduction();setModal("unlock");return;}
     if (url.pathname + url.search !== routeRef.current) goPage(url.pathname + url.search);
-    else setModal(null);
+    else {
+      if (url.pathname === "/create" && canLeaveDraft()) setCreateVisit(value => value + 1);
+      setModal(null);
+    }
   }
   const [items, setItems] = useState<Comparison[]>([]),
     [currentId, setCurrentId] = useState<string | null>(requestedId()),
@@ -1249,7 +1253,7 @@ function VotingApp() {
       ) : pathname === "/create" && !session.participation?.unlocked ? (
         <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Give an opinion</button>{error && <p className="error" role="alert">{error}</p>}</main>
       ) : pathname === "/create" ? (
-        <Suspense fallback={<main className="creator-page"><p>Loading your change…</p></main>}><CreateChange key={path + session.user!.id} userId={session.user!.id} onDirtyChange={draftChanged} onCreated={created => {
+        <Suspense fallback={<main className="creator-page"><p>Loading your change…</p></main>}><CreateChange key={`${path}:${session.user!.id}:${createVisit}`} userId={session.user!.id} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
           void api<Session>("/api/session").then(setSession).catch(()=>{});
           setItems(list => [...list.filter(i => i.id !== created.id && !i.isOwner), created]);
