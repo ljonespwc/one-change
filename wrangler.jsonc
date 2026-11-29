@@ -91,7 +91,7 @@
         "BILLING_MODE": "test",
         "AI_GENERATION_ENABLED": "true",
         "AI_IMAGE_MODEL": "gpt-image-2.6-sunburst",
-        "AI_TEST_BUDGET_USD": "10"
+        "AI_TEST_BUDGET_USD": "4"
       },
       "triggers": {
         "crons": [

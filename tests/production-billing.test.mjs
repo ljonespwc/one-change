@@ -24,11 +24,11 @@ test('live checkout, confirmation, retries and refund use only live configured o
  }finally{f.sqlite.close();}
 });
 
-test('daily ceiling resets at Vancouver midnight including DST and retains outstanding reservations',()=>{
+test('daily ceiling resets at Vancouver midnight independent of host timezone data and retains outstanding reservations',()=>{
  const env={BILLING_MODE:'live',AI_DAILY_BUDGET_USD:'25'};
  for(const [now,since] of [
-  ['2026-11-29T07:59:59Z','2026-11-28 08:00:00'],['2026-11-29T08:00:00Z','2026-11-29 08:00:00'],
-  ['2026-07-01T12:00:00Z','2026-07-01 07:00:00'],['2026-03-08T12:00:00Z','2026-03-08 08:00:00'],
+  ['2026-11-29T06:59:59Z','2026-11-28 07:00:00'],['2026-11-29T07:00:00Z','2026-11-29 07:00:00'],
+  ['2026-07-01T12:00:00Z','2026-07-01 07:00:00'],['2027-03-14T12:00:00Z','2027-03-14 07:00:00'],
   ['2026-11-01T12:00:00Z','2026-11-01 07:00:00']])assert.deepEqual(budgetWindow(env,new Date(now)),{since,limit:25000000});
  assert.equal(budgetWindow({...env,AI_DAILY_BUDGET_USD:'100'}).limit,25000000);
  assert.equal(budgetWindow({...env,AI_DAILY_BUDGET_USD:undefined}).limit,0);

@@ -15,4 +15,3 @@ export default function UploadPreview() {
     {authOpen && <Dialog title="Welcome to OneChange" close={() => setAuthOpen(false)}><SignIn onDone={account => { setSession(account); setAuthOpen(false); }} /></Dialog>}
   </div>;
 }
-

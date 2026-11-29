@@ -342,7 +342,7 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
           </details>
           {pending === 'ai' ? <div className="preview-payment-pending" role="status"><h3>Confirming your payment…</h3><p>No need to pay again. Your package will be ready once payment is confirmed.</p></div> : aiPackages > 0 ? <>
             <div className="preview-paid"><CheckCircle size={23} weight="fill" /><div><h3 ref={paymentHeading} tabIndex={-1}>{justPaid ? 'Paid and ready' : `${aiPackages} AI ${aiPackages === 1 ? 'package available' : 'packages available'}`}</h3><p>Your first image + one more included</p></div></div>
-            
+
             <button className="primary" disabled={!request.trim() || busy || !original} onClick={startGeneration}>Create my change</button>
           </> : <>
             <div className="preview-package"><strong>Your first image + one more included</strong><div><strong>US$3.99 + tax</strong><span>One-time purchase. No subscription.</span></div></div>
@@ -417,7 +417,7 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
       {original && <div className="preview-order"><img src={original.url} alt="Original photo for this order" /><p>{request}</p></div>}
       <p>Get a realistic preview of your change, plus a second version if you want to try it another way. Keep both and choose your favourite.</p>
       <div className="preview-checkout-price"><strong>US$3.99 + tax</strong><span>One-time purchase. No subscription.</span></div>
-      
+
       <div className="preview-checkout-actions"><button className="primary" disabled={loading} onClick={() => void finishCheckout()}>{loading ? 'Opening Stripe…' : 'Continue to secure payment'}</button><button className="text-button" disabled={loading} onClick={cancelCheckout}>Back to my change</button></div>
     </Dialog>}
     {quality && <Dialog title={quality === 'form' ? 'Something wrong with an image?' : quality === 'retrying' ? 'Retrying this image…' : quality === 'review' ? 'Check the retried image.' : quality === 'manual' ? 'Let us take a look.' : 'Ready for manual review'} kind={`preview-quality-${quality}`} close={() => setQuality(null)}>
