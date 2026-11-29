@@ -29,9 +29,9 @@ for(const [i,side] of ['original','proposed'].entries()) {
 }
 await text('Original photo',705,475,17,'#5b526a');
 await text('Proposed change',940,475,17,'#5b526a');
-layers.push({input:svg('<rect x="884" y="530" width="253" height="69" rx="23" fill="#b9a5d9" opacity=".25"/><rect x="878" y="522" width="253" height="69" rx="23" fill="#fff" stroke="#cab7f0" stroke-width="3"/>'),left:0,top:0});
-layers.push({input:await sharp(asset('reactions/soft-sculpted/into-it/rest.webp')).resize(104,104).png().toBuffer(),left:864,top:496});
-await text('I’m into it',969,546,24,'#302643','extrabold');
+layers.push({input:svg('<rect x="820" y="530" width="317" height="69" rx="23" fill="#b9a5d9" opacity=".25"/><rect x="814" y="522" width="317" height="69" rx="23" fill="#fff" stroke="#cab7f0" stroke-width="3"/>'),left:0,top:0});
+layers.push({input:await sharp(asset('reactions/soft-sculpted/into-it/rest.webp')).resize(104,104).png().toBuffer(),left:800,top:496});
+await text('Sure, looks good',905,546,24,'#302643','extrabold');
 const output=asset('brand/homepage-social-20261128.jpg');
 await sharp({create:{width:1200,height:630,channels:3,background:'#fbf8f4'}}).composite(layers).jpeg({quality:90,mozjpeg:true,chromaSubsampling:'4:4:4'}).toFile(output);
 console.log(`${output} (${readFileSync(output).length.toLocaleString()} bytes)`);

@@ -154,6 +154,8 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 
 | C77 | Homepage results previews — released | A small See results action beneath the hero photos opens a compact modal with the selected question/photo pair and the existing five-reaction results chart. Each of the five examples has a separate illustrative distribution totalling 100; these static values never reach real vote APIs or the database. The heading is What 100 opinions can look like. All five previews, 390px/320px layouts, close/focus behavior, zero write requests and TypeScript/Vite build pass. Released as 5198666; staging/production, mobile and exact-source CI pass. |
 
+| C78 | Clearer five-response labels — local review | The exact labels are Don't do it! / Hmm, not quite / Maybe, maybe not / Sure, looks good / Go for it!, ordered from -2 through +2. The shared list updates voting, account breakdowns, results, homepage previews and downloadable result cards. The homepage social image and Open Graph/Twitter image alternative use the new positive response. Existing characters, colours, numeric values and voting behaviour remain. Desktop/phone, all five homepage previews, sharing-image/metadata checks, build and two results tests pass. Local only; not committed, pushed or deployed. |
+
 ### In progress / local review
 
 None.
@@ -256,15 +258,15 @@ Homepage link previews use “Small change. Big possibilities.” as the social 
 
 Header navigation is **Give an opinion**, **Get opinions**, and **Your results**, followed by Your account (or Sign In). These keep the existing voting, creation, and private-history routes. The divider below the header stays; the comparison footer uses spacing without a horizontal rule. Sound and the local Repeat voting toggle sit on the left, vertically centred with Report on the right. **Send this change to a friend** is always centered directly below the photos, with its paper-plane icon and a compact 14 px text treatment. This is one persistent control outside the voting transition, available before and after a vote. The question and five responses sit below sharing; after the facial reaction they smoothly give way to a centered **Next change** button, with the results chart below. On phones the same order applies and Next change is full-width. Before a normal vote, Skip remains right-aligned below the five choices. It always opens sharing for the current pair. The comparison begins higher on the page, with its main question enlarged to up to 44 px on desktop and 30–34 px on phones.
 
-After the first-visit homepage, the feed opens directly into a comparison with its question as the main headline, without a generic tagline. Visitors with no saved participation do not see an empty progress banner. These are the exact choices, in fixed order:
+After the first-visit homepage, the feed opens directly into a comparison with its question as the main headline, without a generic tagline. Visitors with no saved participation do not see an empty progress banner. These are the exact choices, in fixed order (C78 wording approved 28 November, currently local only):
 
 | Button | Meaning | Saved value |
 | --- | --- | --- |
-| Undo. Immediately. | Much worse | -2 |
-| Not quite | Worse | -1 |
-| Toss-up | No preference | 0 |
-| I’m into it | Better | 1 |
-| That’s the one! | Much better | 2 |
+| Don't do it! | Much worse | -2 |
+| Hmm, not quite | Worse | -1 |
+| Maybe, maybe not | No preference | 0 |
+| Sure, looks good | Better | 1 |
+| Go for it! | Much better | 2 |
 
 The prompt is “Compared with the original, how does the change look?” The five controls have equal size/prominence, text and icons as well as colour; they stack on phones. No response is preselected. Neither photo is a vote button.
 
@@ -296,7 +298,7 @@ The empty-feed **Check again** action refreshes with the current visit’s seen 
 
 ### Participation and earned feed extensions
 
-New creators need **ten saved votes on ten different eligible looks**, once per account. All five ratings count equally, including Toss-up. Skips, reports, failed saves, self-votes, vote edits and local Repeat voting previews earn no extra progress. Qualification uses a verified email account and saved votes on other looks, independently of profile completion; the first three contribute immediately. Migration 0013 updates the qualifying-votes view without rewriting votes or earned/spent credit. Votes given before the migration count; later retirement of the rated look does not erase that contribution. Moderation/bot invalidation remains future work, so this is not proof of ten unique human identities.
+New creators need **ten saved votes on ten different eligible looks**, once per account. All five ratings count equally, including Maybe, maybe not. Skips, reports, failed saves, self-votes, vote edits and local Repeat voting previews earn no extra progress. Qualification uses a verified email account and saved votes on other looks, independently of profile completion; the first three contribute immediately. Migration 0013 updates the qualifying-votes view without rewriting votes or earned/spent credit. Votes given before the migration count; later retirement of the rated look does not erase that contribution. Moderation/bot invalidation remains future work, so this is not proof of ten unique human identities.
 
 Get opinions stays clickable with a small lock cue. It opens “Give a few opinions. Then get yours.” and a route into voting. The unlock dialog and direct create page explain the ten-vote requirement. After saved participation begins, the upper countdown shows the remaining votes; the tenth successful save reveals the creation action immediately. The notification’s Get opinions action uses blue text with a permanent underline, a 4px underline offset, and a darker blue hover colour; its click and keyboard behaviour remain unchanged. This styling is released under C49. Direct `/create` and publication requests enforce the same gate before accepting uploads, with a database guard as well. Existing accounts that already owned a look at rollout stay unlocked without changing their photos or results. Unlock persists across devices and verified email changes.
 
