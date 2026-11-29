@@ -1580,7 +1580,7 @@ function VotingApp() {
           {modal === "close-look" && closeCandidate && <>
             <p className="close-look-question">{closeCandidate.description}</p>
             <p className="dialog-copy">It will leave the voting feed, and its shared link will stop working. Your photos and results will stay in Your results.</p>
-            <p className="dialog-copy">You can’t reopen this change. Posting a new one still uses your remaining posts.</p>
+            <p className="dialog-copy">You can’t reopen this change.</p>
             {closeError && <p className="error" role="alert">{closeError}</p>}
             <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
           </>}
