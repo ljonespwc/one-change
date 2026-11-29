@@ -4,7 +4,7 @@ import { ContactPage } from './ContactPage';
 import { Dialog } from './Dialog';
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { useMilestone } from './useMilestone';
-import { guestChoice, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
+import { comparisonReturnPath, guestChoice, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
 import { FeedEmpty } from "./FeedEmpty";
 import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
 import { AccountPage } from "./AccountPage";
@@ -728,7 +728,7 @@ function VotingApp() {
   }, []);
   const showHomepage = pathname === '/welcome' || (pathname === '/' && !introduced && !session.user && !pending && !authNotice);
   const returnTo = new URLSearchParams(path.split('?')[1]).get('returnTo') || '';
-  const homeReturn = /^\/c\/[a-zA-Z0-9-]{1,80}(?:\?view=results)?$/.test(returnTo) ? returnTo : null;
+  const homeReturn = comparisonReturnPath(returnTo);
   const characterMotion = useCharacterMotion();
   const [showVoteReaction, setShowVoteReaction] = useState(false);
   const focusSavedVote = useRef(false);

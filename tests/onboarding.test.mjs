@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {comparisonReturnPath} from '../src/onboarding.ts';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -40,4 +41,24 @@ test('migration retains existing votes, profiles, unlocks, and spent extension c
  const snap=()=>['votes','profiles','participation'].map(t=>db.prepare('SELECT * FROM '+t).all());const before=snap();
  db.exec(readFileSync(new URL('../migrations/0013_progressive_onboarding.sql',import.meta.url),'utf8'));assert.deepEqual(snap(),before);
  }finally{db.close();}
+});
+
+test('homepage returns to the same shared change with or without tracking parameters',()=>{
+ const path='/c/c69dceab-2812-449d-9836-e44990bd6141';
+ for(const suffix of ['', '?utm_source=sms&utm_medium=share&analytics_test=fresh', '?fbclid=social-click', '?next=https%3A%2F%2Fexample.com']) {
+  const welcome=new URL('/welcome?returnTo='+encodeURIComponent(path+suffix),'https://onechange.me');
+  assert.equal(comparisonReturnPath(welcome.searchParams.get('returnTo')),path);
+ }
+});
+test('homepage preserves the results view independently of tracking parameter order',()=>{
+ const path='/c/c69dceab-2812-449d-9836-e44990bd6141';
+ for(const query of ['view=results','view=results&utm_source=sms','utm_source=social&view=results&fbclid=click']) {
+  assert.equal(comparisonReturnPath(path+'?'+query),path+'?view=results');
+ }
+ assert.equal(comparisonReturnPath(path+'?view=anything-else'),path);
+});
+test('homepage return destination only accepts a local comparison route',()=>{
+ for(const value of ['', '/', '/create', '/c/', '/c/'+ 'a'.repeat(81), '/c/a/extra', '//example.com/c/a', 'https://example.com/c/a', 'javascript:alert(1)', '/c/../create', '/c/%2fexample.com', '/c/a#results', '/c/a\n']) {
+  assert.equal(comparisonReturnPath(value),null,value);
+ }
 });

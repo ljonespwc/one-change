@@ -31,3 +31,12 @@ export function clearContinuation() {
   saveContinuation(null);
   if(new URLSearchParams(location.hash.slice(1)).has('continue')) history.replaceState(null,'',location.pathname+location.search);
 }
+
+// Keep the shared change and results view when returning from the homepage.
+// Tracking parameters are not part of that destination.
+export function comparisonReturnPath(value: string): string | null {
+  const match = value.match(/^(\/c\/[a-zA-Z0-9-]{1,80})(?:\?([^#]*))?$/);
+  if (!match || match[0] !== value) return null;
+  const results = new URLSearchParams(match[2]).get('view') === 'results';
+  return match[1] + (results ? '?view=results' : '');
+}
