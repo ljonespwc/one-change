@@ -1,5 +1,21 @@
 # Cloudflare release runbook
 
+## Shared-link homepage return — released, 28 November 2026
+
+Lance authorized committing, pushing and deploying only the shared-link return fix. Application source [6078bdf](https://github.com/ljonespwc/one-change/commit/6078bdfc30c92318f482a230983bb2d23533f0be) preserves the original comparison when visitors follow Meet OneChange from SMS/social-tracked URLs, including public results. Return navigation retains view=results and removes unrelated tracking parameters; external and unrelated paths remain rejected.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `ce527fe5-dc26-40e6-94e1-34cff314d18c` | `c05b2ee9-a957-4c14-9fac-164b746be0fd` |
+| Production | `9853d0dd-7f70-486a-b1ac-a719fcd9b2be` | `eb48fa24-e9f2-4cbc-b848-758f89e7ad40` |
+
+Both versions are verified active at 100%. All 68 isolated-release tests, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/46228596067) passed, including nine disposable HTTP suites. Both hosts serve all 62 built assets byte-for-byte. Runtime settings, migration ledgers and all public comparison records/counts are unchanged (110 staging, 111 production). Deployment used --keep-vars; no migration or hosted data write was performed. PUBLISH_EMAILS and the separate posting/UI finding remain unchanged.
+
+Live production checks in fresh Chrome Incognito sessions passed tracked comparison → homepage → same comparison, tracked public results → homepage → same results, and a plain-link control. Both homepage return buttons were exercised; the final results images loaded and no console errors were captured. No votes, accounts, email or uploads were submitted during this release. Premium AI/Stripe application code, dependencies, configuration and migrations are excluded; canonical unfinished work is preserved.
+
+Private snapshots, manifests and receipts are in `.wrangler/release-checkpoints/2026-11-28-shared-return/`. Previous Worker versions above are code rollback points; no database restore is needed. This documentation follow-up does not change deployed application source.
+
+
 ## Response labels and seed starter counts — released, 28 November 2026
 
 Lance authorized publishing the approved labels, verifying production, then adding varied 10–20 starter votes to each of the 110 seeds. Application source [062239b](https://github.com/ljonespwc/one-change/commit/062239b23ad566381ff2b950b3a3dfedbc4d6939) updates the shared five labels, social-image renderer/asset, Open Graph/Twitter alternative text and cache-busted image URL, plus verification and documentation. Premium AI/Stripe source, dependencies, bindings and migrations are excluded.
