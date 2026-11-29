@@ -1,5 +1,24 @@
 # Cloudflare release runbook
 
+## Human voting protection — released, 28 November 2026
+
+Lance authorized all three layers, with Turnstile visible only when interaction is needed and thorough checks for human voting. Application source [076e323](https://github.com/ljonespwc/one-change/commit/076e3231a72f23d76beab49594ef69b32aafa953) is released from the isolated human-voting checkout, based on released main c804337. The release preserves the shared-link fix and excludes concurrent premium AI/Stripe work, dependencies and migrations.
+
+| Environment | Released Worker | Previous Worker with newly stored secret |
+| --- | --- | --- |
+| Staging | `eb31f540-28af-4e42-8af8-9802c97a3660` | `bba7d1f3-0719-480b-9892-434a9ff79084` |
+| Production | `b4fa61cd-6a3a-44e4-ab6b-c020151ec07b` | `68b8f779-7155-412d-afeb-ba8e54e60258` |
+
+Both final versions are active at 100%. The previous entries contain the preceding application source plus the encrypted Turnstile secret binding; the earlier shared-link application versions were ce527fe5 and 9853d0dd respectively. Deployment used `--keep-vars`. All existing runtime bindings, including analytics/email settings, match their before snapshots. Each environment adds its own public key, `HUMAN_CHECK_ENABLED=true`, and its encrypted secret. Managed widgets are restricted to their respective hostnames and do not use pre-clearance. Cloudflare Agents and every supported Personal Agent are set to Block; Search and Training remain Allow as before. Bot Fight Mode and Under Attack Mode were not enabled.
+
+The server protects sign-in email requests, standard votes, edits and first-opinion claims with Siteverify, exact host/action/freshness checks, atomic single-use claims and shared burst limits. It reuses existing tables and the five-minute schedule. No migration, dependency, public bypass or new integration is included. Normal checks occupy zero space; the compact sign-in prompt fits narrow dialogs and the flexible voting prompt appears when required. Failures retain the user's choice; outdated tabs receive a refresh instruction. Limits are 30 vote-saving attempts/minute/account and 300/minute/network, with a separate 30/minute sign-in network ceiling. Reads and skips are unaffected.
+
+All 71 unit/configuration checks, ten HTTP suites and both environment builds pass. [Branch CI](https://github.com/ljonespwc/one-change/actions/runs/46231990737) and [main CI](https://github.com/ljonespwc/one-change/actions/runs/46232207094) both passed for the exact application commit. Chrome tests cover silent and prompted checks, OTP/magic-link returns, retained guest choice, edits, retries, expiry, provider/widget failures, timeout, keyboard interaction, small-screen fit and cancellation. Real staging Siteverify succeeded before the deliberately invalid-email validator, sending no mail. A blocked real script produced a recoverable message and retry succeeded after unblocking without refreshing. Production voting generated a real proof invisibly, with loaded photos and no captured console errors; no production vote was submitted. Forced challenge paths use local deterministic fixtures, and physical Safari/iOS devices were not tested. Actual detection and false-positive rates cannot be established from these checks.
+
+All 62 served client assets match each built release byte-for-byte. Durable table hashes, migration ledgers, 110 staging and 111 production comparisons, existing votes (11 production at verification), accounts/profiles, participation, reports and completion-email records are unchanged. Transient verification/rate-limit records may reflect the checks and scheduled pruning. No hosted synthetic account, vote, upload or email was created. Production test requests without proofs were rejected before mail delivery.
+
+Private before/after hashes, deployment logs and verification receipts are in `.wrangler/release-checkpoints/human-voting/` in the release checkout. The previous Worker versions above are code rollback points; no database restore is needed. Rolling back removes application verification and rate limits while the separate Cloudflare Agent policy stays in place, so prefer a scoped forward fix. Do not restore old data over genuine new participation. This release-record follow-up changes no deployed application source.
+
 ## Shared-link homepage return — released, 28 November 2026
 
 Lance authorized committing, pushing and deploying only the shared-link return fix. Application source [6078bdf](https://github.com/ljonespwc/one-change/commit/6078bdfc30c92318f482a230983bb2d23533f0be) preserves the original comparison when visitors follow Meet OneChange from SMS/social-tracked URLs, including public results. Return navigation retains view=results and removes unrelated tracking parameters; external and unrelated paths remain rejected.

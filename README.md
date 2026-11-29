@@ -1,6 +1,8 @@
 # OneChange
 
-## Human voting protection
+## Human voting protection — live, 28 November 2026
+
+Source 076e323 is released and verified on staging and production. All 71 unit/configuration checks, ten disposable HTTP suites, both environment builds and exact-source CI passed. Existing content, votes, accounts, schema and runtime bindings are preserved. See RELEASE.md for versions and recovery points.
 
 Cloudflare's detected Agent and supported Personal Agent policies are set to Block. Search and Training policies are unchanged. Managed Turnstile and shared server-side burst limits protect sign-in email requests, regular votes, vote edits and the first-opinion claim after email verification. The widget uses `appearance: interaction-only`: it takes no space until Cloudflare asks for interaction. Sign-in uses the compact size so the prompt fits narrow dialogs; voting uses the flexible size. Tokens must match the host and action, be fresh and pass Siteverify; an atomic local claim also prevents concurrent replay.
 
