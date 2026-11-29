@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Homepage question wrapping — released, 28 November 2026
+
+Lance approved the local wrapping fix and authorized commit, push and production deployment. Application source [97dda77](https://github.com/ljonespwc/one-change/commit/97dda779cad75b56cd6c2001f4e849f76546594f) changes only src/homepage.css and its SPEC/QA records. The release is based on fd1dd5e and preserves the already released human-voting protection. Premium AI/Stripe source, dependencies, bindings and migrations remain excluded.
+
+At 1100px and below, the hero question uses the full card width because the existing top padding clears the promise seal. Above 1100px it retains the badge reservation. Balanced wrapping avoids an isolated final word. Copy, fonts, photos and interactions are unchanged.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `e53d4a6a-6034-4616-9fd5-5953f507401a` | `eb31f540-28af-4e42-8af8-9802c97a3660` |
+| Production | `28b334e2-65f1-4035-a329-6c1abb4b1820` | `b4fa61cd-6a3a-44e4-ab6b-c020151ec07b` |
+
+Both versions are active at 100%. All 71 unit/configuration checks, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/46232514422), including ten disposable HTTP suites, passed. All 62 built assets match each host byte-for-byte and the environment manifests match. Runtime settings (including human verification), migration ledgers and public comparison records are preserved: 110 staging / 111 production. Deployment used --keep-vars, with no migration or hosted data write.
+
+The five homepage examples passed 55 local checks across 11 widths and 35 production checks across seven widths from 320 to 1440px, including the reported 1086px size and the 1100px boundary. No horizontal overflow, heading overflow, badge overlap, missing pair image or captured console error. The live Mike heading was visually inspected at 1086px. Browser viewport overrides were reset. The separate local-preview runtime failure was cleared by restarting Vite; no application code change was needed.
+
+Private snapshots, manifests, protected-file hashes and receipts are in `.wrangler/release-checkpoints/2026-11-28-homepage-wrap/`. The other agent reconciled its released human-voting work into the canonical checkout during this release; a fresh preservation snapshot protects that baseline and unfinished premium work. This release changes no other canonical application files, and the separate human-voting checkout was not modified. The previous Worker versions above retain human-voting protection and are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Human voting protection — released, 28 November 2026
 
 Lance authorized all three layers, with Turnstile visible only when interaction is needed and thorough checks for human voting. Application source [076e323](https://github.com/ljonespwc/one-change/commit/076e3231a72f23d76beab49594ef69b32aafa953) is released from the isolated human-voting checkout, based on released main c804337. The release preserves the shared-link fix and excludes concurrent premium AI/Stripe work, dependencies and migrations.
