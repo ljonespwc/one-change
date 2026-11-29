@@ -1377,3 +1377,9 @@ figcaption {
   .brand-wordmark { width: 124px; height: 22px; }
   .brand-tagline { font-size: 9.5px; }
 }
+/* Turnstile owns visibility; interaction-only checks occupy no space when quiet. */
+.human-check { max-width: 360px; margin-inline: auto; }
+.human-check > p { text-align: center; margin: 8px 0; }
+.dialog .human-check { width: 100%; }
+.human-check[data-action="signin"] > div { display: grid; justify-content: center; }
+.dialog .human-check[data-interactive="true"] { margin-bottom: 16px; }

@@ -1,5 +1,15 @@
 # OneChange
 
+## Human voting protection
+
+Cloudflare's detected Agent and supported Personal Agent policies are set to Block. Search and Training policies are unchanged. Managed Turnstile and shared server-side burst limits protect sign-in email requests, regular votes, vote edits and the first-opinion claim after email verification. The widget uses `appearance: interaction-only`: it takes no space until Cloudflare asks for interaction. Sign-in uses the compact size so the prompt fits narrow dialogs; voting uses the flexible size. Tokens must match the host and action, be fresh and pass Siteverify; an atomic local claim also prevents concurrent replay.
+
+Hosted configuration uses `HUMAN_CHECK_ENABLED=true`, the environment's public `TURNSTILE_SITE_KEY` in `wrangler.jsonc`, and the corresponding encrypted `TURNSTILE_SECRET_KEY` Worker secret. Keep the two environments' keys separate. Enabled protection fails closed if configuration or verification is unavailable. The user keeps their choice and can retry. Previously open pages without the new client are told to refresh. Local development remains disabled unless explicitly enabled.
+
+Vote-saving attempts are limited to 30/minute per account and 300/minute per network, shared across both saving routes; sign-in requests have a 30/minute network ceiling in addition to existing authentication limits. Reads, skips and results do not consume these allowances. Network keys are salted hashes, not stored raw addresses. Existing rate/verification tables and the five-minute scheduled job handle expiry; no migration is needed. This reduces automation and abuse, but does not prove unique human identity or guarantee that every agent is detected.
+
+After `npm run build`, run `node --experimental-strip-types --test tests/human-check.test.mjs` and `node tests/human-check-http.mjs`. `node scripts/preview-human-check.mjs` serves the built application with disposable D1/R2, local-only email and a deterministic mock widget at `http://localhost:3482`. Its toolbar exercises silent, checkbox, failure, expiry and delayed responses. The harness and its mock are never part of a hosted build. See SPEC C80 and RELEASE.md for release status and recorded checks.
+
 ## Response labels and starter counts — live, 28 November 2026
 
 The five responses are now **Don't do it! · Hmm, not quite · Maybe, maybe not · Sure, looks good · Go for it!** everywhere, including homepage result previews and sharing cards. Application source 062239b is verified on staging and production.

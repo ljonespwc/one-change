@@ -1,4 +1,5 @@
 import { analyticsUser, pageview, signInSent, signedInAnalytics, track } from './analytics';
+import { useHumanCheck } from './useHumanCheck';
 
 import { ContactPage } from './ContactPage';
 import { Dialog } from './Dialog';
@@ -80,6 +81,7 @@ async function api<T>(
   path: string,
   body?: unknown,
   method = "POST",
+  humanToken?: string,
 ): Promise<T> {
   const response = await fetch(
     path,
@@ -88,7 +90,7 @@ async function api<T>(
       : {
           method,
           credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(humanToken ? {"X-Turnstile-Token":humanToken} : {}) },
           body: JSON.stringify(body),
         },
   );
@@ -289,6 +291,7 @@ function MailPage() {
   );
 }
 function SignIn({ onDone, initialError = "", choice = null, continueVoting = false }: { onDone: (session: Session) => void | Promise<void>; initialError?: string; choice?: GuestChoice | null; continueVoting?: boolean }) {
+  const humanCheck=useHumanCheck('signin');
   const [email, setEmail] = useState(""),
     [mode, setMode] = useState<"link" | "code">("link"),
     [sent, setSent] = useState(false),
@@ -325,6 +328,7 @@ function SignIn({ onDone, initialError = "", choice = null, continueVoting = fal
       }
       const destination = continueVoting ? `/c/${choice!.id}` : location.pathname + location.search;
       const callbackURL = token ? `${destination}#continue=${encodeURIComponent(token)}` : location.pathname + location.search;
+      const humanToken=await humanCheck.getToken();
       await api(
         mode === "link"
           ? "/api/auth/sign-in/magic-link"
@@ -332,6 +336,7 @@ function SignIn({ onDone, initialError = "", choice = null, continueVoting = fal
         mode === "link"
           ? { email, callbackURL, errorCallbackURL: callbackURL }
           : { email, type: "sign-in" },
+        'POST', humanToken,
       );
       signInSent(mode);
       saveContinuation(token);
@@ -373,6 +378,7 @@ function SignIn({ onDone, initialError = "", choice = null, continueVoting = fal
           {error}
         </p>
       )}
+      {humanCheck.element}
       {!sent ? (
         <form onSubmit={send}>
           <label className="field">
@@ -390,7 +396,7 @@ function SignIn({ onDone, initialError = "", choice = null, continueVoting = fal
           <button className="primary full" disabled={busy}>
             <EnvelopeSimple size={20} />
             {busy
-              ? "Sending…"
+              ? humanCheck.waiting ? "Checking…" : "Sending…"
               : mode === "link"
                 ? "Email me a sign-in link"
                 : "Send me an email code"}
@@ -714,6 +720,9 @@ function VotingApp() {
     [reaction, setReaction] = useState<(Pending & { sequence: number }) | null>(
       null,
     );
+  const voteCheck=useHumanCheck('vote',!!session.user && votingRoute && pathname!='/welcome' && !publicResults);
+  useEffect(()=>()=>voteCheck.cancel(),[path,voteCheck.cancel]);
+  useEffect(()=>{if(session.user && votingRoute)voteCheck.prepare();},[currentId,session.user?.id,votingRoute,voteCheck.prepare]);
   const [introduced, setIntroduced] = useState(hasSeenIntroduction);
   const rememberIntroduction = useCallback(() => {
     setIntroduced(true);
@@ -952,12 +961,18 @@ function VotingApp() {
   async function signedIn(account: Session) {
     if(resuming.current)return;
     resuming.current=true;
+    setBusy(true);
+    const startedAt=navigationVersion.current;
     if (account.user) signedInAnalytics(account.user.id);
     rememberIntroduction(); finishGuestTurn(); setSession(account); setAuthNotice("");
     const token=continuation();
     try {
       if(token) {
-        const result=await api<{outcome:string;participation:Participation}>("/api/onboarding/claim",{token});
+        setModal(null);
+        const humanToken=await voteCheck.getToken();
+        if(navigationVersion.current!==startedAt)return;
+        const result=await api<{outcome:string;participation:Participation}>("/api/onboarding/claim",{token},'POST',humanToken);
+        if(navigationVersion.current!==startedAt)return;
         if (result.outcome === 'saved') track('opinion_saved', { source: 'guest_claim' });
         setSession({...account,participation:result.participation});
         clearContinuation(); clearGuest(); keepPending(null); setModal(null);
@@ -973,7 +988,7 @@ function VotingApp() {
       else if(e instanceof RequestError && e.status===400) {
         clearContinuation();clearGuest();keepPending(null);setModal(null);await refresh();setError(e.message);
       } else { setModal(null);setError((e as Error).message); }
-    } finally {resuming.current=false;}
+    } finally {resuming.current=false;setBusy(false);}
   }
   function close() {
     if(closing)return;
@@ -1134,9 +1149,11 @@ function VotingApp() {
     const startedAt = navigationVersion.current;
     try {
       if (!repeatVoting) {
+        const humanToken=await voteCheck.getToken();
+        if (navigationVersion.current !== startedAt) return;
         const updated = await api<Comparison & {participation:Participation}>(`/api/comparisons/${id}/vote`, {
           rating,
-        });
+        },'POST',humanToken);
         analyticsUser(account.user.id);
         track(previous == null ? 'opinion_saved' : 'opinion_updated', {
           comparison_id: id, source: 'voting',
@@ -1202,6 +1219,7 @@ function VotingApp() {
     setSession(await api<Session>("/api/session"));
   }
   async function signOut() {
+    voteCheck.cancel();
     await api("/api/auth/sign-out", {});
     analyticsUser(null);
     keepPending(null);clearGuest();clearContinuation();
@@ -1352,7 +1370,7 @@ function VotingApp() {
                 )}
                 {busy && (
                   <p className="saving" role="status">
-                    Saving your vote…
+                    {voteCheck.waiting ? 'Checking before saving…' : 'Saving your vote…'}
                   </p>
                 )}
                 </div></div>
@@ -1515,6 +1533,7 @@ function VotingApp() {
           </div>
         </main>
       ) : null}
+      {voteCheck.element}
       {(!loading || pathname === "/contact") && <footer className="site-footer">
           <div className="postscript-invitation">
             <span className="postscript-mark" aria-hidden="true"><img src="/contact/postscript.png" alt="" width="1484" height="1060" /></span>

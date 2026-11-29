@@ -80,6 +80,8 @@
       ],
       "vars": {
         "APP_ORIGIN": "https://one-change-staging.lancecj-github.workers.dev",
+        "HUMAN_CHECK_ENABLED": "true",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGX-UWiVahoqLAVz",
         "EMAIL_FROM": "hello@onechange.me",
         "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",
@@ -140,6 +142,8 @@
       ],
       "vars": {
         "APP_ORIGIN": "https://onechange.me",
+        "HUMAN_CHECK_ENABLED": "true",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGX-YXUt4wgPnWNh",
         "EMAIL_FROM": "hello@onechange.me",
         "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",

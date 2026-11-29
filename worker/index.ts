@@ -1,3 +1,4 @@
+import { humanCheckConfig, protectHumanAction, pruneHumanChecks, type HumanCheckEnv } from './humanCheck';
 import { flushCompletionEmails, completionPreference, unsubscribeCompletion, completionEmailHistory, type CompletionEnv } from './completionEmails';
 import { analyticsConfig, type AnalyticsEnv } from './analytics';
 
@@ -17,7 +18,7 @@ import { magicLink, emailOTP } from "better-auth/plugins";
 
 import { summary, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
 
-interface Env extends CompletionEnv, MailEnv, ContactEnv, AnalyticsEnv {
+interface Env extends HumanCheckEnv, CompletionEnv, MailEnv, ContactEnv, AnalyticsEnv {
   ASSETS?: Fetcher;
   APP_ORIGIN?: string;
   PUBLISH_EMAILS?: string;
@@ -105,7 +106,7 @@ function authentication(request: Request, env: Env, verifyCurrentEmail = true) {
 }
 
 export default {
-  async scheduled(_event: ScheduledController, env: Env) { await flushNotices(env); await flushCompletionEmails(env); },
+  async scheduled(_event: ScheduledController, env: Env) { await flushNotices(env); await flushCompletionEmails(env); await pruneHumanChecks(env); },
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(request.url);
@@ -113,6 +114,7 @@ export default {
         if (request.method !== 'GET' && request.method !== 'HEAD') return json({error:'Please open OneChange at its main address.'},403);
         return Response.redirect(new URL(url.pathname+url.search,env.APP_ORIGIN).toString(),308);
       }
+      if (url.pathname === '/api/human-check' && request.method === 'GET') return json(humanCheckConfig(env));
       if (url.pathname === '/api/analytics/config' && request.method === 'GET') return json(analyticsConfig(request, env));
       if (url.pathname === '/api/health') {
         await env.DB.prepare('SELECT 1 FROM comparisons LIMIT 1').first();
@@ -138,6 +140,13 @@ export default {
         });
       }
       if (url.pathname.startsWith("/api/auth/")) {
+        const signInRequest = request.method === 'POST' && (url.pathname === '/api/auth/sign-in/magic-link'
+          || url.pathname === '/api/auth/email-otp/send-verification-otp' && (await request.clone().json() as {type?:string}).type === 'sign-in');
+        if (signInRequest) {
+          if(request.headers.get('origin')!==url.origin)return json({error:'Please refresh and try again.'},403);
+          const denied=await protectHumanAction(request,env,'signin');
+          if(denied)return denied;
+        }
         let auth = authentication(request, env);
         if (["/api/auth/email-otp/request-email-change", "/api/auth/email-otp/resend-email-change"].includes(url.pathname)) {
           if (request.method !== "POST" || request.headers.get("origin") !== url.origin) return json({ error: "Please refresh and try again." }, 403);
@@ -229,6 +238,8 @@ export default {
         const current = await env.DB.prepare("SELECT id,owner_id,status,moderation_status FROM comparisons WHERE id=?").bind(choice.id).first<{id:string;owner_id:string|null;status:string;moderation_status:string}>();
         let outcome = 'unavailable';
         if (current?.status === 'live' && current.moderation_status === 'visible' && current.owner_id !== userId) {
+          const denied=await protectHumanAction(request,env,'vote',userId);
+          if(denied)return denied;
           // A retried email link must never overwrite an opinion or add credit.
           const result=await env.DB.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,?) ON CONFLICT(user_id,comparison_id) DO NOTHING").bind(userId,choice.id,choice.rating).run();
           outcome=result.meta.changes?'saved':'existing';
@@ -319,6 +330,8 @@ export default {
         const { rating } = (await request.json()) as { rating: number };
         if (!Number.isInteger(rating) || rating < -2 || rating > 2)
           return json({ error: "Choose one of the five responses." }, 400);
+        const denied=await protectHumanAction(request,env,'vote',userId);
+        if(denied)return denied;
         await env.DB.prepare(
           "INSERT INTO votes(user_id,comparison_id,rating) VALUES (?,?,?) ON CONFLICT(user_id,comparison_id) DO UPDATE SET rating=excluded.rating,updated_at=CURRENT_TIMESTAMP",
         )

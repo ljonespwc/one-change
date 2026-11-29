@@ -159,7 +159,9 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 
 ### In progress / local review
 
-None.
+| ID | Work | Status |
+| --- | --- | --- |
+| C80 | Human voting protection | Authorized 28 November: block detected AI agents in Cloudflare, add Managed Turnstile with interaction-only display to sign-in and both vote-saving routes, and enforce voting burst limits. Implementation, disposable HTTP/browser checks and real staging verification passed; final release verification is in progress. Choices survive failures and retries; account limits are 30/minute and network limits 300/minute for saving votes. Cloudflare Agents and its supported Personal Agents are set to Block; Search and Training remain as before. See README.md and design-qa.md for behaviour and evidence limits. |
 
 ### Planned — not started
 

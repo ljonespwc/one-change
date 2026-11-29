@@ -1,5 +1,15 @@
 # One Change — local build verification
 
+## 28 November 2026 — human voting protection
+
+The isolated release passes 68 existing unit tests, three new configuration tests, TypeScript/Vite builds, nine existing HTTP suites and the new human-check HTTP suite. The latter exercises both saving routes; protected magic-link/OTP requests and alternate URL forms; missing, invalid, expired, wrong-host and wrong-action proofs; provider outage; concurrent token replay; retained choices; cross-browser authentication; edits; ten distinct votes and unlock; the shared account limit, broad shared-network limit and recovery; and unchanged guest/ownership/moderation gates. No new dependency or migration.
+
+Chrome checks use the built app and real Worker/D1/R2 in the disposable `preview-human-check.mjs` harness. Verified guest preview, silent sign-in, OTP first-choice claim, silent saves, checkbox saves, failed edits preserving the previous rating, retry using the intended new rating without extra credit, widget failure, expired proofs, two-minute timeout, keyboard completion and cancellation when navigating away. Found and fixed a lingering prompt on other pages and misleading saving status while verification was pending. Silent checks occupy zero space. The voting checkbox fits at 390px without horizontal overflow. Compact sign-in fits the 320px test viewport (291 CSS px at current browser zoom), with no dialog overflow; keyboard completion sends only local test mail and a magic link returns to the intended account page. Temporary viewport/network test overrides were removed. No hosted synthetic vote/account/upload/email was created.
+
+Real staging Managed Turnstile completed silently (zero widget height, nonempty hidden response, no captured console warnings/errors). A deliberately invalid email, independently confirmed rejected by the auth validator, passed real Siteverify and reached the expected 400 email validation response without sending mail. Both hosted sign-in endpoints reject missing proofs. Initial staging deployment preserved all durable table hashes and existing bindings and matched all 62 served client assets. RELEASE.md records final deployment versions and exact-source CI.
+
+Evidence limits: forced checkbox, expiry, provider outage and timeout paths use the deterministic local widget and Siteverify fixture; actual Cloudflare challenge frequency and false-positive rates require real visitor traffic. This is mitigation, not proof of unique human identities. Physical Safari/iOS devices were not tested. The temporary CDP script-blocking simulation could not be reliably retained across browser reconnections, so it is not counted as a passed live test.
+
 ## 28 November 2026 — homepage ideas and voting reminder release, passed
 
 Application source d41c706 is deployed and verified on staging and production. All 65 isolated-release tests, both environment builds, exact-source clean-install GitHub CI and all nine disposable HTTP suites passed. All 62 client assets match both hosts, with identical manifests. Runtime settings, migration ledgers and 110 staging / 111 production public changes are preserved.
