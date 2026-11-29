@@ -1,6 +1,6 @@
 # One Change — local build verification
 
-## 29 November 2026 — visible verification and results heading, local only
+## 29 November 2026 — visible verification and results heading, released
 
 Built on released main f440381. The voting check sits immediately after the photo stage and before sharing/response controls. Interactive checks show “One quick check before you vote” and an instruction; waiting votes scroll the whole prompt into view after React has made it visible. Silent checks occupy zero space. Already-saved results hide the vote check. Widget cleanup follows the actual host element so loading-to-comparison and route changes cannot reuse a detached widget. Results use “Check out the results so far” with a downward arrow; the edit link, rotating messages and their unused local state/styles are removed. Server-side vote rules are unchanged.
 
@@ -12,7 +12,9 @@ Validation passed:
 - Persistent 320px and 768px viewport checks verified keyboard interaction and scrolling: a newly delayed tablet check starts with no instruction, appears while saving waits, then is entirely in view; keyboard completion saves the intended response. Silent preparation measures zero height. The 320px loading/first-claim prompt originally exceeded the right edge; the corrected prompt has 10px gutters and was rechecked through a fresh magic-link claim. Compact sign-in fits a 320px viewport and completes by keyboard.
 - Disposable database records confirm one row per completed local response, no row from the cancelled check and no duplicate after retry. No captured browser console warnings/errors. Viewport overrides were reset. Git diff whitespace check passes.
 
-These checks force Cloudflare-like states using a local mock widget and Siteverify fixture. They validate application layout/lifecycle/recovery, not Cloudflare's challenge frequency or physical iPad/Safari behavior. Managed `appearance: interaction-only` remains unchanged. Not deployed; production review is still pending.
+These local checks force Cloudflare-like states using a mock widget and Siteverify fixture. They validate application layout/lifecycle/recovery, not Cloudflare's challenge frequency or physical iPad/Safari behavior. Managed `appearance: interaction-only` remains unchanged.
+
+Lance then authorized commit, push and deployment through production. Source 179c1c7 passed exact-source CI, including all 12 HTTP suites, and both hosted builds. Staging's guest results preview showed the fixed heading, no edit link and unchanged totals; the temporary browser-only choice/introduction state was cleared afterward. Production's signed-in change page loaded both photos and produced a real Turnstile proof silently, with a zero-height check immediately below the photos at measured 320px and 768px widths. No horizontal overflow or captured production browser warning/error; viewport overrides were reset. Every deployable client asset (64 per environment), existing runtime binding and durable table hash matched verification expectations. No hosted vote, account, upload, payment or email was created. RELEASE.md records versions and recovery points.
 
 ## 29 November 2026 — complete upload/account/AI production release, passed
 

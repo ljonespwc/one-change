@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Visible voting verification and results heading — released, 29 November 2026
+
+Lance explicitly authorized commit, push and deployment through production. Application source [179c1c7](https://github.com/ljonespwc/one-change/commit/179c1c7c9a450d0572e8ce7f0b837e0c1fdffba5), based on released main f440381, is pushed to main and codex/human-voting. It preserves the current upload, live billing, admin and photo-enlargement release.
+
+An interactive voting check now appears directly below the photos, before sharing and response controls, with “One quick check before you vote.” A waiting vote scrolls the visible prompt into view; silent checks occupy no space and saved results do not request another check. The first-opinion claim keeps a usable prompt during loading, and widget cleanup/remounting follows its actual DOM container. Results begin “Check out the results so far” with a downward arrow, without rotating acknowledgements or Change my vote. Cloudflare's interaction-only behavior and server enforcement remain unchanged.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `0606df79-ec24-4caa-ad07-f6fb4a660038` | `fb458e23-7faa-4ae7-a245-c8c8a08ad409` |
+| Production | `d69a9301-dd04-4edb-aff1-3797e734fb49` | `bafa1f2a-0eba-43dc-bb59-02f147c9a797` |
+
+Both versions are active at 100%. [Exact-source CI passed](https://github.com/ljonespwc/one-change/actions/runs/46313577336), including 105 unit/configuration checks and all 12 disposable HTTP suites. Both hosted builds passed with unchanged generated migrations. All 64 deployable client assets on each host match its build; every pre-existing runtime binding and durable table hash is preserved. Both sign-in endpoints still reject missing proofs. Deployments used `--keep-vars`; no migration or hosted synthetic vote/account/upload/payment/email was made.
+
+Local browser checks covered 320/390/768/1024/1440 CSS px, silent and delayed checks, keyboard completion, retained-choice retry after provider failure, navigation cancellation/remount and first-vote sign-in claims. Staging's browser-only guest preview confirmed the fixed results heading, absent edit link and unchanged total; its temporary selection/introduction state was cleared. Production's existing signed-in session loaded both photos and generated a real proof silently, with the widget host immediately beneath the photos and zero height at 320px and 768px. No horizontal overflow or captured production warning/error; viewport overrides were reset. Forced interactive states use the local fixture; actual challenge frequency and physical iPad/Safari behavior are not established by these checks.
+
+Private before/after snapshots, hashes and deployment/build logs are in `.wrangler/release-checkpoints/2026-11-29-voting-ux/`. The preceding versions above preserve billing and human-voting safeguards and are code rollback points; no database restore is needed. This release-record follow-up changes no deployed application source.
+
 ## Admin analytics, shared admin access and visitor photo enlargement — released, 29 November 2026
 
 Lance authorized committing and releasing both features through staging and production. Application source [9088a07](https://github.com/ljonespwc/one-change/commit/9088a07463ea18754c065b98bb9eeb59f8fb54be) is based on released main 1b6a0a6 and preserves the complete upload, generation and live Stripe release. The commit contains only the requested features and their tests/documentation; untracked upload-preview images remain excluded.

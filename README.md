@@ -1,10 +1,10 @@
 # OneChange
 
-## Voting verification and results heading — local only, 29 November 2026
+## Voting verification and results heading — live, 29 November 2026
 
 Interactive voting verification now appears immediately below the photos, above sharing and the response buttons, with “One quick check before you vote.” A waiting vote brings the complete check into view. Silent checks still occupy no space, and saved results do not show a voting check. The first-vote claim after sign-in keeps a usable prompt while loading. Results now say “Check out the results so far” with a downward arrow; the rotating acknowledgement and Change my vote link are removed.
 
-Build, 105 unit checks, the human-check HTTP suite and responsive browser/recovery checks pass. These changes are not deployed. SPEC C84 and design-qa.md record scope and evidence. The existing disposable `scripts/preview-human-check.mjs` harness now also offers a delayed-checkbox mode and remembers the selected mode through its local sign-in return.
+Released as 179c1c7 on staging and production. Both hosted builds, 105 unit checks, all 12 HTTP suites, exact-source CI and responsive browser/recovery checks pass. Real production Turnstile completed silently at 320px and 768px; all 64 deployed assets and existing runtime bindings/data were verified. SPEC C84, design-qa.md and RELEASE.md record scope and evidence. The existing disposable `scripts/preview-human-check.mjs` harness now also offers a delayed-checkbox mode and remembers the selected mode through its local sign-in return.
 
 ## Visitor photo enlargement — live, 29 November 2026
 
