@@ -42,7 +42,7 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
   const w = 510, h = w / ratio, top = 383;
   for (let i = 0; i < 2; i++) {
     const x = 78 + i * 534, side = i === 0 ? 'original' : 'edited', image = images[i], crop = item.framing?.[side];
-    ctx.font = '700 25px Jakarta, sans-serif'; ctx.fillStyle = i ? '#7350b0' : '#5c6780'; ctx.fillText(i ? 'Proposed change' : 'Original', x, top - 22);
+    ctx.font = '700 25px Jakarta, sans-serif'; ctx.fillStyle = i ? '#7350b0' : '#5c6780'; ctx.fillText(i ? 'Proposed change' : 'Original photo', x, top - 22);
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, top, w, h, 24); ctx.clip();
     if (crop) {
       const scale = Math.max(w / crop.width, h / crop.height) * crop.zoom;

@@ -18,7 +18,7 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
   const [step, setStep] = useState(0), [original, setOriginal] = useState<Photo | null>(null), [edited, setEdited] = useState<Photo | null>(null);
   const [ratio, setRatio] = useState(.75), [name, setName] = useState(''), [selectedIdea, setSelectedIdea] = useState(''), [question, setQuestion] = useState('');
   const [context, setContext] = useState('');
-  const [questionEdited, setQuestionEdited] = useState(false), [consent, setConsent] = useState(false), [replace, setReplace] = useState(false);
+  const [questionEdited, setQuestionEdited] = useState(false), [replace, setReplace] = useState(false);
   const [library, setLibrary] = useState<Library | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [copied, setCopied] = useState(false), [phone, setPhone] = useState(false);
   const [allowanceVersion,setAllowanceVersion]=useState(0);
   const refreshAllowance=useCallback(()=>setAllowanceVersion(value=>value+1),[]);
@@ -33,7 +33,8 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
   }, [step, signedIn]);
   const loadVersions = useRef({ original: 0, edited: 0 });
   const inputs = useRef<Record<string, HTMLInputElement | null>>({});
-  const current = library?.comparisons.find(item => item.status === 'live');
+  const current=library?.comparisons.find(item=>item.status==='live');
+  const canPublish=!!library && !library.nextPostAt && (!current || replace);
   const draft = !!(original || edited || name || selectedIdea || question || context);
   useEffect(() => { onDirtyChange(draft); return () => onDirtyChange(false); }, [draft, onDirtyChange]);
   useEffect(() => { if (!signedIn) return; let active = true; fetch('/api/my-comparisons').then(readResponse<Library>).then(data => { if (active) setLibrary(data); }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [signedIn,allowanceVersion]);
@@ -69,11 +70,11 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
     counts: [0, 0, 0, 0, 0], total: 0, myVote: null,
   } : null;
   async function publish() {
-    if (!preview || !original || !edited || !library || !!library.nextPostAt || busy || !consent || (current && !replace)) return;
+    if (!preview || !original || !edited || !canPublish || busy) return;
     setBusy(true); setError('');
     const body = new FormData();
     body.set('original', original.file); body.set('edited', edited.file);
-    body.set('metadata', JSON.stringify({ id: id.current, name: preview.name, description: preview.description, context: preview.context, framing: preview.framing, replaceId: current?.id ?? null, consent }));
+    body.set('metadata', JSON.stringify({ id: id.current, name: preview.name, description: preview.description, context: preview.context, framing: preview.framing, replaceId:replace?current?.id ?? null:null }));
     try {
       const result = await fetch('/api/comparisons', { method: 'POST', body }).then(readResponse<Comparison>);
       track('change_published', { comparison_id: result.id, $insert_id: `published:${result.id}`, has_context: !!result.context, used_suggestion: !!selectedIdea, is_replacement: !!current });
@@ -92,14 +93,14 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
     <ol className="create-steps" aria-label="Get opinions: steps">{['Photos', 'Question', 'Preview'].map((label, index) => <li key={label} className={step === index ? 'current' : step > index ? 'complete' : ''} aria-current={step === index ? 'step' : undefined}><span>{step > index ? <Check size={16} /> : index + 1}</span>{label}</li>)}</ol>
     {error && <p className="error creator-error" role="alert">{error}{!library && <button className="text-button" onClick={() => location.reload()}>Try again</button>}</p>}
     {library && <UploadAllowance library={library} refresh={refreshAllowance}/>}
-    {step===0 && current && <p className="current-look-note">Posting this change will close voting on your current one. Your old results stay saved.</p>}
+    {step === 0 && current && <p className="current-look-note">You already have a live change. Posting this one will close voting on “{current.description}”. Your results stay saved.</p>}
     {step === 0 && <>
-      <details className="prompt-helper"><summary><Sparkle size={19} /> Make your edit in ChatGPT</summary><div><p>Upload your original to ChatGPT. Paste the prompt, add your one change, and bring the edited photo back here.</p><textarea readOnly aria-label="ChatGPT editing prompt" value={prompt} rows={8} /><button className="text-button" onClick={async () => { try { await navigator.clipboard.writeText(prompt); setCopied(true); } catch { setError('Select the prompt above to copy it.'); } }}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? 'Prompt copied!' : 'Copy the prompt'}</button><p className="ideas-label">A few changes to try</p><div className="idea-chips">{ideas.map(idea => <button key={idea} onClick={() => selectIdea(idea)} aria-pressed={selectedIdea === idea}>{idea}</button>)}</div></div></details>
+      <details className="prompt-helper"><summary><Sparkle size={19} /> Using ChatGPT to create your change?</summary><div><p>Upload your original photo to ChatGPT. Paste the prompt, add your one change, and bring the edited photo back here.</p><textarea readOnly aria-label="ChatGPT editing prompt" value={prompt} rows={8} /><button className="text-button" onClick={async () => { try { await navigator.clipboard.writeText(prompt); setCopied(true); } catch { setError('Select the prompt above to copy it.'); } }}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? 'Prompt copied!' : 'Copy the prompt'}</button><p className="ideas-label">A few changes to try</p><div className="idea-chips">{ideas.map(idea => <button key={idea} onClick={() => selectIdea(idea)} aria-pressed={selectedIdea === idea}>{idea}</button>)}</div></div></details>
       <div className="frame-choice"><div><h2>Line up your photos.</h2><p>Match your size and position in both frames.</p></div><div className="segmented" role="group" aria-label="Frame shape"><button type="button" aria-pressed={ratio === .75} onClick={() => setRatio(.75)}>Portrait <span>3:4</span></button><button type="button" aria-pressed={ratio === 1} onClick={() => setRatio(1)}>Square <span>1:1</span></button></div></div>
-      <div className="upload-pair">{(['original', 'edited'] as const).map(side => { const photo = side === 'original' ? original : edited; const label = side === 'original' ? 'Original' : 'Proposed change'; const update = side === 'original' ? setOriginal : setEdited; return <PhotoDropZone key={side} label={label} disabled={!!loadingPhoto} onFile={file => { void loadPhoto(file, side); }} onError={setError}>
+      <div className="upload-pair">{(['original', 'edited'] as const).map(side => { const photo = side === 'original' ? original : edited; const label = side === 'original' ? 'Original photo' : 'Proposed change'; const update = side === 'original' ? setOriginal : setEdited; return <PhotoDropZone key={side} label={label} disabled={!!loadingPhoto} onFile={file => { void loadPhoto(file, side); }} onError={setError}>
         <div className="upload-heading"><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{label}</span><button type="button" className="text-button file-label" disabled={!!loadingPhoto} onClick={() => inputs.current[side]?.click()}>{photo ? 'Change photo' : 'Choose photo'}</button></div>
         <input ref={node => { inputs.current[side] = node; }} className="file-input" id={`upload-${side}`} type="file" accept="image/jpeg,image/png,image/webp" aria-label={`Upload ${label}`} disabled={!!loadingPhoto} onChange={e => { void loadPhoto(e.target.files?.[0], side); e.target.value = ''; }} />
-        {photo ? <PhotoEditor key={`${side}-${ratio}`} photo={photo} ratio={ratio} label={label} onChange={crop => update({ ...photo, crop })} /> : <label className={`upload-target ${side}`} style={{ aspectRatio: ratio }} htmlFor={`upload-${side}`}><span className="upload-icon"><UploadSimple size={34} weight="duotone" /></span><strong>{loadingPhoto === side ? 'Getting your photo ready…' : side === 'original' ? 'Start with the real you.' : 'Show us the change.'}</strong><span>{'Choose a photo or drop it here'}</span></label>}
+        {photo ? <PhotoEditor key={`${side}-${ratio}`} photo={photo} ratio={ratio} label={label} onChange={crop => update({ ...photo, crop })} /> : <label className={`upload-target ${side}`} style={{ aspectRatio: ratio }} htmlFor={`upload-${side}`}><span className="upload-icon"><UploadSimple size={34} weight="duotone" /></span><strong>{loadingPhoto === side ? 'Getting your photo ready…' : side === 'original' ? 'Start with your photo.' : 'Show us the change.'}</strong><span>{'Choose a photo or drop it here'}</span></label>}
       </PhotoDropZone>; })}</div>
 
       <div className="creator-footer"><button className="primary" disabled={!original || !edited || !!loadingPhoto} onClick={() => go(1)}>Add your question</button></div>
@@ -114,11 +115,9 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
       <div className="preview-toolbar"><div className="segmented" role="group" aria-label="Preview size"><button aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button><button aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button></div></div>
       <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2>{preview.context && <p className="comparison-context">{preview.context}</p>}<ComparisonPair item={preview} /><p>Compared with the original, how does the change look?</p></div>
       <div className="photo-guidance final-photo-check"><p>Same pose, lighting and framing? That makes the change easier to judge.</p><button className="text-button" onClick={()=>go(0)}><ArrowLeft size={17}/>Edit photos</button></div>
-      <div className="publish-panel"><label className="consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} disabled={busy} /><span>That’s me in the original, and I have permission to share both photos publicly.</span></label>
-        {current && <div className="replacement-card"><strong>Voting on this change will close</strong><h3>{current.description}</h3><p>{current.total.toLocaleString()} {current.total === 1 ? 'vote' : 'votes'} so far. You can have one change open for votes at a time. Replacing it closes its public link. You’ll keep the results in Your results.</p><label className="consent"><input type="checkbox" checked={replace} disabled={busy} onChange={e => setReplace(e.target.checked)} /><span>Close voting on this change and post my new one.</span></label></div>}
-
-        <div className="creator-footer"><button className="text-button" disabled={busy} onClick={() => go(1)}><ArrowLeft size={18} /> Edit question</button><button className="primary" disabled={busy || !consent || !library || !!library.nextPostAt || !!(current && !replace)} onClick={publish}>{busy ? 'Posting your change…' : current ? 'Replace & post' : 'Post my change'}</button></div>
-        {current && <a className="text-button cancel-creation" href="/your-comparisons">Keep my current change</a>}
+      <div className="publish-panel">
+        {current && <div className="replacement-card"><p>Posting this change will close voting on “{current.description}”. Your results stay saved.</p><label className="consent"><input type="checkbox" checked={replace} disabled={busy} onChange={e=>setReplace(e.target.checked)}/><span>Close that change and post this one.</span></label></div>}
+        <div className="creator-footer"><button className="text-button" disabled={busy} onClick={() => go(1)}><ArrowLeft size={18} /> Edit question</button><button className="primary" disabled={busy || !canPublish} onClick={publish}>{busy ? 'Posting your change…' : replace ? 'Close & post my change' : 'Post my change'}</button></div>
       </div>
     </>}
   </main>;

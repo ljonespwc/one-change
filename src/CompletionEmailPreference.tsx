@@ -19,7 +19,7 @@ export function CompletionEmailPreference() {
   }
   return <section className="account-section" id="email-notifications" aria-labelledby="completion-email-title">
     <div className="account-section-heading"><span className="account-section-icon email-icon" aria-hidden="true"><EnvelopeSimple size={25} weight="duotone"/></span><h2 id="completion-email-title">Email notifications</h2></div>
-    {enabled===null&&!error?<p role="status">Loading email preferences…</p>:enabled!==null&&<label className="completion-email-toggle"><input type="checkbox" checked={enabled} disabled={busy} onChange={event=>void save(event.target.checked)}/><span>Email me when a change reaches its opinion target.<small>A note from Lance, with a link to your private results.</small></span></label>}
+    {enabled===null&&!error?<p role="status">Loading email preferences…</p>:enabled!==null&&<label className="completion-email-toggle"><input type="checkbox" checked={enabled} disabled={busy} onChange={event=>void save(event.target.checked)}/><span>Email me when my change reaches its opinion target.</span></label>}
     {error&&<p className="error" role="alert">{error}</p>}{notice&&<p role="status" className="completion-email-notice">{notice}</p>}
     <p className="completion-email-help">Sign-in and account emails will still reach you.</p>
   </section>;

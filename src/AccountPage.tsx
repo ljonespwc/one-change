@@ -1,6 +1,7 @@
 import {CompletionEmailPreference} from './CompletionEmailPreference';
+import {BillingPanel} from './BillingPanel';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CheckCircle, EnvelopeSimple, Images, Sparkle, UsersThree, UserCircle } from '@phosphor-icons/react';
+import { EnvelopeSimple, UserCircle } from '@phosphor-icons/react';
 import { ChangeEmail } from './ChangeEmail';
 import './account.css';
 
@@ -12,23 +13,6 @@ type AccountPageProps = {
   refreshAccount: () => Promise<void>;
   children: ReactNode;
 };
-
-function PremiumFeature({ title, description, icon, tone, upgraded = false }: {
-  title: string;
-  description: string;
-  icon: ReactNode;
-  tone: 'blue' | 'violet' | 'coral';
-  upgraded?: boolean;
-}) {
-  return <article className={`premium-feature premium-${tone}`} data-upgraded={upgraded}>
-    <div className="premium-feature-icon" aria-hidden="true">{icon}</div>
-    <h3>{title}</h3>
-    <p>{description}</p>
-    <button className="premium-upgrade" type="button" disabled aria-label={`${title}: ${upgraded ? 'upgraded' : 'upgrade unavailable'}`}>
-      {upgraded ? <><CheckCircle size={18} weight="bold" aria-hidden="true" />Upgraded</> : 'Upgrade'}
-    </button>
-  </article>;
-}
 
 export function AccountPage({ email, emailChangeRequiresCurrentVerification, signIn, signOut, refreshAccount, children }: AccountPageProps) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -88,14 +72,7 @@ export function AccountPage({ email, emailChangeRequiresCurrentVerification, sig
         </div>}
       </section>
       <CompletionEmailPreference />
-      <section className="account-premium" aria-labelledby="account-premium-title">
-        <div className="account-premium-heading"><h2 id="account-premium-title">Premium</h2><p>More creative freedom. More say in who you reach.</p></div>
-        <div className="premium-features">
-          <PremiumFeature title="Bring your idea to life" description="Turn your photo into a realistic preview with premium AI. Explore your idea without leaving OneChange." icon={<Sparkle size={32} weight="duotone" />} tone="blue" />
-          <PremiumFeature title="Post more changes at once" description="Torn between a few ideas? Get opinions on each at the same time, so you can weigh your options before you commit." icon={<Images size={32} weight="duotone" />} tone="violet" />
-          <PremiumFeature title="Choose your audience" description="See how your change lands with the people you want to reach. Target voters by gender, age group, and personal style." icon={<UsersThree size={32} weight="duotone" />} tone="coral" />
-        </div>
-      </section>
+      <BillingPanel />
     </>}
   </main>;
 }

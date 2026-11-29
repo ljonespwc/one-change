@@ -1,6 +1,5 @@
 .completion-email-toggle { display:flex; align-items:flex-start; gap:12px; line-height:1.5; margin-top:20px; cursor:pointer; }
 .completion-email-toggle input { width:20px; height:20px; flex:0 0 20px; margin:2px 0 0; accent-color:#6d3fd2; }
-.completion-email-toggle small { display:block; color:#626b81; font-size:14px; margin-top:5px; }
 .completion-email-help { color:#626b81; font-size:13px; line-height:1.6; margin-top:16px; }
 .completion-email-notice { color:#466944; margin-top:12px; font-size:14px; }
 .completion-email-history { margin-top:32px; }

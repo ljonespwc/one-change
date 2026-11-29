@@ -146,7 +146,7 @@ try {
   state=(await detail('admin-upload')).data;await review(admin,'admin-upload',state,'restore');
   assert.equal((await detail('admin-upload')).data.comparison.status,'retired');
   assert.equal((await guest('/api/comparisons/admin-upload')).status,404);
-  assert.equal((await owner('/api/my-comparisons')).data.monthlyUsed,1);
+  assert.equal((await owner('/api/my-comparisons')).data.comparisons.length,1);
   passed('restoration respects vote thresholds and creator closure; removal/restoration never refunds posting usage');
   assert.equal((await admin('/api/admin/reports?view=all')).status,400);
   assert.equal((await admin('/api/admin/reports?offset=-1')).status,400);

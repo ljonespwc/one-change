@@ -72,7 +72,6 @@ Removed the hero floating reaction banner for all five photo examples and delete
 
 Browser review at `http://127.0.0.1:3436/welcome` confirmed desktop (1534px), 390px and 320px layouts, no horizontal overflow, matching computed sizes/spacing, no broken images and no captured console errors. All five example selectors update the correct question/photos with no sticker. The viewport override was reset. TypeScript/Vite build and diff checks pass. No new behavioral tests were added for this scoped visual/copy change. Only Homepage.tsx, homepage.css and these spec/QA notes changed; the pre-existing premium/AI/Stripe work is preserved. No commit, push or deployment.
 
-
 ## 28 November 2026 — marketing release and legacy cleanup, passed
 
 Application 3c9b25f is live on staging and production. All 65 checks, nine HTTP suites, builds and exact-source CI passed. Both active Workers/settings are verified; all 62 served assets match both builds. The guarded cleanup removed five production legacy rows and their five votes, preserving every field of Tina and all 110 approved rows; all 222 production and 220 staging photo hashes match. No schema/account/profile/participation/email changes. Twenty-two obsolete public photo files are absent from the build and their live URLs no longer serve images. The full production feed reaches 111 changes with Tina first; former comparison APIs return 404 and the browser shows unavailable. Local cleanup removed only the eleven original unowned fixtures and their eight votes, retaining the other 26 local changes and account/access state.
@@ -1046,6 +1045,121 @@ Reduced both introduction lines and both links by 1px at each existing breakpoin
 
 Released source 2a22ed5 through staging to production, preserving the latest released analytics baseline. All 45 tests, builds, final-source CI and seven HTTP suites pass. Hosted browser checks at 1280/1024/390/320px confirm 17/15/14px footer type, aligned desktop rows, one footer and no overflow. Production homepage sharing, Escape/focus and console checks pass. All 66 assets match in both environments; settings, data, schema and seven production photo hashes are preserved. No migrations or live account/vote/upload/email writes. Exact versions and evidence are in RELEASE.md. Final result: passed.
 
+## 27 November 2026 — Separate AI upload walkthrough (local only)
+
+**Final result: passed.** This is clickable-mockup acceptance, not paid-generation or release acceptance.
+
+Source visual truth: unchanged CreateComparison rendered by the existing fictional-data server at port 3462, captured in `design-references/upload-preview/01-existing-upload.jpg`. Implementation: `http://127.0.0.1:3436/create-preview`, matched capture `02-upload-preview.jpg`. Both are 1280 × 720 pixels at 1280 × 720 CSS viewport, density 1:1, empty Photos/upload state. Reviewed together: header, title, steps, framing controls and photo-panel tops; complete panels were also inspected in the browser. Local toolbar, method selector and example action are intentional additions. Account/navigation is deliberately absent from the isolated mock.
+
+Fidelity: existing Jakarta fonts, 944 px content width, 24 px photo gap, navy text, lavender surfaces, rounded frames, purple controls, butterfly and wordmark are reused. New AI cards follow those tokens. Fixed photos show one fictional person, preserve portrait aspect ratio and are sharp. Copy reflects three alternatives/one refinement, US$4.99 plus tax, separate posting credits and the three-live limit. Existing PhotoEditor, ComparisonPair, PhotoDropZone and Dialog are reused. No focused crops were needed: fonts and controls were readable in matched viewport views and dedicated form/gallery captures.
+
+Evidence in the same folder: `03-ai-request-desktop.jpg` and `06-refinement-desktop.jpg` at 1280 × 720; `04-ai-request-mobile.jpg` and `05-refinement-mobile.jpg` at 390 × 844. Also checked 320 × 568: no horizontal overflow and zero broken images. Viewport and CDP overrides were cleared.
+
+Browser checks passed: manual original/proposed file selection; Square framing and keyboard zoom; AI example; optional reference upload and purpose text; cancel/Escape retaining draft/reference; test purchase then explicit generation; progress; three choices; one refinement; simulated refinement failure/retry without another package; previous alternatives retained; second refinement disabled; selected image into framing; question/context; final photo pair; consent; five-credit package; explicit one-credit publication; three-live cap even with credit; replacement eligibility; simulated completion; reset. Final error/warning log was empty.
+
+Iteration: a fifth card initially wrapped onto a new desktop row. Five desktop columns now retain all choices together (screenshot 06); phones keep two columns. Duplicate accessible image labels were removed, context help was separated from its label, and failed refinement can return to earlier choices. No remaining P0/P1/P2 findings or required P3 work.
+
+TypeScript passes in the canonical repo; staged TypeScript/Vite release build passes. Release inspection confirms no walkthrough entry, text, CSS or exclusive images in dist/client. Hash comparison confirms CreateComparison.tsx and creator.css remain unchanged from task start. The walkthrough has no API/payment/storage/publication calls. No dependency, schema, real account/credit change, commit or deployment. Concurrent contact-page and prior billing work were preserved. Only this task's temporary compiled build was removed after verification when the disk filled.
+
+Limits: fixed copper-hair outputs; reference/request exercise UI only. Page state survives checkout and Back, but refresh resets it. Paid generation, durable jobs/drafts and real checkout/adoption remain separate work. Asset provenance and prompt template: `src/dev-upload/ASSETS.md`.
+
+
+### Contact introduction beside postcard — 27 November 2026
+
+Lance approved option 1: introduce him on the left, place a narrower/taller postcard on the right, and try the green character on the postcard’s right edge. This supersedes the preceding centered-below layout. The brief copy is split into two paragraphs, and the redundant subtitle under “Send a little hello.” is removed. On tablets and phones the DOM/visual order is introduction, then postcard. On phones the character peeks over its upper-right edge.
+
+Source visual target: the accepted postcard artwork and prior `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/desktop-centered-intro.jpg`, modified by Lance’s explicit layout direction above. Compared that prior capture with the new rendered desktop screenshot together in the same input. Both are 1374 CSS/pixel widths; the previous capture is 1145px tall and the new one 1000px tall because the revised page is shorter. No horizontal rescaling; the difference in overall page height is intentional. Blank form, same light theme and signed-in site header.
+
+Current screenshot evidence in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/`:
+- `side-intro-desktop.jpg`: 1374×1000; postcard is approximately 806×469px.
+- `side-intro-1024.jpg`: 1024×1000; two-column introduction/card remains legible.
+- `side-intro-768.jpg`: 768×1024; introduction precedes the postcard, right-edge character remains fully visible.
+- `side-intro-mobile-top.jpg` and `side-intro-mobile-form.jpg`: 390×844; intro/card sequence and the full stacked form.
+- `side-intro-320.jpg`: 320×568; narrow heading and personal copy remain readable.
+
+Fidelity review: Jakarta typography, peach/ivory surfaces, purple CTA, butterfly stamp, signature, and existing header/footer remain intact. The narrower postcard keeps its message/address divider and generous textarea. The original transparent character is mirrored with CSS on desktop so its hands grip the right edge; no substitute illustration was created. There is clear separation from the introduction and no image/text overlap. The revised copy is the approved personal introduction, without an extra site-about section. These deliberate layout/content changes supersede the original mock; the visual language is preserved. Full screenshots render the form labels and illustration edges clearly, so no separate crops were needed.
+
+Validation: no horizontal overflow at 320, 390, 768, 1024 or 1374px. Native required validation focuses the message field; Tab reaches name next. No console warnings/errors. `npm run build` including TypeScript and `git diff --check` passed. No new unit tests were needed for this layout-only refinement; submit/backend behavior and earlier real-email evidence are unchanged. No further test mail sent. The viewport was reset and the local page left open for review. No commit, push or deployment.
+
+No actionable P0/P1/P2 findings remain. Physical-device testing remains outside this local browser pass.
+
+final result: passed
+
+
+### Contact accents and tucked mobile character — 27 November 2026
+
+Lance requested closer orange rays beside “hello”, closer purple rays beside “Lance”, and an upright, forward-facing mobile character centered over the card. He then requested the chin tucked behind the edge while keeping both hands in place. Both accents now use tighter offsets and text-relative sizing. A dedicated transparent mobile source is selected at 700px and below; the desktop right-edge pose remains.
+
+Built-in image_gen produced the forward-facing pose from the existing mascot, then removed the chin crescent between the hands. Final asset: `public/contact/character-mobile.png` (1254×1254); source/prompt and first-pose source are recorded in `asset-provenance/contact-2026-11-27.json`. The card edge was raised 8px and the image offset compensated by 8px, retaining the hands’ page position while aligning the flat chin edge to the card. Face remains above the edge; fingers remain in front.
+
+Evidence in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/`: `tighter-accents-desktop.jpg` (1374×1000), `tighter-accents-320.jpg` (320×568), and `tucked-character-mobile.jpg` (390×844, scrolled to show head/card). Compared the earlier and current mobile renders together; the explicit new pose/crop direction supersedes the earlier tilted character. No gap below the chin, no lettering overlap, no viewport overflow. Both hands and the existing face identity/material remain clear.
+
+Checked desktop, 390px and 320px layouts; native picture source selected correctly on phones. Build including TypeScript passed after the markup/pose changes; subsequent changes only refined the PNG and its CSS edge alignment. `git diff --check` passed. Submit/backend behavior was not changed, and no further test email was sent. No deployment.
+
+final result: passed
+
+## 27 November 2026 — AI upload UX review revision (local only)
+
+Implemented Lance’s authorized review in `AI-GENERATION-UX-REVIEW-2026-11-27.md` and restored the ChatGPT helper under Upload a photo. Source changes are confined to `src/dev-upload/UploadPreview.tsx` and its CSS; README/SPEC describe the local behavior. The production uploader and billing/account services were not modified by this revision.
+
+Browser checks at `http://127.0.0.1:3436/create-preview`:
+
+- Manual helper expands and copies the existing prompt. A native paste into the local request field reproduced its text; the test request was reset afterward.
+- Suggestion chips preserve custom text, presenting an explicit replacement choice. Cancelling checkout preserves the request and original.
+- Pending payment blocks duplicate purchase/generation. Confirming it delivers one package, updates the announcement to confirmed, focuses Paid and ready, and requires an explicit generation action. Existing-package state shows availability without a second price.
+- Monthly allowance exhausted at zero live changes shows the one-credit requirement and five-credit price before the AI purchase. Three live changes block publication even with credits; replacement makes room. Daily limit blocks publication and displays its reset time. The completed publication path explicitly remains simulated.
+- Initial total failure and a two-of-three partial failure recover without another package. Existing images/selection survive the missing-output retry. Edit opening focuses its field; cancel returns focus to the trigger. Failed edit preserves its text and entitlement; retry delivers the edit, focuses the result heading and shows Included edit used. Expanded/collapsed edit semantics are reflected in the accessibility tree.
+- Corrective image retry is separate from the preference edit. The retry review explicitly labels its fixed-image simulation. Earlier choices and the chosen pair remain accessible.
+- Desktop and 390/320 CSS-pixel phone checks cover the offer, checkout dialog, gallery, edit form/result and pair review. The 320-pixel document has no horizontal overflow in checked offer and edited-result states. The paired photos remain side by side, with clear selected text/checkmarks and one primary action. Native 200% browser zoom could not be established in the in-app browser (zoom shortcuts did not change the reported viewport/scale); this is not claimed as verified. Temporary viewport overrides were reset.
+- No browser console errors observed during the checked flow. TypeScript and staged release build pass. Release assets exclude the preview entry, its CSS/text and its exclusive copper-hair images. Hash checks preserve the working uploader/shared creator CSS from task start. No dependency, external resource, real payment/generation/publication, commit or deployment.
+
+Screenshots: [compact mobile pair](design-references/upload-preview/review-2026-11-27/pair-mobile.jpg), [restored ChatGPT helper](design-references/upload-preview/review-2026-11-27/chatgpt-helper.jpg). Fixed examples remain layout assets; this is mockup acceptance, not real model, Stripe-return or durable-draft acceptance.
+
+## 27 November 2026 — Real local AI journey and three directed edits
+
+Scope: `/create-preview` only, Stripe sandbox, real OpenAI calls within the authorized US$10 initial test budget. The existing `/create` and hosted site remain unchanged. Server credentials stay in ignored mode-600 `.dev.vars`; no credential values are recorded here. No hosted resources, migration or deployment.
+
+Implemented one generated image plus up to three edits from any saved version. Updated the Stripe sandbox AI product description in place; its name and US$4.99 exclusive-tax price remain unchanged. Updated the offer, payment/ready, progress, gallery, edit allowance, quality recovery, account and product-spec copy. The historical three-alternative packages retain their original format and outputs.
+
+Browser verification used a newly created local-only QA account and the existing fictional Jules image. The original was also uploaded through the native file chooser during the first real integration run. Both AI and five-posting-credit checkout redirects were completed with Stripe test card 4242; each charged a simulated US$5.59 including US$0.60 tax. Draft photos, request and current step survived the return. The QA account alone received the local participation-unlock flag to test publication; no fabricated votes or existing-user changes were made. One Free AI change and one manual change using a posting credit were published locally and their real photo pairs/results opened; four posting credits remained. Prior isolated refund verification is recorded above.
+
+Revised package draft `93a37039-4206-447b-8747-dd2fc5a27730`: generated copper hair, made it more muted in Edit 1, darkened Edit 1 in Edit 2, then selected the first version and made it lighter/golden in Edit 3. Database parent IDs independently confirm that chain and branch. All four returned real WebP images and stayed selectable; the used-up state correctly removed another-edit controls. Selected Edit 2, let autosave finish, reloaded and observed Edit 2 still selected. Accepted that version and continued through question and final preview without publishing this third test draft. Returned to the gallery for Lance's review.
+
+Generation showed animated activity and elapsed time. Desktop screenshots showed equal 460 px photo columns and top-aligned labels; accepted-pair sizing matched. At 390 px, photos stayed side by side, history used two columns, every image loaded and document scrollWidth equalled the viewport. Browser console had no errors. Temporary viewport overrides were cleared; the local gallery was left open.
+
+The revised four calls took 25, 28, 27 and 25 seconds and cost US$0.260231 from API usage. Together with the earlier four-image integration run, all eight jobs completed for US$0.496770; no failed or reserved jobs remained. No reference image was sent in the real paid test. Reference transport/input order and failure/retry cases are verified with the mocked-provider HTTP suite, not claimed as real-model quality evidence.
+
+Validation: 64 unit/schema checks; TypeScript/Vite production build; full generation, credit/refund and account HTTP suites. Generation tests cover local gate, authentication/owner isolation, original/reference uploads, paid reservation, immutable input snapshots, failed-output retry, request idempotency, sequential/branched source bytes, three-edit cap, corrective retry/manual-review persistence, private images, publication/resume and budget enforcement. These automated suites call no external image API. A final copy-only grammar adjustment was followed by another build.
+
+Known boundaries: manual quality requests are stored for operator review, with no support notification or automatic refund; no physical-device test; broader own-photo/reference quality and cost review remains before launch. The separate local UI and backend gates remain deliberate barriers to accidental production activation.
+
+final result: passed for local review
+
+
+### 27 November 2026 — Original-photo edit source, local only
+
+The AI review return action now reads **Back to editing**. The edit form uses a **Start from** selector with a source thumbnail: Original photo or any delivered version. The original option uses the same package and intended change, consumes one remaining edit on successful delivery, and preserves previous results. Legacy packages retain their original rules.
+
+Verified the current saved draft in the in-app browser at its existing desktop size: return to editing, open the form, switch between Original photo and First version, confirm the matching thumbnail, cancel, and Continue back to the same review. Three edits remained throughout; no provider request was made. Photo URLs were unchanged immediately after the UI update. Local database fingerprints before/after migration and browser checks matched for package, output, job, purchase and draft photo records. Migration 0021 only replaces the output-source guard; no stored rows are changed.
+
+Validation: TypeScript/Vite build, 13 credit/refund tests, isolated generation HTTP suite, migration-copy equality and diff whitespace checks passed. Mocked HTTP coverage includes original edits with/without reference, frozen change prompt, source/account isolation, a failed original attempt and successful retry, duplicate/source-changed requests, editing that new result, branching from an earlier result, three-edit cap, preserved original/results, publication and budget limits. No real API charges, hosted migrations or deployment.
+
+
+### Direct edit actions — local flow cleanup
+
+Supersedes the earlier Start from selector: **Start from original** is directly beneath the original photo; **Edit this version** is directly beneath the displayed generated photo. Each opens the existing adjustment form with a fixed source thumbnail/label. The dropdown and duplicate edit action are removed. Continue and Back to editing retain their existing forward/return behavior.
+
+Verified in the active desktop draft: both actions open the correct source image, no source selector remains, Cancel restores focus to the clicked action, and both photos and all three remaining edits stay intact. The existing open form and its empty text survived the hot update. Left the gallery showing both direct actions for testing. TypeScript/Vite build and diff whitespace checks passed. No backend, billing, migration, generation or deployment changes.
+
+
+### 28 November 2026 — Choosing and framing stay in Photos, local only
+
+Removed the intermediate accepted-pair screen from `/create-preview`. Photos now keeps version selection, direct edit actions and inline framing together; **Next: Your question** opens step 2 directly. The progress line reports the dynamic image count and edits remaining, and the original-photo action reads **Start again from original**. Question and final Preview return directly to Photos. Per-version framing is saved in the existing draft JSON, with a fallback for previously saved selected-image crops.
+
+Browser verification covered the active one-image draft with three edits remaining and a saved four-image test draft with zero edits remaining. Confirmed direct Photos-to-Question navigation, Question-to-Photos and Preview-to-Photos returns, version switching, and per-version framing retention after switching and reloading. Temporary framing adjustments were restored to their original values. The user's current draft was left open in Photos with its same images, centered framing and three remaining edits. Local database fingerprints for saved photo references, packages, outputs, jobs and purchases matched before and after all checks.
+
+Validation: TypeScript/Vite build and diff whitespace checks passed. No new generation, payment, publication, migration or deployment was performed. This check used the existing desktop viewport; it does not claim a new mobile or physical-device test.
+
 
 ### 28 November 2026 — Homepage results previews, local only
 
@@ -1077,6 +1191,24 @@ Application source 062239b passed all 65 isolated-release tests, both builds and
 After production confirmation, the authorized baseline-only operation gave 110 seeds 10–20 illustrative counts each (1,642 total), first in staging and then production. All public counts matched the inventory. Atomic guard tests covered conflicts, missing targets, repeats and Tina preservation. Database snapshots verified no other comparison fields, real votes, participation, account/email counts or migrations changed. Tina remains first in the anonymous production feed; all seeds remain eligible. The production beard-removal results page visibly displayed 10 votes with counts [5,3,1,1,0] and the five new labels, with no console errors. No vote was cast during browser verification. Private provenance and removal records are retained; no public notice UI was added. Final result: passed.
 
 
+### 28 November 2026 — Production first-use and authentication audit
+
+Tested the actual production UI in the in-app browser and a fresh Chrome Incognito session, using Lance-authorized Gmail/Toyo inboxes. The new Toyo account completed guest-first voting, real code sign-in, exactly-once first-opinion credit, three-profile-question timing, ten distinct saved opinions and unlocked /create access. Nine-vote reload/lock checks passed. Gmail magic-link authentication, sign-out, consumed-link recovery via an emailed code, reload and duplicate-credit protection passed. Direct SMS/social-style URLs and signed-out public results worked; no external text/social message was sent. Narrow-screen results and navigation/sign-in fit without horizontal overflow (355 CSS-pixel observed width). Normal Chrome site data remained intact; the rejected reset was replaced by Incognito testing.
+
+Open findings: (1) production PUBLISH_EMAILS is empty, so publishing and the unlock celebration remain gated despite the usable-looking upload form; verified live settings plus released handler, no actual publish attempted. (2) Meet OneChange → homepage loses a shared comparison's return destination when its URL has extra query parameters; plain-path control passed. No implementation, configuration change or deployment was authorized by this testing request.
+
+Before/after D1 snapshots confirm all 111 comparison rows, 1,642 baseline counts, original Gmail profile/entitlements, migration ledger and zero completion emails are preserved. The new Toyo account retains ten test votes, Gmail one; exact rows and final receipt are in ignored private/production-first-use-20261128/. No photo upload, new comparison, payment or generation occurred. Application and premium source bytes remain unchanged. Temporary auth files removed and viewport reset. Full report/screenshots: /Users/lancejones/Documents/ChatGPT/One Change Comparison App/artifacts/production-first-use-20261128/REPORT.md. Final result: core onboarding passed; two follow-ups remain before creator launch.
+
+
+### 28 November 2026 — Shared-link homepage return fix, local verification
+
+Fixed production audit finding #2 locally. The homepage previously accepted only a bare comparison path or an exact ?view=results suffix, so SMS/social tracking parameters discarded the original destination. The existing onboarding helper now validates the comparison path separately, preserves the results view regardless of parameter order, and removes unrelated query parameters from the return destination. External URLs and non-comparison routes remain rejected.
+
+All 91 tests and the TypeScript/Vite build pass, including three new regression tests covering plain/tracked comparison links, tracked results links, and invalid return targets. In fresh Chrome Incognito visits, verified tracked comparison → Meet OneChange → hero Back to this change returns to the same local Tina comparison; tracked public results → Meet OneChange → lower Back to this change returns to that comparison's results. A plain-link control still returns correctly. The exact production audit return URL also now renders the return CTA and navigates to its original comparison ID; that seed is absent from the local database, so its photo/content check used the locally available Tina fixture. No browser console errors were captured for the Incognito checks. No votes were cast.
+
+Pre-change file hashes verify the premium AI/Stripe sources are unchanged, including the two existing App.tsx exports. No posting setting, account, database or deployment was changed. Not committed, pushed or deployed. Final result: passed locally, awaiting release.
+
+
 ### 28 November 2026 — Shared-link homepage return fix
 
 The homepage rejected shared change URLs with SMS/social tracking parameters and sent visitors to the general feed. It now validates the comparison path separately, preserves the requested results view, and discards unrelated query parameters from the return destination. External URLs and unrelated routes remain rejected.
@@ -1098,3 +1230,139 @@ TypeScript/Vite build and diff whitespace check pass. File hashes confirm the on
 
 
 Production verification: all five questions passed at 1440, 1101, 1100, 1086, 700, 390 and 320 CSS pixels (35 cases), with loaded images, no page/heading overflow, no badge overlap and no captured console errors. The reported 1086px Mike heading fits on one line using 433px. Temporary viewport sizing was reset. All 71 unit/configuration checks, both builds and exact-source CI including ten disposable HTTP suites passed. Both environments serve all 62 assets byte-for-byte; runtime settings, migration ledgers and public comparison records are preserved. Source 97dda77 is live at 100%. No hosted data write. During the release, the existing local preview returned Cannot GET /index.html and Parent environment not initialized; restarting its Vite process restored both in-app tabs without changing source. Final result: passed in production.
+
+
+### 29 November 2026 — US$3.99 AI package with one optional edit, local and sandbox
+
+Updated the upload offer, checkout confirmation, account offer, edit counter, server/database limit and product documentation to one initial image plus one optional edit. Either the original or generated image can supply that edit. Saved results remain selectable; there is no grandfathered three-edit allowance. Posting stays five credits for US$4.99 plus tax. The preview-page credit-note layout is unchanged for Lance’s next review.
+
+Stripe sandbox product prod_VhsOdVYad9FEV4 now uses price_1UhAkjGdTbJ9pstPb2CTdr0X (USD 399, one-time, tax exclusive), with an updated description. The superseded AI price is inactive. Actual checkout visibly showed US$3.99 + US$0.48 tax, completed with Stripe’s test card, returned to the local account and delivered one AI package. The unused-package refund displayed US$3.99 before tax / US$4.47 total, succeeded in the UI and Stripe, and restored zero AI packages with the previous four posting credits intact. Test order e739619f-e76b-4f04-9d29-5214f1e59f1d records the observed transaction. No real payment was made.
+
+All 95 unit/schema tests, TypeScript/Vite build, generation HTTP and credit HTTP checks pass. Generation uses a mocked provider in these checks: one edit from either source, failure/retry and idempotency work; a second edit is rejected before provider invocation. Refund tests cover actual subtotals, proportional tax and historical test receipts. The React review found no new hooks, effects, dependencies or layout changes in the two edited components.
+
+Migration 0024 was applied locally. The migration command also applied the already-pending 0023 seed-provenance schema (columns and an index only); no seed data was imported. Existing purchase, package, output, job, draft and comparison rows were compared against a pre-change SQLite backup and preserved. Tina’s preview remains open with both photos loaded at the same 428 × 572.65625 desktop dimensions. No real OpenAI calls, production migration, commit, push or deployment. Final result: passed locally and in Stripe sandbox.
+
+
+### 29 November 2026 — One live change, free replacement and preview cleanup (local)
+
+Lance dropped N27 paid multiple-live changes and selected replacement whenever needed, without the monthly posting quota. Both local upload paths now allow one live change, with an early notice above Photos explaining that a replacement closes voting and keeps results. Preview names the existing change and requires Close that change and post this one; the action becomes Close & post my change. A creator with no live change gets Post my change with no replacement box. The existing three-publications-per-rolling-24-hours safeguard and ten-opinion unlock remain. No capacity counter, replacement dropdown, posting-credit offer/balance/spend note or paid-post button remains. The original-is-me/public-sharing checkbox, state, submission field and server requirement are removed. Historical purchase/refund records remain available.
+
+Preview now shares the public lavender quoted-context treatment and Original photo label. Browser checks used an isolated loopback fixture serving the actual source UI and approved Maya assets: first post, early live-change notice, unchecked/checked final confirmation and successful replacement. The submitted body contained only the expected replacement ID. Desktop and 390px phone layouts have loaded photos and no horizontal overflow; the quoted context has a 24px gap before the image labels. The no-live preview has no checkbox or credit copy and an enabled Post my change action. The viewport was reset, the disposable tab/server closed, and Lance’s separate empty fresh draft remained open on port 3436 without test content being written into it.
+
+Migration 0025 was applied only to local D1 after checking there were no duplicate live owners, with backup .wrangler/reset-backups/before-single-live.sqlite. Existing users, sessions, comparisons, votes, purchases/refunds, packages, outputs and jobs match the pre-migration snapshot; foreign-key checks pass. The unique index and atomic publication trigger enforce one live change, a valid owned replacement and the rolling-day safeguard. No existing change is automatically retired by migration. Databases with conflicting multiple-live owners require review before migration.
+
+Stripe sandbox Extra changes product prod_VhsOp5qAdKymC1 and price price_1UgSe1GdTbJ9pstPWhfeBZ6E are both verified inactive. New posting checkout requests return 410 before writing an order or calling Stripe. The AI product and US$3.99 default price remain active and unchanged. Historical receipts still reconcile and support unused-value tax-inclusive refunds.
+
+Verification: 96 unit/schema tests; TypeScript/Vite build; isolated credits/publication, generation, creator-context, participation and milestone HTTP suites; diff whitespace check. Coverage includes missing/stale/foreign replacements, failed insertion rollback, concurrent retries, preserved results/images, more than two posts in a month, the fourth post blocked within 24 hours, no photo-consent requirement and old credits unable to bypass the one-live rule. HTTP suites use disposable data and mocked Stripe/OpenAI. The React review confirms derived current-change state, labelled native confirmation controls, preserved draft/photo state, and no new dependency or component architecture. SPEC.md, README.md and BILLING.md record the current rule and distinguish historical paid-posting evidence.
+
+No real generation or new sandbox purchase was made during this cleanup. No hosted migration, live billing change, commit, push or deployment. Final result: passed locally and Stripe sandbox posting offer retired.
+
+
+Follow-up label alignment: Original photo now also labels the initial upload frame on both local upload paths, the AI example, framing controls and generated comparison share cards. Drag/drop hints, validation and accessible names use the same label without repeating “photo.” Start again from original photo makes the edit source explicit. The manual uploader uses the approved ChatGPT-helper title and Start with your photo. Quality reporting no longer assumes the person pictured is the uploader; the image-ready announcement no longer promises another edit after the included edit is spent. The refund cancel action says Cancel refund. These are copy-only changes; draft IDs, photos, framing, package use and posting behavior are unchanged.
+
+
+### 29 November 2026 — Proposed-change choices inside the empty panel (local)
+
+Moved Create with AI and Upload an edited photo into the empty Proposed change panel of `/create-preview`. Removed its duplicate Choose photo action and the separate method switches. The existing ChatGPT helper and copyable prompt now expand directly below the upload choice inside the panel. The original-photo uploader is unchanged. The AI form retains its package/checkout behavior and gains Other options to return without clearing draft input; pending payment disables that return. Header rows align the original frame and AI card without an artificial top margin. Method transitions move keyboard focus to the AI heading or back to Create with AI.
+
+Browser verification on the existing fresh draft: both empty desktop panels are 460 by 613.33px with identical top positions; AI card and original frame top positions also match. Create with AI opens the intended form, Other options returns, and the draft URL is unchanged. Upload an edited photo opens a single-file chooser; Escape cancels it without selecting/uploading a file. Both options remain usable afterward. The ChatGPT disclosure exposes the complete original copyable prompt. At 390px the chooser is compact (262.5px collapsed), grows for the expanded helper (592.28px) and has no horizontal overflow. Focus and accessible button labels are correct. Viewport override was reset and the user’s fresh chooser left open. No photos were added, no payment initiated, no generation called.
+
+TypeScript/Vite build and diff whitespace check pass. This change touches only the separate local uploader, its stylesheet and product documentation. No new dependency, migration, persisted state shape, API or generation/billing behavior. Production and `/create` are unchanged by this follow-up.
+
+
+### 29 November 2026 — Disabled-button cursor correction (local)
+
+Lance reported a spinner cursor over the disabled Photos CTA. Browser computed style confirmed `cursor: wait` on Next: Your question while the photos were empty. The cause was the shared button:disabled rule; reactions.css independently applied the same waiting cursor to voting buttons. Changed the shared default to not-allowed and removed the voting override. Disabled generation-version choices and zoom-limit buttons also use not-allowed. Existing non-action displays (already-selected reaction and Upgraded badge) retain their default cursor. Loading/saving copy and progress indicators are unchanged; no new loading behavior or state was added.
+
+Browser verification on the same open draft: Next: Your question remains disabled and now computes not-allowed; enabled Create with AI computes pointer. No draft/navigation changes were made. A source-wide cursor scan found no remaining wait/progress cursor rules. TypeScript/Vite build and diff whitespace check pass. Local source only; no production deployment.
+
+
+### 29 November 2026 — Photo loading feedback and removal (local)
+
+The separate preview uploader now shows Preparing photo, Saving photo and Removing photo states in the affected frame with an indeterminate progress indicator. Loaded original/proposed photos use Remove photo before generation starts. Removal returns the corresponding frame to its empty state, preserves the other photo and saves the cleared reference; an error leaves the photo available. The existing owned-draft photo route requires an explicit remove flag for original/proposed clearing, retaining the started-package lock. Stored media objects are not purged.
+
+TypeScript/Vite build and the generation HTTP suite pass. New HTTP coverage exercises accidental empty uploads, owner isolation, removal of either photo, persisted empty state, missing-image responses, repeated removal, reupload and rejection after generation starts. No external API calls were made by these tests.
+
+A disposable browser fixture deliberately delayed saving to verify visible Saving photo feedback and disabled controls throughout the request. The photo became usable after completion. Removing the proposed photo restored both creation choices while preserving the original; that state survived reload. Removing the original then left both frames empty. The fixture server and temporary tab were closed.
+
+At Lance's request, both Tina photos were removed through the real local uploader's new controls in his current unstarted draft. Reload confirmed both empty frames, the proposed-photo choices and disabled Next button. That draft remains open for a fresh upload test. Desktop originals, archived test records and production were untouched. No payment, generation, migration or deployment occurred in this pass.
+
+
+### 29 November 2026 — Preserve square framing when opening AI (local)
+
+The AI form used a hard-coded portrait image and ignored the saved crop when showing the original. The saved ratio itself was not changed. Its original-photo preview now uses the existing cropStyle helper and selected ratio, including the compact phone thumbnail. The empty desktop upload area also follows the selected ratio. No draft schema, image generation, billing or source-photo changes.
+
+Verified in a disposable browser fixture with off-center framing and 122% zoom: Square remains 460 by 460px across Upload → Create with AI; Portrait remains 460 by 613.33px. Each transition preserves identical crop styles, and Other options retains the selected shape and zoom. At a 390px viewport, the AI thumbnail is 84 by 84px for Square and 84 by 112px for Portrait, with the same saved crop. The viewport was reset, temporary tab and fixture server closed, and the user's existing draft left in place without navigation or photo changes. TypeScript/Vite build and diff whitespace checks pass. No external API calls or deployment.
+
+
+### 29 November 2026 — Source-specific optional-edit copy (local)
+
+Starting again from the original now asks What would you like to try this time?, with Describe your change again, with any new details. as its placeholder, Original photo beside the thumbnail, and Create a new version. Its cancel/retry/progress copy also describes a new version. Editing the generated result labels the thumbnail Proposed change, asks What would you like to adjust in this version?, and retains Create my edit. The remaining-edit and earlier-results note is unchanged. Source selection, requests, package usage and saved photos are unchanged.
+
+Both panel branches and their placeholders were checked through the actual UI in a disposable local fixture without submitting generation. The user's current draft visibly retains one created image and one remaining edit; its open proposed-change panel picked up the new wording without navigation, reset or input changes. TypeScript/Vite build and diff whitespace checks pass. No provider calls, payment or deployment occurred.
+
+
+### 29 November 2026 — Remaining-image wording (local)
+
+The shared Photos progress line now says 1 image created · 1 more included, accurately covering both starting again from the original and adjusting the proposed change. Once the allowance is used, only the created-image count is shown. The shared action-panel note now says Creates your last included image. Earlier versions remain available. This changes copy only, with identical source selection and allowance rules.
+
+Observed the new progress and note on the user's actual open original-photo panel without refreshing or changing its photos, input or progress. Both paths share the same progress and allowance note. The exhausted-count branch was source-reviewed; no image was generated to exercise it. TypeScript and diff whitespace checks pass. No provider call, payment or deployment.
+
+
+### 29 November 2026 — Simplified post confirmation (local)
+
+Removed Continue editing / Choose another saved version from the posted confirmation and removed its unused UI handler. At Lance's follow-up request, also removed See my results from that screen. View my change is the remaining next-step action. The collapsed gallery still permits viewing saved generated images without restarting the creator flow; ordinary account/history results access remains. The existing server resume endpoint and saved records are unchanged.
+
+A disposable posted-state browser fixture confirms the posted photo pair and View my change link, with no results shortcut or return-to-editing action. TypeScript and diff whitespace checks pass. The user's current resumed draft was left on its existing page with both generated versions, selection and live post preserved. No publication, generation, payment or deployment occurred.
+
+
+### 29 November 2026 — Generated-photo action area (local)
+
+Grouped the existing progress count, View larger and Adjust framing into a softly tinted rounded action panel, with the blue Next: Your question action on the right. The photo tools are small outlined buttons with labelled decorative icons. Something wrong with an image? is a muted secondary action below, aligned right on desktop and centered on phones. Removed the old top rule and the local-testing divider below this section. On narrow screens, the photo tools remain paired and Next fills the panel width. Existing copy, image allowance and all action handlers are retained.
+
+Browser review covered the one-created-image state on desktop and at 390px, including the open edit panel without horizontal overflow. View larger opens and closes the zoom viewer; Adjust framing toggles the crop controls and Done framing; the quality-help dialog opens and closes; Next reaches Question. No generation or quality retry was submitted. The real saved Tina draft was reopened at Photos with both versions, Edit 1 selected and its existing two-image count; its new action area is visible for Lance to review. The posted change is preserved. Temporary QA tab/server were closed and viewport reset.
+
+TypeScript/Vite build and diff whitespace checks pass. Changes are confined to the local preview component, its scoped styles and documentation. No dependency, API, generation, billing, database migration or deployment changes.
+
+
+### 29 November 2026 — Approved AI purchase copy across four states (local)
+
+Applied Lance's reviewed copy to the method chooser, pre-payment offer, checkout review modal and paid-ready state. The chooser uses Create my change with AI and the concise realistic-preview benefit. The offer retains See your change before you make it., adds the approved lifelike-preview description, uses See what's possible and the shorter copper-colour placeholder, and clarifies the optional reference photo. Both package summaries read Your first image + one more included. How it works has one concise opening paragraph; the existing deadline/refund paragraph is unchanged. The payment modal uses Bring your idea to life. and the approved two-version description. Paid-ready uses Let's see how it looks. and the voting-oriented introduction. Prices, payment actions and generation actions are unchanged.
+
+Removed provider/model references from rendered source copy, including the local-testing and account billing notices. The existing external ChatGPT helper and prompt match their pre-change source exactly. Developer documentation and server integration identifiers are retained. Sentence headings use periods, questions retain question marks, progress statuses retain ellipses and short labels/buttons omit terminal punctuation. The previously approved posted-confirmation exclamation remains intentional; Check the retried image. now matches the sentence-heading convention.
+
+All four states were checked in the actual UI with a separate local fixture. Expanded the preserved ChatGPT helper, optional reference explanation and How it works. Verified the modal and a simulated successful payment return with Paid and ready, the saved request and Create my change. Desktop and 390px phone checks showed readable copy and no horizontal overflow. Temporary QA tab/server closed and viewport reset. The existing one-image review and Tina draft remain open and preserved. No real checkout, payment or generation was performed.
+
+TypeScript/Vite build, provider-name scan and diff whitespace checks pass. The React checklist found no new component, hook, data-fetching or performance concerns: changes are copy plus one presentational paragraph and scoped styling; existing state transitions and accessible names remain wired to their controls. No dependency, migration, external integration or deployment change.
+
+
+## Question fields and matching version framing — local, 29 November 2026
+
+Applied the approved display-name, question and optional-context labels, explanations and placeholders to the local AI uploader. The three question examples use actual line breaks; labels and helper descriptions are linked for accessibility. Requirements and character limits are unchanged. Reviewed the populated and empty fields in the real local flow, including the three-line placeholder. At 390px the page has no horizontal overflow.
+
+Your versions now uses the chosen shape and saved crop instead of a fixed portrait thumbnail. The posted read-only generated gallery shares the same rendering. On the existing Tina draft, Square showed 460px main photos and 210px square thumbnails with matching crop styles; the phone layout showed 171px square main photos and 157px square thumbnails. Switching to Portrait produced 210 by 280px thumbnails. The posted gallery retained its original square shape. No generation was submitted. TypeScript and diff-whitespace checks passed.
+
+## Photo option grouping — local, 29 November 2026
+
+Increased space between the AI benefit sentence and Upload an edited photo to 32px; tightened the upload-button-to-ChatGPT-helper container gap to 4px. The helper, copyable prompt and upload controls are unchanged. Visually reviewed the desktop empty state with matching panel heights and no horizontal overflow.
+
+## Tina regression reset — local, 29 November 2026
+
+At Lance’s explicit request, cleared the current Tina live test change, its two saved drafts and one sandbox purchase from the active local test account using the established recoverable archive procedure. The former change is retired and owned by an archive identity; it no longer appears as a live change or saved draft for the testing account. Preserved the new empty draft, current session, participation unlock, earlier archives, stored media and generation jobs. The API spending history remains US$1.0062. The reset transaction passed foreign-key checks and verified 16 unaffected tables plus unrelated rows in affected tables. Recovery snapshot: .wrangler/reset-backups/20261129T184325Z/.
+
+Reloaded the real local uploader and confirmed both photo areas empty, no existing-live-change warning, no active test purchases and a disabled Next button until photos are supplied. The new draft remains open in the in-app browser; viewport overrides were cleared. Desktop originals and production are untouched. No payment, provider request, hosted migration or deployment occurred.
+
+
+## Account purchase history — local, 29 November 2026
+
+Replaced OneChange packages, the zero-package balance, account Buy card, test-purchase heading, refund instructions/actions and separate AI changes list with Your purchases. Each receipt is a native disclosure, closed by default, showing AI photo creation and the purchase date. Expanded receipts show the included images for the current offer, the saved request if present, actual stored subtotal/tax/total, purchase reference and the saved draft link when supported. An already completed refund is shown only as a factual receipt adjustment; there is no refund marketing, policy or action. The existing backend refund rules and reconciliation remain intact. Payment confirmation/cancellation messages now use ordinary purchase wording.
+
+The API now exposes the purchase’s stored amounts and draft ID under the existing owner-authenticated response. No schema, price, Stripe product or checkout behavior changed. The sandbox notice requires a development build, loopback host and test mode. Build output contains no sandbox-payment banner, old test-purchase heading or image-generation notice. The existing billing-off account fallback remains unchanged; this work is local, not a production release.
+
+The full TypeScript/Vite build and disposable credits HTTP suite passed. The suite now checks stored receipt amounts rather than the current offer price and verifies another account cannot read the owner’s receipts. Existing publication, refund, signed-webhook and private-output checks also pass. Diff whitespace checks pass. React review covered conditional hooks, stable disclosure keys, refresh/error recovery code, native keyboard controls, receipt semantics and unchanged payment ownership.
+
+Browser verification: the real account opens in its own in-app tab with the empty purchase state and no duplicate buying/credit/technical copy. A separate loopback read-only preview showed three dated purchases, initially collapsed; opening the newest showed US$3.99 subtotal, US$0.48 tax and US$4.47 total. Refresh retained the expanded row; Enter on its summary closed it. At 390px, receipt cards were 354px wide with no horizontal page overflow. Viewport override was reset. Example receipts exist only in the isolated preview process; no purchases were inserted in the actual test account and the fresh upload tab was not navigated or modified.
+
+## Account notification copy — local, 29 November 2026
+
+Changed the checkbox to “Email me when my change reaches its opinion target.” and removed the supporting sentence about a note from Lance, plus its unused style. Verified the exact accessible label on the real account tab and its unchanged checked state. TypeScript passes. Notification preferences, delivery, and the separate sign-in/account-email note are unchanged. No payment, generation, production mutation or deployment occurred in this pass.

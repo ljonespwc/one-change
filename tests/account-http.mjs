@@ -25,7 +25,7 @@ async function login(client,email){let r=await client('/api/auth/email-otp/send-
 try {
  for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort())await sql(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));
 const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));
-function upload(id){const crop={x:.5,y:.5,zoom:1,width:1536,height:1024},form=new FormData();form.set('metadata',JSON.stringify({id,name:'Night check',change:'Shorter hair',description:'Would you go shorter?',framing:{ratio:.75,original:crop,edited:crop},replaceId:null,consent:true}));for(const side of ['original','edited'])form.set(side,new Blob([photo],{type:'image/png'}),side+'.png');return form;}
+function upload(id){const crop={x:.5,y:.5,zoom:1,width:1536,height:1024},form=new FormData();form.set('metadata',JSON.stringify({id,name:'Night check',change:'Shorter hair',description:'Would you go shorter?',framing:{ratio:.75,original:crop,edited:crop},replaceId:null}));for(const side of ['original','edited'])form.set(side,new Blob([photo],{type:'image/png'}),side+'.png');return form;}
 const owner=client(),taken=client(),guest=client();
 const baseline=(await guest('/api/comparisons')).data.map(i=>({id:i.id,counts:i.counts}));
 try {
@@ -105,7 +105,7 @@ try {
   assert.equal(after.user.id,ownerId);assert.equal(after.user.email,newEmail);assert.equal(after.profile.personalStyle,'Mostly understated');
   assert.equal((await owner('/api/my-comparisons')).data.comparisons[0].id,ids[0]);
   assert.equal((await owner(`/api/comparisons/${ids[1]}`)).data.myVote,0);
-  assert.equal((await owner('/api/my-comparisons')).data.monthlyUsed,1);
+  assert.equal((await owner('/api/my-comparisons')).data.comparisons.length,1);
   assert.equal((await mail(owner,ownerEmail)).kind,'notice');
   assert.match((await guest(oldLink)).location,/error=/);
   assert.match((await guest(newPendingLink)).location,/error=/);

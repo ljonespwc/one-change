@@ -24,7 +24,7 @@
   filter: drop-shadow(0 7px 5px var(--tone-shadow));
 }
 .rating:not(:disabled):active .character-button { transform: translateY(3px) scale(.93); }
-.rating:disabled { opacity: 1; cursor: wait; }
+.rating:disabled { opacity: 1; }
 .rating-selected:disabled { cursor: default; }
 .result-face { width: 56px; height: 56px; background: none; border-radius: 0; }
 .result-label { gap: 7px; }
