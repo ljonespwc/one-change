@@ -1,8 +1,10 @@
 import { humanCheckConfig, protectHumanAction, pruneHumanChecks, type HumanCheckEnv } from './humanCheck';
 import { flushCompletionEmails, completionPreference, unsubscribeCompletion, completionEmailHistory, type CompletionEnv } from './completionEmails';
 import { analyticsConfig, type AnalyticsEnv } from './analytics';
-
+import { generationApi, type GenerationEnv } from './generation';
+export { ImageGenerationJob } from './generationJob';
 import { contact, type ContactEnv } from './contact';
+import {billingApi,billingWebhook,type BillingEnv} from './billing';
 import { isAdministrator, reportQueue, reportDetail, reviewReport } from './admin';
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
 import { publicPage, robotsTxt } from './publicPage';
@@ -18,10 +20,11 @@ import { magicLink, emailOTP } from "better-auth/plugins";
 
 import { summary, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
 
-interface Env extends HumanCheckEnv, CompletionEnv, MailEnv, ContactEnv, AnalyticsEnv {
+interface Env extends HumanCheckEnv, CompletionEnv, MailEnv, BillingEnv, ContactEnv, GenerationEnv, AnalyticsEnv {
   ASSETS?: Fetcher;
   APP_ORIGIN?: string;
   PUBLISH_EMAILS?: string;
+  UPLOADS_ENABLED?: string;
   NO_INDEX?: string;
   IMAGES: R2Bucket;
   DB: D1Database;
@@ -172,6 +175,7 @@ export default {
       const unsubscribe = url.pathname.match(/^\/email-preferences\/([a-f0-9]{64})$/);
       if (unsubscribe) return unsubscribeCompletion(request,env,unsubscribe[1]);
       if (url.pathname === '/api/contact') return contact(request,env);
+      if (url.pathname === '/api/billing/webhook') return billingWebhook(request,env);
       if (!url.pathname.startsWith('/api/')) return publicPage(request,env);
       // Reject browser cross-origin mutations; auth endpoints also apply Better Auth's checks.
       if (
@@ -192,8 +196,17 @@ export default {
       }
       const auth = authentication(request, env);
       const session = await auth.api.getSession({ headers: request.headers });
+      const postingEnabled = !!session && (env.UPLOADS_ENABLED === 'true' || isLocal(request,env) || (env.PUBLISH_EMAILS || '').split(',').map(email=>email.trim().toLowerCase()).includes(session.user.email.toLowerCase()));
+      const createsOrSpends = request.method === 'POST' && (url.pathname.startsWith('/api/generation/') || url.pathname === '/api/billing/checkout');
+      if (createsOrSpends) {
+        if (!session) return json({error:'Sign in to save your change and purchases.'},401);
+        if (!postingEnabled) return json({error:'Posting new changes isn’t available here yet. Please check back soon.'},503);
+        if (!(await participation(env.DB,session.user.id)).unlocked) return json({error:'Give ten opinions to unlock your first upload.'},403);
+      }
+      if (url.pathname === '/api/billing' || url.pathname.startsWith('/api/billing/')) return billingApi(request,env,session?.user ?? null);
       const userId = session?.user.id;
       if (url.pathname === '/api/account/completion-emails') return completionPreference(request,env,session?.user);
+      if (url.pathname === '/api/generation' || url.pathname.startsWith('/api/generation/')) return generationApi(request, env, userId);
       const admin = isAdministrator(session?.user);
       if (url.pathname.startsWith('/api/admin/')) {
         if (!userId) return json({error:"Sign in to open the admin dashboard."},401);
@@ -205,7 +218,7 @@ export default {
         if (report && request.method === "POST") return reviewReport(request,env,report[1],userId);
         return json({error:"Not found"},404);
       }
-      const postingEnabled = !!session && (isLocal(request,env) || (env.PUBLISH_EMAILS || '').split(',').map(email=>email.trim().toLowerCase()).includes(session.user.email.toLowerCase()));
+
       if (url.pathname === '/api/milestones/claim' && request.method === 'POST') {
         if (!userId || !session?.user.emailVerified) return json({error:'Sign in to see your milestones.'},401);
         return json(await claimMilestone(env,userId,postingEnabled));

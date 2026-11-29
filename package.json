@@ -9,13 +9,14 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "wrangler d1 migrations apply one-change-local --local --config wrangler.jsonc --env \"\"",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/onboarding.test.mjs tests/votes.test.mjs tests/creator.test.mjs tests/results.test.mjs tests/profile.test.mjs tests/email-change.test.mjs tests/participation.test.mjs tests/feed.test.mjs tests/allowance.test.mjs tests/hosted.test.mjs tests/contact.test.mjs tests/analytics.test.mjs tests/completion-emails.test.mjs",
+    "test": "node --experimental-strip-types --test tests/onboarding.test.mjs tests/votes.test.mjs tests/creator.test.mjs tests/results.test.mjs tests/profile.test.mjs tests/email-change.test.mjs tests/participation.test.mjs tests/feed.test.mjs tests/allowance.test.mjs tests/hosted.test.mjs tests/billing.test.mjs tests/production-billing.test.mjs tests/credit-rules.test.mjs tests/contact.test.mjs tests/analytics.test.mjs tests/completion-emails.test.mjs",
     "migrations:hosted": "node scripts/hosted-migrations.mjs",
     "build:staging": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=staging vite build",
     "build:production": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=production vite build",
     "deploy:staging": "npm run build:staging && wrangler deploy --config dist/worker/wrangler.json --name one-change-staging",
     "deploy:production": "npm run build:production && wrangler deploy --config dist/worker/wrangler.json --name one-change-production",
-    "preview:milestones": "node --experimental-strip-types scripts/preview-milestones.mjs"
+    "preview:milestones": "node --experimental-strip-types scripts/preview-milestones.mjs",
+    "billing:listen": "node scripts/stripe-listen.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",
@@ -24,6 +25,7 @@
     "posthog-js": "1.455.4",
     "react": "19.2.0",
     "react-dom": "19.2.0",
+    "stripe": "23.2.0",
     "vite": "6.4.6"
   },
   "devDependencies": {

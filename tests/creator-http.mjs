@@ -22,7 +22,7 @@ async function signIn(client,label) {
 const crop={x:.2,y:.7,zoom:1.3,width:1536,height:1024};
 const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));
 function body(id,replaceId=null,ratio=1,bad=false) {
-  const form=new FormData();form.set('metadata',JSON.stringify({id,name:'Creator check',change:'Shorter hair',description:'Would you go shorter?',framing:{ratio,original:crop,edited:{...crop,x:.8}},replaceId,consent:true}));
+  const form=new FormData();form.set('metadata',JSON.stringify({id,name:'Creator check',change:'Shorter hair',description:'Would you go shorter?',framing:{ratio,original:crop,edited:{...crop,x:.8}},replaceId}));
   form.set('original',new Blob([bad?'not an image':photo],{type:'image/png'}),'original.png');form.set('edited',new Blob([photo],{type:'image/png'}),'edited.png');return form;
 }
 const localSQL=sql=>execFileSync(process.execPath,['node_modules/wrangler/bin/wrangler.js','d1','execute','DB','--local','--command',sql],{cwd:new URL('..',import.meta.url),stdio:'pipe'});
@@ -57,16 +57,12 @@ try {
   assert.equal((await guest('/api/comparisons/'+first)).status,404);assert.equal((await guest(publicItem.originalImage)).status,404);
   assert.equal((await creator(publicItem.originalImage)).status,200);
   assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:2})).status,404);
-  let saved=(await creator('/api/my-comparisons')).data;assert.equal(saved.comparisons.length,2);assert.equal(saved.comparisons.find(i=>i.id===first).total,1);assert.equal(saved.monthlyUsed,2);
-  assert.equal(saved.monthlyLimit,2);assert.ok(saved.nextPostAt);
-  assert.equal((await creator('/api/comparisons',body(crypto.randomUUID(),second))).status,429);
-  assert.equal((await guest('/api/comparisons/'+second)).status,200);
-  localSQL(`UPDATE comparisons SET created_at=datetime('now','start of month','-2 days') WHERE id IN (${created.map(id=>`'${id}'`).join(',')})`);
+  let saved=(await creator('/api/my-comparisons')).data;assert.equal(saved.comparisons.length,2);assert.equal(saved.comparisons.find(i=>i.id===first).total,1);assert.equal(saved.nextPostAt,null);
   const third=crypto.randomUUID();created.push(third);assert.equal((await creator('/api/comparisons',body(third,second))).status,201);
-  assert.equal((await creator('/api/my-comparisons')).data.monthlyUsed,1);
+  assert.equal((await creator('/api/comparisons',body(crypto.randomUUID(),third))).status,429);
   assert.equal((await guest('/api/comparisons/'+third)).status,200);
   const after=(await guest('/api/comparisons')).data.filter(i=>baseline.some(b=>b.id===i.id)).map(i=>({id:i.id,counts:i.counts}));assert.deepEqual(after,baseline);
-  console.log('PASS: upload validation, owner privacy, stable framing, zero-start results, self-vote exclusion, profile gate, atomic replacement, concurrent requests, retry idempotency, retired links, private history, two-post monthly cap and next-month allowance, unchanged fixture votes.');
+  console.log('PASS: upload validation, owner privacy, stable framing, zero-start results, self-vote exclusion, profile gate, atomic replacement, concurrent requests, retry idempotency, retired links, private history, no monthly quota and the rolling daily limit, unchanged fixture votes.');
 } finally {
   if(created.length) localSQL(`UPDATE comparisons SET status='retired' WHERE id IN (${created.map(id=>`'${id}'`).join(',')})`);
 }

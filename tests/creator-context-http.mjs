@@ -38,7 +38,7 @@ const crop = { x: .2, y: .7, zoom: 1.55, width: 1536, height: 1024 };
 function upload(overrides = {}) {
   const form = new FormData();
   form.set('metadata', JSON.stringify({ id: crypto.randomUUID(), name: 'Context check', description: 'Should I try these glasses?',
-    framing: { ratio: .75, original: crop, edited: { ...crop, x: .8 } }, replaceId: null, consent: true, ...overrides }));
+    framing: { ratio: .75, original: crop, edited: { ...crop, x: .8 } }, replaceId: null, ...overrides }));
   for (const side of ['original', 'edited']) form.set(side, new Blob([photo], { type: 'image/png' }), side + '.png');
   return form;
 }
@@ -68,7 +68,7 @@ try {
     assert.match(result.data.error, /250 characters/);
   }
   for (const description of ['', '   ', 'x'.repeat(161)]) assert.equal((await owner('/api/comparisons', upload({ description }))).status, 400);
-  assert.equal((await owner('/api/my-comparisons')).data.monthlyUsed, 0);
+  assert.equal((await owner('/api/my-comparisons')).data.comparisons.length, 0);
   assert.equal((await (await mf.getR2Bucket('IMAGES')).list()).objects.length, 0);
 
   const id = crypto.randomUUID();
@@ -100,7 +100,7 @@ try {
   const history = (await owner('/api/my-comparisons')).data;
   assert.equal(history.comparisons.find(item => item.id === id).context, context);
   assert.equal(history.comparisons.find(item => item.id === id).status, 'retired');
-  assert.equal(history.monthlyUsed, 2);
+  assert.equal(history.comparisons.length, 2);
 
   const maximum = await other('/api/comparisons', upload({ context: 'x'.repeat(250), description: 'q'.repeat(160) }));
   assert.equal(maximum.status, 201, JSON.stringify(maximum.data));

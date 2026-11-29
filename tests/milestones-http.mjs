@@ -85,7 +85,7 @@ try {
  await publish('milestone-second',uid);await total('milestone-second',100);
  const second=(await claim(owner)).data;
  assert.equal(second.milestone.item.id,'milestone-second');assert.equal(second.milestone.item.feedLimit,100);
- assert.ok(second.milestone.nextPostAt); // Second publication used the remaining monthly post.
+ assert.equal(second.milestone.nextPostAt,null); // No monthly posting quota.
  assert.equal((await claim(device)).data,null);
  assert.equal((await device('/api/my-comparisons/milestone-second/results')).data.posting.nextPostAt,second.milestone.nextPostAt);
  // Maximum earned threshold: 199 must wait, 200 celebrates, shared links remain open.

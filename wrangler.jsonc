@@ -86,7 +86,12 @@
         "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",
         "NO_INDEX": "true",
-        "COMPLETION_EMAIL_ENABLED": "true"
+        "COMPLETION_EMAIL_ENABLED": "true",
+        "UPLOADS_ENABLED": "false",
+        "BILLING_MODE": "test",
+        "AI_GENERATION_ENABLED": "true",
+        "AI_IMAGE_MODEL": "gpt-image-2.6-sunburst",
+        "AI_TEST_BUDGET_USD": "10"
       },
       "triggers": {
         "crons": [
@@ -100,7 +105,15 @@
             "hello@onechange.me"
           ]
         }
-      ]
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "IMAGE_JOBS",
+            "class_name": "ImageGenerationJob"
+          }
+        ]
+      }
     },
     "production": {
       "name": "one-change-production",
@@ -148,7 +161,12 @@
         "EMAIL_ENABLED": "true",
         "PUBLISH_EMAILS": "",
         "NO_INDEX": "true",
-        "COMPLETION_EMAIL_ENABLED": "true"
+        "COMPLETION_EMAIL_ENABLED": "true",
+        "UPLOADS_ENABLED": "true",
+        "BILLING_MODE": "live",
+        "AI_GENERATION_ENABLED": "true",
+        "AI_IMAGE_MODEL": "gpt-image-2.6-sunburst",
+        "AI_DAILY_BUDGET_USD": "25"
       },
       "triggers": {
         "crons": [
@@ -172,7 +190,15 @@
             "hello@onechange.me"
           ]
         }
-      ]
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "IMAGE_JOBS",
+            "class_name": "ImageGenerationJob"
+          }
+        ]
+      }
     }
   },
   "account_id": "d797a92605515e2f17988d4ce8ced066",
@@ -181,6 +207,22 @@
       "name": "CONTACT_EMAIL",
       "destination_address": "lancecj@gmail.com",
       "remote": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "IMAGE_JOBS",
+        "class_name": "ImageGenerationJob"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "local-image-jobs-v1",
+      "new_sqlite_classes": [
+        "ImageGenerationJob"
+      ]
     }
   ],
   "vars": {

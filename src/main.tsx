@@ -7,8 +7,13 @@ import "./styles.css";
 import "./results-and-modals.css";
 import "./reactions.css";
 
-createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const root = createRoot(document.getElementById("root")!);
+// This separate, loopback-only walkthrough is removed from release builds.
+// Hosted /create uses the shared flow inside the real App shell.
+if (import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && location.pathname === '/create-preview') {
+  import('./dev-upload/UploadPreview').then(({ default: UploadPreview }) => {
+    root.render(<React.StrictMode><UploadPreview /></React.StrictMode>);
+  });
+} else {
+  root.render(<React.StrictMode><App /></React.StrictMode>);
+}

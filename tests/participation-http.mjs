@@ -17,7 +17,7 @@ function client(){const cookies=new Map();return async(path,body,method='POST',o
 };}
 async function signIn(c,email){assert.equal((await c('/api/auth/email-otp/send-verification-otp',{email,type:'sign-in'})).status,200);const mail=await c('/api/mail?email='+encodeURIComponent(email));assert.equal((await c('/api/auth/sign-in/email-otp',{email,otp:mail.data.body})).status,200);}
 const guest=client(),owner=client(),device=client(),other=client();
-function body(id,replaceId=null){const f=new FormData(),crop={x:.5,y:.5,zoom:1,width:1536,height:1024};const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));f.set('original',new Blob([photo],{type:'image/png'}),'before.png');f.set('edited',new Blob([photo],{type:'image/png'}),'after.png');f.set('metadata',JSON.stringify({id,name:'API check',change:'Glasses',description:'Should I try these frames?',framing:{ratio:.75,original:crop,edited:crop},consent:true,replaceId}));return f;}
+function body(id,replaceId=null){const f=new FormData(),crop={x:.5,y:.5,zoom:1,width:1536,height:1024};const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));f.set('original',new Blob([photo],{type:'image/png'}),'before.png');f.set('edited',new Blob([photo],{type:'image/png'}),'after.png');f.set('metadata',JSON.stringify({id,name:'API check',change:'Glasses',description:'Should I try these frames?',framing:{ratio:.75,original:crop,edited:crop},replaceId}));return f;}
 try {
  const db=await mf.getD1Database('DB');
  const sql=readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort().map(n=>readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8')).join('\n');
@@ -93,14 +93,10 @@ try {
  assert.equal((await owner('/api/my-comparisons/'+second+'/results')).data.comparison.total,1);
  const afterClose=(await owner('/api/my-comparisons')).data;
  assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,0,1,1,0]);
- assert.equal(afterClose.monthlyUsed,beforeClose.monthlyUsed);assert.equal(afterClose.dailyUsed,beforeClose.dailyUsed);
+ assert.equal(afterClose.dailyUsed,beforeClose.dailyUsed);
  assert.equal(afterClose.participation.unlocked,true);assert.equal(afterClose.participation.availableExtensions,beforeClose.participation.availableExtensions);
  assert.equal((await owner('/api/comparisons/'+second+'/extend',{feedLimit:100})).status,409);
- assert.equal(afterClose.monthlyLimit,2);assert.equal(afterClose.monthlyUsed,2);assert.ok(afterClose.nextPostAt);
- assert.equal((await owner('/api/comparisons',body(crypto.randomUUID()))).status,429);
- // Move only this disposable owner's earlier posts into the prior month.
- await db.prepare("UPDATE comparisons SET created_at=datetime('now','start of month','-2 days') WHERE id IN (?,?)").bind(id,second).run();
- assert.equal((await owner('/api/my-comparisons')).data.monthlyUsed,0);
+ assert.equal(afterClose.nextPostAt,null);
  const third=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(third))).status,201);
  await device('/api/comparisons/'+second+'/close',{});assert.equal((await owner('/api/session')).data.participation.activeLook.id,third);
  const race=await Promise.all([other('/api/comparisons/'+third+'/vote',{rating:0}),owner('/api/comparisons/'+third+'/close',{})]);
