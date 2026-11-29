@@ -1,5 +1,30 @@
 # Cloudflare release runbook
 
+## Response labels and seed starter counts — released, 28 November 2026
+
+Lance authorized publishing the approved labels, verifying production, then adding varied 10–20 starter votes to each of the 110 seeds. Application source [062239b](https://github.com/ljonespwc/one-change/commit/062239b23ad566381ff2b950b3a3dfedbc4d6939) updates the shared five labels, social-image renderer/asset, Open Graph/Twitter alternative text and cache-busted image URL, plus verification and documentation. Premium AI/Stripe source, dependencies, bindings and migrations are excluded.
+
+The exact response order remains -2 through +2: **Don't do it! / Hmm, not quite / Maybe, maybe not / Sure, looks good / Go for it!** Existing stored numeric votes are unchanged. Default social metadata uses `/brand/homepage-social-20261128.jpg?v=responses-20261128` to refresh the rendered positive label.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `c05b2ee9-a957-4c14-9fac-164b746be0fd` | `15c6331f-64ed-4e0a-95b7-4dc71400e295` |
+| Production | `eb48fa24-e9f2-4cbc-b848-758f89e7ad40` | `2a7e5ac0-66b1-4aa2-bfe0-886dd33b8e11` |
+
+Both versions are verified active at 100%. All 65 isolated-release tests, staging/production builds and [exact-source clean-install CI](https://github.com/ljonespwc/one-change/actions/runs/46205168790), including nine disposable HTTP suites, passed. All 62 built assets match each host byte-for-byte and both manifests match. Runtime settings, migration ledgers and existing content/framing/image references were preserved. Deployment used --keep-vars and no migrations. Browser checks verified the new labels in the live homepage chart and voting controls, correct social metadata, Escape/focus restoration and the production 390px voting layout without overflow or captured console errors. No hosted vote, account, upload or email was created by release verification.
+
+### Authorized starter-count operation
+
+Only after production verification, a separately recorded data operation updated `comparisons.baseline` for the exact 110 ownerless, tagged `launch-2026-11-27` seeds. Staging passed before production. All 110 original/edit pairs were reviewed to choose hypothetical favourable, undecided, negative and divided distributions; the five homepage examples keep the same general sentiment as their preview charts. There are **1,642 illustrative counts**, **10–20 per change**, and 98 distinct five-value distributions. They are not survey evidence or real participation. Lance will tell initial testers; no public notices, labels or additional public metadata were added.
+
+The single guarded statement requires every expected ID, source ID, batch, ownerless state, original baseline, provenance, live/visible status and 100-vote limit to match, with exactly 110 distinct targets. Disposable SQLite checks covered a conflicting row, missing target, all-or-none application, repeat protection and preserving Tina. Public APIs verified every result on staging (110) and production (111). Every other comparison field, Tina's whole row, actual votes, participation records, account counts, email counts and migration ledger remained identical. Real vote rows were zero before and after this operation. All seeds remain eligible; the anonymous production feed puts Tina before them. A live results-page browser check displayed the new counts and all five response labels without errors. Re-running the completed operator verifies the existing values without adding them again.
+
+Private operational records are in the canonical checkout's `private/seed-starter-votes-20261128/`: `plan.json`, `inventory.csv`, contact sheets, before/after snapshots, recovery bookmarks, guarded SQL, operator and verification receipts. These files and participant media stay out of Git. The private operator's `verify staging` / `verify production` checks expect the immediate-operation vote/account snapshot; later genuine activity can legitimately change those records and must be reviewed, never overwritten. The initial launch-import manifests retain their historical zero baselines; their exact-match import/verify modes will now correctly refuse the changed baseline. Use the starter-count inventory to reconcile current baselines, and do not reapply an old zero-count manifest.
+
+To remove the illustrative counts later, restore only the 110 baseline fields from the private before snapshot, guarded by matching IDs, seed flags and currently expected baseline values. Preserve every row in `votes`; never restore the entire database to remove starter counts. No removal has been performed. Baselines add to real votes for the existing 100-vote feed threshold; no fake voters, unlock credits or demographic profiles were created. Ownerless seeds cannot queue completion emails. Member uploads retain priority regardless of either type of count.
+
+Application rollback uses the previous Worker versions above; it does not change the starter baselines. The label-release receipts are in `.wrangler/release-checkpoints/2026-11-28-response-labels/`. This documentation follow-up changes no deployed application source.
+
 ## Homepage results previews — released, 28 November 2026
 
 Lance approved the local preview and authorized commit, push and production deployment. Application source [5198666](https://github.com/ljonespwc/one-change/commit/51986668cb32367e5964cc9012d109135e448246) changes only Homepage.tsx, homepage.css and its SPEC/QA records, isolated from main 912024a. Existing premium AI/Stripe source, dependencies, bindings and migrations are excluded.

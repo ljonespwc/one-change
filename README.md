@@ -1,5 +1,11 @@
 # OneChange
 
+## Response labels and starter counts — live, 28 November 2026
+
+The five responses are now **Don't do it! · Hmm, not quite · Maybe, maybe not · Sure, looks good · Go for it!** everywhere, including homepage result previews and sharing cards. Application source 062239b is verified on staging and production.
+
+After that release was confirmed, Lance explicitly authorized illustrative starter counts for the 110 launch seeds and said he will inform initial testers. Each now has 10–20 baseline votes, totalling 1,642, with varied distributions. These are not real participation: actual vote rows remain separate. Tina, real votes, member-first priority, accounts, participation credits and completion-email records are unchanged. No public seed/simulated notices were added. Premium AI/Stripe work remains local and excluded. See SPEC C78–C79 and RELEASE.md for verification, private inventory and removal instructions.
+
 ## Homepage results previews — live, 28 November 2026
 
 See results beneath each homepage hero pair opens a compact preview of the five-reaction chart, with the selected question and tiny original/proposed thumbnails. Each example has a different illustrative distribution totalling 100. These values are homepage presentation data only; no stored votes were added. Source 5198666 passed staging, production, mobile checks and exact-source CI. Premium AI/Stripe work remains local and excluded. See SPEC C77 and RELEASE.md.
