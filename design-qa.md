@@ -1,5 +1,9 @@
 # One Change — local build verification
 
+## 29 November 2026 — complete upload/account/AI production release, passed
+
+The reviewed flow is live under the actual shared header/footer. Hosted staging covered normal sign-in and ten-opinion unlock, sandbox checkout and tax, real images and optional edit, both edit sources, progress, framing/zoom, preview, posting/replacement, confirmation restart and receipt. Production additionally completed one authorized US$4.47 real purchase, signed webhook delivery, first image and optional edit, posting, closure and matching receipt. Account has no provider/test/refund promotion; disabled CTA cursor is not-allowed. Desktop and 390px account checks passed with no horizontal overflow; viewport overrides were cleared. The stale remaining-posts sentence found in the close dialog was removed in source 1848c6c. Tests and cleanup/recovery evidence are recorded in RELEASE.md. Local Tina photos/draft and all pre-existing production comparisons/votes are preserved.
+
 ## 28 November 2026 — human voting protection
 
 The isolated release passes 68 existing unit tests, three new configuration tests, TypeScript/Vite builds, nine existing HTTP suites and the new human-check HTTP suite. The latter exercises both saving routes; protected magic-link/OTP requests and alternate URL forms; missing, invalid, expired, wrong-host and wrong-action proofs; provider outage; concurrent token replay; retained choices; cross-browser authentication; edits; ten distinct votes and unlock; the shared account limit, broad shared-network limit and recovery; and unchanged guest/ownership/moderation gates. No new dependency or migration.
