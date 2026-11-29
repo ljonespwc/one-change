@@ -125,30 +125,7 @@
 .preview-checkout-actions { display: flex; flex-direction: column; align-items: start; gap: 18px; margin-top: 24px; }
 .preview-checkout-actions .text-button { margin: 0; }
 .preview-quality-image { display: block; width: min(100%,240px); border-radius: 14px; margin: 18px auto; }
-.dialog.dialog-kind-preview-image { width: calc(100vw - 32px); max-width: none; height: calc(100dvh - 32px); max-height: none; overflow: hidden; border-radius: 20px; }
-.dialog-kind-preview-image .dialog-inner { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 12px; height: 100%; padding: 16px; background: #fbfaff; }
-.dialog-kind-preview-image h2 { font-size: 20px; line-height: 44px; letter-spacing: -.4px; padding-right: 52px; }
-.dialog-kind-preview-image .close-button { top: 16px; right: 16px; }
-.preview-image-viewport { min-height: 0; min-width: 0; overflow: auto; background: #ececf3; border-radius: 12px; overscroll-behavior: contain; touch-action: pan-x pan-y; }
-.preview-image-viewport[data-zoomed="true"] { cursor: grab; }
-.preview-image-viewport[data-zoomed="true"]:active { cursor: grabbing; }
-.preview-image-canvas { display: grid; place-items: center; }
-.preview-large-image { display: block; max-width: none; max-height: none; user-select: none; }
-.preview-image-controls { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; }
-.preview-image-controls .icon-button { flex: 0 0 44px; font-size: 26px; background: #eeeaff; color: var(--blue); }
-.preview-image-controls .icon-button:disabled { opacity: .4; cursor: not-allowed; }
-.preview-image-controls label { display: flex; align-items: center; gap: 12px; width: min(260px,100%); min-width: 0; font-size: 14px; }
-.preview-image-controls input { width: 100%; min-width: 0; accent-color: var(--blue); }
-.preview-image-controls output { min-width: 4.5ch; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
-.preview-image-controls .text-button { flex-shrink: 0; min-width: 44px; }
-.dialog-kind-preview-image :focus-visible { outline: 3px solid #7b74f4; outline-offset: -3px; }
-@media (max-width: 600px) {
-  .dialog.dialog-kind-preview-image { width: calc(100vw - 12px); height: calc(100dvh - 12px); border-radius: 14px; }
-  .dialog-kind-preview-image .dialog-inner { padding: 10px; gap: 10px; }
-  .dialog-kind-preview-image .close-button { top: 10px; right: 10px; }
-  .preview-image-controls { gap: 6px; }
-  .preview-image-controls label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
+
 .dialog[class*="preview-quality"] .field { margin: 18px 0; }
 .dialog[class*="preview-quality"] .primary { margin-top: 18px; }
 .preview-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

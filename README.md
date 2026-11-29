@@ -1,5 +1,19 @@
 # OneChange
 
+## Visitor photo enlargement — local only, 29 November 2026
+
+On the public change/voting page, phone and compact tablet layouts (up to 1000px) let visitors tap either photo to open that side on its own. A small expand icon indicates the action. The shared image viewer preserves published framing and provides Close, tap-outside/Escape dismissal, Fit and zoom/swipe controls. Desktop photos retain their existing behavior. The upload viewer still shows its full source photo.
+
+Run `PHOTO_PREVIEW_PORT=3487 node tests/photo-transition-preview.mjs` and open http://127.0.0.1:3487/__test/mobile-photos for the actual page inside a phone-sized frame. This read-only harness uses existing marketing photos and deterministic responses, with no database, email, generation or payment connection. `/c/cropped-a` checks saved framing, `/c/voted-a` checks an existing response, and `/tests/image-viewer-preview.html` exercises the upload viewer's existing source-image mode. C82 and C83 are approved for a combined staging and production release; RELEASE.md records hosted verification.
+
+## Admin analytics and shared access — local only, 29 November 2026
+
+`/admin` now starts with new accounts, unique votes, change uploads and live purchases. Choose 7, 30 or 90 Vancouver calendar days; each card includes the previous-period comparison, all-time total and daily trend. Expand Daily breakdown for exact counts or What these numbers mean for definitions. These counts read saved D1 records, independently of browser/PostHog tracking. Sandbox purchases, illustrative starter votes and seeded uploads are excluded. No migration or external reporting connection is needed.
+
+Verified `armonarani@gmail.com` now has the same Admin link and server permissions as verified `lancecj@gmail.com`, including reports and completion-email history. This release is based on the completed upload/account release at 1b6a0a6. Hosted verification is recorded in RELEASE.md.
+
+After `npm run build`, run `ADMIN_PREVIEW_PORT=3486 node tests/admin-http.mjs` for a disposable browser preview at http://localhost:3486/admin. Sign in as either administrator with the local inbox code. All activity shown by this preview is fictional; it uses in-memory D1/R2, sends no email and never calls Stripe. `npm test` includes the metric/date-boundary checks; `node tests/admin-http.mjs` tests both admins and unauthorized access through the full Worker/auth flow.
+
 ## Upload and account release — live — 29 November 2026
 
 The reviewed uploader now runs at `/create` inside the existing navigation/header/footer in the release checkout. The loopback-only `/create-preview` shell and testing controls are excluded from hosted builds. Purchases appear as closed receipt rows in Your account; checkout starts from the photo flow. One live change per account replaces paid posting and monthly quotas, while the existing rolling-day abuse safeguard remains.

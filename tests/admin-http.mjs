@@ -57,24 +57,33 @@ try {
   const ownerAccount=await login(owner,'admin-owner@example.com');
   const voterAccount=await login(voter,'admin-voter@example.com');
   const administrator=await login(admin,'lancecj@gmail.com');
-  await login(otherAdmin,'lancecj@gmail.com');
+  const arman=await login(otherAdmin,'armonarani@gmail.com');
   await login(alias,'lancecj+qa@gmail.com');
-  assert.equal(administrator.isAdmin,true);assert.equal(ownerAccount.isAdmin,false);
-  for(const path of ['/api/admin/reports','/api/admin/reports/maya-fringe']){
+  assert.equal(administrator.isAdmin,true);assert.equal(arman.isAdmin,true);assert.equal(ownerAccount.isAdmin,false);
+  for(const path of ['/api/admin/analytics','/api/admin/reports','/api/admin/reports/maya-fringe','/api/admin/completion-emails']){
     assert.equal((await guest(path)).status,401);assert.equal((await owner(path)).status,403);assert.equal((await alias(path)).status,403);
   }
   assert.equal((await owner('/api/admin/reports/maya-fringe',{action:'remove',version:0,reviewThrough:'legacy-report',email:'lancecj@gmail.com',isAdmin:true})).status,403);
   assert.equal((await admin('/api/admin/reports/maya-fringe',{},'POST','https://untrusted.example')).status,403);
   await db.prepare('UPDATE user SET emailVerified=0 WHERE id=?').bind(administrator.user.id).run();
   assert.equal((await admin('/api/admin/reports')).status,403);
+  assert.equal((await admin('/api/admin/analytics')).status,403);
   await db.prepare('UPDATE user SET emailVerified=1 WHERE id=?').bind(administrator.user.id).run();
-  async function changeAdminEmail(newEmail) {
-    const request=await admin('/api/auth/email-otp/request-email-change',{newEmail});assert.equal(request.status,200,JSON.stringify(request));
-    const otp=(await admin('/api/mail?email='+encodeURIComponent(newEmail))).data.body;
-    const changed=await admin('/api/auth/email-otp/change-email',{newEmail,otp});assert.equal(changed.status,200,JSON.stringify(changed));
+  await db.prepare('UPDATE user SET emailVerified=0 WHERE id=?').bind(arman.user.id).run();
+  assert.equal((await otherAdmin('/api/admin/analytics')).status,403);
+  assert.equal((await otherAdmin('/api/session')).data.isAdmin,false);
+  await db.prepare('UPDATE user SET emailVerified=1 WHERE id=?').bind(arman.user.id).run();
+  await changeAdminEmail('armonarani+alias@gmail.com',otherAdmin);
+  assert.equal((await otherAdmin('/api/admin/analytics')).status,403);
+  await changeAdminEmail('armonarani@gmail.com',otherAdmin);
+  async function changeAdminEmail(newEmail,client=admin) {
+    const request=await client('/api/auth/email-otp/request-email-change',{newEmail});assert.equal(request.status,200,JSON.stringify(request));
+    const otp=(await client('/api/mail?email='+encodeURIComponent(newEmail))).data.body;
+    const changed=await client('/api/auth/email-otp/change-email',{newEmail,otp});assert.equal(changed.status,200,JSON.stringify(changed));
   }
   await changeAdminEmail('changed-admin@example.com');
   assert.equal((await admin('/api/admin/reports')).status,403);
+  assert.equal((await admin('/api/admin/analytics')).status,403);
   await changeAdminEmail('lancecj@gmail.com');
   passed('server enforces exact verified email, rejects guests/other accounts/aliases/spoofing/cross-origin actions, and revokes access after email changes');
   await db.prepare("INSERT OR REPLACE INTO participation(user_id,unlocked_at) VALUES(?,CURRENT_TIMESTAMP)").bind(ownerAccount.user.id).run();
@@ -163,8 +172,30 @@ try {
   assert.equal(new Set([...first.cases,...second.cases].map(c=>c.id)).size,first.total);
   assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
   passed('validation, pagination, counts, audit history and foreign-key integrity');
+  const analytics=(await admin('/api/admin/analytics?days=7'));
+  const armanAnalytics=(await otherAdmin('/api/admin/analytics?days=7'));
+  assert.equal(analytics.status,200);assert.equal(armanAnalytics.status,200);
+  assert.equal(analytics.headers.get('cache-control'),'no-store');
+  assert.deepEqual(analytics.data.current,armanAnalytics.data.current);
+  assert.equal(analytics.data.current.accounts,5); // Auth-created timestamps are counted correctly.
+  const actualVotes=await db.prepare('SELECT COUNT(*) AS count FROM votes').first();
+  assert.equal(analytics.data.total.votes,actualVotes.count);
+  assert.equal((await otherAdmin('/api/admin/completion-emails')).status,200);
+  assert.equal((await otherAdmin('/api/admin/reports')).status,200);
+  assert.equal((await admin('/api/admin/analytics?days=999')).status,400);
+  passed('both verified administrators see the same private analytics, reports and email history; real account dates and vote totals match D1');
   console.log(`All ${checks} admin integration groups passed.`);
   if(port){
+    // Fictional activity only in this disposable in-memory browser preview.
+    // No Stripe/provider calls, real mail or persistent local/hosted data.
+    for(let i=1;i<=40;i++){
+      const id=`admin-preview-${i}`,at=new Date(Date.now()-i*86400000).toISOString().slice(0,19).replace('T',' ');
+      await db.prepare('INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES(?,?,?,1,?,?)').bind(id,'Preview member',`${id}@example.com`,Date.parse(at+'Z'),Date.parse(at+'Z')).run();
+      await db.prepare('INSERT INTO participation(user_id,unlocked_at) VALUES(?,?)').bind(id,at).run();
+      for(const comparison of ['maya-fringe','nina-shorter-hair','theo-glasses'].slice(0,1+i%3))await db.prepare('INSERT INTO votes(user_id,comparison_id,rating,created_at,updated_at) VALUES(?,?,0,?,?)').bind(id,comparison,at,at).run();
+      if(i%4===0)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) VALUES(?,'Preview member','Hair','A preview question','','[0,0,0,0,0]',?,?,'retired',?)").bind(id,10000+i,id,at).run();
+      if(i%5===0)await db.prepare("INSERT INTO test_purchases(id,user_id,package,session_id,status,created_at,paid_at,amount_total) VALUES(?,?,'ai',?,'paid',?,?,447)").bind(id,id,`cs_live_disposablepreview${i}`,at,at).run();
+    }
     // Leave a small, attractive queue for hands-on testing on this isolated server.
     await db.prepare("DELETE FROM reports WHERE comparison_id LIKE 'review-%'").run();
     await db.prepare("DELETE FROM comparisons WHERE id LIKE 'review-%'").run();
@@ -186,7 +217,7 @@ try {
       } catch {res.writeHead(500);res.end('Preview request failed');}
     });
     await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
-    console.log(`Disposable admin review server: ${base}/admin. Sign in with lancecj@gmail.com using its LOCAL email code. No outgoing mail or existing database is used.`);
+    console.log(`Disposable admin review server: ${base}/admin. Sign in with lancecj@gmail.com or armonarani@gmail.com using the LOCAL email code. Activity is fictional. No outgoing mail or existing database is used.`);
     await new Promise(resolve=>{process.on('SIGINT',resolve);process.on('SIGTERM',resolve);});
     server.close();
   }

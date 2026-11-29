@@ -37,6 +37,7 @@ import {
 import { playFeedbackSound, type FeedbackSound } from "./sounds";
 import { type Comparison, type Participation, responseLabels, RequestError, readResponse } from "./comparison";
 import { ComparisonImage } from "./ComparisonImage";
+import { MobilePhotoEnlarge } from "./MobilePhotoEnlarge";
 import { useComparisonTransition } from "./useComparisonTransition";
 import { ReactionCharacter, useCharacterMotion } from "./ReactionCharacter";
 const CreateChange = lazy(() => import("./create/CreateChange").then(module => ({default:module.CreateChange})));
@@ -605,6 +606,7 @@ function ComparisonScene({ item, activeReaction, results, pending, sceneRef }: {
               </figcaption>
               <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
                 <ComparisonImage item={item} side="original" priority />
+                <MobilePhotoEnlarge item={item} side="original" disabled={pending} />
               </div>
             </figure>
             <figure>
@@ -627,6 +629,7 @@ function ComparisonScene({ item, activeReaction, results, pending, sceneRef }: {
               >
                 <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
                   <ComparisonImage item={item} side="edited" priority />
+                  <MobilePhotoEnlarge item={item} side="edited" disabled={pending} />
                   {results && item.myVote !== null && (
                     <>
                       <span className="vote-wash" aria-hidden="true" />

@@ -2,7 +2,7 @@ import { json, summary, type CreatorEnv, type StoredComparison } from './creator
 import type { ReportAction, ReportCase, ReportDetail } from '../src/adminTypes';
 
 export function isAdministrator(user: { email: string; emailVerified: boolean } | null | undefined) {
-  return !!user?.emailVerified && user.email.trim().toLowerCase() === 'lancecj@gmail.com';
+  return !!user?.emailVerified && ['lancecj@gmail.com', 'armonarani@gmail.com'].includes(user.email.trim().toLowerCase());
 }
 
 export async function reportQueue(env: CreatorEnv, url: URL) {

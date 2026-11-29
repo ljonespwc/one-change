@@ -284,6 +284,12 @@ figcaption {
   top: 0;
   pointer-events: none;
 }
+.mobile-photo-enlarge { display: none; }
+@media (max-width: 1000px) {
+  .mobile-photo-enlarge { display: block; position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; touch-action: manipulation; }
+  .mobile-photo-enlarge > span { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #ffffffeb; color: #243052; box-shadow: 0 1px 7px #17203e20; }
+  .mobile-photo-enlarge:focus-visible { outline: 3px solid var(--blue); outline-offset: -5px; }
+}
 .original {
   left: 0;
 }

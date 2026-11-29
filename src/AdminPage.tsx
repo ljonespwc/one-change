@@ -1,4 +1,5 @@
 import {CompletionEmailHistory} from './CompletionEmailHistory';
+import {AdminAnalytics} from './AdminAnalytics';
 import { useEffect, useState } from 'react';
 import { ArrowClockwise, CheckCircle, Flag, ShieldCheck } from '@phosphor-icons/react';
 import { Dialog } from './Dialog';
@@ -51,10 +52,11 @@ export function AdminPage({signedIn,allowed,signIn,onChanged}:{signedIn:boolean;
       setRevision(value=>value+1);
     } finally {setBusy(null);}
   }
-  if(!signedIn)return <main className="creator-page"><div className="welcome-card"><ShieldCheck size={44}/><h1>Admin</h1><p>Sign in to manage reports.</p><button className="primary" onClick={signIn}>Sign In</button></div></main>;
+  if(!signedIn)return <main className="creator-page"><div className="welcome-card"><ShieldCheck size={44}/><h1>Admin</h1><p>Sign in to view activity and manage reports.</p><button className="primary" onClick={signIn}>Sign In</button></div></main>;
   if(!allowed||denied)return <main className="creator-page"><div className="welcome-card"><ShieldCheck size={44}/><h1>Admin access only</h1><p>This account can’t open the dashboard.</p><a className="primary" href="/account">Your account</a></div></main>;
   return <main className="admin-page">
-    <div className="admin-heading"><div><h1>Admin</h1><p>A little care for the community.</p></div><span className="admin-section-label"><Flag size={20} weight="duotone"/>Reports</span></div>
+    <div className="admin-heading"><div><h1>Admin</h1><p>Activity and community care, in one place.</p></div></div>
+    <AdminAnalytics onDenied={setDenied}/>
     <section className="admin-reports" aria-labelledby="reports-title">
       <div className="admin-reports-heading"><div><h2 id="reports-title">Reported changes</h2><p>Review the reports. You decide what stays.</p></div><button className="text-button" onClick={refresh} disabled={loading||!!busy}><ArrowClockwise size={18}/>{loading?'Refreshing…':'Refresh'}</button></div>
       <div className="admin-counts"><div><strong>{queue?.counts.open??'—'}</strong><span>Need review</span></div><div><strong>{queue?.counts.resolved??'—'}</strong><span>Resolved</span></div><div><strong>{queue?.counts.removed??'—'}</strong><span>Removed</span></div></div>

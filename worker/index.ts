@@ -6,6 +6,7 @@ export { ImageGenerationJob } from './generationJob';
 import { contact, type ContactEnv } from './contact';
 import {billingApi,billingWebhook,type BillingEnv} from './billing';
 import { isAdministrator, reportQueue, reportDetail, reviewReport } from './admin';
+import { adminAnalytics } from './adminAnalytics';
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
 import { publicPage, robotsTxt } from './publicPage';
 import { claimMilestone } from './milestones';
@@ -211,6 +212,7 @@ export default {
       if (url.pathname.startsWith('/api/admin/')) {
         if (!userId) return json({error:"Sign in to open the admin dashboard."},401);
         if (!admin) return json({error:"This account cannot open the admin dashboard."},403);
+        if (url.pathname === '/api/admin/analytics' && request.method === 'GET') return adminAnalytics(env,url);
         if (url.pathname === '/api/admin/completion-emails' && request.method === 'GET') return completionEmailHistory(env,url);
         if (url.pathname === "/api/admin/reports" && request.method === "GET") return reportQueue(env,url);
         const report = url.pathname.match(/^\/api\/admin\/reports\/([a-zA-Z0-9-]{1,80})$/);

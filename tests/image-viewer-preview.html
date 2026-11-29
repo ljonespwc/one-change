@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><title>OneChange image viewer check</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body><div id="root"></div><script type="module">
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { ImageViewer } from '../src/create/ImageViewer.tsx';
+import '../src/styles.css';
+createRoot(document.getElementById('root')).render(React.createElement(ImageViewer, { src:'/images/marketing/20261128/maya-original.webp', label:'Upload photo', close:()=>history.back() }));
+</script></body></html>

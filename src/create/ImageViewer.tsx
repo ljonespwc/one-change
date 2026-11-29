@@ -1,7 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Dialog } from '../Dialog';
+import '../imageViewer.css';
 
-export function ImageViewer({ src, label, close }: { src: string; label: string; close: () => void }) {
+type ImageViewerProps = { label: string; close: () => void } & (
+  { src: string; frame?: never } | { src?: never; frame: { ratio: number; image: ReactNode } }
+);
+
+export function ImageViewer({ src, frame, label, close }: ImageViewerProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const previous = useRef<{ width: number; height: number; offsetX: number; offsetY: number } | null>(null);
@@ -19,8 +24,11 @@ export function ImageViewer({ src, label, close }: { src: string; label: string;
     return () => observer.disconnect();
   }, []);
 
-  const fit = natural.width && natural.height ? Math.min(space.width / natural.width, space.height / natural.height) : 0;
-  const width = natural.width * fit * zoom, height = natural.height * fit * zoom;
+  // Published photos retain their saved framing, including older paired assets.
+  // Upload previews continue to show their full source image.
+  const size = frame ? { width: frame.ratio, height: 1 } : natural;
+  const fit = size.width && size.height ? Math.min(space.width / size.width, space.height / size.height) : 0;
+  const width = size.width * fit * zoom, height = size.height * fit * zoom;
   const canvasWidth = Math.max(space.width, width), canvasHeight = Math.max(space.height, height);
   const offsetX = (canvasWidth - width) / 2, offsetY = (canvasHeight - height) / 2;
 
@@ -58,9 +66,9 @@ export function ImageViewer({ src, label, close }: { src: string; label: string;
         if (event.key === '0') { event.preventDefault(); changeZoom(1); }
       }}>
       <div className="preview-image-canvas" style={{ width: canvasWidth, height: canvasHeight }}>
-        <img className="preview-large-image" src={src} alt={label} draggable={false}
+        {frame ? <div className="preview-large-frame" style={{ width, height }}>{frame.image}</div> : <img className="preview-large-image" src={src} alt={label} draggable={false}
           style={{ width, height, visibility: width ? 'visible' : 'hidden' }}
-          onLoad={event => setNatural({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />
+          onLoad={event => setNatural({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />}
       </div>
     </div>
     <div className="preview-image-controls" role="group" aria-label="Image zoom controls">

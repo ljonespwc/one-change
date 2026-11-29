@@ -1370,3 +1370,31 @@ Browser verification: the real account opens in its own in-app tab with the empt
 ## Account notification copy — local, 29 November 2026
 
 Changed the checkbox to “Email me when my change reaches its opinion target.” and removed the supporting sentence about a note from Lance, plus its unused style. Verified the exact accessible label on the real account tab and its unchanged checked state. TypeScript passes. Notification preferences, delivery, and the separate sign-in/account-email note are unchanged. No payment, generation, production mutation or deployment occurred in this pass.
+
+
+## Admin analytics and Arman access — local verification, 29 November 2026
+
+Scope: isolated analytics checkout based on committed upload/account source d4cc21b. No production/staging changes, commits, pushes, external mail, payment/provider calls or schema changes.
+
+- Build and TypeScript pass; `npm test` passes 101 checks, including three new aggregate/date/empty-state groups. Tests cover numeric Better Auth dates and ISO dates, verified accounts, one vote per account/change, edits retaining original vote dates, distinct voters, seeded and illustrative data exclusion, closed/replaced/moderated publications, live versus sandbox payments, pending/failed/expired payments, refunds preserving the purchase event, exact period boundaries, Vancouver spring/fall daylight-saving transitions, year boundaries and zero-filled periods.
+- All eight `tests/admin-http.mjs` groups pass against disposable Miniflare D1/R2. Lance and Arman receive the same analytics, reports and completion-email history. Guest/other/alias/unverified accounts are refused; verified email changes revoke access. Real authentication-created timestamps and vote totals match stored rows. Existing moderation, conflict handling, restoration and access restrictions remain passing.
+- Browser: http://localhost:3486/admin, signed in through the local email-code UI as armonarani@gmail.com. Admin appeared in the shared header and the same overview, reports and founder-email history loaded. The 7/30/90-day selector changes values and daily rows correctly. At 90 days the table has 90 rows; the 320px layout keeps its horizontal scroll inside the table (294px region), with no page overflow. Cards were inspected at desktop and 390px; 390px page width equals viewport width. Temporary viewport overrides were cleared.
+- The retained browser preview uses explicitly fictional, in-memory account/vote/upload/purchase records added only by the `ADMIN_PREVIEW_PORT` test harness. No persistent local database or hosted records are used. Default preview view: last 30 days, details collapsed.
+- React review: the overview remains in the existing lazy admin bundle; its request is abortable, depends on stable scalar state and a stable setter, and runs independently of reports/history. Errors do not masquerade as zeroes. Semantic headings, labelled date selector, accessible table, keyboard-operable disclosures and decorative-only SVGs are retained.
+
+
+## Visitor mobile photo enlargement — local verification, 29 November 2026
+
+Scope: C83 in the isolated analytics worktree, alongside the uncommitted C82 admin changes. No canonical/release checkout, hosted resources, schema, payments or generation were changed.
+
+- `npm run build` passes TypeScript/Vite; `npm test` remains 101 passing checks. `git diff --check` passes. Shared viewer CSS was extracted unchanged, with one framed-image wrapper added. Upload-mode source photo loading and 125% zoom were verified in the dedicated HTML fixture.
+- The actual public voting page was exercised through the existing read-only Vite harness on port 3487. Original and proposed photos each open only their own source; a non-centered 150% saved crop retained identical 150% width/height, -10% left and -25% top values in the enlarged view. The saved-vote fixture still permits opening the proposed photo and omits vote wash/character overlays inside the viewer. No vote was submitted to any real database.
+- Close button, outside tap, Escape, 125% zoom and Fit pass. Closing restores focus to the tapped photo button and clears the body scroll lock. The native dialog contains focus. The delayed Next transition changes portrait Maya to square Alex; subsequent enlargement uses the new edited image and square frame. Staged image readiness still sees exactly two direct source images.
+- 390x844 and 320x740 layouts were checked. At 320px, the page has no horizontal overflow, the dialog is 308px wide and the zoom controls fit in 286px. At 844x390 landscape, the fitted photo and controls remain inside the dialog. Resizing to 1280px closes the viewer, restores scrolling and leaves no visible enlarge buttons. Temporary viewport overrides were cleared.
+- Retained interactive preview: http://127.0.0.1:3487/__test/mobile-photos, a 390px by at-most-844px iframe containing the actual visitor page. It uses existing marketing images and deterministic read-only API responses. The iframe is solely a test harness, not a production route or component.
+
+## Admin analytics and enlargement — combined release checks, 29 November 2026
+
+Reconciled C82 and C83 onto released main 1b6a0a6, preserving the full uploader, live billing, generation budget and close-dialog fixes. Clean npm installation, migration parity, 102 core tests, three human-verification tests, TypeScript/Vite and all 12 disposable HTTP suites pass. The report now uses explicit UTC-07:00, matching Vancouver's post-March-2026 timezone and the released generation budget; former seasonal-boundary and year-boundary checks pass independently of host timezone data. This supersedes the earlier fall-DST assumption.
+
+The rebuilt in-memory admin preview was signed in through the normal code flow as Arman. The Admin link and all sections load, report filters work, the 90-day table has 90 rows, and the 390px page has no horizontal overflow. Both visitor photos open their respective images; zoom and dismissal pass after reconciliation. Previous crop, transition, results and upload-viewer checks remain applicable because their implementation is unchanged. No hosted data, email, payment or generation was created by these tests. RELEASE.md records the staged/production outcome separately.

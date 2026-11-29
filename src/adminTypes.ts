@@ -1,5 +1,13 @@
 import type { Comparison } from './comparison';
 
+export type ActivityMetric = 'accounts' | 'votes' | 'uploads' | 'purchases';
+export type ActivityCounts = Record<ActivityMetric, number>;
+export type AdminAnalytics = {
+  days: 7 | 30 | 90; timezone: string; from: string; through: string; updatedAt: string;
+  current: ActivityCounts; previous: ActivityCounts; total: ActivityCounts; voters: number;
+  daily: (ActivityCounts & { date: string })[];
+};
+
 export type ReportAction = 'dismiss' | 'remove' | 'restore';
 export type ReportCase = {
   id: string; name: string; description: string; creatorEmail: string | null;

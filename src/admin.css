@@ -1,4 +1,56 @@
 .admin-page { width:min(1180px,calc(100% - 64px)); margin:0 auto; padding:42px 0 72px; }
+.admin-analytics { margin-bottom:38px; }
+.admin-activity-heading,.admin-activity-controls { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.admin-activity-heading h2 { display:flex; align-items:center; gap:10px; font-size:25px; letter-spacing:-.6px; }
+.admin-activity-heading h2 svg { color:#6754b7; flex-shrink:0; }
+.admin-activity-heading p { margin-top:8px; color:var(--muted); font-size:15px; line-height:1.6; }
+.admin-activity-controls { flex-shrink:0; gap:12px; }
+.admin-activity-controls select { width:auto; min-height:44px; padding:10px 30px 10px 14px; border:1px solid #cbd1e2; border-radius:12px; background:white; color:var(--ink); font:inherit; font-size:14px; }
+.admin-activity-controls .text-button { font-size:13px; }
+.admin-activity-period,.admin-activity-note,.admin-activity-updated { color:var(--muted); font-size:12px; line-height:1.6; }
+.admin-activity-period { margin:22px 0 12px; }
+.admin-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.admin-metric { padding:22px; border-radius:20px; background:#f1edfc; color:#57428c; }
+.admin-metric-votes { background:#e9f4ed; color:#326347; }
+.admin-metric-uploads { background:#eaf1fc; color:#3e5e94; }
+.admin-metric-purchases { background:#fff0e6; color:#975624; }
+.admin-metric-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.admin-metric-label h3 { font-size:14px; font-weight:700; margin:0; color:#17203e; }
+.admin-metric-label svg { flex-shrink:0; }
+.admin-metric-value { display:block; font-size:42px; line-height:1.1; font-weight:800; letter-spacing:-1.5px; margin:20px 0 7px; color:#17203e; font-variant-numeric:tabular-nums; }
+.admin-metric-detail,.admin-metric-change,.admin-metric-lifetime { font-size:12px; line-height:1.5; margin:0; }
+.admin-metric-detail { min-height:36px; }
+.admin-sparkline { display:block; width:100%; height:48px; margin:10px 0 16px; overflow:visible; }
+.admin-sparkline-base { stroke:currentColor; opacity:.17; }
+.admin-metric-change { min-height:36px; font-weight:600; }
+.admin-metric-lifetime { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding-top:14px; margin-top:12px; border-top:1px solid #17203e1a; }
+.admin-metric-lifetime strong { color:#17203e; font-size:16px; font-variant-numeric:tabular-nums; }
+.admin-activity-note { margin:12px 0 20px; }
+.admin-activity-daily,.admin-activity-definitions { border-top:1px solid #e3e6ef; }
+.admin-activity-daily summary,.admin-activity-definitions summary { padding:16px 0; cursor:pointer; font-weight:600; font-size:14px; }
+.admin-activity-scroll { max-height:380px; overflow:auto; border:1px solid #e3e6ef; border-radius:12px; margin:0 0 20px; }
+.admin-activity-scroll table { width:100%; min-width:550px; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+.admin-activity-scroll th,.admin-activity-scroll td { padding:13px 18px; text-align:right; border-bottom:1px solid #edf0f6; white-space:nowrap; }
+.admin-activity-scroll th:first-child { text-align:left; }
+.admin-activity-scroll thead th { position:sticky; top:0; background:#f5f6fa; font-size:12px; }
+.admin-activity-scroll tbody th { font-weight:500; }
+.admin-activity-scroll tbody tr:last-child>* { border-bottom:0; }
+.admin-activity-definitions ul { margin:0; padding-left:20px; }
+.admin-activity-definitions li,.admin-activity-definitions p { font-size:13px; line-height:1.7; color:var(--muted); margin:0 0 10px; }
+.admin-activity-definitions strong { color:#17203e; }
+.admin-activity-updated { margin-top:8px; }
+@media (max-width:1050px) {
+  .admin-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-activity-heading { align-items:flex-start; flex-wrap:wrap; }
+  .admin-metric-detail,.admin-metric-change { min-height:0; }
+}
+@media (max-width:540px) {
+  .admin-activity-heading h2 { font-size:22px; }.admin-activity-heading p { font-size:14px; }
+  .admin-activity-controls { width:100%; justify-content:space-between; }
+  .admin-metrics { gap:10px; }.admin-metric { padding:16px 13px; border-radius:16px; }
+  .admin-metric-label h3 { font-size:12px; }.admin-metric-label svg { width:19px; }
+  .admin-metric-value { font-size:36px; }.admin-metric-detail,.admin-metric-change { min-height:36px; }
+}
 .admin-heading,.admin-reports-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; }
 .admin-heading { margin-bottom:34px; }
 .admin-heading h1 { font-size:36px; letter-spacing:-1.2px; }
