@@ -1,5 +1,11 @@
 # OneChange
 
+## Voting verification and results heading — local only, 29 November 2026
+
+Interactive voting verification now appears immediately below the photos, above sharing and the response buttons, with “One quick check before you vote.” A waiting vote brings the complete check into view. Silent checks still occupy no space, and saved results do not show a voting check. The first-vote claim after sign-in keeps a usable prompt while loading. Results now say “Check out the results so far” with a downward arrow; the rotating acknowledgement and Change my vote link are removed.
+
+Build, 105 unit checks, the human-check HTTP suite and responsive browser/recovery checks pass. These changes are not deployed. SPEC C84 and design-qa.md record scope and evidence. The existing disposable `scripts/preview-human-check.mjs` harness now also offers a delayed-checkbox mode and remembers the selected mode through its local sign-in return.
+
 ## Visitor photo enlargement — live, 29 November 2026
 
 On the public change/voting page, phone and compact tablet layouts (up to 1000px) let visitors tap either photo to open that side on its own. A small expand icon indicates the action. The shared image viewer preserves published framing and provides Close, tap-outside/Escape dismissal, Fit and zoom/swipe controls. Desktop photos retain their existing behavior. The upload viewer still shows its full source photo.

@@ -43,7 +43,7 @@ A person shows a real original photo of themselves beside a second photo showing
 
 ### Product copy
 
-The voting, progress, feed, creator, account, results and sharing copy reviews are released (C48–C50). Forward actions and sign-in controls omit decorative arrows; intentional Back/disclosure controls remain. Use Change my vote, clear retry/unavailable messages, and visible rules/reset times. Local email pages retain their icon and main heading without a redundant all-caps brand eyebrow. The reviewed screenshots are archived evidence, not an active review queue.
+The voting, progress, feed, creator, account, results and sharing copy reviews are released (C48–C50). Forward actions and sign-in controls omit decorative arrows; intentional Back/disclosure controls remain. Lance's 29 November follow-up replaces the results panel's rotating acknowledgement and Change my vote link with “Check out the results so far” and a downward arrow (C84, local review). Keep clear retry/unavailable messages and visible rules/reset times. Local email pages retain their icon and main heading without a redundant all-caps brand eyebrow. The reviewed screenshots are archived evidence, not an active review queue.
 
 The brand is **OneChange**, one word, with the selected Metamorphosis butterfly, refined wordmark and **For a change, ask a human.** subtitle. This identity is released across the shared header, sharing assets, metadata and HTML/plain-text email (C43–C47). At 1000 px and below, navigation/account links use the compact menu. [BRAND.md](BRAND.md) owns the artwork and proportions. The earlier Humans Helping Humans tagline is superseded. Historical messages and ordinary uses of “one change” are not rewritten.
 
@@ -166,6 +166,8 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 
 | C83 | Mobile enlargement on the public change page — released | Visitors can tap either photo independently on phone/compact tablet layouts up to 1000px. A small expand icon opens the shared viewer with the saved framing, Close, outside-tap/Escape dismissal, zoom, Fit and swipe/pan. Photos remain interactive before and after a saved vote; desktop behavior and the upload viewer’s full-source mode stay unchanged. Build, 102 core tests and browser checks at 320/390px, landscape, desktop, saved results, non-centered cropping and delayed Next transitions pass. Read-only phone preview is documented in README.md. Released with C82 as 9088a07; staging and production verified. No migration or provider call. See RELEASE.md. |
 
+
+| C84 | Visible voting verification and clear results heading — local only | Implemented Lance's 29 November request: interactive Turnstile sits immediately below the photos with a clear instruction and scrolls into view when a vote is waiting. Silent checks occupy no space; saved results do not request another check. The first-opinion claim retains a visible prompt during loading, with safe widget cleanup/remounting. Results begin “Check out the results so far” with a downward arrow; rotating acknowledgements and Change my vote are removed. Build, 105 unit checks, human-check HTTP suite and browser checks at 320/390/768/1024/1440 CSS px pass, including keyboard, delayed interaction, failure/retry, navigation cancellation and sign-in claims. Not deployed. See design-qa.md. |
 
 ### Dropped
 
@@ -665,6 +667,10 @@ View change opens the original/proposed pair, creator contact when available, ea
 Preserve photos, existing votes, voting credit, publication history and creator results. Removal is separate from the creator’s live/retired state: the creator can still close or replace the removed change using existing limits. Owner results show Removed from public view and omit public-sharing/extension/completion prompts while removed. Owners and the administrator retain authorized uploaded-image access. No permanent deletion, automatic ban or vote invalidation is added.
 
 Migration `0015_report_review.sql` adds moderation visibility, report resolution and review history, with database guards against voting/extending after removal. Existing reports migrate into Needs review; existing changes remain visible. It is applied locally and to staging/production through the generated fixture-free migration. Existing rows and public photo hashes are preserved. QA uses disposable D1/R2 and local-only email; RELEASE.md records hosted checks and rollback limits.
+
+### Voting verification and results heading — C84, local review
+
+When voting needs an interactive check, show it immediately beneath the paired photos and above sharing and response controls, with “One quick check before you vote” and “Check the box below to continue.” Bring the complete prompt into view after it becomes visible if a vote is waiting. Ordinary silent checks add no card or empty space. The first-opinion claim after email verification must also have a usable check while the comparison is loading. Cloudflare owns the checkbox's wording; these instructions surround the widget. The results panel begins “Check out the results so far” with a downward arrow, without rotating thank-you copy or a Change my vote link. This UI change does not alter saved counts or server-side vote protection.
 
 ### Mobile photo enlargement — C83, released
 

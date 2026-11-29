@@ -410,10 +410,6 @@ figcaption {
   justify-content: center;
   color: inherit;
 }
-.cancel-edit {
-  display: block;
-  margin: 12px auto 0;
-}
 .saving {
   text-align: center;
   font-size: 13px;
@@ -448,6 +444,7 @@ figcaption {
   gap: 12px;
 }
 .acknowledgement {
+  margin: 0;
   font-weight: 800;
   font-size: 19px;
   display: flex;
@@ -455,6 +452,7 @@ figcaption {
   gap: 8px;
 }
 .acknowledgement svg {
+  flex-shrink: 0;
   color: var(--blue);
   animation: pop 0.25s ease-out;
 }
@@ -485,9 +483,6 @@ figcaption {
 .vote-total span {
   font-size: 15px;
   font-weight: 600;
-}
-.change-vote {
-  margin-top: 3px;
 }
 .distribution {
   display: grid;
@@ -1255,12 +1250,6 @@ figcaption {
     width: 20px;
     height: 20px;
   }
-  .result-heading .text-button {
-    font-size: 12px;
-    white-space: nowrap;
-    padding: 0;
-    min-height: 44px;
-  }
   .result-row {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px 8px;
@@ -1386,7 +1375,24 @@ figcaption {
 }
 /* Turnstile owns visibility; interaction-only checks occupy no space when quiet. */
 .human-check { max-width: 360px; margin-inline: auto; }
+.standalone > .human-check { width: min(360px, calc(100vw - 20px)); margin-inline: 0; flex-shrink: 0; }
 .human-check > p { text-align: center; margin: 8px 0; }
+.human-check[data-action="vote"][data-interactive="true"] {
+  margin-block: 18px;
+  padding-block: 14px;
+  background: #f4f6ff;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px #dce2ff;
+}
+.human-check .human-check-instruction { margin: 0 0 12px; padding-inline: 12px; }
+.human-check-instruction strong, .human-check-instruction span { display: block; }
+.human-check-instruction strong { font-size: 16px; }
+.human-check-instruction span { margin-top: 5px; font-size: 14px; color: var(--muted); }
 .dialog .human-check { width: 100%; }
 .human-check[data-action="signin"] > div { display: grid; justify-content: center; }
 .dialog .human-check[data-interactive="true"] { margin-bottom: 16px; }
+@media (max-width: 360px) {
+  /* The flexible widget needs 300px; keep 10px viewport gutters at 320px. */
+  .comparison > .human-check { width: calc(100% + 16px); margin-inline: -8px; }
+  .result-heading { flex-wrap: wrap; gap: 12px; }
+}

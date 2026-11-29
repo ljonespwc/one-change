@@ -22,6 +22,7 @@ import {
   type Ref,
 } from "react";
 import {
+  ArrowDown,
   ArrowUpRight,
   CaretDown,
   Check,
@@ -71,13 +72,6 @@ const labels = responseLabels;
 const localVotingControls = ["localhost", "127.0.0.1", "[::1]"].includes(
   location.hostname,
 );
-const thanks = [
-  "Your take is in.",
-  "Opinion delivered.",
-  "Added to the mix.",
-  "Good looking out.",
-  "Thanks for helping out.",
-];
 async function api<T>(
   path: string,
   body?: unknown,
@@ -710,8 +704,6 @@ function VotingApp() {
     [modal, setModal] = useState<ModalName>(null),
     [pending, setPending] = useState<Pending | null>(savedChoice()),
     [busy, setBusy] = useState(false),
-    [editing, setEditing] = useState(false),
-    [message, setMessage] = useState(""),
     [reason, setReason] = useState(""),
     [reported, setReported] = useState(false),
     [finished, setFinished] = useState(false),
@@ -727,7 +719,8 @@ function VotingApp() {
     [reaction, setReaction] = useState<(Pending & { sequence: number }) | null>(
       null,
     );
-  const voteCheck=useHumanCheck('vote',!!session.user && votingRoute && pathname!='/welcome' && !publicResults);
+  const voteCheck=useHumanCheck('vote',!!session.user && votingRoute && pathname!='/welcome' && !publicResults && !repeatVoting
+    && (loading || items.some(value=>value.id===currentId && value.myVote===null && !value.isOwner)));
   useEffect(()=>()=>voteCheck.cancel(),[path,voteCheck.cancel]);
   useEffect(()=>{if(session.user && votingRoute)voteCheck.prepare();},[currentId,session.user?.id,votingRoute,voteCheck.prepare]);
   const [introduced, setIntroduced] = useState(hasSeenIntroduction);
@@ -801,8 +794,7 @@ function VotingApp() {
   );
   const motionSequence = useRef(0),
     navigationVersion = useRef(0);
-  const counter = useRef(0),
-    storedItem = items.find((i) => i.id === currentId && i.status!=="retired");
+  const storedItem = items.find((i) => i.id === currentId && i.status!=="retired");
   const isUnavailable = currentId !== null && unavailableId === currentId;
   const previewRating =
     previewVote?.id === currentId ? previewVote.rating : null;
@@ -831,7 +823,7 @@ function VotingApp() {
     else if (pathname.startsWith('/c/') && storedItem) document.title = `${storedItem.description} — OneChange`;
     else document.title = 'OneChange — A new look. A big decision.';
   }, [showHomepage, pathname, storedItem?.description]);
-  const results = item && (item.myVote !== null || item.isOwner) && !editing;
+  const results = item && (item.myVote !== null || item.isOwner);
   useEffect(() => {
     if (loading) return;
     if (session.user) signedInAnalytics(session.user.id);
@@ -850,7 +842,7 @@ function VotingApp() {
   }, [modal]);
   const activeReaction = reaction?.id === item?.id ? reaction : null;
   const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion && !repeatVoting);
-  const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !extending && !holdingVote && !editing && !repeatVoting && !pending && !closedNotice && !isUnavailable
+  const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !extending && !holdingVote && !repeatVoting && !pending && !closedNotice && !isUnavailable
     && (pathname === '/' || pathname.startsWith('/c/') || pathname.startsWith('/your-comparisons'));
   const { notice: milestoneNotice, dismiss: dismissMilestone } = useMilestone(session.user?.id, milestoneReady,
     `${path}:${session.participation?.votesGiven}:${session.participation?.activeLook?.feedLimit}:${resultsVersion}`);
@@ -876,8 +868,6 @@ function VotingApp() {
     setRepeatVoting(enabled);
     localStorage.setItem("one-change-repeat-voting", enabled ? "on" : "off");
     clearReaction();
-    setMessage("");
-    setEditing(false);
   }
   const keepPending = useCallback((choice: Pending | null) => {
     setPending(choice);
@@ -947,8 +937,6 @@ function VotingApp() {
       clearReaction();
       setCurrentId(requestedId());
       setFinished(location.pathname === '/' && !firstFeedId.current);
-      setEditing(false);
-      setMessage("");
     };
     window.addEventListener("popstate", back);
     return () => {
@@ -1035,8 +1023,6 @@ function VotingApp() {
     setPath(nextPath);
     setModal(null);
     setResultShare(null);
-    setEditing(false);
-    setMessage("");
     setError("");
     setFinished(false);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -1071,7 +1057,7 @@ function VotingApp() {
         setCurrentId(null);setUnavailableId(null);setClosedNotice(false);
         if (location.pathname + location.search !== '/') history.pushState(null, '', '/');
         routeRef.current='/';setPath('/');
-        setModal(null);setResultShare(null);setFinished(true);setEditing(false);setMessage('');clearReaction();
+        setModal(null);setResultShare(null);setFinished(true);clearReaction();
         window.scrollTo({top:0,behavior:'instant'});
       }
     } catch(e) {
@@ -1139,11 +1125,11 @@ function VotingApp() {
       if(guest && guest.id!==id) { finishGuestTurn();setModal('auth');return; }
       track('guest_opinion_selected', { comparison_id: id });
       const choice={id,rating,expires:Date.now()+24*60*60_000};
-      setGuest(choice);saveGuest(choice);setEditing(false);setModal(null);
+      setGuest(choice);saveGuest(choice);setModal(null);
       setConsecutiveSkips(0);setSkipNudgeDismissed(false);
       focusSavedVote.current=true;setShowVoteReaction(characterMotion);
       setReaction({id,rating,sequence:++motionSequence.current});
-      playSound('vote',rating);setMessage('Now see how everyone voted.');
+      playSound('vote',rating);
       return;
     }
     keepPending({ id, rating });
@@ -1182,12 +1168,6 @@ function VotingApp() {
       setShowVoteReaction(characterMotion);
       setReaction({ id, rating, sequence: ++motionSequence.current });
       playSound("vote", rating);
-      setMessage(
-        !repeatVoting && previous != null
-          ? "Your vote is updated."
-          : thanks[counter.current++ % thanks.length],
-      );
-      setEditing(false);
       setModal(null);
       keepPending(null);
     } catch (e) {
@@ -1244,6 +1224,7 @@ function VotingApp() {
         <main className="standalone">
           <div className="loading-dot" />
           <p className="muted">Loading changes…</p>
+          {voteCheck.element}
         </main>
       ) : showHomepage ? (
         <Homepage onVote={enterVoting} returnToChange={!!homeReturn} busy={feedBusy} error={error}/>
@@ -1293,6 +1274,7 @@ function VotingApp() {
               results={value.id === item.id && !!results} />
           )}
           </div>
+          {voteCheck.element}
           <p className="sr-only" role="status">{feedBusy ? "Loading the next change…" : ""}</p>
           <div className="comparison-share">
             <button className="share-action" disabled={feedBusy} onClick={() => setModal("share")}>
@@ -1367,17 +1349,9 @@ function VotingApp() {
                     );
                   })}
                 </div>
-                {editing && (
-                  <button
-                    className="text-button cancel-edit"
-                    onClick={() => setEditing(false)}
-                  >
-                    Keep my vote
-                  </button>
-                )}
                 {busy && (
                   <p className="saving" role="status">
-                    {voteCheck.waiting ? 'Checking before saving…' : 'Saving your vote…'}
+                    {voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…'}
                   </p>
                 )}
                 </div></div>
@@ -1391,25 +1365,10 @@ function VotingApp() {
                 <div className="results-clip">
                   <div className="result-panel">
                     <div className="result-heading">
-                      <div>
-                        <p className="acknowledgement" role="status">
-                          <CheckCircle size={22} weight="fill" />
-                          {item.isOwner && item.myVote === null ? item.total ? "Here’s how people voted." : "Ready for the first vote." : message || (guest?.id===item.id ? "Now see how everyone voted." : "Your vote is in.")}
-                        </p>
-                        {!repeatVoting && !item.isOwner && (
-                          <button
-                            className="text-button change-vote"
-                            disabled={feedBusy}
-                            onClick={() => {
-                              setEditing(true);
-                              setReaction(null);
-                              setMessage("");
-                            }}
-                          >
-                            Change my vote
-                          </button>
-                        )}
-                      </div>
+                      <p className="acknowledgement" role="status">
+                        <ArrowDown size={22} weight="bold" aria-hidden="true" />
+                        Check out the results so far
+                      </p>
                       <p className="vote-total">
                         <UsersThree size={24} weight="duotone" aria-hidden="true" />
                         <strong>{item.total.toLocaleString()}</strong>
@@ -1540,7 +1499,6 @@ function VotingApp() {
           </div>
         </main>
       ) : null}
-      {voteCheck.element}
       {(!loading || pathname === "/contact") && <footer className="site-footer">
           <div className="postscript-invitation">
             <span className="postscript-mark" aria-hidden="true"><img src="/contact/postscript.png" alt="" width="1484" height="1060" /></span>
