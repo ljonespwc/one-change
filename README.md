@@ -4,7 +4,7 @@
 
 The reviewed uploader now runs at `/create` inside the existing navigation/header/footer in the release checkout. The loopback-only `/create-preview` shell and testing controls are excluded from hosted builds. Purchases appear as closed receipt rows in Your account; checkout starts from the photo flow. One live change per account replaces paid posting and monthly quotas, while the existing rolling-day abuse safeguard remains.
 
-Lance authorized staging and production as one complete release, public upload access after ten opinions, and a US$25/day production image budget. Live Stripe verification is incomplete, so production remains on its existing deployment. See BILLING.md for environment requirements and RELEASE.md for actual verification status; historical release entries below retain their original scope.
+Lance authorized staging and production as one complete release, public upload access after ten opinions, and a US$25/day production image budget. Stripe live activation is complete. The live product, restricted server key and production webhook are configured; final staging acceptance and production deployment are still in progress. See BILLING.md for environment requirements and RELEASE.md for actual verification status; historical release entries below retain their original scope.
 
 ## Human voting protection — live, 28 November 2026
 

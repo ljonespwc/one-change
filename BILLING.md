@@ -14,7 +14,7 @@ AI product `prod_VhsOdVYad9FEV4` now defaults to price `price_1UhAkjGdTbJ9pstPb2
 
 ## Running locally
 
-The ignored `.dev.vars` retains the existing authentication/email settings and contains `BILLING_MODE=test`, `STRIPE_TEST_SECRET_KEY` (a OneChange `sk_test_` key) and `STRIPE_TEST_WEBHOOK_SECRET`. Never commit, print or paste these values into chat. The listener writes its signing secret privately; it verifies the Stripe account before starting. Secrets never enter the client bundle.
+The ignored `.dev.vars` retains the existing authentication/email settings and contains `BILLING_MODE=test`, `STRIPE_TEST_SECRET_KEY` (a OneChange `sk_test_` or `rk_test_` key) and `STRIPE_TEST_WEBHOOK_SECRET`. Never commit, print or paste these values into chat. The listener writes its signing secret privately; it verifies the Stripe account before starting. Secrets never enter the client bundle.
 
 After installing dependencies with `npm ci`:
 
@@ -82,3 +82,11 @@ Production requires `BILLING_MODE=live`, `STRIPE_LIVE_SECRET_KEY`, `STRIPE_LIVE_
 Production image spending is capped at US$25/day, resetting at midnight Vancouver time (UTC-07:00, following B.C.’s 2026 permanent-time change). Reservations and unsettled requests count against the ceiling. Staging/local tests retain the previously approved US$10 total testing budget; check cumulative actual usage before any new provider call. Generation capacity is checked before hosted checkout and before atomically reserving each image. Pausing image generation leaves saved drafts and manual upload available. Daily limits do not expire a purchased package or remove saved images.
 
 Live regression purchases are authorized only up to US$1 total. The US$3.99 package therefore must not be charged during these checks; verify live checkout without submission and verify paid fulfillment in the sandbox. No discount or alternative live product is authorized for testing.
+
+### Live connection — 29 November 2026
+
+Lance completed Stripe activation for OneChange live account `acct_1UgSGxGutJZvAFP0` and explicitly approved encrypted production credentials and its webhook. The active product is `prod_VhsOdVYad9FEV4`, named **AI photo creation**, with one-time USD 399-cent price `price_1UhE43GutJZvAFP0NtPGTEc1`, exclusive tax and SaaS personal-use category. Managed Payments eligibility is confirmed. An unpaid live Checkout Session was successfully created with the restricted production key; no real charge was submitted.
+
+The production key has Checkout Sessions and Charges/Refunds write permissions, and Payment Intents, Prices and Products read permissions. Stripe may include related read permissions implied by Checkout access. It has no payout, bank-management or general-account write permission. Both `sk_` and `rk_` keys are supported with strict test/live prefix separation. The production webhook `we_1UhEGlGutJZvAFP0P925gAUX` sends only the four checkout-session events plus refund.created, refund.updated, refund.failed and charge.refunded to `https://onechange.me/api/billing/webhook`. Its signing secret, the restricted key and the existing image-generation key are encrypted Worker secrets.
+
+Staging deployments must use `--keep-vars` to retain the private tester allowlist. The staging configuration deliberately omits PUBLISH_EMAILS so an empty source value cannot overwrite that runtime setting. Production uses UPLOADS_ENABLED=true and still enforces the ten-opinion unlock. See RELEASE.md for deployment and regression results.

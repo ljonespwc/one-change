@@ -9,6 +9,8 @@ import {budgetWindow,budgetUsage} from '../worker/generationBudget.ts';
 test('live checkout, confirmation, retries and refund use only live configured objects',async()=>{
  const f=fixture({live:true});try {
   assert.equal(billingEnabled(f.env),true);
+  assert.equal(billingEnabled({...f.env,STRIPE_LIVE_SECRET_KEY:'rk_live_fixture'}),true);
+  assert.equal(billingEnabled({...f.env,STRIPE_LIVE_SECRET_KEY:'rk_test_wrong'}),false);
   assert.equal(billingEnabled({...f.env,STRIPE_LIVE_SECRET_KEY:'sk_test_wrong'}),false);
   const {id,session}=await f.paid('ai');
   assert.match(session.id,/^cs_live_/);

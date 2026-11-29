@@ -10,6 +10,8 @@ import {fixture} from './billing-fixture.mjs';
 
 test('only explicitly configured sandbox credentials enable billing',async()=>{
   const f=fixture();assert.equal(testBillingEnabled(f.env),true);
+  assert.equal(testBillingEnabled({...f.env,STRIPE_TEST_SECRET_KEY:'rk_test_fixture'}),true);
+  assert.equal(testBillingEnabled({...f.env,STRIPE_TEST_SECRET_KEY:'rk_live_wrong'}),false);
   for(const env of [{...f.env,BILLING_MODE:'live'},{...f.env,STRIPE_TEST_SECRET_KEY:'sk_live_test'},{...f.env,STRIPE_TEST_SECRET_KEY:undefined}]){
     assert.equal(testBillingEnabled(env),false);
     const response=await billingApi(new Request('http://localhost/api/billing'),env,f.alice,f.stripe);

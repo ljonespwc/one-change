@@ -41,9 +41,9 @@ function purchasePrice(order:Purchase,env?:BillingEnv) {
   return pack;
 }
 const json = (body:unknown, status=200) => Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
-export const testBillingEnabled = (env:BillingEnv) => env.BILLING_MODE === 'test' && /^sk_test_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_SECRET_KEY || '');
+export const testBillingEnabled = (env:BillingEnv) => env.BILLING_MODE === 'test' && /^(sk|rk)_test_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_SECRET_KEY || '');
 const liveMode = (env?:BillingEnv) => env?.BILLING_MODE === 'live';
-export const billingEnabled = (env:BillingEnv) => testBillingEnabled(env) || (liveMode(env) && /^sk_live_[A-Za-z0-9]+$/.test(env.STRIPE_LIVE_SECRET_KEY || '') && /^price_[A-Za-z0-9]+$/.test(env.STRIPE_AI_PRICE_ID || '') && /^prod_[A-Za-z0-9]+$/.test(env.STRIPE_AI_PRODUCT_ID || ''));
+export const billingEnabled = (env:BillingEnv) => testBillingEnabled(env) || (liveMode(env) && /^(sk|rk)_live_[A-Za-z0-9]+$/.test(env.STRIPE_LIVE_SECRET_KEY || '') && /^price_[A-Za-z0-9]+$/.test(env.STRIPE_AI_PRICE_ID || '') && /^prod_[A-Za-z0-9]+$/.test(env.STRIPE_AI_PRODUCT_ID || ''));
 const webhookSecret = (env:BillingEnv) => liveMode(env) ? env.STRIPE_LIVE_WEBHOOK_SECRET : env.STRIPE_TEST_WEBHOOK_SECRET;
 const ready = (env:BillingEnv) => billingEnabled(env) && /^whsec_[A-Za-z0-9]+$/.test(webhookSecret(env) || '');
 const validPackage = (value:unknown): value is Package => value === 'ai' || value === 'posting';
