@@ -10,7 +10,12 @@
     },
     {
       "file": "public/contact/stamp.png",
-      "savedSource": "/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/stamp.png"
+      "savedSource": "/Users/lancejones/.codex/generated_images/01a21e03-86bc-7090-8423-ee0063f9f921/exec-fe87c292-caf0-4887-9fcc-5651aa378f6d.png",
+      "previousSavedSource": "/Users/lancejones/Documents/ChatGPT/One Change Comparison App/outputs/contact-build-2026-11-27/stamp.png",
+      "updated": "2026-11-29",
+      "method": "Built-in image_gen edit of the original stamp using the approved blue-green enamel SVG export as reference",
+      "notes": "Approved local brand rollout C85. Preserves cream paper, scallops and orange cancellation lines. Replaces only the butterfly treatment.",
+      "sha256": "a3a2ae225bf3da64961f233687478fcf81714b9163f60dd9171c040b32d94e67"
     },
     {
       "file": "public/contact/signature.png",

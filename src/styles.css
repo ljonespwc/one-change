@@ -104,9 +104,13 @@ select {
   flex-shrink: 0;
 }
 .brand-symbol {
+  --wing-width: 75.2px;
   display: block;
-  width: 75.2px;
+  /* Keep the wings at their existing size; leave room for the enamel shadow. */
+  width: calc(var(--wing-width) * 116 / 102);
   height: auto;
+  margin-left: calc(var(--wing-width) * -7 / 102);
+  transform: translateY(calc(var(--wing-width) * 4.75 / 102));
   flex-shrink: 0;
 }
 .brand-copy {
@@ -1105,7 +1109,7 @@ figcaption {
     padding: 0 23px;
   }
   .brand { grid-template-columns: 70px auto; gap: 8px; min-height: 58px; }
-  .brand-symbol { width: 70px; height: auto; }
+  .brand-symbol { --wing-width: 70px; }
   .brand-wordmark { width: 136px; height: 24px; }
   .brand-tagline { font-size: 10px; line-height: 12px; }
   .brand-copy { gap: 3px; }
@@ -1369,7 +1373,7 @@ figcaption {
 
 @media (max-width: 360px) {
   .brand { grid-template-columns: 64px auto; gap: 6px; }
-  .brand-symbol { width: 64px; height: auto; }
+  .brand-symbol { --wing-width: 64px; }
   .brand-wordmark { width: 124px; height: 22px; }
   .brand-tagline { font-size: 9.5px; }
 }

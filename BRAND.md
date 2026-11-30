@@ -1,5 +1,17 @@
 # OneChange butterfly identity
 
+## Current local refinement — 29 November
+
+Lance and Tina selected the more saturated blue-left/green-right polished-enamel version and Lance authorized applying it everywhere locally. Production still uses the earlier purple/orange identity until a separately approved deployment. The butterfly is editable vector geometry with gradients, clipped highlights, a smooth rim and a soft shadow. No bitmap is embedded. The custom wordmark paths and subtitle are unchanged.
+
+The padded symbol is 256 × 224 with viewBox `-7 -5 116 101.5`. Header CSS compensates for transparent shadow padding, preserving the existing 75.2/70/64px visible wing widths. The 648 × 155 complete logo preserves the lettering and fits the butterfly/shadow within its export box. The 32px SVG favicon uses simpler gradients, crisp highlights, a wider central gap and no shadow for legibility; ICO contains 16/32/48px versions. All current app, share-card, email and metadata image references have revision `enamel-20261129`.
+
+Local coverage includes the often-missed `public/contact/stamp.png`, which has the butterfly baked into the illustration. This was edited with Image Gen using the approved SVG's PNG export and the existing stamp as references. The paper stamp and orange cancellation lines retain their original composition. Its project copy remains 1650 × 953 with transparency. The original generated output is retained locally; no participant photos changed.
+
+Verified exports: symbol SVG 5,366 bytes / PNG 44,345 bytes at 256 × 224; complete logo 18,017 / 45,951 bytes at 648 × 155; favicon 990 / 1,796 bytes at 32 × 32. All SVGs have unique IDs and resolved references. Recoloring the saved blue-face gradient changed the left wing while leaving the right wing unchanged; the standalone symbol's outer pixel border remains transparent. Visual review: silhouette 3, identity 3, palette 2, volume 2, detail 2 on the SVG skill's 0–3 scale. The enamel shading is a vector reconstruction rather than a pixel-exact copy of Tina's PNG. Build and 26 relevant existing checks pass; browser review covers desktop and phone headers, Contact/change pages, three actual generated share-card types and email layouts. This is browser/template verification, not a new real email delivery test.
+
+Artwork, source, export checks and the isolated review harness are retained under `design-explorations/2026-11-29/enamel-brand/`. C85 and README.md record local status and preview instructions. The sections below document the prior released identity and its evolution.
+
 Selected by Lance on 25 November 2026: concept 23, with concept 08’s wordmark direction. Current approved subtitle: **For a change, ask a human.** The refined identity is released to staging and production across the app, sharing, metadata and email; C47 and RELEASE.md record verification. The earlier butterfly release is recorded in RELEASE.md.
 
 ## Approved refinement · 26 November
@@ -20,16 +32,17 @@ The full logo preserves the reference’s large butterfly, extending above and b
 
 | File under public | Format / dimensions | Use |
 | --- | --- | --- |
-| brand/symbol.svg | SVG, 256 × 206 intrinsic | Independent editable butterfly |
+| brand/symbol.svg | SVG, 256 × 224 intrinsic locally | Independent editable butterfly |
 | brand/wordmark.svg | SVG, 176 × 31 intrinsic | Custom filled letterforms; header uses live caption below them |
 | brand/logo.svg | SVG, 648 × 155 | Full logo, including outlined caption; canvas share cards |
 | brand/logo-email.png | PNG, 1296 × 310, opaque white | Email header; displayed around 304px wide |
 | brand/social.png | PNG, 1200 × 630, opaque white | Previous logo-only preview, retained for existing URLs |
-| brand/homepage-social-20261128.jpg | JPEG, 1200 × 630, 123,415 bytes | Approved Lena original/dark-red-lipstick homepage preview under C70 |
+| brand/homepage-social-20261128.jpg | JPEG, 1200 × 630, 125,206 bytes locally | Approved Lena original/dark-red-lipstick homepage preview under C70 |
 | favicon.svg | SVG, 32 × 32 intrinsic | Scalable favicon; slightly wider wing gap for legibility |
 | favicon-16.png, favicon-32.png | Transparent PNG, 16 / 32 square | Small raster icons |
 | favicon.ico | ICO with 16 / 32 / 48 PNG entries | Browser fallback |
 | apple-touch-icon.png | PNG, 180 square, opaque white | Apple home-screen icon with padding |
+| contact/stamp.png | PNG, 1650 × 953, transparent | Contact-page stamp with enamel butterfly locally |
 
 Comparison-specific social metadata still uses that comparison’s image. No image contains personal account data or sign-in credentials. HTML email retains readable codes, links and plain-text bodies when images are blocked. Logo URLs use each environment’s APP_ORIGIN. Existing delivery supports both HTML and text ([Cloudflare Workers email API](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/)); no provider or paid resource was added. No email was sent during verification.
 

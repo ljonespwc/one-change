@@ -37,7 +37,7 @@ export function renderCompletionEmail(input: {variant:1|2|3; question:string; ta
   const item={...templates[input.variant-1],question:input.question,target:input.target,preheader:input.target+' opinions on your change. Your results are ready.'};
   const resultsUrl=new URL('/your-comparisons/'+encodeURIComponent(input.comparisonId),base).href;
   const preferenceUrl=new URL('/email-preferences/'+encodeURIComponent(input.unsubscribeToken),base).href;
-  const logo=escape(new URL('/brand/logo-email.png?v=refined-20261126',base).href);
+  const logo=escape(new URL('/brand/logo-email.png?v=enamel-20261129',base).href);
   const paragraphs = item.paragraphs.map(value => `<p style="margin:0 0 20px">${escape(value)}</p>`).join('');
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escape(item.subject)}</title>

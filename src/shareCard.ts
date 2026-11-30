@@ -27,7 +27,7 @@ function wrap(ctx: CanvasRenderingContext2D, value: string, x: number, y: number
 }
 export async function renderShareCard(item: Comparison, purpose: SharePurpose, capturedAt: Date): Promise<Blob> {
   await Promise.all([document.fonts.load('800 51px Jakarta'), document.fonts.load('600 21px Jakarta'), document.fonts.load('400 18px Jakarta')]);
-  const [original, edited, brand] = await Promise.all([loadPhoto(item.originalImage || item.image), loadPhoto(item.editedImage || item.image), loadPhoto('/brand/logo.svg')]);
+  const [original, edited, brand] = await Promise.all([loadPhoto(item.originalImage || item.image), loadPhoto(item.editedImage || item.image), loadPhoto('/brand/logo.svg?v=enamel-20261129')]);
   const images = [original, edited];
   const ratio = item.framing?.ratio || 1;
   const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = ratio === 1 ? 1330 : 1500;
@@ -74,7 +74,7 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
 
 export async function renderSiteShareCard():Promise<Blob> {
   await Promise.all([document.fonts.load('800 66px Jakarta'),document.fonts.load('600 28px Jakarta')]);
-  const [original,proposed,brand]=await Promise.all([loadPhoto('/images/marketing/20261128/lena-original.webp'),loadPhoto('/images/marketing/20261128/lena-proposed.webp'),loadPhoto('/brand/logo.svg')]);
+  const [original,proposed,brand]=await Promise.all([loadPhoto('/images/marketing/20261128/lena-original.webp'),loadPhoto('/images/marketing/20261128/lena-proposed.webp'),loadPhoto('/brand/logo.svg?v=enamel-20261129')]);
   const photos=[original,proposed];
   const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1200;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('The image couldn’t be made.');

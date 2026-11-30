@@ -29,7 +29,7 @@ export function renderEmail(kind: string, body: string, origin: string) {
   } else {
     content = `<p style="margin:0;white-space:pre-line">${escapeEmail(body)}</p>`;
   }
-  const logo = escapeEmail(new URL('/brand/logo-email.png?v=refined-20261126', base).href);
+  const logo = escapeEmail(new URL('/brand/logo-email.png?v=enamel-20261129', base).href);
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeEmail(subject)}</title></head><body style="margin:0;background:#f5f5fb;color:#243253;font:16px/1.6 Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f5f5fb"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="520" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="width:100%;max-width:520px;border:1px solid #e7e8f0;border-radius:20px"><tr><td style="padding:28px 24px 20px"><a href="${escapeEmail(base.href)}" style="text-decoration:none"><img src="${logo}" width="304" height="73" alt="OneChange — For a change, ask a human." style="display:block;width:304px;max-width:100%;height:auto;border:0"></a></td></tr><tr><td style="padding:8px 24px 32px"><h1 style="font-size:26px;line-height:1.25;letter-spacing:-.5px;color:#091747;margin:0 0 20px">${heading}</h1>${content}</td></tr></table></td></tr></table></body></html>`;
   return { subject, text, html };
 }

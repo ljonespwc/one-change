@@ -69,7 +69,7 @@ export function ContactPage() {
             <textarea ref={messageInput} id="contact-message" name="message" required maxLength={4000} value={message} onChange={event => setMessage(event.target.value)} disabled={sending} aria-describedby={error ? 'contact-error' : undefined} />
           </div>
           <div className="contact-address">
-            <img className="contact-stamp" src="/contact/stamp.png" alt="" aria-hidden="true" width="1650" height="953" />
+            <img className="contact-stamp" src="/contact/stamp.png?v=enamel-20261129" alt="" aria-hidden="true" width="1650" height="953" />
             <label htmlFor="contact-name">Your name</label>
             <input id="contact-name" name="name" autoComplete="name" required maxLength={80} value={name} onChange={event => setName(event.target.value)} disabled={sending} />
             <label htmlFor="contact-email">Your email</label>

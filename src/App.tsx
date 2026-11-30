@@ -121,7 +121,7 @@ function requestedId() {
 function Brand() {
   return (
     <a className="brand" href="/welcome" aria-label="OneChange home — For a change, ask a human.">
-      <img className="brand-symbol" src="/brand/symbol.svg" width="75.2" height="60.45" alt="" aria-hidden="true" />
+      <img className="brand-symbol" src="/brand/symbol.svg?v=enamel-20261129" width="256" height="224" alt="" aria-hidden="true" />
       <span className="brand-copy">
         <img className="brand-wordmark" src="/brand/wordmark.svg" width="176" height="31" alt="" aria-hidden="true" />
         <span className="brand-tagline">For a change, ask a human.</span>

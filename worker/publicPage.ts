@@ -32,7 +32,7 @@ export async function publicPage(request: Request, env: PageEnv) {
     : isContact ? 'A question, a suggestion, or something we could do better? Send a note to Lance, the person behind OneChange.'
     : 'Weigh in on a few changes, then share yours. See what people beyond your friends and family think before you decide.';
   // Keep exact shared changes tied to their own edited photo.
-  const imagePath = look ? (look.edited_key ? `/api/comparisons/${look.id}/image/edited` : look.image) : '/brand/homepage-social-20261128.jpg?v=responses-20261128';
+  const imagePath = look ? (look.edited_key ? `/api/comparisons/${look.id}/image/edited` : look.image) : '/brand/homepage-social-20261128.jpg?v=enamel-20261129';
   const image = new URL(imagePath, origin).toString();
   const imageAlt = look ? `Proposed change: ${look.description}` : 'OneChange: A new look. A big decision. Original photo of Lena beside her proposed dark red lipstick, with a “Sure, looks good” reaction.';
   // Welcome and tracking/return query strings describe the same public homepage.
