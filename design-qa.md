@@ -1,6 +1,6 @@
 # One Change — local build verification
 
-## 30 November 2026 — remembered voting verification, local complete
+## 30 November 2026 — remembered voting verification, released
 
 C88 adds a fixed 60-minute server grant after successful voting verification, bound to the authenticated account/session, origin and server secret. It reuses the existing verification table and cleanup. The client checks no-store session status before each vote, removes the consumed widget after a successful save and recreates it after expiry. Sign-in, agent policy, account/network limits, five-choice costs and vote eligibility are preserved. The release is based on 59237b1, retaining the newer five/eight-opinion onboarding and compact response layout.
 
@@ -8,7 +8,9 @@ C88 adds a fixed 60-minute server grant after successful voting verification, bo
 
 Chrome with the disposable preview: a silent sign-in followed by one forced mock checkbox saved the first opinion; two further distinct opinions, including after reload, needed no checkbox and left the provider counter at two (one sign-in, one voting verification). Expiring the local grant from a second tab while the next change remained open caused the next vote to request verification. A simulated provider outage retained the selected response, and Try again plus the mock checkbox saved it exactly once. The counter became four (sign-in, initial vote proof, failed renewal, successful renewal). Actual CSS viewports 320×740 and 768×1024 had no horizontal overflow; the instruction/check remained fully in view below the photos. Only the mock checkbox was operated. No application console errors were captured; viewport overrides were reset. A test input initially raced the mock widget's reset; after observing the waiting state, the current checkbox completed normally. Physical devices and real-provider challenge frequency are not established by this deterministic preview.
 
-React review checked hook dependencies, stale callback guards, cancellation, widget cleanup, async status reads and retained native/keyboard controls. Hosted release checks are pending.
+React review checked hook dependencies, stale callback guards, cancellation, widget cleanup, async status reads and retained native/keyboard controls.
+
+Source ce36237 passed exact-source GitHub CI and both hosted builds, and is active on staging and production. All 64 assets per host match; runtime bindings and hashes of all durable application tables are unchanged. Anonymous voting-status responses are unverified and no-store; sign-in requests without a proof remain blocked before delivery. Staging displayed the paired photos and enabled choices with no overflow or application errors. Production preserved the existing signed-in account with 82 opinions, displayed its saved result and loaded the next unvoted change. At actual CSS widths 320 and 768 there was no overflow; both photos loaded, and real Turnstile produced a silent proof while occupying zero height. No live vote, new verification grant, email, purchase or image generation was submitted during browser checks. The 60-minute grant lifecycle was verified with the real Worker/D1 code in disposable tests; no synthetic participation was introduced on hosting. Viewport overrides were reset. Release versions and rollback points are recorded in RELEASE.md.
 
 ## 29 November 2026 — compact voting buttons, released
 

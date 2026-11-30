@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Remember voting verification for 60 minutes — released, 30 November 2026
+
+Lance authorized the fixed 60-minute window, preserving other protections, thorough testing, commit, push and deployment through production. Application source [ce36237](https://github.com/ljonespwc/one-change/commit/ce36237da0113e77f1afff54f1f1d6ef33622224) is based on released main 59237b1 and is pushed to main and codex/human-voting. It preserves the newer onboarding and compact voting releases and excludes unrelated work in other checkouts.
+
+A successful server-validated voting proof now creates a fixed one-hour grant for the authenticated account/session and origin. Votes do not extend the expiry. Both saving routes still enforce account/network limits and batch costs; sign-in verification, agent policy and all eligibility checks remain. New login, another browser or revoked authentication cannot reuse the grant. The client removes the consumed widget and checks server status before later submissions. Expiry/failure retains the selected response and supports retry. Existing verification storage and cleanup are reused; there is no migration, dependency or new service.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `98baf3ba-495a-435a-aa4e-0bd5f50dd133` | `9d973364-5c9f-491f-aa1f-8f91879c6c17` |
+| Production | `55036d15-361b-4531-9f0c-9f2b4340df7a` | `1ed37a08-0359-4c93-97c2-cc133bfb5024` |
+
+Both are active at 100%. [Exact-source CI passed](https://github.com/ljonespwc/one-change/actions/runs/46478411023): clean installation, migration parity, 104 core and four verification tests, build and all 12 disposable HTTP suites. Both hosted builds passed. Twenty saved vote edits in one grant needed zero new provider calls. Tests include exact expiry boundaries, renewal, session isolation/revocation, replay, failed verification, retry and retained rate limits. Browser tests exercised distinct votes, reload, expiry while a page remained open and provider failure/recovery, with prompt placement at 320/768 CSS px.
+
+Deployments used `--keep-vars`. All 64 assets per host match their build; runtime bindings/settings and hashes of every durable application table are unchanged. Anonymous session-status responses are unverified/no-store, and missing-proof sign-in is blocked. Staging and production page checks passed. Production retained the existing 82-opinion account; the next unvoted change produced a real silent Turnstile proof at phone/tablet widths without a visible card. No live vote, new verification grant, real email, purchase or image generation was submitted for these checks. Grant lifecycle tests use disposable Worker/D1 data, not synthetic hosted participation. Physical-device testing is not claimed.
+
+Private snapshots, build/deployment/CI receipts and asset/data verification are in `.wrangler/release-checkpoints/2026-11-30-voting-session/` in the human-voting worktree. The preceding Worker versions are code rollback points; they resume per-vote verification and ignore the bounded grant rows until normal cleanup. No database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Compact voting choices — released, 29 November 2026
 
 Lance approved the local layout and authorized commit, push and full deployment. Application source [100f2dd](https://github.com/ljonespwc/one-change/commit/100f2dd460f537ef71a3e5b3ee73da1bdeb77f1c) is based on released main 5b1854c and is pushed to main and codex/compact-voting. Only the two responsive voting CSS files and their notes are included. The current later-onboarding release (email after five opinions, profile after eight) remains intact; concurrent canonical billing edits and upload-preview assets are excluded.

@@ -1,8 +1,8 @@
 # OneChange
 
-## Remember voting verification — local complete, 30 November 2026
+## Remember voting verification — live, 30 November 2026
 
-C88 remembers a successful voting verification for a fixed 60 minutes within the authenticated browser session. Reloads and same-session tabs share it; another session or a new login does not. The server stores and checks the expiry, and later votes do not extend it. Both vote-saving routes retain per-opinion account/network limits and eligibility checks. Sign-in still requires its own proof; Cloudflare agent blocking is unchanged. No migration is needed. All 108 unit/configuration checks, 12 HTTP suites, build and local browser tests pass; hosted release verification is pending. The disposable preview's Test records page can expire its local grants to exercise recovery without waiting an hour.
+C88 remembers a successful voting verification for a fixed 60 minutes within the authenticated browser session. Reloads and same-session tabs share it; another session or a new login does not. The server stores and checks the expiry, and later votes do not extend it. Both vote-saving routes retain per-opinion account/network limits and eligibility checks. Sign-in still requires its own proof; Cloudflare agent blocking is unchanged. No migration is needed. Source ce36237 is released on staging and production: 108 unit/configuration checks, all 12 HTTP suites, both builds, exact-source CI and local/browser release checks pass. All 64 assets per host match, with runtime bindings and durable data preserved. See RELEASE.md. The disposable preview's Test records page can expire its local grants to exercise recovery without waiting an hour.
 
 ## Compact voting choices — live, 29 November 2026
 
