@@ -1,8 +1,8 @@
 # OneChange
 
-## Blue and green enamel butterfly — local review, 29 November 2026
+## Blue and green enamel butterfly — live, 29 November 2026
 
-Lance approved applying the blue-left/green-right polished-enamel butterfly across the local app. C85 covers the shared desktop/phone header, complete logo, seven email variants and email-preferences page, all three generated share cards, default Open Graph/Twitter image, retained logo-only social image, favicons, Apple home-screen icon and the Contact-page postage stamp. The wordmark paths and tagline are unchanged. Asset URLs use `v=enamel-20261129` so a future release can refresh cached artwork. This change is not committed or deployed.
+The approved blue-left/green-right polished-enamel butterfly is live on staging and production. C85 covers the shared desktop/phone header, complete logo, seven email variants and email-preferences page, all three generated share cards, default Open Graph/Twitter image, retained logo-only social image, favicons, Apple home-screen icon and the Contact-page postage stamp. The wordmark paths and tagline are unchanged. Asset URLs use `v=enamel-20261129` for cache refresh. Final application source 9ad0dcc passed exact-source CI, 105 unit/configuration checks, all 12 HTTP suites and both environment builds; all 64 deployed assets per host and preserved runtime settings/data were verified. See RELEASE.md for versions and recovery points.
 
 Local review: http://127.0.0.1:3490/__brand and http://127.0.0.1:3490/welcome. The isolated preview uses the actual app, share-card functions and email renderers with read-only fixture data. No email, vote, generation or payment calls are connected. To restart: `node --experimental-strip-types design-explorations/2026-11-29/enamel-brand/build-review.mjs`, then `PHOTO_PREVIEW_PORT=3490 node design-explorations/2026-11-29/enamel-brand/preview-server.mjs`. Build and 26 hosted-email/contact/completion-email checks pass; browser checks cover desktop, approximately 390/320px phone headers, Contact, change page, share cards and email previews, with no console errors or broken review images. See BRAND.md for artwork details.
 

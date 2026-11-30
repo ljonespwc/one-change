@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Blue and green enamel butterfly — released, 29 November 2026
+
+Lance approved the complete local rollout and authorized commit, push and deployment through production. Artwork/application commit [d978345](https://github.com/ljonespwc/one-change/commit/d9783452d76e4bf51c9187bd8fb3e5f9a633a777) is based on already-released main 0b02b14, preserving the other agent's voting-verification/results update. Final release source [9ad0dcc](https://github.com/ljonespwc/one-change/commit/9ad0dcc3fd0d1b4d243f88a2d642cd0ae6d86019) also updates the existing hosted metadata assertion for the new artwork revision. Only branding, its provenance/documentation and that assertion are included; unrelated untracked upload-preview files are excluded and preserved byte-for-byte.
+
+The approved blue-left/green-right polished-enamel butterfly now appears in the shared desktop/phone header, combined logo, email header and preferences page, opinion-request/results/site-invitation cards, default Open Graph/Twitter preview, retained logo-only social image, SVG/PNG/ICO favicons, Apple home-screen icon and Contact-page postage stamp. The wordmark and tagline remain unchanged. URLs use revision `enamel-20261129` for cache refresh. Existing downloaded cards and third-party cached link previews are not retroactively replaced.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `f95f4116-0468-4eb4-baf0-02b4e09775af` | `0606df79-ec24-4caa-ad07-f6fb4a660038` |
+| Production | `b2ad5197-3873-4121-b0b6-0d4f81e886ff` | `d69a9301-dd04-4edb-aff1-3797e734fb49` |
+
+Both versions are verified active at 100%. Deployment used a fixed export of the committed source, excluding untracked work and local state. Clean installation, 102 core tests, three human-verification tests, all 12 disposable HTTP suites, hosted-migration parity, TypeScript and both environment builds passed. [Exact-source GitHub CI passed](https://github.com/ljonespwc/one-change/actions/runs/46326730403). All 64 deployable assets match each host byte-for-byte, and staging/production asset manifests match. Every existing runtime setting/binding, migration ledger, application record total and checked public comparison content field is preserved. Inventory remains 110 staging / 111 production changes. Both deployments used `--keep-vars`; no database migration, account, vote, upload, payment, generation or real email was created by these release checks.
+
+Browser checks verify staging and production headers and the generated site-invitation card, plus the production Contact stamp and responsive headers at 390px and 320px without broken images, horizontal overflow or captured console errors. Viewport overrides were reset. All three card types and seven email variants were rendered locally from the application's real renderers; the new email PNG and template revisions are deployed, but a real email delivery was not repeated. Physical-device/mail-client and third-party social-cache refresh are not claimed.
+
+Private before/after settings, data summaries, manifests, CI and deployment receipts are retained in `.wrangler/release-checkpoints/2026-11-29-enamel-butterfly/`. The previous Worker versions above preserve the existing voting, upload and billing releases and are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Visible voting verification and results heading — released, 29 November 2026
 
 Lance explicitly authorized commit, push and deployment through production. Application source [179c1c7](https://github.com/ljonespwc/one-change/commit/179c1c7c9a450d0572e8ce7f0b837e0c1fdffba5), based on released main f440381, is pushed to main and codex/human-voting. It preserves the current upload, live billing, admin and photo-enlargement release.
