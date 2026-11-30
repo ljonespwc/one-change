@@ -88,6 +88,17 @@ try {
  await db.prepare("UPDATE rateLimit SET lastRequest=? WHERE key=?").bind(Date.now()-61_000,'human:vote:account:'+uid).run();
  assert.equal((await vote(ids[0],2,fresh())).status,200);
  assert.equal(await count(),10);assert.equal((await voter('/api/session')).data.participation.votesGiven,10);
+ // A five-choice claim consumes five slots, retaining the existing per-opinion limit.
+ await clearLimits();
+ const batchToken=(await guest('/api/onboarding/choice',{email,choices:ids.slice(0,5).map(id=>({id,rating:0}))})).data.token;
+ const batchProof=fresh();
+ assert.equal((await voter('/api/onboarding/claim',{token:batchToken},batchProof)).status,200);
+ assert.equal((await db.prepare('SELECT count FROM rateLimit WHERE key=?').bind('human:vote:account:'+uid).first()).count,5);
+ assert.equal((await voter('/api/onboarding/claim',{token:batchToken},batchProof)).status,403,'batch proof cannot be replayed');
+ await db.prepare('UPDATE rateLimit SET count=27 WHERE key=?').bind('human:vote:account:'+uid).run();
+ assert.equal((await voter('/api/onboarding/claim',{token:batchToken},fresh())).status,429,'batch cannot exceed remaining account allowance');
+ assert.equal((await db.prepare('SELECT count FROM rateLimit WHERE key=?').bind('human:vote:account:'+uid).first()).count,27);
+ assert.equal((await vote(ids[0],0,fresh())).status,200,'a single opinion still fits the remaining allowance');
  // Accounts share the broad network limit, but another network remains usable.
  await clearLimits();
  const neighbor=client('192.0.2.2'),neighborEmail='neighbor@example.com';

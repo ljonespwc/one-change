@@ -16,12 +16,13 @@ Events are browser observations, not an accounting ledger. Blocking, Do Not Trac
 | --- | --- |
 | `$pageview` | Loaded logical screen/route; repeated React effects are deduplicated. `screen`, `signed_in`, optional `comparison_id`. Screens include home, voting, feed_empty, change_unavailable, upload, upload_locked, your_results, account, contact, public_results and private_results. Admin and local inbox screens are excluded. |
 | `homepage_started` | Homepage voting CTA activated. |
-| `guest_opinion_selected` | A provisional guest choice, before sign-in; not yet a saved opinion. |
-| `sign_in_viewed` | Sign-in dialog opens. |
+| `guest_opinion_selected` | A provisional guest choice, before sign-in; not yet a saved opinion. C86 adds `guest_vote_count` (up to five). |
+| `sign_in_viewed` | Sign-in dialog opens. C86 adds `guest_vote_count`, including zero for direct account entry. |
 | `sign_in_email_sent` | App confirms that the link/code request succeeded; `method`. Not proof of mailbox delivery. |
 | `sign_in_completed` | Successful authentication in the browser that requested email within 30 minutes. Existing cookie sessions and cross-device completion without this local marker are not counted. |
+| `profile_viewed` | C86: onboarding profile dialog opens; `votes_given` records the saved-opinion count. No answers sent. |
 | `profile_completed` | Onboarding profile successfully saved; no answers sent. |
-| `opinion_saved` | Successful new vote or successful guest claim. `source` distinguishes voting and guest_claim; direct voting includes `comparison_id`. Local repeat-voting mode is excluded. |
+| `opinion_saved` | Successful new vote or successful guest claim. `source` distinguishes voting and guest_claim. C86 emits one event per newly saved guest opinion, with `comparison_id` and the same stable insert ID as direct voting; retries do not create new events. Local repeat-voting mode is excluded. |
 | `opinion_updated` | Successful edit of an existing saved vote. Does not count as a new opinion. |
 | `change_skipped` | Explicit Skip on an unrated change; `comparison_id`. |
 | `upload_step_viewed` | Photos, question or preview shown to a signed-in creator; `step`. |
@@ -33,7 +34,7 @@ Events are browser observations, not an accounting ledger. Blocking, Do Not Trac
 | `milestone_viewed` | Unlock/completion celebration actually displayed; `milestone`. |
 | `milestone_action` | Celebration CTA activated; `milestone`, `action` (create/results/continue). |
 
-Saved direct votes and publications carry stable insert IDs to reduce duplicate delivery. Anonymous activity is linked on sign-in using the opaque app user ID, prefixed `oc_user_`; sign-out resets browser analytics identity. PostHog's `$identify` event is allowed for this merge. No email/name is used to identify participants.
+Saved direct votes and publications carry stable insert IDs to reduce duplicate delivery. C86 extends vote IDs to guest claims. Anonymous activity is linked on sign-in using the opaque app user ID, prefixed `oc_user_`; sign-out resets browser analytics identity. PostHog's `$identify` event is allowed for this merge. No email/name is used to identify participants. C86 event changes are local only; no hosted ingestion or dashboard change is claimed for them yet.
 
 ## Privacy and failure handling
 

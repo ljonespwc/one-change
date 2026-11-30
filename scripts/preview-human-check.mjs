@@ -7,7 +7,7 @@ import {join,extname} from 'node:path';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 const repo=fileURLToPath(new URL('../',import.meta.url)),root=join(repo,'dist/worker/');
 const modules=['index.js',...readdirSync(root+'assets').filter(n=>n.endsWith('.js')).map(n=>'assets/'+n)].map(n=>({type:'ESModule',path:root+n,contents:readFileSync(root+n,'utf8')}));
-const origin='http://localhost:3482';
+const port=Number(process.env.HUMAN_PREVIEW_PORT||3482),origin=`http://localhost:${port}`;
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const mock=`<script>
 let sequence=0;const widgets=new Map();
@@ -62,6 +62,6 @@ const server=createServer({maxHeaderSize:131072},async(req,res)=>{try{
  if(response.headers.getSetCookie().length)res.setHeader('set-cookie',response.headers.getSetCookie());
  res.end(Buffer.from(await response.arrayBuffer()));
 }catch(error){res.statusCode=500;res.end(String(error));}});
-server.listen(3482,'127.0.0.1',()=>console.log('Disposable browser checks: '+origin+'/c/maya-fringe'));
+server.listen(port,'127.0.0.1',()=>console.log('Disposable browser checks: '+origin+'/c/maya-fringe'));
 async function close(){server.close();await mf.dispose();process.exit();}
 process.on('SIGINT',close);process.on('SIGTERM',close);

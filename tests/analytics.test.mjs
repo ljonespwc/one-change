@@ -43,6 +43,9 @@ test('whole-event privacy filter removes root person properties and rejects auto
   assert.equal(event.$set, undefined);
   assert.equal(event.$set_once, undefined);
   assert.equal(sanitizeEvent({ event: '$autocapture', properties: {} }), null);
+  assert.deepEqual(sanitizeEvent({ event: 'profile_viewed', properties: {
+    votes_given: 8, guest_vote_count: 5, email: 'private@example.com', gender: 'private', choices: [{id:'private',rating:2}],
+  } }), { event: 'profile_viewed', properties: {votes_given:8,guest_vote_count:5,$geoip_disable:true} });
 });
 test('analytics config is disabled unless the environment and host match', () => {
   const config = (host, environment, extras = {}) => analyticsConfig(new Request(`https://${host}/api/analytics/config`),

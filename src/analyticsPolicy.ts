@@ -1,7 +1,7 @@
 /** Explicit product analytics only. Never send form content, titles or auth URLs. */
 export const analyticsEvents = [
   '$pageview', '$identify', 'homepage_started', 'guest_opinion_selected',
-  'sign_in_viewed', 'sign_in_email_sent', 'sign_in_completed', 'profile_completed',
+  'sign_in_viewed', 'sign_in_email_sent', 'sign_in_completed', 'profile_viewed', 'profile_completed',
   'opinion_saved', 'opinion_updated', 'change_skipped', 'upload_step_viewed',
   'upload_step_completed', 'upload_suggestion_selected', 'change_published',
   'results_group_selected', 'share_completed',
@@ -18,7 +18,7 @@ const allowed = new Set([
   '$current_url', '$pathname', '$host', '$referring_domain',
   'environment', 'is_test', 'test_run', 'screen', 'signed_in', 'comparison_id',
   'source', 'method', 'step', 'has_context', 'used_suggestion', 'is_replacement',
-  'purpose', 'dimension', 'milestone', 'action',
+  'purpose', 'dimension', 'milestone', 'action', 'guest_vote_count', 'votes_given',
 ]);
 export function safePath(raw: string): string {
   try {

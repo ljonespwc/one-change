@@ -1,22 +1,36 @@
-export type GuestChoice = { id: string; rating: number; expires: number };
-export const guestKey = 'one-change-guest-choice-v1';
+import { guestVoteLimit, validChoices, type OpinionChoice } from './onboardingRules.ts';
+export type GuestChoice = OpinionChoice & { expires: number };
+export const guestKey = 'one-change-guest-choices-v2';
+export const legacyGuestKey = 'one-change-guest-choice-v1';
 export const turnKey = 'one-change-first-turn-v1';
 const continuationKey = 'one-change-continuation-v1';
-export function guestChoice(): GuestChoice | null {
+export function guestChoices(): GuestChoice[] {
+  let value;
+  try { value=JSON.parse(localStorage.getItem(guestKey) || localStorage.getItem(legacyGuestKey) || '[]'); }
+  catch { value=[]; }
   try {
-    // A failed/expired magic link may land in a fresh tab. Keep its first pick
-    // available for a replacement link; the server verifies it before saving.
+    // A magic link can open on another device. Its signed choices travel with it;
+    // only the server may trust the signature or count them as saved opinions.
     const token = new URLSearchParams(location.hash.slice(1)).get('continue');
-    let value = JSON.parse(localStorage.getItem(guestKey) || 'null');
     if(token) {
       const encoded=token.split('.')[0].replaceAll('-','+').replaceAll('_','/');
-      value=JSON.parse(atob(encoded));
+      const payload=JSON.parse(atob(encoded));
+      if(payload.expires > Date.now()) value=(payload.choices || [payload]).map((choice: OpinionChoice)=>({...choice,expires:payload.expires}));
     }
-    return value && /^[a-zA-Z0-9-]{1,80}$/.test(value.id) && Number.isInteger(value.rating) && value.rating >= -2 && value.rating <= 2 && value.expires > Date.now() ? value : null;
-  } catch { return null; }
+  } catch { /* A malformed link must not erase valid choices in browser storage. */ }
+  if (!Array.isArray(value)) value = [value]; // Preserve the previous single-choice browser format.
+  return validChoices(value) ? value.filter((choice): choice is GuestChoice => 'expires' in choice && typeof choice.expires==='number' && Number.isFinite(choice.expires) && choice.expires > Date.now()) : [];
 }
-export function saveGuest(choice: GuestChoice | null) {
-  try { if(choice) localStorage.setItem(guestKey,JSON.stringify(choice)); else localStorage.removeItem(guestKey); } catch { /* Voting still works without browser storage. */ }
+export function saveGuest(choices: GuestChoice[]) {
+  try {
+    if(choices.length) localStorage.setItem(guestKey,JSON.stringify(choices)); else localStorage.removeItem(guestKey);
+    localStorage.removeItem(legacyGuestKey);
+  } catch { /* The current tab still retains its choices when storage is unavailable. */ }
+}
+export function withGuestChoice(choices: GuestChoice[], choice: GuestChoice): GuestChoice[] {
+  const current=choices.filter(value=>value.expires>Date.now());
+  if(current.some(value=>value.id===choice.id)) return current.map(value=>value.id===choice.id?choice:value);
+  return current.length<guestVoteLimit ? [...current,choice] : current;
 }
 export function completedTurn() { try { return localStorage.getItem(turnKey)==='yes'; } catch { return false; } }
 export function rememberTurn() { try { localStorage.setItem(turnKey,'yes'); } catch { /* Optional browser preference. */ } }

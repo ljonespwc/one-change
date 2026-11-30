@@ -5,7 +5,7 @@ import { ContactPage } from './ContactPage';
 import { Dialog } from './Dialog';
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { useMilestone } from './useMilestone';
-import { comparisonReturnPath, guestChoice, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
+import { comparisonReturnPath, guestChoices, withGuestChoice, guestKey, legacyGuestKey, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
 import { FeedEmpty } from "./FeedEmpty";
 import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
 import { AccountPage } from "./AccountPage";
@@ -49,6 +49,7 @@ import { SiteSharePanel } from "./SiteSharePanel";
 import { SharePanel } from "./SharePanel";
 import { ParticipationProgress } from "./ParticipationProgress";
 import "./participation.css";
+import { guestVoteLimit, profileVoteLimit } from "./onboardingRules";
 import { hasCompleteProfile, personalStyles, type Profile } from "./profile";
 const AdminPage = lazy(() => import('./AdminPage').then(module => ({default:module.AdminPage})));
 export type Session = {
@@ -285,7 +286,7 @@ function MailPage() {
     </>
   );
 }
-export function SignIn({ onDone, initialError = "", choice = null, continueVoting = false }: { onDone: (session: Session) => void | Promise<void>; initialError?: string; choice?: GuestChoice | null; continueVoting?: boolean }) {
+export function SignIn({ onDone, initialError = "", choices = [], continueVoting = false }: { onDone: (session: Session) => void | Promise<void>; initialError?: string; choices?: GuestChoice[]; continueVoting?: boolean }) {
   const humanCheck=useHumanCheck('signin');
   const [email, setEmail] = useState(""),
     [mode, setMode] = useState<"link" | "code">("link"),
@@ -317,11 +318,8 @@ export function SignIn({ onDone, initialError = "", choice = null, continueVotin
     setError("");
     try {
       let token: string | null = null;
-      if (choice) {
-        try { token = (await api<{token:string}>("/api/onboarding/choice", {email,id:choice.id,rating:choice.rating})).token; }
-        catch(e) { if(!(e instanceof RequestError) || e.status!==404) throw e; }
-      }
-      const destination = continueVoting ? `/c/${choice!.id}` : location.pathname + location.search;
+      if (choices.length) token = (await api<{token:string}>("/api/onboarding/choice", {email,choices})).token;
+      const destination = continueVoting ? `/c/${choices.at(-1)!.id}` : location.pathname + location.search;
       const callbackURL = token ? `${destination}#continue=${encodeURIComponent(token)}` : location.pathname + location.search;
       const humanToken=await humanCheck.getToken();
       await api(
@@ -365,7 +363,7 @@ export function SignIn({ onDone, initialError = "", choice = null, continueVotin
             <strong>{email}</strong>.
           </>
         ) : (
-          continueVoting ? "See how your opinions stack up—and help someone decide. Every vote brings you closer to posting a change of your own." : "Give opinions, post a change, and keep your results. No password needed."
+          continueVoting ? "Save your opinions and keep going. Every vote brings you closer to posting a change of your own." : "Give opinions, post a change, and keep your results. No password needed."
         )}
       </p>
       {error && (
@@ -645,12 +643,23 @@ function ComparisonScene({ item, activeReaction, results, pending, sceneRef }: {
 }
 
 function VotingApp() {
-  const [guest, setGuest] = useState<GuestChoice | null>(guestChoice);
+  const [guest, setGuest] = useState<GuestChoice[]>(guestChoices);
+  const guestRef = useRef(guest);
+  function keepGuest(choices: GuestChoice[]) { guestRef.current=choices; setGuest(choices); saveGuest(choices); }
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === guestKey || event.key === legacyGuestKey || event.key === null) {
+        const choices=guestChoices(); guestRef.current=choices; setGuest(choices);
+      }
+    };
+    window.addEventListener("storage",sync);
+    return () => window.removeEventListener("storage",sync);
+  }, []);
   const [turnComplete, setTurnComplete] = useState(completedTurn);
   const resuming = useRef(false);
   const profileNext = useRef(false);
   function finishGuestTurn() { rememberTurn(); setTurnComplete(true); }
-  function clearGuest() { saveGuest(null); setGuest(null); }
+  function clearGuest() { keepGuest([]); }
   const [consecutiveSkips, setConsecutiveSkips] = useState(0);
   const [skipNudgeDismissed, setSkipNudgeDismissed] = useState(false);
   const [path, setPath] = useState(location.pathname + location.search);
@@ -798,6 +807,7 @@ function VotingApp() {
   const isUnavailable = currentId !== null && unavailableId === currentId;
   const previewRating =
     previewVote?.id === currentId ? previewVote.rating : null;
+  const guestPick = guest.find(choice=>choice.id===currentId);
   // Rehearse one replacement vote against the real totals; never mutate them.
   const item =
     storedItem && repeatVoting
@@ -815,8 +825,8 @@ function VotingApp() {
             (storedItem.myVote !== null ? 1 : 0) +
             (previewRating !== null ? 1 : 0),
         }
-      : storedItem && (!session.user || continuation()) && guest?.id === storedItem.id
-        ? {...storedItem, myVote: guest.rating}
+      : storedItem && (!session.user || continuation()) && guestPick?.id === storedItem.id
+        ? {...storedItem, myVote: guestPick.rating}
         : storedItem;
   useEffect(() => {
     if (pathname === '/contact') document.title = 'Contact Lance — OneChange';
@@ -837,9 +847,10 @@ function VotingApp() {
   }, [loading, path, showHomepage, finished, isUnavailable, item?.id, session.user?.id, session.participation?.unlocked]);
   const trackedModal = useRef<ModalName>(null);
   useEffect(() => {
-    if (modal === 'auth' && trackedModal.current !== modal) track('sign_in_viewed');
+    if (modal === 'auth' && trackedModal.current !== modal) track('sign_in_viewed', {guest_vote_count:guest.length});
+    if (modal === 'profile' && trackedModal.current !== modal) track('profile_viewed', {votes_given:session.participation?.votesGiven ?? 0});
     trackedModal.current = modal;
-  }, [modal]);
+  }, [modal,guest.length,session.participation?.votesGiven]);
   const activeReaction = reaction?.id === item?.id ? reaction : null;
   const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion && !repeatVoting);
   const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !extending && !holdingVote && !repeatVoting && !pending && !closedNotice && !isUnavailable
@@ -877,8 +888,10 @@ function VotingApp() {
   }, []);
   const refresh = useCallback(async () => {
     const directId=routeRef.current.match(/^\/c\/([^/?]+)/)?.[1];
+    const query=new URLSearchParams({seen:guestRef.current.map(choice=>choice.id).join(",")});
+    if(localVotingControls && localStorage.getItem("one-change-repeat-voting") === "on") query.set("preview","1");
     const [comparisons, account, direct] = await Promise.all([
-      api<Comparison[]>(`/api/feed${localVotingControls && localStorage.getItem("one-change-repeat-voting") === "on" ? "?preview=1" : ""}`), api<Session>("/api/session"),
+      api<Comparison[]>(`/api/feed?${query}`), api<Session>("/api/session"),
       directId?api<Comparison>(`/api/comparisons/${directId}`).catch(()=>null):null,
     ]);
     firstFeedId.current=comparisons[0]?.id ?? null;
@@ -960,23 +973,29 @@ function VotingApp() {
     const startedAt=navigationVersion.current;
     if (account.user) signedInAnalytics(account.user.id);
     rememberIntroduction(); finishGuestTurn(); setSession(account); setAuthNotice("");
-    const token=continuation();
+    let token=continuation();
     try {
+      if(!token && guestRef.current.length && account.user) {
+        token=(await api<{token:string}>("/api/onboarding/choice",{email:account.user.email,choices:guestRef.current})).token;
+        saveContinuation(token);
+      }
       if(token) {
         setModal(null);
         const humanToken=await voteCheck.getToken();
         if(navigationVersion.current!==startedAt)return;
-        const result=await api<{outcome:string;participation:Participation}>("/api/onboarding/claim",{token},'POST',humanToken);
+        const result=await api<{outcomes:{id:string;outcome:string}[];participation:Participation}>("/api/onboarding/claim",{token},'POST',humanToken);
         if(navigationVersion.current!==startedAt)return;
-        if (result.outcome === 'saved') track('opinion_saved', { source: 'guest_claim' });
+        for (const saved of result.outcomes.filter(value=>value.outcome==='saved')) track('opinion_saved', { source:'guest_claim', comparison_id:saved.id, $insert_id:`vote:${account.user!.id}:${saved.id}` });
         setSession({...account,participation:result.participation});
+        if(result.outcomes.some(value=>value.outcome==='profile_required')) {
+          await refresh(); profileNext.current=true; setModal('profile'); return;
+        }
         clearContinuation(); clearGuest(); keepPending(null); setModal(null);
         if(!routeRef.current.startsWith('/c/')) await refresh();
-        else if(!hasCompleteProfile(account.profile) && result.participation.votesGiven>=3) {
+        else if(!hasCompleteProfile(account.profile) && result.participation.votesGiven>=profileVoteLimit) {
           await refresh(); profileNext.current=true; setModal('profile');
         } else await loadNext();
-        if(result.outcome==='unavailable')setError('That first change has closed. Your next opinion is ready.');
-        if(result.outcome==='own')setError('That first change is yours. Give an opinion on someone else’s change.');
+        if(result.outcomes.some(value=>value.outcome==='unavailable' || value.outcome==='own')) setError('Only opinions on other people’s open changes could be saved. Your progress is up to date.');
       } else { setModal(null); clearGuest(); keepPending(null); await refresh(); }
     } catch(e) {
       if(e instanceof RequestError && e.status===428) { profileNext.current=true;setModal('profile'); }
@@ -1035,7 +1054,7 @@ function VotingApp() {
     const timeout = window.setTimeout(() => request.abort('timeout'), 15000);
     setFeedBusy(true);setError('');
     try {
-      const excluded=restart?[]:seen.current;
+      const excluded=[...new Set([...(restart?[]:seen.current),...guestRef.current.map(choice=>choice.id)])];
       const query=new URLSearchParams({seen:excluded.join(','),recent:recent.current.join(',')});
       if (localVotingControls && repeatVoting && !restart) query.set('preview','1');
       const feed = await fetch(`/api/feed?${query}`, { credentials: 'same-origin', signal: request.signal }).then(readResponse<Comparison[]>);
@@ -1085,9 +1104,9 @@ function VotingApp() {
   }
   function next() {
     rememberIntroduction();
-    if(session.user && continuation()) { void signedIn(session);return; }
-    if(!session.user && guest) { finishGuestTurn();setModal('auth');return; }
-    if(session.user && !hasCompleteProfile(session.profile) && (session.participation?.votesGiven ?? 0)>=3) {
+    if(session.user && (continuation() || guest.length)) { void signedIn(session);return; }
+    if(!session.user && guest.length>=guestVoteLimit) { finishGuestTurn();setModal('auth');return; }
+    if(session.user && !hasCompleteProfile(session.profile) && (session.participation?.votesGiven ?? 0)>=profileVoteLimit) {
       profileNext.current=true;setModal('profile');return;
     }
     playSound("next");void loadNext();
@@ -1122,10 +1141,14 @@ function VotingApp() {
     prepareSound();
     if (!account.user) {
       if(repeatVoting) { setModal('auth');return; }
-      if(guest && guest.id!==id) { finishGuestTurn();setModal('auth');return; }
-      track('guest_opinion_selected', { comparison_id: id });
+      // Read storage again for another tab's choices; retain in-memory choices
+      // as a fallback for browsers that disallow storage.
+      const current=guestChoices().reduce(withGuestChoice,guestRef.current.filter(choice=>choice.expires>Date.now()));
+      if(current.length>=guestVoteLimit && !current.some(choice=>choice.id===id)) { keepGuest(current); finishGuestTurn();setModal('auth');return; }
       const choice={id,rating,expires:Date.now()+24*60*60_000};
-      setGuest(choice);saveGuest(choice);setModal(null);
+      const choices=withGuestChoice(current,choice);
+      keepGuest(choices);clearContinuation();setModal(null);
+      track('guest_opinion_selected', { comparison_id:id, guest_vote_count:choices.length });
       setConsecutiveSkips(0);setSkipNudgeDismissed(false);
       focusSavedVote.current=true;setShowVoteReaction(characterMotion);
       setReaction({id,rating,sequence:++motionSequence.current});
@@ -1133,7 +1156,7 @@ function VotingApp() {
       return;
     }
     keepPending({ id, rating });
-    if (!hasCompleteProfile(account.profile) && (repeatVoting || ((account.participation?.votesGiven ?? 0)>=3 && items.find(i=>i.id===id)?.myVote==null))) {
+    if (!hasCompleteProfile(account.profile) && (repeatVoting || ((account.participation?.votesGiven ?? 0)>=profileVoteLimit && items.find(i=>i.id===id)?.myVote==null))) {
       profileNext.current=false;setModal("profile");return;
     }
     setBusy(true);
@@ -1520,10 +1543,10 @@ function VotingApp() {
         onContinue={() => {dismissMilestone();goPage('/');}} />}
       {modal && (
         <Dialog
-          kind={modal === "auth" && guest && votingRoute ? "join" : modal}
+          kind={modal === "auth" && guest.length>0 && votingRoute ? "join" : modal}
           title={
             modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Bring a friend" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
-              ? guest && votingRoute ? "Ready for another?" : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
+              ? guest.length>0 && votingRoute ? "Ready for another?" : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
               : modal === "profile"
                 ? session.profile
                   ? "Your profile answers"
@@ -1547,7 +1570,7 @@ function VotingApp() {
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
           {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Give an opinion</button></>}
-          {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} choice={guest} continueVoting={!!guest && votingRoute} />}
+          {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} choices={guest} continueVoting={guest.length>0 && votingRoute} />}
           {modal === "profile" && (
             <ProfileForm initial={session.profile} onDone={profileDone} />
           )}

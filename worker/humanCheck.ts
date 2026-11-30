@@ -17,17 +17,17 @@ async function digest(value: string) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))), b=>b.toString(16).padStart(2,'0')).join('');
 }
 // Atomic fixed windows shared by both vote-saving routes and Worker instances.
-export async function takeHumanSlot(db: D1Database, key: string, limit: number, now=Date.now()) {
+export async function takeHumanSlot(db: D1Database, key: string, limit: number, now=Date.now(), cost=1) {
   const cutoff=now-voteLimits.windowMs;
-  const row=await db.prepare(`INSERT INTO rateLimit(id,key,count,lastRequest) VALUES(?,?,1,?)
-    ON CONFLICT(key) DO UPDATE SET count=CASE WHEN lastRequest<=? THEN 1 ELSE count+1 END,
+  const row=await db.prepare(`INSERT INTO rateLimit(id,key,count,lastRequest) VALUES(?,?,?,?)
+    ON CONFLICT(key) DO UPDATE SET count=CASE WHEN lastRequest<=? THEN ? ELSE count+? END,
     lastRequest=CASE WHEN lastRequest<=? THEN excluded.lastRequest ELSE lastRequest END
-    WHERE lastRequest<=? OR count<? RETURNING count`).bind(crypto.randomUUID(),key,now,cutoff,cutoff,cutoff,limit).first();
+    WHERE lastRequest<=? OR count<? RETURNING count`).bind(crypto.randomUUID(),key,cost,now,cutoff,cost,cost,cutoff,cutoff,limit-cost+1).first();
   if(row)return 0;
   const window=await db.prepare('SELECT lastRequest FROM rateLimit WHERE key=?').bind(key).first<{lastRequest:number}>();
   return Math.max(1,Math.ceil(((window?.lastRequest ?? now)+voteLimits.windowMs-now)/1000));
 }
-export async function protectHumanAction(request: Request, env: HumanCheckEnv, action: HumanAction, userId?: string): Promise<Response | null> {
+export async function protectHumanAction(request: Request, env: HumanCheckEnv, action: HumanAction, userId?: string, cost=1): Promise<Response | null> {
   if(env.HUMAN_CHECK_ENABLED !== 'true')return null;
   if(!env.TURNSTILE_SECRET_KEY || !env.TURNSTILE_SITE_KEY)return fail('Verification is temporarily unavailable. Please try again shortly.',503);
   const token=request.headers.get('X-Turnstile-Token');
@@ -37,11 +37,11 @@ export async function protectHumanAction(request: Request, env: HumanCheckEnv, a
   // Generous network cap accommodates shared networks. Store no raw addresses.
   if(ip) {
     const network=await digest(`${env.AUTH_SECRET}:human:${ip}`);
-    const wait=await takeHumanSlot(env.DB,`human:${action}:network:${network}`,action==='vote'?voteLimits.network:30);
+    const wait=await takeHumanSlot(env.DB,`human:${action}:network:${network}`,action==='vote'?voteLimits.network:30,Date.now(),cost);
     if(wait)return fail(`A few too many requests arrived at once. Please try again in ${wait} seconds.`,429,wait);
   }
   if(action==='vote' && userId) {
-    const wait=await takeHumanSlot(env.DB,`human:vote:account:${userId}`,voteLimits.account);
+    const wait=await takeHumanSlot(env.DB,`human:vote:account:${userId}`,voteLimits.account,Date.now(),cost);
     if(wait)return fail(`You’ve been voting quickly. Your choice is still here. Please try again in ${wait} seconds.`,429,wait);
   }
   let result: {success?:boolean;hostname?:string;action?:string;challenge_ts?:string};

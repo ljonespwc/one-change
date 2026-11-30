@@ -1,45 +1,82 @@
 import test from 'node:test';
-import {comparisonReturnPath} from '../src/onboarding.ts';
+import {comparisonReturnPath,guestChoices,saveGuest,withGuestChoice,guestKey,legacyGuestKey} from '../src/onboarding.ts';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
 import {choiceToken,readChoice} from '../worker/onboarding.ts';
+import {validChoices} from '../src/onboardingRules.ts';
+import {createHmac,createHash} from 'node:crypto';
 const secret='isolated-onboarding-test-secret';
-test('portable first opinion is signed, email-bound, expiring, and rejects tampering',async()=>{
- const now=1000, token=await choiceToken(secret,' Person@Example.com ','maya-fringe',2,now);
- assert.equal((await readChoice(secret,'person@example.com',token,now)).rating,2);
+test('five portable opinions are signed, email-bound, expiring, and reject tampering',async()=>{
+ const now=1000, choices=Array.from({length:5},(_,i)=>({id:'change-'+i,rating:i-2})), token=await choiceToken(secret,' Person@Example.com ',choices,now);
+ assert.deepEqual((await readChoice(secret,'person@example.com',token,now)).choices,choices);
  assert.equal(await readChoice(secret,'other@example.com',token,now),null);
  assert.equal(await readChoice('other-secret','person@example.com',token,now),null);
  assert.equal(await readChoice(secret,'person@example.com',token,now+30*60_000),null);
  const [body,signature]=token.split('.');
- const changed=Buffer.from(JSON.stringify({...JSON.parse(Buffer.from(body,'base64url')),rating:-2})).toString('base64url');
+ const changed=Buffer.from(JSON.stringify({...JSON.parse(Buffer.from(body,'base64url')),choices:[{id:'changed',rating:-2}]})).toString('base64url');
  for(const bad of [null,'',token+'.extra',changed+'.'+signature,'x'.repeat(3000)])assert.equal(await readChoice(secret,'person@example.com',bad,now),null);
 });
+test('old signed links remain valid, and batches reject duplicates, bad ratings and more than five choices',async()=>{
+ const email='person@example.com',now=1000;
+ const value={id:'old-change',rating:0,expires:now+10000,emailHash:createHash('sha256').update(email).digest('base64url')};
+ const body=Buffer.from(JSON.stringify(value)).toString('base64url');
+ const token=body+'.'+createHmac('sha256',secret).update('onechange-first-vote:'+body).digest('base64url');
+ assert.deepEqual((await readChoice(secret,email,token,now)).choices,[{id:'old-change',rating:0}]);
+ const choices=Array.from({length:5},(_,i)=>({id:String(i).repeat(80),rating:i-2}));
+ assert.ok((await choiceToken(secret,email,choices,now)).length<2048);
+ for(const value of [[],null,[{id:'one',rating:3}],[{id:'one',rating:'1'}],[{id:'a/b',rating:0}],[{id:'one',rating:0},{id:'one',rating:1}],[...choices,{id:'sixth',rating:0}]]) {
+  assert.equal(validChoices(value),false);
+  await assert.rejects(()=>choiceToken(secret,email,value,now),/Invalid guest choices/);
+ }
+});
+
+test('guest choices survive refresh, preserve edits and legacy storage, and recover links without browser storage',async t=>{
+ const oldLocation=Object.getOwnPropertyDescriptor(globalThis,'location'),oldStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ t.after(()=>{for(const [key,descriptor] of [['location',oldLocation],['localStorage',oldStorage]]){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}});
+ const entries=new Map();
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>entries.get(key)??null,setItem:(key,value)=>entries.set(key,value),removeItem:key=>entries.delete(key)}});
+ Object.defineProperty(globalThis,'location',{configurable:true,value:{hash:''}});
+ const expires=Date.now()+60000,first={id:'one',rating:0,expires};
+ entries.set(legacyGuestKey,JSON.stringify(first));assert.deepEqual(guestChoices(),[first]);
+ let choices=[first];for(let i=2;i<=5;i++)choices=withGuestChoice(choices,{id:'choice-'+i,rating:1,expires});
+ saveGuest(choices);assert.equal(entries.has(legacyGuestKey),false);assert.deepEqual(guestChoices(),choices);
+ choices=withGuestChoice(guestChoices(),{...first,rating:-2});saveGuest(choices);
+ assert.equal(guestChoices().length,5);assert.equal(guestChoices()[0].rating,-2);
+ assert.deepEqual(withGuestChoice(choices,{id:'sixth',rating:0,expires}),choices);
+ location.hash='#continue=malformed';assert.deepEqual(guestChoices(),choices);
+ const token=await choiceToken(secret,'test@example.com',choices);
+ entries.clear();location.hash='#continue='+token;
+ assert.deepEqual(guestChoices().map(({id,rating})=>({id,rating})),choices.map(({id,rating})=>({id,rating})));
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw new Error('Storage blocked');}});
+ assert.equal(guestChoices().length,5);assert.doesNotThrow(()=>saveGuest(choices));
+ assert.equal(withGuestChoice([{...first,expires:0}],{id:'fresh',rating:0,expires}).length,1);
+});
 function setup(){const db=new DatabaseSync(':memory:');for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort())db.exec(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));db.exec("INSERT INTO user VALUES('new','New','new@example.com',1,NULL,0,0)");return db;}
-test('three profile-free votes earn credit; fourth is blocked; edits and retries add no credit',()=>{
+test('eight profile-free votes earn credit; ninth is blocked; edits and retries add no credit',()=>{
  const db=setup();try{
  const ids=db.prepare('SELECT id FROM comparisons LIMIT 10').all().map(r=>r.id);
  const insert=db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('new',?,?) ON CONFLICT(user_id,comparison_id) DO UPDATE SET rating=excluded.rating");
- for(const id of ids.slice(0,3))insert.run(id,0);
+ for(const id of ids.slice(0,8))insert.run(id,0);
  const count=()=>db.prepare("SELECT COUNT(*) n FROM qualifying_votes WHERE user_id='new'").get().n;
- assert.equal(count(),3);assert.throws(()=>insert.run(ids[3],1),/profile_required/);
- insert.run(ids[0],2);assert.equal(count(),3);
+ assert.equal(count(),8);assert.throws(()=>insert.run(ids[8],1),/profile_required/);
+ insert.run(ids[0],2);assert.equal(count(),8);
  db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('new',?,-2) ON CONFLICT DO NOTHING").run(ids[0]);
  assert.equal(db.prepare("SELECT rating FROM votes WHERE user_id='new' AND comparison_id=?").get(ids[0]).rating,2);
  db.exec("INSERT INTO profiles VALUES('new','Woman','35–44','','Mostly understated')");
- assert.equal(count(),3);
- for(const id of ids.slice(3))insert.run(id,0);
+ assert.equal(count(),8);
+ for(const id of ids.slice(8))insert.run(id,0);
  assert.equal(count(),10);assert.ok(db.prepare("SELECT unlocked_at FROM participation WHERE user_id='new'").get().unlocked_at);
  }finally{db.close();}
 });
 test('migration retains existing votes, profiles, unlocks, and spent extension credit',()=>{
  const db=new DatabaseSync(':memory:');try{
- for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&!n.startsWith('0013')).sort())db.exec(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));
+ for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&!n.startsWith('0026')).sort())db.exec(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));
  db.exec("INSERT INTO user VALUES('old','Old','old@example.com',1,NULL,0,0); INSERT INTO profiles VALUES('old','Man','35–44','','Mostly bold')");
  for(const {id} of db.prepare('SELECT id FROM comparisons LIMIT 10').all())db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('old',?,0)").run(id);
  db.exec("UPDATE participation SET spent_votes=10 WHERE user_id='old'");
  const snap=()=>['votes','profiles','participation'].map(t=>db.prepare('SELECT * FROM '+t).all());const before=snap();
- db.exec(readFileSync(new URL('../migrations/0013_progressive_onboarding.sql',import.meta.url),'utf8'));assert.deepEqual(snap(),before);
+ db.exec(readFileSync(new URL('../migrations/0026_later_profile_prompt.sql',import.meta.url),'utf8'));assert.deepEqual(snap(),before);
  }finally{db.close();}
 });
 
