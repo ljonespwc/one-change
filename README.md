@@ -1,5 +1,9 @@
 # OneChange
 
+## Compact voting choices — live, 29 November 2026
+
+Tablets show all five response buttons in one row. Phones show three choices above two centered, equally sized choices. The approved wording, colors and reaction animations stay intact; desktop is unchanged. At 393px the choice group is about 272px tall, compared with 538px previously. Released as 100f2dd on top of the later-onboarding release; email remains after five opinions and profile after eight. SPEC C87 and RELEASE.md record checks and recovery points.
+
 ## Later onboarding prompts — live, 29 November 2026
 
 C86 lets visitors give five provisional opinions before **Next change** asks for email. Verification saves all eligible choices once, including when the link opens on another device. Profile questions follow the eighth saved opinion, before a ninth; the ten-opinion upload unlock and celebration are unchanged. Existing votes, profiles and earned credits are preserved. Older one-choice sign-in links remain supported.

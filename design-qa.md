@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 29 November 2026 — compact voting buttons, released
+
+Source 100f2dd passed clean installation, 104 core and three human-verification tests, all 12 disposable HTTP suites, both hosted builds and exact-source GitHub CI. All 64 assets match on each host; runtime settings, migration ledgers and account/vote/change/purchase totals remain unchanged. No migration or hosted test vote was made. The already-live later-onboarding flow is preserved.
+
+Staging checks at 820/393px and production checks at 1440/820/393/320px confirm five tablet/desktop choices, three-plus-two centered phone choices, full labels, equal widths and no horizontal overflow. Both photos load; production retains the existing ten-opinion account/unlock state. No application console errors were captured; production Turnstile emitted third-party diagnostic messages. Viewport overrides were reset. Local keyboard, selection and guest-results transition checks remain valid; physical iPad/iPhone testing is left to Lance. The first staging asset verification ran during propagation and found one mismatch; a subsequent direct fetch and full 64-asset verification matched before production proceeded.
+
 ## 29 November 2026 — compact voting buttons, local review
 
 CSS-only app change: tablets keep five horizontal choices; phones show three plus two centered choices, with the original labels and equal button widths. At 393px the button group measures about 272px high (formerly at least 538px); at 320px longer labels increase the group to about 309px without horizontal overflow. iPad portrait at 820px has five roughly 142 × 144px targets; 701px retains five roughly 118 × 144px targets. Desktop at 1440px remains five roughly 179 × 164px buttons. Existing colors, animations, reduced-motion rules and voting handlers are untouched.

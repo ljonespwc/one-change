@@ -171,11 +171,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 
 | C86 | Later email and profile prompts — released | Email is requested on Next after five guest opinions; profile follows eight saved opinions, before a ninth. Five choices survive refresh and link/code verification, including a link opened on another device. Signed bounded batches preserve prior ratings and count each saved choice once; partial returning-account claims resume after profile completion. Migration 0026 moves the atomic guard without rewriting votes, profiles or credits. Shared verification and per-opinion rate limits remain. Ten-opinion unlock and celebration are unchanged. 104 core tests, three verification tests, all 12 HTTP suites, build and real local browser flow pass. Released as 32975b9 after exact-source CI and staging verification. Migration 0026 is applied on both hosted databases; all 64 assets match each host, runtime settings and saved application records are preserved, and staging/production phone-width browser checks pass. See RELEASE.md. |
 
-### In progress / local review
-
-| ID | Work | Current state |
-| --- | --- | --- |
-| C87 | Compact voting choices | Approved for release, 29 November: five choices across on tablets above 700px; three above two centered, equal-width choices on phones. Smaller characters and 14px labels reduce scrolling while preserving all five approved labels, order, colors, focus/selection feedback, and motion. Desktop stays unchanged. Browser review at 1440, 820, 701, 393 and 320 CSS px; TypeScript and whitespace checks pass. Release verification in progress. |
+| C87 | Compact voting choices — released | Released as 100f2dd on 29 November: five choices across on tablets above 700px; three above two centered, equal-width choices on phones. Smaller characters and full 14px labels reduce scrolling; colors, order, focus/selection, motion, desktop and vote logic are preserved. 107 unit/configuration checks, all 12 HTTP suites, both builds and exact-source CI pass. All 64 assets per host match; settings, migration ledgers and saved data are preserved. Staging/production responsive checks pass. See RELEASE.md. |
 
 ### Dropped
 
@@ -286,7 +282,7 @@ Homepage link previews use “Small change. Big possibilities.” as the social 
 
 ### Voting, results, and continuing
 
-**C87, approved layout (29 November):** Tablet widths 701–999px retain all five response buttons in one row with 76px characters. Phone widths up to 700px use a six-column grid: each choice spans two columns, with the last two centered on the second row. Characters are 64px on phones; labels retain their full text and can wrap. All choices remain equal-width native buttons in the original negative-to-positive DOM order. Desktop styling, voting logic and results transitions are unchanged.
+**C87, released as 100f2dd (29 November):** Tablet widths 701–999px retain all five response buttons in one row with 76px characters. Phone widths up to 700px use a six-column grid: each choice spans two columns, with the last two centered on the second row. Characters are 64px on phones; labels retain their full text and can wrap. All choices remain equal-width native buttons in the original negative-to-positive DOM order. Desktop styling, voting logic and results transitions are unchanged.
 
 **C76, released as d41c706:** Beneath the voting question and above the five reactions, show “A change can mean more than it seems. Your honest opinion can help someone decide.” in centered, normal-weight 15px muted text (#626b81), with an 8px gap after the question and 20px before the choices. The reminder is inside the existing voting-controls pane, so its animation, visibility and accessibility follow that pane when results appear or the visitor edits a vote.
 

@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Compact voting choices — released, 29 November 2026
+
+Lance approved the local layout and authorized commit, push and full deployment. Application source [100f2dd](https://github.com/ljonespwc/one-change/commit/100f2dd460f537ef71a3e5b3ee73da1bdeb77f1c) is based on released main 5b1854c and is pushed to main and codex/compact-voting. Only the two responsive voting CSS files and their notes are included. The current later-onboarding release (email after five opinions, profile after eight) remains intact; concurrent canonical billing edits and upload-preview assets are excluded.
+
+Tablets above 700px retain all five choices in a row; phones show three above two centered, equal-width choices. Full labels, colors, negative-to-positive order, native buttons, focus/selection feedback and reaction/reduced-motion behavior remain. Desktop and voting logic are unchanged. At 393px the group is about 272px high instead of at least 538px; 320px allows additional label wrapping without horizontal overflow.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `9d973364-5c9f-491f-aa1f-8f91879c6c17` | `2410286b-db48-455d-9359-f69ef0ba760e` |
+| Production | `1ed37a08-0359-4c93-97c2-cc133bfb5024` | `d450a932-a741-4a74-ad6a-d7c647ed1976` |
+
+Both are verified active at 100%. [Exact-source CI passed](https://github.com/ljonespwc/one-change/actions/runs/46350014745). Clean installation, migration generation parity, 104 core tests, three verification tests, all 12 disposable HTTP suites and both builds passed. All 64 assets on each host match the build and both manifests agree. Deployments used `--keep-vars`; every runtime setting/binding, migration ledger and checked application record total/public content field is preserved. Inventory remains 110 staging / 111 production changes. No migration, account, saved vote, upload, payment, generation or real email was created by these checks.
+
+Browser checks cover staging at 820/393px and production at 1440/820/393/320px: correct rows, full labels, equal target widths, loaded photos and no horizontal overflow. Production retains the existing signed-in ten-opinion account and upload access. No application console error was captured; third-party Turnstile diagnostic messages were observed. Local keyboard/selection/results checks passed previously; physical-device checks are not claimed. Viewport overrides were restored.
+
+Private snapshots, manifests, CI/build/test logs and browser/deployment receipts are retained in `.wrangler/release-checkpoints/2026-11-29-compact-voting/` in the canonical repo. The preceding versions are code rollback points and preserve the already-applied onboarding migration 0026; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Later email and profile prompts — released, 29 November 2026
 
 Lance authorized commit, push and deployment through production. Application source [32975b9](https://github.com/ljonespwc/one-change/commit/32975b9f59ce45eee2e2df4e28f62873572c46ef) is based on released main 6767b6c and is pushed to main and codex/onechange-analytics. The release includes only C86 onboarding, its migration, tests and documentation; unrelated canonical billing edits and untracked upload-preview assets are preserved.
