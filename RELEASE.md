@@ -1,5 +1,24 @@
 # Cloudflare release runbook
 
+## Later email and profile prompts — released, 29 November 2026
+
+Lance authorized commit, push and deployment through production. Application source [32975b9](https://github.com/ljonespwc/one-change/commit/32975b9f59ce45eee2e2df4e28f62873572c46ef) is based on released main 6767b6c and is pushed to main and codex/onechange-analytics. The release includes only C86 onboarding, its migration, tests and documentation; unrelated canonical billing edits and untracked upload-preview assets are preserved.
+
+Email is requested on Next change after five guest opinions. Profile questions follow the eighth saved opinion, before a ninth. Reactions/results finish before either prompt. All eligible guest choices survive verification and refresh, including a magic link opened on another device, and count once. Older single-choice links remain supported. Returning accounts that hit eight during a claim retain the remaining choices until profile completion. Human verification remains enforced, and a five-choice claim consumes five slots from the existing shared vote limits. The ten-opinion unlock and celebration are unchanged.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `2410286b-db48-455d-9359-f69ef0ba760e` | `f95f4116-0468-4eb4-baf0-02b4e09775af` |
+| Production | `d450a932-a741-4a74-ad6a-d7c647ed1976` | `b2ad5197-3873-4121-b0b6-0d4f81e886ff` |
+
+Both are active at 100%. [Exact-source CI passed](https://github.com/ljonespwc/one-change/actions/runs/46347629606): clean installation, generated migration parity, 104 core tests, three human-verification checks, build and all 12 disposable HTTP suites. Both hosted builds passed, the client manifests match, and all 64 assets on each host match their build byte-for-byte. Deployments used `--keep-vars` and preserved runtime settings, storage bindings, secrets and live payment/generation configuration.
+
+Migration `0026_later_profile_prompt.sql` is applied on staging and production. It only replaces `profile_before_fourth_vote` with `profile_before_ninth_vote`, requiring a complete profile at eight prior qualifying votes. Live inspection confirmed the trigger and exactly one new migration entry per environment. Before/after hashes of saved votes, profiles, participation, comparisons and purchase records match; account/vote/change/purchase totals and foreign-key checks are preserved. Inventory remains 110 staging / 111 production changes. No preview fixtures, accounts, votes, images or credentials were copied to hosting.
+
+Staging browser verification completed five provisional guest choices, refreshed after choice two, and confirmed the email invitation only on Next after choice five. At 390px/320px the dialog measured 352px/282px, without horizontal overflow. The existing staging session was signed out to exercise this path; no verification email was requested and no opinion was saved to its database. Temporary guest choices were cleared. Production retained its existing signed-in ten-opinion account and upload access; both photos loaded at 390px/320px with no horizontal overflow, no application console errors, and a real silent human-verification proof. Temporary viewport overrides were reset. Third-party Turnstile diagnostics were observed on staging. The complete five/eight/ten sign-in/profile/unlock flow passed locally against the real Worker with disposable data; no fresh hosted login, profile submission or production vote was submitted. Physical-device behavior was not tested.
+
+Private recovery bookmarks, settings/data hashes, migration/deployment/build receipts, CI, manifests and browser observations are in `.wrangler/release-checkpoints/2026-11-29-later-onboarding/` in the analytics checkout. The previous Worker versions above are code rollback points. Code rollback does not reverse migration 0026: it would restore the earlier UI timing while retaining the eight-vote database allowance. Restoring the old database threshold would require a targeted trigger migration; do not restore the database and erase newer participation. This documentation follow-up does not change deployed application source.
+
 ## Blue and green enamel butterfly — released, 29 November 2026
 
 Lance approved the complete local rollout and authorized commit, push and deployment through production. Artwork/application commit [d978345](https://github.com/ljonespwc/one-change/commit/d9783452d76e4bf51c9187bd8fb3e5f9a633a777) is based on already-released main 0b02b14, preserving the other agent's voting-verification/results update. Final release source [9ad0dcc](https://github.com/ljonespwc/one-change/commit/9ad0dcc3fd0d1b4d243f88a2d642cd0ae6d86019) also updates the existing hosted metadata assertion for the new artwork revision. Only branding, its provenance/documentation and that assertion are included; unrelated untracked upload-preview files are excluded and preserved byte-for-byte.

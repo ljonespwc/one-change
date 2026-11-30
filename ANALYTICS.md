@@ -34,7 +34,7 @@ Events are browser observations, not an accounting ledger. Blocking, Do Not Trac
 | `milestone_viewed` | Unlock/completion celebration actually displayed; `milestone`. |
 | `milestone_action` | Celebration CTA activated; `milestone`, `action` (create/results/continue). |
 
-Saved direct votes and publications carry stable insert IDs to reduce duplicate delivery. C86 extends vote IDs to guest claims. Anonymous activity is linked on sign-in using the opaque app user ID, prefixed `oc_user_`; sign-out resets browser analytics identity. PostHog's `$identify` event is allowed for this merge. No email/name is used to identify participants. C86 event changes are local only; no hosted ingestion or dashboard change is claimed for them yet.
+Saved direct votes and publications carry stable insert IDs to reduce duplicate delivery. C86 extends vote IDs to guest claims. Anonymous activity is linked on sign-in using the opaque app user ID, prefixed `oc_user_`; sign-out resets browser analytics identity. PostHog's `$identify` event is allowed for this merge. No email/name is used to identify participants. C86 event changes are deployed on staging and production. No dashboard change was made, and live ingestion of these added fields was not separately queried during this release.
 
 ## Privacy and failure handling
 
