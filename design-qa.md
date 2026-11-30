@@ -1,5 +1,15 @@
 # One Change — local build verification
 
+## 30 November 2026 — remembered voting verification, local complete
+
+C88 adds a fixed 60-minute server grant after successful voting verification, bound to the authenticated account/session, origin and server secret. It reuses the existing verification table and cleanup. The client checks no-store session status before each vote, removes the consumed widget after a successful save and recreates it after expiry. Sign-in, agent policy, account/network limits, five-choice costs and vote eligibility are preserved. The release is based on 59237b1, retaining the newer five/eight-opinion onboarding and compact response layout.
+
+104 core checks and four human-verification checks pass, as do TypeScript/Vite build and all 12 disposable HTTP suites. Exact boundary assertions accept 59:59.999 and reject 60:00.000. Tests cover fixed expiry without sliding, renewal only with a fresh proof, account/session/origin/secret binding, client-claimed verification rejection, sign-in isolation, separate-browser OTP, sign-out/new login, revoked sessions, host/action/freshness and replay checks, unavailable-provider retry, both saving routes, 30/minute account and 300/minute network limits, five-choice costs, unaffected reads and existing eligibility/unlock behavior. Twenty saved vote edits inside a grant make zero additional Siteverify calls. No live data or external email/payment/image service is used.
+
+Chrome with the disposable preview: a silent sign-in followed by one forced mock checkbox saved the first opinion; two further distinct opinions, including after reload, needed no checkbox and left the provider counter at two (one sign-in, one voting verification). Expiring the local grant from a second tab while the next change remained open caused the next vote to request verification. A simulated provider outage retained the selected response, and Try again plus the mock checkbox saved it exactly once. The counter became four (sign-in, initial vote proof, failed renewal, successful renewal). Actual CSS viewports 320×740 and 768×1024 had no horizontal overflow; the instruction/check remained fully in view below the photos. Only the mock checkbox was operated. No application console errors were captured; viewport overrides were reset. A test input initially raced the mock widget's reset; after observing the waiting state, the current checkbox completed normally. Physical devices and real-provider challenge frequency are not established by this deterministic preview.
+
+React review checked hook dependencies, stale callback guards, cancellation, widget cleanup, async status reads and retained native/keyboard controls. Hosted release checks are pending.
+
 ## 29 November 2026 — compact voting buttons, released
 
 Source 100f2dd passed clean installation, 104 core and three human-verification tests, all 12 disposable HTTP suites, both hosted builds and exact-source GitHub CI. All 64 assets match on each host; runtime settings, migration ledgers and account/vote/change/purchase totals remain unchanged. No migration or hosted test vote was made. The already-live later-onboarding flow is preserved.

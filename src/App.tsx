@@ -984,6 +984,7 @@ function VotingApp() {
         const humanToken=await voteCheck.getToken();
         if(navigationVersion.current!==startedAt)return;
         const result=await api<{outcomes:{id:string;outcome:string}[];participation:Participation}>("/api/onboarding/claim",{token},'POST',humanToken);
+        voteCheck.prepare();
         if(navigationVersion.current!==startedAt)return;
         for (const saved of result.outcomes.filter(value=>value.outcome==='saved')) track('opinion_saved', { source:'guest_claim', comparison_id:saved.id, $insert_id:`vote:${account.user!.id}:${saved.id}` });
         setSession({...account,participation:result.participation});
@@ -1170,6 +1171,7 @@ function VotingApp() {
         const updated = await api<Comparison & {participation:Participation}>(`/api/comparisons/${id}/vote`, {
           rating,
         },'POST',humanToken);
+        voteCheck.prepare();
         analyticsUser(account.user.id);
         track(previous == null ? 'opinion_saved' : 'opinion_updated', {
           comparison_id: id, source: 'voting',

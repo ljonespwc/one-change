@@ -1,5 +1,9 @@
 # OneChange
 
+## Remember voting verification — local complete, 30 November 2026
+
+C88 remembers a successful voting verification for a fixed 60 minutes within the authenticated browser session. Reloads and same-session tabs share it; another session or a new login does not. The server stores and checks the expiry, and later votes do not extend it. Both vote-saving routes retain per-opinion account/network limits and eligibility checks. Sign-in still requires its own proof; Cloudflare agent blocking is unchanged. No migration is needed. All 108 unit/configuration checks, 12 HTTP suites, build and local browser tests pass; hosted release verification is pending. The disposable preview's Test records page can expire its local grants to exercise recovery without waiting an hour.
+
 ## Compact voting choices — live, 29 November 2026
 
 Tablets show all five response buttons in one row. Phones show three choices above two centered, equally sized choices. The approved wording, colors and reaction animations stay intact; desktop is unchanged. At 393px the choice group is about 272px tall, compared with 538px previously. Released as 100f2dd on top of the later-onboarding release; email remains after five opinions and profile after eight. SPEC C87 and RELEASE.md record checks and recovery points.

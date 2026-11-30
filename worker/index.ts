@@ -1,4 +1,4 @@
-import { humanCheckConfig, protectHumanAction, pruneHumanChecks, type HumanCheckEnv } from './humanCheck';
+import { humanCheckConfig, protectHumanAction, pruneHumanChecks, votingVerifiedUntil, type HumanCheckEnv } from './humanCheck';
 import { flushCompletionEmails, completionPreference, unsubscribeCompletion, completionEmailHistory, type CompletionEnv } from './completionEmails';
 import { analyticsConfig, type AnalyticsEnv } from './analytics';
 import { generationApi, type GenerationEnv } from './generation';
@@ -119,7 +119,7 @@ export default {
         if (request.method !== 'GET' && request.method !== 'HEAD') return json({error:'Please open OneChange at its main address.'},403);
         return Response.redirect(new URL(url.pathname+url.search,env.APP_ORIGIN).toString(),308);
       }
-      if (url.pathname === '/api/human-check' && request.method === 'GET') return json(humanCheckConfig(env));
+      if (url.pathname === '/api/human-check' && request.method === 'GET' && url.searchParams.get('action')!=='vote') return json(humanCheckConfig(env));
       if (url.pathname === '/api/analytics/config' && request.method === 'GET') return json(analyticsConfig(request, env));
       if (url.pathname === '/api/health') {
         await env.DB.prepare('SELECT 1 FROM comparisons LIMIT 1').first();
@@ -207,6 +207,10 @@ export default {
       }
       if (url.pathname === '/api/billing' || url.pathname.startsWith('/api/billing/')) return billingApi(request,env,session?.user ?? null);
       const userId = session?.user.id;
+      if (url.pathname === '/api/human-check' && request.method === 'GET') {
+        const verifiedUntil=session?.user.emailVerified ? await votingVerifiedUntil(request,env,userId,session.session.id) : 0;
+        return json({...humanCheckConfig(env),verified:verifiedUntil>0,verifiedUntil});
+      }
       if (url.pathname === '/api/account/completion-emails') return completionPreference(request,env,session?.user);
       if (url.pathname === '/api/generation' || url.pathname.startsWith('/api/generation/')) return generationApi(request, env, userId);
       const admin = isAdministrator(session?.user);
@@ -253,7 +257,7 @@ export default {
         if(raw.length>4096)return json({error:'Those saved opinions have expired. You are signed in and can keep voting.'},400);
         const choice = await readChoice(env.AUTH_SECRET,session.user.email,(JSON.parse(raw) as {token?:unknown}).token);
         if (!choice) return json({error:'Those saved opinions have expired or belong to another email. You are signed in and can keep voting.'},400);
-        const denied=await protectHumanAction(request,env,'vote',userId,choice.choices.length);
+        const denied=await protectHumanAction(request,env,'vote',userId,choice.choices.length,session.session.id);
         if(denied)return denied;
         const outcomes=await claimChoices(env.DB,userId,choice.choices);
         // Keep the single outcome for already-open clients using the old contract.
@@ -343,7 +347,7 @@ export default {
         const { rating } = (await request.json()) as { rating: number };
         if (!Number.isInteger(rating) || rating < -2 || rating > 2)
           return json({ error: "Choose one of the five responses." }, 400);
-        const denied=await protectHumanAction(request,env,'vote',userId);
+        const denied=await protectHumanAction(request,env,'vote',userId,1,session.session.id);
         if(denied)return denied;
         await env.DB.prepare(
           "INSERT INTO votes(user_id,comparison_id,rating) VALUES (?,?,?) ON CONFLICT(user_id,comparison_id) DO UPDATE SET rating=excluded.rating,updated_at=CURRENT_TIMESTAMP",

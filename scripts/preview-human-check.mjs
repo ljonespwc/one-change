@@ -8,6 +8,7 @@ import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 const repo=fileURLToPath(new URL('../',import.meta.url)),root=join(repo,'dist/worker/');
 const modules=['index.js',...readdirSync(root+'assets').filter(n=>n.endsWith('.js')).map(n=>'assets/'+n)].map(n=>({type:'ESModule',path:root+n,contents:readFileSync(root+n,'utf8')}));
 const port=Number(process.env.HUMAN_PREVIEW_PORT||3482),origin=`http://localhost:${port}`;
+let verificationCalls=0;
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const mock=`<script>
 let sequence=0;const widgets=new Map();
@@ -30,6 +31,7 @@ async function asset(request){
 }
 const mf=new Miniflare(convertV4MiniflareOptions({scriptPath:root+'index.js',modules,modulesRoot:root,compatibilityDate:'2026-11-23',compatibilityFlags:['nodejs_compat'],d1Databases:['DB'],r2Buckets:['IMAGES'],bindings:{AUTH_SECRET:'local-browser-test-only-1234567890',LOCAL_EMAIL:'true',HUMAN_CHECK_ENABLED:'true',TURNSTILE_SITE_KEY:'isolated-site',TURNSTILE_SECRET_KEY:'isolated-secret'},serviceBindings:{ASSETS:asset},outboundService:async request=>{
  if(request.url!=='https://challenges.cloudflare.com/turnstile/v0/siteverify')throw Error('Unexpected outbound request');
+ verificationCalls++;
  const {response}=await request.json();const [action,kind]=response.split(':');
  if(kind==='outage')return new Response('Unavailable',{status:503});
  return Response.json({success:true,action,hostname:'localhost',challenge_ts:new Date(Date.now()-(kind==='expired'?310_000:0)).toISOString()});
@@ -46,6 +48,10 @@ await db.prepare('UPDATE comparisons SET original_key=?,edited_key=?,framing=?')
 const server=createServer({maxHeaderSize:131072},async(req,res)=>{try{
  const url=new URL(req.url,origin);
  const staticFile=join(repo,'dist/client',url.pathname);
+ if(url.pathname==='/__test/expire' && req.method==='POST'){
+  await db.prepare("UPDATE verification SET expiresAt=? WHERE id LIKE 'human:session:%'").bind(new Date(Date.now()-1).toISOString()).run();
+  res.writeHead(303,{Location:'/__test'});res.end();return;
+ }
  if(!url.pathname.includes('..')&&extname(staticFile)&&extname(staticFile)!=='.html'&&existsSync(staticFile)){
   const response=await asset(new Request(url));res.setHeader('content-type',response.headers.get('content-type'));res.end(Buffer.from(await response.arrayBuffer()));return;
  }
@@ -54,7 +60,7 @@ const server=createServer({maxHeaderSize:131072},async(req,res)=>{try{
   const users=await db.prepare('SELECT email FROM user').all();
   const mail=await db.prepare('SELECT email,kind,body FROM local_mail ORDER BY created_at DESC LIMIT 5').all();
   const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-  res.setHeader('Content-Type','text/html');res.end(`<h1>Disposable test records</h1><a href="/c/maya-fringe">Open voting</a><pre>${escape(JSON.stringify({votes:votes.results,users:users.results},null,2))}</pre>${mail.results.map(m=>`<p>${escape(m.email)} ${escape(m.kind)} ${m.kind==='link'?`<a href="${escape(m.body)}">Open test sign-in link</a>`:escape(m.body)}</p>`).join('')}`);return;
+  res.setHeader('Content-Type','text/html');res.end(`<h1>Disposable test records</h1><a href="/c/maya-fringe">Open voting</a><form action="/__test/expire" method="post"><button>Expire voting verification</button></form><pre>${escape(JSON.stringify({verificationCalls,votes:votes.results,users:users.results},null,2))}</pre>${mail.results.map(m=>`<p>${escape(m.email)} ${escape(m.kind)} ${m.kind==='link'?`<a href="${escape(m.body)}">Open test sign-in link</a>`:escape(m.body)}</p>`).join('')}`);return;
  }
  const chunks=[];for await(const chunk of req)chunks.push(chunk);
  const response=await mf.dispatchFetch(url.href,{method:req.method,headers:{...req.headers,'cf-connecting-ip':'192.0.2.50'},body:chunks.length?Buffer.concat(chunks):undefined,redirect:'manual'});
