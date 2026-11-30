@@ -50,7 +50,7 @@ try {
    assert.equal(metadata['og:site_name'],'OneChange');
    assert.equal(metadata['og:type'],'website');
    assert.equal(metadata['og:url'],'https://onechange.me/');
-   assert.equal(metadata['og:image'],'https://onechange.me'+socialPath+'?v=responses-20261128');
+   assert.equal(metadata['og:image'],'https://onechange.me'+socialPath+'?v=enamel-20261129');
    assert.equal(metadata['og:image:type'],'image/jpeg');
    assert.equal(metadata['og:image:width'],'1200');assert.equal(metadata['og:image:height'],'630');
    assert.equal(metadata['og:description'],'Weigh in on a few changes, then share yours. See what people beyond your friends and family think before you decide.');
