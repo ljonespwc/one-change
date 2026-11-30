@@ -1091,18 +1091,6 @@ figcaption {
 .rating:disabled {
   transform: none;
 }
-@media (min-width: 701px) and (max-width: 999px) {
-  .rating-options {
-    grid-template-columns: 1fr;
-  }
-  .rating {
-    min-height: 59px;
-    flex-direction: row;
-    justify-content: flex-start;
-    padding: 10px 44px 10px 20px;
-    gap: 15px;
-  }
-}
 @media (max-width: 700px) {
   .header {
     height: 74px;
@@ -1187,18 +1175,15 @@ figcaption {
     margin: 0 auto 19px;
   }
   .rating-options {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px 10px;
   }
   .rating {
-    min-height: 59px;
-    padding: 10px 44px 10px 20px;
-    font-size: 16px;
+    grid-column: span 2;
     border-radius: 14px;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 15px;
   }
+  .rating:nth-child(4) { grid-column: 2 / span 2; }
+  .rating:nth-child(5) { grid-column: 4 / span 2; }
   .rating:hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 0 var(--tone-shadow);

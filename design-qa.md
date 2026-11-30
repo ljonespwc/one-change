@@ -1,5 +1,13 @@
 # One Change — local build verification
 
+## 29 November 2026 — compact voting buttons, local review
+
+CSS-only app change: tablets keep five horizontal choices; phones show three plus two centered choices, with the original labels and equal button widths. At 393px the button group measures about 272px high (formerly at least 538px); at 320px longer labels increase the group to about 309px without horizontal overflow. iPad portrait at 820px has five roughly 142 × 144px targets; 701px retains five roughly 118 × 144px targets. Desktop at 1440px remains five roughly 179 × 164px buttons. Existing colors, animations, reduced-motion rules and voting handlers are untouched.
+
+Local browser checks cover 1440, 820, 701, 393 and 320px widths, keyboard traversal/activation, selection feedback, and the normal guest transition that hides the reminder/choices and shows results/Next change. Checks use the actual app with isolated read-only fixture responses; no production vote or database write. TypeScript and diff whitespace checks pass. These are browser viewport previews, not physical iOS/Safari testing.
+
+Review tabs: http://127.0.0.1:3491/__review/desktop (1440 × 900), /__review/ipad (820 × 1180), /__review/iphone (393 × 852). The local wrapper fixes each iframe viewport independently; desktop scales visually only when needed to fit the surrounding browser. Restart with `PHOTO_PREVIEW_PORT=3491 node "/Users/lancejones/Documents/ChatGPT/One Change Comparison App/artifacts/compact-voting-20261129/preview-server.mjs"`. The script adapts the existing photo-transition preview harness. No commit, push or deployment; concurrent billing work is preserved.
+
 ## 29 November 2026 — visible verification and results heading, released
 
 Built on released main f440381. The voting check sits immediately after the photo stage and before sharing/response controls. Interactive checks show “One quick check before you vote” and an instruction; waiting votes scroll the whole prompt into view after React has made it visible. Silent checks occupy zero space. Already-saved results hide the vote check. Widget cleanup follows the actual host element so loading-to-comparison and route changes cannot reuse a detached widget. Results use “Check out the results so far” with a downward arrow; the edit link, rotating messages and their unused local state/styles are removed. Server-side vote rules are unchanged.

@@ -54,11 +54,13 @@
   83% { transform: scale(.99) rotate(1deg); }
 }
 @media (max-width: 999px) {
-  .rating { min-height: 98px; padding: 3px 44px 3px 12px; gap: 12px; }
-  .character-button { --character-size: 84px; }
-  .rating-label { text-align: left; }
+  .rating { min-height: 140px; padding: 10px 6px 12px; gap: 4px; font-size: 14px; }
+  .character-button { --character-size: 76px; }
+  .rating-label { min-height: 2.7em; display: flex; align-items: center; justify-content: center; text-align: center; }
 }
 @media (max-width: 700px) {
+  .rating { min-height: 128px; padding: 9px 6px 12px; gap: 3px; }
+  .character-button { --character-size: 64px; }
   .photo-reaction { top: 0; right: 0; width: clamp(64px, 36%, 90px); height: auto; }
   .result-face { width: 48px; height: 48px; }
   .character-result { --character-size: 48px; }
