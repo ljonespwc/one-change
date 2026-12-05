@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Admin activity freshness — released, 4 December 2026
+
+Lance requested a repair to the live admin page's stale activity numbers. Application source [f21d068](https://github.com/ljonespwc/one-change/commit/f21d06821f7d1ae1a1636d9672ff380643ce53f6) is based on released main 6fcf48c and is pushed to main and codex/onechange-analytics. The release preserves the five/eight/ten onboarding, compact voting and fixed 60-minute verification window. Unrelated canonical billing edits remain untouched.
+
+The report already used the correct production D1 database and no-store responses. Read-only production inspection and the existing report query agreed on the saved counts. The frontend lacked a refresh when returning to a still-mounted tab. It now requests fresh activity on load, period/manual refresh, visible-tab return, window focus and browser page restoration, explicitly bypassing browser caching. Clustered return events are combined; superseded requests cannot overwrite newer counts. Failed refreshes show an error instead of stale totals. The server's full date/time is above the cards. No metric definitions, schema, provider integration or stored participation changed.
+
+| Environment | Released Worker | Previous Worker |
+| --- | --- | --- |
+| Staging | `2076f7b7-2c1f-4d1c-976c-f985f8099692` | `98baf3ba-495a-435a-aa4e-0bd5f50dd133` |
+| Production | `6d8c44ca-5323-4b0b-99b6-4476434a839c` | `55036d15-361b-4531-9f0c-9f2b4340df7a` |
+
+Both are active at 100%. [Exact-source CI passed](https://github.com/ljonespwc/one-change/actions/runs/47454551817): clean install, migration parity, 108 core and four verification tests, build and all 12 disposable HTTP suites. Four new frontend lifecycle tests cover tab restoration, hidden tabs, event coalescing, uncached requests, slow obsolete responses, failures/recovery and cleanup. The admin HTTP suite creates a new account and saves a vote, then checks the identical report URL immediately reflects both for Lance and Arman. Both hosted builds pass and all 64 served assets per host match their builds byte-for-byte. Runtime settings/bindings, migration ledgers and saved-data hashes are unchanged; inventory remains 110 staging / 111 production changes. Deployments used `--keep-vars`; no migration, hosted test vote, account, payment or email was submitted.
+
+Browser access was unavailable in this session. The user's exact stale session, signed-in hosted UI and physical-device behavior were not reproduced. Verification consists of the frontend lifecycle tests, real disposable Worker/auth/D1 requests, the actual report query executed read-only against production D1, exact hosted asset matching and public endpoint/access checks. Existing open admin tabs need one reload to load this update. The unchanged account total reflects the records present; visits and unclaimed guest choices are not verified accounts or saved votes.
+
+Private snapshots, logs and receipts are retained in `.wrangler/release-checkpoints/2026-12-04-admin-freshness/` in the analytics worktree; read-only diagnosis is in `.wrangler/admin-investigation-2026-12-04/`. Previous Worker versions above are code rollback points; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Remember voting verification for 60 minutes — released, 30 November 2026
 
 Lance authorized the fixed 60-minute window, preserving other protections, thorough testing, commit, push and deployment through production. Application source [ce36237](https://github.com/ljonespwc/one-change/commit/ce36237da0113e77f1afff54f1f1d6ef33622224) is based on released main 59237b1 and is pushed to main and codex/human-voting. It preserves the newer onboarding and compact voting releases and excludes unrelated work in other checkouts.
