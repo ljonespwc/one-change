@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowClockwise, ChartBar, Users, ChatCircleDots, Images, ShoppingBag } from '@phosphor-icons/react';
-import { readResponse, RequestError } from './comparison';
+import { RequestError } from './comparison';
+import { watchAdminAnalytics } from './adminAnalyticsRefresh';
 import type { AdminAnalytics as Analytics, ActivityMetric } from './adminTypes';
 
 const metrics = [
@@ -24,17 +25,17 @@ function Sparkline({ values }: { values: number[] }) {
 export function AdminAnalytics({ onDenied }: { onDenied: (denied: boolean) => void }) {
   const [days, setDays] = useState<7 | 30 | 90>(30), [revision, setRevision] = useState(0);
   const [data, setData] = useState<Analytics | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState('');
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true); setData(null); setError('');
-    fetch(`/api/admin/analytics?days=${days}`, { signal: controller.signal }).then(readResponse<Analytics>)
-      .then(setData).catch((cause: unknown) => {
-        if (controller.signal.aborted) return;
-        if (cause instanceof RequestError && [401, 403].includes(cause.status)) onDenied(true);
-        else setError('Activity couldn’t be loaded. Please try again.');
-      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [days, revision, onDenied]);
+  useEffect(() => watchAdminAnalytics(days, {
+    loading: value => {
+      setLoading(value);
+      if (value) { setData(null); setError(''); }
+    },
+    data: setData,
+    error: cause => {
+      if (cause instanceof RequestError && [401, 403].includes(cause.status)) onDenied(true);
+      else setError('Activity couldn’t be loaded. Please try again.');
+    },
+  }), [days, revision, onDenied]);
 
   const change = (key: ActivityMetric) => {
     if (!data) return '—';
@@ -50,6 +51,7 @@ export function AdminAnalytics({ onDenied }: { onDenied: (denied: boolean) => vo
     </div>
     {error ? <p className="error admin-message" role="alert">{error} <button className="text-button" onClick={() => setRevision(value => value + 1)}>Try again</button></p> : <>
       <p className="admin-activity-period" role="status">{data ? `${date(data.from)}–${date(data.through)} · Vancouver time · Today so far` : 'Loading activity…'}</p>
+      {data && <p className="admin-activity-updated">Updated <time dateTime={data.updatedAt}>{new Date(data.updatedAt).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: data.timezone })}</time> Vancouver time · Refreshes when you return to this page</p>}
       <div className="admin-metrics">{metrics.map(({ key, label, icon: Icon, detail }) => <article className={`admin-metric admin-metric-${key}`} key={key}>
         <div className="admin-metric-label"><h3>{label}</h3><Icon size={23} weight="duotone" /></div>
         <strong className="admin-metric-value">{data ? count(data.current[key]) : '—'}</strong>
@@ -70,7 +72,6 @@ export function AdminAnalytics({ onDenied }: { onDenied: (denied: boolean) => vo
           <li><strong>Change uploads:</strong> published member changes, including later replacements and closed changes. Drafts and seeded examples are excluded.</li>
           <li><strong>Purchases:</strong> live payments confirmed by the app, counted when confirmation was first saved. Pending, failed and sandbox checkouts are excluded. A refund doesn’t erase the original purchase.</li>
         </ul><p>Counts come from saved app records. Page views and visitor funnels are available in PostHog.</p></details>
-        <p className="admin-activity-updated">Updated {new Date(data.updatedAt).toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit', timeZone: data.timezone })} Vancouver time</p>
       </>}
     </>}
   </section>;

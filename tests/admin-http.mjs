@@ -184,6 +184,22 @@ try {
   assert.equal((await otherAdmin('/api/admin/reports')).status,200);
   assert.equal((await admin('/api/admin/analytics?days=999')).status,400);
   passed('both verified administrators see the same private analytics, reports and email history; real account dates and vote totals match D1');
+  // Repeat the exact URL after a real auth signup and vote save in disposable D1.
+  const freshMember=client();
+  await login(freshMember,'fresh-activity@example.com');
+  const freshVote=await freshMember('/api/comparisons/nina-shorter-hair/vote',{rating:1});
+  assert.equal(freshVote.status,200,JSON.stringify(freshVote.data));
+  for(const administrator of [admin,otherAdmin]) {
+    const refreshed=await administrator('/api/admin/analytics?days=7');
+    assert.equal(refreshed.status,200);
+    assert.equal(refreshed.headers.get('cache-control'),'no-store');
+    assert.equal(refreshed.data.total.accounts,analytics.data.total.accounts+1);
+    assert.equal(refreshed.data.total.votes,analytics.data.total.votes+1);
+    assert.equal(refreshed.data.current.votes,analytics.data.current.votes+1);
+    assert.equal(refreshed.data.voters,analytics.data.voters+1);
+    assert.ok(Date.parse(refreshed.data.updatedAt)>Date.parse(analytics.data.updatedAt));
+  }
+  passed('the same analytics URL immediately reflects a newly verified account and saved vote for both admins');
   console.log(`All ${checks} admin integration groups passed.`);
   if(port){
     // Fictional activity only in this disposable in-memory browser preview.

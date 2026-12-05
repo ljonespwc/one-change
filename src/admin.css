@@ -38,7 +38,7 @@
 .admin-activity-definitions ul { margin:0; padding-left:20px; }
 .admin-activity-definitions li,.admin-activity-definitions p { font-size:13px; line-height:1.7; color:var(--muted); margin:0 0 10px; }
 .admin-activity-definitions strong { color:#17203e; }
-.admin-activity-updated { margin-top:8px; }
+.admin-activity-updated { margin:-4px 0 16px; }
 @media (max-width:1050px) {
   .admin-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .admin-activity-heading { align-items:flex-start; flex-wrap:wrap; }
