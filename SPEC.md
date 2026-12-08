@@ -57,6 +57,12 @@ Apply the vocabulary to supporting pages, the standalone account page, dialogs, 
 
 ## 2. Build tracker
 
+### In progress
+
+| ID | Work | Current state |
+| --- | --- | --- |
+| C91 | Twelve adventurous changes and private marketing handoff | User-approved images, names, questions, eight comments and markers prepared for staging then production. Batch `adventurous-2026-12-07`; private `seed_metadata.marketing_collection=bold-changes-12` and `marketing_candidate=true`. Existing seed rules and ordinary UUID links; zero starting votes. Handoff: `docs/marketing/bold-changes-12.md` and `.json`. No visitor-interface, runtime, schema or billing changes. Publication is not yet verified. |
+
 ### Completed
 
 Current capabilities are summarized here; section 3 owns behaviour. Release-only rows retain historical IDs for existing references, with details in RELEASE.md. Local testing tools and superseded designs are explicitly marked.

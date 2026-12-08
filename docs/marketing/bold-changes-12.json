@@ -1,0 +1,573 @@
+{
+  "status": "prepared_not_yet_published",
+  "seed_batch": "adventurous-2026-12-07",
+  "marketing_collection": "bold-changes-12",
+  "marketing_candidate": true,
+  "copy_origin": "Fictional seed names, questions and comments drafted for Lance's review; not statements supplied by the photographed subjects.",
+  "rows": [
+    {
+      "photo_number": "151",
+      "comparison_id": "559a9995-a13b-4059-b457-ca40ba4f7579",
+      "name": "Megan",
+      "question": "Should I get this across my collarbones?",
+      "comment": "I keep looking at little tattoos and then coming back to this. If I do it, I want to actually see it.",
+      "proposed_change": "Ornamental neck and collarbone tattoo",
+      "live_change_url": "https://onechange.me/c/559a9995-a13b-4059-b457-ca40ba4f7579",
+      "live_original_url": "https://onechange.me/api/comparisons/559a9995-a13b-4059-b457-ca40ba4f7579/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/559a9995-a13b-4059-b457-ca40ba4f7579/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.42,
+          "zoom": 1,
+          "width": 1200,
+          "height": 1800
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.42,
+          "zoom": 1,
+          "width": 1024,
+          "height": 1536
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: add a bold black ornamental tattoo across both collarbones, with a symmetrical central design rising up the lower front of the neck.",
+      "source": {
+        "source_photo_id": "151",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Isabell_D%C3%BCsterloh_(KIDSYOGA%2B).jpg",
+        "artist": "Adrian Düsterloh",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/151.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/151-v1.png",
+      "approved_sha256": {
+        "original": "d3ed81267df3b0056fa546bc2948e660919fecb6bd4a8a2fe4a8b27ed8d1d723",
+        "edited": "842af689cb7cce3399e10f9700b091c2a59ca766054519a7715511b6143d1679"
+      },
+      "delivery_sha256": {
+        "original": "d3ed81267df3b0056fa546bc2948e660919fecb6bd4a8a2fe4a8b27ed8d1d723",
+        "edited": "0a689ec19e72d5cf92916489cedf35e255a4fa9b5275f8cf80f4d773af811fa7"
+      }
+    },
+    {
+      "photo_number": "152",
+      "comparison_id": "493fa771-887c-4d49-b1bd-e56bfe71d8b0",
+      "name": "Jules",
+      "question": "Shave one side and keep the curls?",
+      "comment": "Love my curls. Just wondering if I could lose a few of them haha",
+      "proposed_change": "One side shaved, red curls swept across",
+      "live_change_url": "https://onechange.me/c/493fa771-887c-4d49-b1bd-e56bfe71d8b0",
+      "live_original_url": "https://onechange.me/api/comparisons/493fa771-887c-4d49-b1bd-e56bfe71d8b0/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/493fa771-887c-4d49-b1bd-e56bfe71d8b0/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.45,
+          "zoom": 1,
+          "width": 2824,
+          "height": 2328
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.45,
+          "zoom": 1,
+          "width": 1381,
+          "height": 1139
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: shave the hair on the left side of the image close to the scalp from the temple to above the ear, sweeping the remaining red curls over to the right side of the image.",
+      "source": {
+        "source_photo_id": "152",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Woman_redhead_natural_portrait_1.jpg",
+        "artist": "dusdin on flickr, cropped by Gridge",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/152.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/152-v1.png",
+      "approved_sha256": {
+        "original": "52ab54d298f673fcdafb8d2dc6f817dcf0a6d9b115dcdab7f4d52bb05e1d29df",
+        "edited": "e49a01cc136569aa1ff034adc4b78e74c173b8600cbb9b0fc92e6c50581806b6"
+      },
+      "delivery_sha256": {
+        "original": "52ab54d298f673fcdafb8d2dc6f817dcf0a6d9b115dcdab7f4d52bb05e1d29df",
+        "edited": "217b41add30b035dd0c3b3f8343016a720718034aa2c5e296cd113fa6964ee0d"
+      }
+    },
+    {
+      "photo_number": "153",
+      "comparison_id": "94aef358-a141-47d0-bfcc-a6acb3e53021",
+      "name": "Riya",
+      "question": "Half black, half platinum... should I?",
+      "comment": "",
+      "proposed_change": "Black-and-platinum split-dye hair",
+      "live_change_url": "https://onechange.me/c/94aef358-a141-47d0-bfcc-a6acb3e53021",
+      "live_original_url": "https://onechange.me/api/comparisons/94aef358-a141-47d0-bfcc-a6acb3e53021/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/94aef358-a141-47d0-bfcc-a6acb3e53021/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.6,
+          "y": 0.45,
+          "zoom": 1,
+          "width": 960,
+          "height": 960
+        },
+        "edited": {
+          "x": 0.6,
+          "y": 0.45,
+          "zoom": 1,
+          "width": 1254,
+          "height": 1254
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: dye the hair in a bold half-and-half split, jet black on the left side of the image and icy platinum blonde on the right, keeping the existing long waves.",
+      "source": {
+        "source_photo_id": "153",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Mekhla_Dasgupta_photo.jpg",
+        "artist": "Mekhla.in",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/153.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/153-v1.png",
+      "approved_sha256": {
+        "original": "151356a561468b0be700259167a7785c19f30ad8430a17bf28f8c349bb280e39",
+        "edited": "b1c634795b838d80fff07ff190ab8a65bdd8b5350bfd5e275ffae030b5bb75ba"
+      },
+      "delivery_sha256": {
+        "original": "151356a561468b0be700259167a7785c19f30ad8430a17bf28f8c349bb280e39",
+        "edited": "50e51036b6bebc1b640d23014a97e887a0a05ff36eb481de9cc4c37c15880d91"
+      }
+    },
+    {
+      "photo_number": "154",
+      "comparison_id": "c0aaaff5-4df6-4595-8924-56902719bbe4",
+      "name": "Vanessa",
+      "question": "Would this snake tattoo suit me?",
+      "comment": "",
+      "proposed_change": "Snake tattoo up the neck",
+      "live_change_url": "https://onechange.me/c/c0aaaff5-4df6-4595-8924-56902719bbe4",
+      "live_original_url": "https://onechange.me/api/comparisons/c0aaaff5-4df6-4595-8924-56902719bbe4/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/c0aaaff5-4df6-4595-8924-56902719bbe4/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.68,
+          "y": 0.48,
+          "zoom": 1,
+          "width": 960,
+          "height": 960
+        },
+        "edited": {
+          "x": 0.68,
+          "y": 0.48,
+          "zoom": 1,
+          "width": 1254,
+          "height": 1254
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: add a large black-and-grey snake tattoo winding from the exposed collarbone up the visible side of the neck, ending just below the ear.",
+      "source": {
+        "source_photo_id": "154",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Selfie_Marianny_Schreiber.jpg",
+        "artist": "Marianna Schreiber",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/154.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/154-v1.png",
+      "approved_sha256": {
+        "original": "aea4b0a8c00533d940b98b3b1008711da7a802dcd338e770ffa87aeeb772c987",
+        "edited": "eee441d2f7bd23975dcb3cec916dc4e53e226c852091402a702f2aa2a89b384d"
+      },
+      "delivery_sha256": {
+        "original": "aea4b0a8c00533d940b98b3b1008711da7a802dcd338e770ffa87aeeb772c987",
+        "edited": "b6e3c6b0922f5186facf76bc93651f4c6d8a09130d5144eb86873398271ede08"
+      }
+    },
+    {
+      "photo_number": "155",
+      "comparison_id": "cc4f9295-dbbd-4e29-8ba7-d3bc2a472ff3",
+      "name": "Kat",
+      "question": "From locs to a blonde buzz cut?",
+      "comment": "The locs have been part of my look for years. Kinda curious who I'd see in the mirror without them.",
+      "proposed_change": "Bleached-blonde buzz cut",
+      "live_change_url": "https://onechange.me/c/cc4f9295-dbbd-4e29-8ba7-d3bc2a472ff3",
+      "live_original_url": "https://onechange.me/api/comparisons/cc4f9295-dbbd-4e29-8ba7-d3bc2a472ff3/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/cc4f9295-dbbd-4e29-8ba7-d3bc2a472ff3/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1,
+          "width": 3858,
+          "height": 5658
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1,
+          "width": 1036,
+          "height": 1518
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: replace the long locs with an even bleached-blonde buzz cut about 4 mm long.",
+      "source": {
+        "source_photo_id": "155",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Tattooed_woman_with_dreads.jpg",
+        "artist": "Miguel Discart",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/155.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/155-v1.png",
+      "approved_sha256": {
+        "original": "e248e3763c0a1e1d19338b286927a76f4141970b6edf41cf091b447376e1acdb",
+        "edited": "9b93ff4d51fc32a12f36dc5195aa4665545fe54572f53f2be8098c59ccf5a9c8"
+      },
+      "delivery_sha256": {
+        "original": "e248e3763c0a1e1d19338b286927a76f4141970b6edf41cf091b447376e1acdb",
+        "edited": "c48b6d941432d78170347eb153b3ba50f9bc75457f181a042e4fcbb028eadaff"
+      }
+    },
+    {
+      "photo_number": "156",
+      "comparison_id": "fbf8862a-f255-4348-9ae2-79034b6a2b45",
+      "name": "Erin",
+      "question": "Gold teeth for a night out?",
+      "comment": "It's a removable grill! I wouldn't wear it to the supermarket. Probably.",
+      "proposed_change": "Gold upper-teeth grill",
+      "live_change_url": "https://onechange.me/c/fbf8862a-f255-4348-9ae2-79034b6a2b45",
+      "live_original_url": "https://onechange.me/api/comparisons/fbf8862a-f255-4348-9ae2-79034b6a2b45/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/fbf8862a-f255-4348-9ae2-79034b6a2b45/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.4,
+          "zoom": 1,
+          "width": 1883,
+          "height": 2301
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.4,
+          "zoom": 1,
+          "width": 1134,
+          "height": 1387
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: add a fitted polished-gold grill over the visible upper front teeth, with individual tooth contours.",
+      "source": {
+        "source_photo_id": "156",
+        "source_page": "https://commons.wikimedia.org/wiki/File:German_Woman_Portrait_-_Dutch_summer_festival_of_the_Redhead_Day_in_Breda,_September_2010.jpg",
+        "artist": "Eddy Van 3000 from in Flanders fields - Belgiquistan - United Tribes ov Europe",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/156.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/156-v1.png",
+      "approved_sha256": {
+        "original": "2bdda71ab4a10708a59ebf065921c9c3697416baf17cbb4a19ed0ed411ca3d0d",
+        "edited": "008a77ea2ed3aa764e380244432cfb9ae9b70620f6a0d4973fb5490a7520f66d"
+      },
+      "delivery_sha256": {
+        "original": "2bdda71ab4a10708a59ebf065921c9c3697416baf17cbb4a19ed0ed411ca3d0d",
+        "edited": "ef5bdd309c0feae32929ee9eb0bea5304b23b1dbabbd4043e38785584b97ddd7"
+      }
+    },
+    {
+      "photo_number": "157",
+      "comparison_id": "e6d18cd8-a508-4086-a6ba-50aebcd30ea2",
+      "name": "Anna",
+      "question": "Would lips this full work on me?",
+      "comment": "",
+      "proposed_change": "Substantially fuller lips",
+      "live_change_url": "https://onechange.me/c/e6d18cd8-a508-4086-a6ba-50aebcd30ea2",
+      "live_original_url": "https://onechange.me/api/comparisons/e6d18cd8-a508-4086-a6ba-50aebcd30ea2/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/e6d18cd8-a508-4086-a6ba-50aebcd30ea2/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1.55,
+          "width": 960,
+          "height": 1200
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1.55,
+          "width": 1122,
+          "height": 1402
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: make the upper and lower lips substantially fuller, with a pronounced increase in lip volume while keeping their natural colour and the existing closed-mouth smile.",
+      "source": {
+        "source_photo_id": "157",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Kuvaaja.tommi.taipalus.jpg",
+        "artist": "Manselikka",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/157.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/157-v1.png",
+      "approved_sha256": {
+        "original": "d88a9db10c85e89bb1c8c431a63c81d34561d22522ab0c4d2d59abcd529035a1",
+        "edited": "f5b274361e88dc4e8df5cf292cbb804eb888c6451245bb6ec74994acd4e34bb8"
+      },
+      "delivery_sha256": {
+        "original": "d88a9db10c85e89bb1c8c431a63c81d34561d22522ab0c4d2d59abcd529035a1",
+        "edited": "532dd6303dff7c991a29b17cf23d3201ee59fe33a6e5e90afb9a8404794a81bb"
+      }
+    },
+    {
+      "photo_number": "158",
+      "comparison_id": "59e0e027-d733-4b4d-8505-52aa4c34d74b",
+      "name": "Simone",
+      "question": "Could I pull off icy blonde?",
+      "comment": "Been dark-haired forever. If I change it, I want to really change it.",
+      "proposed_change": "Icy-platinum long hair",
+      "live_change_url": "https://onechange.me/c/59e0e027-d733-4b4d-8505-52aa4c34d74b",
+      "live_original_url": "https://onechange.me/api/comparisons/59e0e027-d733-4b4d-8505-52aa4c34d74b/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/59e0e027-d733-4b4d-8505-52aa4c34d74b/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1,
+          "width": 960,
+          "height": 1440
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1,
+          "width": 1024,
+          "height": 1536
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: dye all the long straight hair icy platinum blonde, keeping the existing hairstyle.",
+      "source": {
+        "source_photo_id": "158",
+        "source_page": "https://commons.wikimedia.org/wiki/File:YAnna_Crawley.jpg",
+        "artist": "BrodiesYourGuy",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/158.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/158-v1.png",
+      "approved_sha256": {
+        "original": "8a4234bb01783ab2ba11e44ef4fcaf01ca8023cd16a3082ff1a98da90de7d910",
+        "edited": "6efc0ec73cadfbd5dc1fc3e2f016588bb7839bdbacc975b3328896f86f56a970"
+      },
+      "delivery_sha256": {
+        "original": "8a4234bb01783ab2ba11e44ef4fcaf01ca8023cd16a3082ff1a98da90de7d910",
+        "edited": "775f22be43fa335ac86c8353ae16776599239efe9242235bba27090fa9239808"
+      }
+    },
+    {
+      "photo_number": "159",
+      "comparison_id": "d71984be-4ba4-40b3-9428-b8d29f78c704",
+      "name": "Denise",
+      "question": "Pink pixie. Am I doing this?",
+      "comment": "I'm bored of asking for 'the usual' at the hairdresser.",
+      "proposed_change": "Vivid magenta pixie cut",
+      "live_change_url": "https://onechange.me/c/d71984be-4ba4-40b3-9428-b8d29f78c704",
+      "live_original_url": "https://onechange.me/api/comparisons/d71984be-4ba4-40b3-9428-b8d29f78c704/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/d71984be-4ba4-40b3-9428-b8d29f78c704/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.38,
+          "zoom": 1,
+          "width": 960,
+          "height": 960
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.38,
+          "zoom": 1,
+          "width": 1254,
+          "height": 1254
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: change the hair to a close-cropped pixie with short sides and a slightly longer textured top, dyed vivid magenta pink.",
+      "source": {
+        "source_photo_id": "159",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Mar%C3%ADa_Dolores_Del_R%C3%ADo_sep2020.png",
+        "artist": "Rogelio Balderrama",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/159.png",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/159-v1.png",
+      "approved_sha256": {
+        "original": "74f87e16e636cbecb75e05426a4b5965e92ab5b78e2756aa2a1bed682d682f90",
+        "edited": "0ae132f52ccf15d09af098f44fdc0d4a88184e2c04aef7bc8a613ea1445928ca"
+      },
+      "delivery_sha256": {
+        "original": "57ee5c47b68c1b36f2054d29d5cd0da09605abba1190d467cd7cae95c4957b6a",
+        "edited": "88f638e2cb20c10ea5f210fd07c72d28c3832693bd203d35f5c14c8826930a09"
+      }
+    },
+    {
+      "photo_number": "160",
+      "comparison_id": "da1cb4c9-645a-4f4f-8587-1ab099e81d94",
+      "name": "Rob",
+      "question": "Does the beard braid work?",
+      "comment": "I've got the length already. Might as well see what else I can do with it.",
+      "proposed_change": "One thick beard braid",
+      "live_change_url": "https://onechange.me/c/da1cb4c9-645a-4f4f-8587-1ab099e81d94",
+      "live_original_url": "https://onechange.me/api/comparisons/da1cb4c9-645a-4f4f-8587-1ab099e81d94/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/da1cb4c9-645a-4f4f-8587-1ab099e81d94/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 1.0,
+          "zoom": 1,
+          "width": 960,
+          "height": 1440
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 1.0,
+          "zoom": 1,
+          "width": 1024,
+          "height": 1536
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: braid the long beard into one thick central braid secured near the bottom with a simple dark tie, keeping its natural colour.",
+      "source": {
+        "source_photo_id": "160",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Nick_Oliveri_portrait_2009-01-07.jpg",
+        "artist": "James Anne Farrell",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/160.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/160-v1.png",
+      "approved_sha256": {
+        "original": "ee0dac54e879b516763356a2353e3b7984f3f912d826bd8a0f00720550be0366",
+        "edited": "0671bb923c8a9fbb8631e3a84b8c61f4f5d8017f16be9f87e278dc33e45586f6"
+      },
+      "delivery_sha256": {
+        "original": "ee0dac54e879b516763356a2353e3b7984f3f912d826bd8a0f00720550be0366",
+        "edited": "11192587282d26af93d66d46c0964c5f6d3c26f786bd544f3ecb8aa37fef7a08"
+      }
+    },
+    {
+      "photo_number": "161",
+      "comparison_id": "dd42ce74-d9ee-4f80-96a8-669bffc02b76",
+      "name": "Andre",
+      "question": "Lose the beard, keep THIS moustache?",
+      "comment": "I'd actually take the time to style this. Just not sure I'd still like it a week later.",
+      "proposed_change": "Oversized handlebar moustache, beard removed",
+      "live_change_url": "https://onechange.me/c/dd42ce74-d9ee-4f80-96a8-669bffc02b76",
+      "live_original_url": "https://onechange.me/api/comparisons/dd42ce74-d9ee-4f80-96a8-669bffc02b76/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/dd42ce74-d9ee-4f80-96a8-669bffc02b76/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1,
+          "width": 960,
+          "height": 1184
+        },
+        "edited": {
+          "x": 0.5,
+          "y": 0.3,
+          "zoom": 1,
+          "width": 1129,
+          "height": 1393
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: remove the beard from the cheeks, jaw and chin, leaving a thick, wide black handlebar moustache with clearly curled upward ends.",
+      "source": {
+        "source_photo_id": "161",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Flickr_13_(48052316447).jpg",
+        "artist": "Richard Royle",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/161.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/161-v1.png",
+      "approved_sha256": {
+        "original": "456354903df4895749f4e319a966ba3f05d0f969f09fe96b14669d4f9f30a916",
+        "edited": "d123387a74dfb8234b94d0cf7e67e2fff3b189e0b89191c18a5b001ae9be3d5d"
+      },
+      "delivery_sha256": {
+        "original": "456354903df4895749f4e319a966ba3f05d0f969f09fe96b14669d4f9f30a916",
+        "edited": "0faec4a3c215f499df4f02aa7862488d1138bd0e86a997795a60fab48d303eb8"
+      }
+    },
+    {
+      "photo_number": "162",
+      "comparison_id": "f94e4f2d-4d95-465b-8fc6-5122c01c99e4",
+      "name": "Max",
+      "question": "Can I pull off these massive frames?",
+      "comment": "",
+      "proposed_change": "Oversized black geometric eyeglasses",
+      "live_change_url": "https://onechange.me/c/f94e4f2d-4d95-465b-8fc6-5122c01c99e4",
+      "live_original_url": "https://onechange.me/api/comparisons/f94e4f2d-4d95-465b-8fc6-5122c01c99e4/image/original",
+      "live_edit_url": "https://onechange.me/api/comparisons/f94e4f2d-4d95-465b-8fc6-5122c01c99e4/image/edited",
+      "framing": {
+        "ratio": 0.75,
+        "original": {
+          "x": 0.45,
+          "y": 0.5,
+          "zoom": 1,
+          "width": 960,
+          "height": 640
+        },
+        "edited": {
+          "x": 0.45,
+          "y": 0.5,
+          "zoom": 1,
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      "exact_prompt": "Keep everything in this photo exactly the same except: add oversized thick black eyeglasses with bold angular hexagonal frames and clear lenses.",
+      "source": {
+        "source_photo_id": "162",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Black_and_white_portrait_with_Helios_44-2_58mm_vintage_lens_(26765638173).jpg",
+        "artist": "Kristoffer Trolle",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "subject_permission": "Not verified; marketing candidate does not mean cleared for paid advertising."
+      },
+      "original_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/photos/162.jpg",
+      "edit_file": "private/launch-photo-review-2026-11-27/adventurous-2026-12-07/edits/162-v1.png",
+      "approved_sha256": {
+        "original": "90ac31cafc9751590da07f783a14aa95c4a7ee005e741796fb481c105d6e2111",
+        "edited": "ec1a8441098c63d98ff95ef702fd91d96f8a570242ecde225e17e10bc5474929"
+      },
+      "delivery_sha256": {
+        "original": "90ac31cafc9751590da07f783a14aa95c4a7ee005e741796fb481c105d6e2111",
+        "edited": "c364393750e6f3926ac43959766b1350fdba2b87e78be9b8f398467fdbfac350"
+      }
+    }
+  ]
+}
