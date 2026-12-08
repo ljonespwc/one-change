@@ -1,5 +1,5 @@
 {
-  "status": "prepared_not_yet_published",
+  "status": "live_verified_staging_and_production",
   "seed_batch": "adventurous-2026-12-07",
   "marketing_collection": "bold-changes-12",
   "marketing_candidate": true,
@@ -569,5 +569,16 @@
         "edited": "c364393750e6f3926ac43959766b1350fdba2b87e78be9b8f398467fdbfac350"
       }
     }
-  ]
+  ],
+  "verified_date": "2026-12-07",
+  "verification": {
+    "comparisons_per_environment": 12,
+    "image_hashes_per_environment": 24,
+    "approved_copy_and_framing_match": true,
+    "all_in_feed": true,
+    "public_markers_absent": true,
+    "initial_votes_per_change": 0,
+    "previous_records_preserved": true,
+    "worker_and_schema_unchanged": true
+  }
 }

@@ -1,5 +1,9 @@
 # OneChange
 
+## Twelve adventurous changes — live, 7 December 2026
+
+All twelve approved pairs, names, questions and eight comments are live on staging and production. The private `bold-changes-12` collection identifies them for future sharing/ad work without adding public labels or changing member-first feed priority. They start at zero votes; the earlier 110 seeds and their counts are unchanged. [The marketing handoff](docs/marketing/bold-changes-12.md) maps photos 151–162 to live change links, source files, prompts, crops and credits, with a matching JSON inventory for another agent. This was a D1/R2 data release; no Worker, frontend, schema, billing or generation changes were deployed. See SPEC C91 and RELEASE.md for checks and receipts.
+
 ## Faster voting reactions — live, 7 December 2026
 
 The photo gives one soft 200 ms outward glow as its overlay and reaction face appear together. Results start after 200 ms and open over 300 ms; the face finishes its expression without delaying them. The travelling outline and photo bounce are removed. Reduced motion remains static.

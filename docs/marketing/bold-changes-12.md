@@ -1,6 +1,6 @@
 # Bold changes: twelve-pair marketing handoff
 
-**Status: prepared; staging and production publication are not yet verified.**
+**Status: live and verified on staging and production, 7 December 2026.** All twelve links below are active. All 24 delivered images match the approved delivery hashes; copy, framing, private tags and feed eligibility are verified.
 
 Lance approved these twelve original/edit pairs and the exact names, questions and eight comments in the Photo seeding chat on 7 December 2026. The collection is intended for sharing and potential advertising concepts.
 

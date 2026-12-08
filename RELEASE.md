@@ -1,5 +1,24 @@
 # Cloudflare release runbook
 
+## Twelve adventurous changes — released, 7 December 2026
+
+Lance approved the twelve pairs, names, questions, eight comments, private markers and commit/push/production release. The scoped operator and handoff were committed as cc8d9c4, with numeric crop comparison corrected in 2c6f8ad. This is a data release: 12 D1 comparison rows and 24 verified R2 image objects per environment. No Worker/frontend deployment, migration, runtime-setting change, new account, vote, email, purchase or image generation was required.
+
+The private batch is `adventurous-2026-12-07`, source photos 151–162, with `is_seed=1` and JSON metadata `marketing_collection=bold-changes-12`, `marketing_candidate=true`. Public IDs and R2 keys use neutral UUIDs. Approved copy and matching crops are unchanged. New baselines are zero, ownership is null, and the existing 100-opinion target/member-first feed/completion-email exclusion applies. [The marketing handoff](docs/marketing/bold-changes-12.md) and its JSON inventory contain all live links, full-quality local assets, public delivery URLs, prompts, crops and source credits. Creative tagging does not assert subject permission or publish an ad campaign.
+
+Staging passed before production. Both have 12 matching database records, 24 matching public image hashes, exact public copy/framing, correct Open Graph/Twitter metadata, and all twelve entries in a complete paginated feed walk. Private marker names/values are absent from public comparison/feed responses and page HTML. Production import rerun skips all twelve with no duplicate or overwrite. Foreign keys remain valid. The first verification check compared JSON text and rejected equivalent `1.0`/`1` crop numbers; structural numeric comparison resolved the checker issue without changing stored data or crops.
+
+| Environment | Public changes after import | Stored changes after import | Unchanged Worker at 100% |
+| --- | --- | --- | --- |
+| Staging | 122 | 125 | `3bc374ae-04a2-4ff7-a190-e9853d2219ea` |
+| Production | 123 | 124 | `0c1d6c14-d023-4355-870f-7b32ce4b1d82` |
+
+Before/after hashes match for all checked pre-existing durable records, schema and runtime settings. Production retains five accounts, 155 real saved votes, four profiles, four participation records and one purchase. All prior comparison rows, including the earlier 110 seeds and 1,642 illustrative baseline counts, are unchanged. Staging retains two accounts and zero saved votes. No completion emails were created.
+
+Verification includes 126 unit/import checks, staging TypeScript/Vite build and migration parity, a disposable all-migration SQL rehearsal preserving existing records, the feed HTTP suite, and [successful exact-operator CI](https://github.com/ljonespwc/one-change/actions/runs/47995890486) covering the full 12 HTTP suites. The corrected operator's 13 guard tests and both hosted image/data/public checks also pass. Browser review covers staging desktop/393 px photos and comments, lip-focused framing, and a generated sharing card; production verifies the shaved-side pair, approved comment and generated sharing card at 393 px with loaded photos and no overflow. No hosted opinion was cast. No application-origin console errors were observed; production's Turnstile iframe emitted obfuscated diagnostic messages without a visible error. Viewport overrides were reset.
+
+Private manifests, frozen approved copy, upload hash receipts, D1 recovery bookmarks and import/verification receipts are under the canonical `private/launch-photo-review-2026-11-27/adventurous-2026-12-07/` folder, split by staging/production. Additional before/after hashes, SQL rehearsal and public/feed checks are in `.wrangler/release-checkpoints/2026-12-07-bold-changes/` in the `bold-changes-12-release` worktree. Photos and private receipts are not committed. Future removal must target this exact batch while preserving subsequent human votes; do not restore an old database over new activity. The unrelated canonical Stripe-return edits and archived QA-reference changes remain outside this release.
+
 ## Automatic opinion targets, invitation and faster reactions — released, 7 December 2026
 
 Lance approved all three local changes and authorized GitHub, staging and production release with regression checks. Application source [93e1526](https://github.com/ljonespwc/one-change/commit/93e1526739f4c7030a7cb94e04a52fce524587ec) is based on current released main 4840aa5. It preserves the fixed 60-minute voting-verification window and admin activity refresh. The separate canonical Stripe-return fix, archived upload-preview notes and after-dinner agenda remain local and excluded.

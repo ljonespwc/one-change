@@ -1,5 +1,13 @@
 # One Change — local build verification
 
+## 7 December 2026 — twelve adventurous changes, staging and production
+
+Final result: passed. Twelve user-approved pairs, names and questions, plus eight comments, were imported through staging then production. This changes hosted content only. All 24 public images per environment match delivery hashes, every copy/crop value matches the frozen approval, and all twelve entries appear during complete feed pagination. Public JSON, page metadata and sharing copy exclude internal seed/marketing fields. Before/after checks preserve existing rows, votes, accounts, purchases, schema and active Workers; no test vote was cast.
+
+Staging browser review covers the neck-tattoo pair at desktop and 393 px, its generated opinion-request sharing card, the matched 1.55x fuller-lips crop and its absent optional comment, and the beard-braid question/comment and photos. Production's shaved-side/curls pair loads both full images with the exact question/comment, fits the 393 px layout without horizontal overflow, and renders its paired sharing card. No link was externally sent. No application-origin console error was observed; the production Turnstile iframe logged obfuscated diagnostics without a visible error. Viewport overrides were reset. Source-image reconstruction notes remain in the private creative manifest; this release did not retouch or regenerate the approved files.
+
+The operator guard tests, 126 unit tests, staging build, disposable all-migration import rehearsal and feed HTTP test pass; exact-operator CI (47995890486) covers all 12 HTTP suites. An initial verifier mismatch for `y:1.0` versus `y:1` was fixed by comparing parsed crop values, with both hosted environments passing afterward. The production idempotency check skips twelve existing records. See RELEASE.md for current counts, unchanged runtime versions and private receipts; `docs/marketing/bold-changes-12.md` is the cross-agent handoff.
+
 ## 7 December 2026 — verified staging and production release
 
 Source 93e1526 combines the three approved changes with current main, preserving the newer voting-verification and admin-refresh releases. Clean installation, 117 unit/configuration checks, all 12 disposable HTTP suites, migration parity, both builds and exact-source GitHub CI pass. Migration 0027 was rehearsed against both hosted exports, then applied staging first. All 64 hosted assets match each build; runtime bindings, prior data and foreign keys are preserved.
