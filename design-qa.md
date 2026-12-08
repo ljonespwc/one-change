@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 8 December 2026 — shortened voting labels, local review
+
+Changed only the three middle strings in the shared response list: Don't do it! / Not quite / Maybe / Looks good / Go for it! Endpoint punctuation and the existing -2 to +2 ordering are preserved. Buttons, voting results, account breakdowns, homepage previews and newly generated results cards share that list. Static social artwork and its accurate alternative text remain unchanged. No migration, commit, push or deployment.
+
+TypeScript/Vite build, all six existing results/vote tests and whitespace checks pass. Browser verification confirms every choice selects its original index and matching results row in the read-only repeat-voting example. At 320px, all five buttons remain equal-width with readable labels and no horizontal overflow; the viewport override was reset. The normal local Tina page also displays the new labels in controls and results. Its incomplete profile prompts before repeat voting, so no profile answers or saved votes were submitted; a second tab at `http://127.0.0.1:3487/c/reaction-a` is left with Repeat voting enabled and both controls/results visible. Existing account data, photos and unrelated changes are preserved.
+
 ## 7 December 2026 — twelve adventurous changes, staging and production
 
 Final result: passed. Twelve user-approved pairs, names and questions, plus eight comments, were imported through staging then production. This changes hosted content only. All 24 public images per environment match delivery hashes, every copy/crop value matches the frozen approval, and all twelve entries appear during complete feed pagination. Public JSON, page metadata and sharing copy exclude internal seed/marketing fields. Before/after checks preserve existing rows, votes, accounts, purchases, schema and active Workers; no test vote was cast.

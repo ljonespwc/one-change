@@ -17,7 +17,7 @@ export function cropStyle(crop: Crop, ratio: number): CSSProperties {
   const h = Math.max(1, ratio / imageRatio) * crop.zoom;
   return { width: `${w * 100}%`, height: `${h * 100}%`, left: `${(1 - w) * crop.x * 100}%`, top: `${(1 - h) * crop.y * 100}%` };
 }
-export const responseLabels = ["Don't do it!", 'Hmm, not quite', 'Maybe, maybe not', 'Sure, looks good', 'Go for it!'];
+export const responseLabels = ["Don't do it!", 'Not quite', 'Maybe', 'Looks good', 'Go for it!'];
 export class RequestError extends Error {
   status:number;
   constructor(message:string,status:number){super(message);this.name='RequestError';this.status=status;}

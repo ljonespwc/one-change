@@ -153,7 +153,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | C76 | Sincere voting reminder — released | “A change can mean more than it seems. Your honest opinion can help someone decide.” appears between the voting question and five reactions. Centered 15px normal-weight text uses readable muted colour and moves with the existing voting controls, disappearing when results appear and returning when editing a vote. Released as d41c706; staging/production, desktop/phone checks and exact-source CI pass. |
 | C77 | Homepage results previews — released | A small See results action beneath the hero photos opens a compact modal with the selected question/photo pair and the existing five-reaction results chart. Each of the five examples has a separate illustrative distribution totalling 100; these static values never reach real vote APIs or the database. The heading is What 100 opinions can look like. All five previews, 390px/320px layouts, close/focus behavior, zero write requests and TypeScript/Vite build pass. Released as 5198666; staging/production, mobile and exact-source CI pass. |
 
-| C78 | Clearer five-response labels — released | The exact labels are Don't do it! / Hmm, not quite / Maybe, maybe not / Sure, looks good / Go for it!, ordered from -2 through +2. The shared list updates voting, account breakdowns, results, homepage previews and downloadable result cards. The homepage social image and Open Graph/Twitter image alternative use the new positive response. Existing characters, colours, numeric values and voting behaviour remain. Desktop/phone, all five homepage previews, sharing-image/metadata checks, build and two results tests pass. Released as 062239b; staging/production, mobile and exact-source CI passed. |
+| C78 | Clearer five-response labels — local revision | Local copy update, 8 December: Don't do it! / Not quite / Maybe / Looks good / Go for it!, in the existing -2 through +2 order. The shared list updates voting, account breakdowns, results, homepage previews and newly generated result cards. Only the three middle strings change; characters, colours, values, animations and saved votes are preserved. No migration or deployment. Released source 062239b still uses the longer middle labels; its static homepage social artwork and alternative text remain unchanged in this local app-label review. |
 | C79 | Launch-seed starter counts — released | After C78 production confirmation, Lance authorized 10–20 illustrative baseline counts per seed and will inform initial testers. All 110 seeds now have varied distributions totalling 1,642 on staging and production, stored only in comparisons.baseline. Private inventory/snapshots retain removal provenance. Public counts, atomic/repeat guards, Tina/member priority, unchanged real votes/accounts/participation/emails/schema and a live results chart are verified. No public notice UI, fake voter accounts or AI/Stripe work. |
 
 | C80 | Human voting protection — released | Released as 076e323 on 28 November: detected Cloudflare Agents and supported Personal Agents are blocked; Search and Training remain unchanged. Managed Turnstile appears only when interaction is required and protects sign-in and both vote-saving routes, including edits and the first guest claim. Server checks host/action/freshness and atomically prevents replay. Both save routes share 30/minute account and 300/minute network limits. Failed checks preserve choices and support retry; reads and skips remain unaffected. All 71 unit/configuration tests, ten HTTP suites, browser recovery/mobile checks, real staging verification, exact-source CI and production asset/data checks pass. No migration or synthetic hosted vote. Detection is mitigation, not a guarantee of human identity. README.md, design-qa.md and RELEASE.md contain the details. |
@@ -296,12 +296,14 @@ Header navigation is **Give an opinion**, **Get opinions**, and **Your results**
 
 After the first-visit homepage, the feed opens directly into a comparison with its question as the main headline, without a generic tagline. Visitors with no saved participation do not see an empty progress banner. These are the exact choices, in fixed order (C78 released as 062239b on 28 November):
 
+**Local wording review, 8 December 2026 (C78):** The shortened middle labels below are local only; endpoint punctuation and values are unchanged.
+
 | Button | Meaning | Saved value |
 | --- | --- | --- |
 | Don't do it! | Much worse | -2 |
-| Hmm, not quite | Worse | -1 |
-| Maybe, maybe not | No preference | 0 |
-| Sure, looks good | Better | 1 |
+| Not quite | Worse | -1 |
+| Maybe | No preference | 0 |
+| Looks good | Better | 1 |
 | Go for it! | Much better | 2 |
 
 The prompt is “Compared with the original, how does the change look?” The five controls have equal size/prominence, text and icons as well as colour; they stack on phones. No response is preselected. Neither photo is a vote button.
