@@ -1,5 +1,26 @@
 # Cloudflare release runbook
 
+## Acquisition tracking without visitor prompts — released, 8 December 2026
+
+Lance authorized deployment through staging and production with the encrypted tracking credential, then rejected automatic consent prompts. Application source [b5bec07](https://github.com/ljonespwc/one-change/commit/b5bec07f08e0d6f16e040dd861f9c7fcfecc75a8) replaces the prepared opt-in card with background U.S. measurement and an ordinary, initially collapsed footer disclosure. It never opens automatically. Persistent opt-out, DNT/GPC and trusted Cloudflare geography gate both browser/server Meta delivery. Non-U.S. and unknown locations remain off. This does not assert worldwide legal compliance.
+
+The release includes safe first/visit campaign attribution, new verified-account and successful-publication server events, active-uploader tracking and generated-share arrival attribution. PostHog identity continuity and provider deduplication were verified with disposable synthetic data. Four native launch funnels remain on dashboard 2422874. The dedicated CAPI token is encrypted on each Worker, separate from the Ads MCP credential. Staging uses a Meta TEST code; production has no test code. Automatic advanced matching, automatic events and detailed automatic Meta page/product collection remain off.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `6351a9e5-bdb2-4260-91f6-8824286e9122` | `3bc374ae-04a2-4ff7-a190-e9853d2219ea` |
+| Production | `17df0c2e-f5c0-47d5-9845-816dcc6541d2` | `0c1d6c14-d023-4355-870f-7b32ce4b1d82` |
+
+[Exact-source CI passed](https://github.com/ljonespwc/one-change/actions/runs/48133987954): 133 core unit/configuration checks, the separate human-check checks and all HTTP suites including the new conversion suite. Both environment builds pass. All 64 directly served client assets per environment match byte-for-byte, and staging/production client manifests match. The generated index HTML is dynamic and excluded from the byte comparison. Initial verifier requests using Python's generic user agent were rejected; the identified OneChange release verifier passed health/configuration and private-mail protection. No security setting was changed.
+
+Both deployments used `--keep-vars`. Every pre-existing runtime binding is unchanged, including live billing, generation, email and human-verification controls. No migration was needed or applied. Before/after durable aggregates and migration lists match: production has 124 stored/123 live changes, 155 saved votes, five accounts, four profiles and four participation rows; staging has 125 stored/122 live changes, two accounts and zero votes. Concurrent billing files and the billing SPEC paragraph are preserved outside this release.
+
+Hosted Chrome checks cover desktop and phone-sized voting views, loaded photos, collapsed privacy controls and no horizontal overflow (357 CSS pixels at the user's current browser zoom). The optional settings open only on explicit selection. The existing production account remained signed in. No hosted test account, vote, upload, email, payment or generation was created. No application-origin errors were observed; production's existing Turnstile iframe emitted obfuscated diagnostics without a visible error. Viewport overrides were reset.
+
+PostHog MCP verified staging and production `$pageview` records tagged `test_run=meta-release-20261208`, `is_test=true`, with first/visit source retained. The local browser is outside the U.S.; Meta was correctly ineligible and no SDK loaded. Fresh local U.S. fixtures verify automatic measurement without a prompt, immediate opt-out and no events after reload. Earlier real Meta Test Events verified synthetic registrations and deduplicated publication; this is not evidence of real U.S. hosted browser ingestion. Observe that final signal when real U.S. traffic arrives. No campaign or ad spend was enabled.
+
+Private snapshots, deployment logs, binding comparisons and asset manifests are under `.wrangler/release-checkpoints/2026-12-08-meta/` in the tracking worktree. The previous versions above are code rollback points; no database restore is needed. Setting `META_TRACKING_ENABLED=false` stops Meta delivery independently of PostHog. This documentation follow-up does not change the deployed application.
+
 ## Twelve adventurous changes — released, 7 December 2026
 
 Lance approved the twelve pairs, names, questions, eight comments, private markers and commit/push/production release. The scoped operator and handoff were committed as cc8d9c4, with numeric crop comparison corrected in 2c6f8ad. This is a data release: 12 D1 comparison rows and 24 verified R2 image objects per environment. No Worker/frontend deployment, migration, runtime-setting change, new account, vote, email, purchase or image generation was required.

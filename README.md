@@ -1,5 +1,11 @@
 # OneChange
 
+## Acquisition tracking — live, 8 December 2026
+
+Ad visits now retain campaign attribution through voting, verified signup, publishing and sharing. Meta measurement runs in the background for U.S. visits, with opt-out controls behind the ordinary Privacy & ad measurement footer disclosure. There is no automatic popup, banner or consent card. Non-U.S./unknown locations and browser privacy signals suppress Meta. The separate PostHog product funnel and four new launch reports are connected.
+
+Source b5bec07 is released on staging and production with encrypted server credentials. Full CI, both builds, deployed assets and hosted PostHog ingestion are verified; real U.S. browser Meta traffic remains to observe. See ANALYTICS.md, SPEC C92 and RELEASE.md.
+
 ## Twelve adventurous changes — live, 7 December 2026
 
 All twelve approved pairs, names, questions and eight comments are live on staging and production. The private `bold-changes-12` collection identifies them for future sharing/ad work without adding public labels or changing member-first feed priority. They start at zero votes; the earlier 110 seeds and their counts are unchanged. [The marketing handoff](docs/marketing/bold-changes-12.md) maps photos 151–162 to live change links, source files, prompts, crops and credits, with a matching JSON inventory for another agent. This was a D1/R2 data release; no Worker, frontend, schema, billing or generation changes were deployed. See SPEC C91 and RELEASE.md for checks and receipts.

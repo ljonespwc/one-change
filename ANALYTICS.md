@@ -1,8 +1,8 @@
 # OneChange product analytics
 
-## Prepared tracking release — 8 December 2026, not deployed
+## Tracking release — live, 8 December 2026
 
-Branch `codex/onechange-meta-tracking` is prepared in an isolated checkout. Meta and PostHog MCP connections both work natively in Codex. This section and the event/configuration definitions below describe the prepared release; website production tracking has not changed yet.
+Application source `b5bec07` is deployed to staging and production. Meta and PostHog MCP connections both work natively in Codex. The event/configuration definitions below describe the released behavior; the validation history distinguishes local fixtures from hosted observations.
 
 - Campaign attribution keeps allowlisted first-visit and current-visit UTM values, campaign/ad-set/ad IDs, placement and site source. First attribution lasts 90 days in this browser; visit attribution lasts 30 minutes between document entries. Values are limited to 120 letters, digits, dots, underscores or hyphens. Arbitrary query strings, email addresses and authentication data are excluded. Generated share links carry only `via=share` and `share_purpose`, without paid attribution.
 - The active uploader now measures Photos, Question and Preview after draft hydration, forward transitions and successful publication. Rerenders, failed publication and local preview do not count as success. `upload_method` distinguishes uploaded and generated images.
@@ -17,7 +17,7 @@ Real provider verification used disposable local Worker/D1/R2 and synthetic even
 
 Updated checks after the no-prompt decision: 133 unit checks and the staging build pass; the conversion HTTP suite verifies trusted U.S. geography, spoofed-country rejection, opt-out and cross-browser geography. A fresh 393px browser preview starts background events without a prompt; opting out persists after reload with no initialization/events. These browser calls use the local Pixel recorder, not actual Meta delivery. The previous explicit-consent preview below is historical verification of the superseded design.
 
-Remaining release checks: deploy the approved source/runtime settings, verify the hosted footer and geographical gating, then inspect production event diagnostics as real U.S. users arrive. No advertising has been launched or funded.
+Hosted verification passed: both environments retain existing runtime bindings and durable-data aggregates; all 64 directly served assets per host match the build. Health and private-inbox protection pass. Chrome verified the collapsed footer disclosure, loaded photos and unobstructed mobile voting controls. The local connection is outside the U.S., so Meta correctly stayed off. PostHog MCP independently verified both hosted QA pageviews, their first/visit attribution and test flags. Real U.S. browser Pixel receipt remains to observe when that traffic arrives. No advertising has been launched or funded.
 
 Design references reviewed 8 December: [Meta compliance responsibilities](https://business.secure.facebook.com/business/data-privacy/compliance), [California opt-out rights](https://oag.ca.gov/privacy/ccpa), [Canadian guidance on opt-out advertising consent](https://www.priv.gc.ca/en/privacy-topics/technology/online-privacy-tracking-cookies/tracking-and-ads/gl_ba_1112/), and [UK advertising consent guidance](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/how-do-the-rules-apply-to-online-advertising/). A Meta-specific popup is not a universal requirement. The U.S.-only configuration is an initial operating boundary, not a worldwide legal-compliance determination.
 
@@ -75,7 +75,7 @@ The prepared Meta integration additionally requires:
 - `META_CAPI_TOKEN` as an encrypted Worker secret, never a public variable or repository file. The approved dataset token is stored privately on this Mac at `~/.config/onechange/meta-capi.token` (0600).
 - `META_TEST_EVENT_CODE` only for intentional test delivery. Non-production/test-tagged server events are skipped without it. Browser Pixel is disabled in staging and on `analytics_test` pages. Production events never include the test code.
 
-Meta settings and credential generation are complete. Worker secrets/flags have **not** been added to staging or production. The separate Ads MCP credential controls ad management and is not used by the website.
+The encrypted `META_CAPI_TOKEN`, `META_TRACKING_ENABLED=true` and dataset ID are installed on both Workers. Staging also has the test-event code; production does not. All pre-existing bindings are preserved. The separate Ads MCP credential controls ad management and is not used by the website.
 
 
 The Worker exposes only the public write-only project token at `/api/analytics/config`; never put a personal/read API key here. Set these runtime variables on the intended Worker:
