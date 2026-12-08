@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 7 December 2026 — verified staging and production release
+
+Source 93e1526 combines the three approved changes with current main, preserving the newer voting-verification and admin-refresh releases. Clean installation, 117 unit/configuration checks, all 12 disposable HTTP suites, migration parity, both builds and exact-source GitHub CI pass. Migration 0027 was rehearsed against both hosted exports, then applied staging first. All 64 hosted assets match each build; runtime bindings, prior data and foreign keys are preserved.
+
+Combined-source browser checks verify the phone creator tracker, invitation/unlock/focus recovery and immediate reaction styling. Staging verifies real provisional guest feedback/results and the invitation at desktop/tablet/phone widths. Production verifies voting/photos, public results, the existing account and fresh upload/AI entry, preserving the shared chrome and US$3.99 offer. One stale cross-account draft pointer was diagnosed; a fresh empty draft saved/reloaded, then only that test record was removed. No hosted opinion was saved, and no payment, generation, email or photo upload was made. Viewport overrides were reset. RELEASE.md records the exact checks, staging browser-only choice, versions, recovery limits and private receipts. The local review entries below remain historical evidence.
+
 ## 7 December 2026 — faster voting feedback, local review
 
 final result: passed
