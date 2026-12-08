@@ -1,5 +1,23 @@
 # OneChange
 
+## Faster voting reactions — local review, 7 December 2026
+
+The photo gives one soft 200 ms outward glow as its overlay and reaction face appear together. Results start after 200 ms and open over 300 ms; the face finishes its expression without delaying them. The travelling outline and photo bounce are removed. Reduced motion remains static.
+
+Open http://127.0.0.1:3487/c/reaction-a with the existing `PHOTO_PREVIEW_PORT=3487 node tests/photo-transition-preview.mjs` review server running. Repeat voting starts on; click any response repeatedly to replay the real component behavior without saving votes. Refresh resets the example. No database, mail, payment or generation service is connected. SPEC C04 and design-qa.md record behavior and verification. Not deployed.
+
+## Invitation after voting — local review, 7 December 2026
+
+The approved lavender invitation sits below results and the Sound/Report row, before the unchanged footer. It uses the approved heading, subheading, three checkmarks and “Get opinions on my change” action. It appears for voters without a live change; its button uses the existing ten-opinion unlock or full uploader. Existing creators keep the automatic five-for-five tracker at the top.
+
+Read-only full-page review: run `PHOTO_PREVIEW_PORT=3487 node tests/photo-transition-preview.mjs`, then open http://127.0.0.1:3487/c/voted-a for the invitation or http://127.0.0.1:3487/c/creator-a for the creator tracker. These use the actual app with illustrative account/count responses, without a database or provider connection. The full local app remains at http://127.0.0.1:3436. SPEC C90 and design-qa.md record the implementation and checks. Not deployed.
+
+## Automatic five-for-five rewards — local review, 7 December 2026
+
+Every five qualifying opinions now automatically raises the live change’s opinion target by five, up to 200. The banner shows five angled progress markers, opinions received and the current target, with a brief acknowledgement when the target increases. The ten-opinion upload unlock remains. Migration 0027 preserves earned/spent progress and applies unclaimed groups; it is applied locally only. No deployment is included.
+
+Run `npm run dev` for the full app at http://127.0.0.1:3436. The isolated, interactive banner review is http://127.0.0.1:3436/tests/participation-preview.html; its controls use illustrative counts and never cast votes or change an account. The review entry is excluded from the hosted build. See SPEC C17 and design-qa.md for behavior and checks.
+
 ## Remember voting verification — live, 30 November 2026
 
 C88 remembers a successful voting verification for a fixed 60 minutes within the authenticated browser session. Reloads and same-session tabs share it; another session or a new login does not. The server stores and checks the expiry, and later votes do not extend it. Both vote-saving routes retain per-opinion account/network limits and eligibility checks. Sign-in still requires its own proof; Cloudflare agent blocking is unchanged. No migration is needed. Source ce36237 is released on staging and production: 108 unit/configuration checks, all 12 HTTP suites, both builds, exact-source CI and local/browser release checks pass. All 64 assets per host match, with runtime bindings and durable data preserved. See RELEASE.md. The disposable preview's Test records page can expire its local grants to exercise recovery without waiting an hour.

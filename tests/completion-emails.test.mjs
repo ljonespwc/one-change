@@ -6,16 +6,19 @@ import {flushCompletionEmails,completionPreference,unsubscribeCompletion,complet
 import {renderCompletionEmail} from '../worker/completionEmailTemplate.ts';
 function fixture({beforeMigration}={}) {
  const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');
- for(const name of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&!n.startsWith('0022')).sort())sqlite.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+ for(const name of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&!n.startsWith('0022')&&!n.startsWith('0027')).sort())sqlite.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
  sqlite.exec("INSERT INTO user VALUES('owner','Owner','owner@example.com',1,NULL,0,0),('voter','Voter','voter@example.com',1,NULL,0,0),('other','Other','other@example.com',1,NULL,0,0)");
  const DB={prepare(sql){let values=[];return {bind(...args){values=args;return this;},async first(){return sqlite.prepare(sql).get(...values)||null;},async all(){return {results:sqlite.prepare(sql).all(...values)};},_run(){return {meta:sqlite.prepare(sql).run(...values)};},async run(){return this._run();}};},async batch(items){sqlite.exec('BEGIN');try{const result=items.map(s=>s._run());sqlite.exec('COMMIT');return result;}catch(e){sqlite.exec('ROLLBACK');throw e;}}};
  // Historical mail fixtures bypass publication-only limits, covered by creator/billing suites.
- sqlite.exec("INSERT INTO participation(user_id,unlocked_at) VALUES('owner',CURRENT_TIMESTAMP),('voter',CURRENT_TIMESTAMP),('other',CURRENT_TIMESTAMP); DROP INDEX IF EXISTS one_live_free_comparison; DROP INDEX IF EXISTS one_live_comparison; DROP TRIGGER comparison_publication_limit; DROP TRIGGER extension_guard;");
+ sqlite.exec("INSERT INTO participation(user_id,unlocked_at) VALUES('owner',CURRENT_TIMESTAMP),('voter',CURRENT_TIMESTAMP),('other',CURRENT_TIMESTAMP); DROP INDEX IF EXISTS one_live_free_comparison; DROP INDEX IF EXISTS one_live_comparison; DROP TRIGGER comparison_publication_limit;");
  sqlite.exec("INSERT INTO profiles(user_id,gender,age_range,country,personal_style) SELECT id,'Prefer not to say','35–44','','Mostly understated' FROM user");
  let position=100;
  const add=(id,target=100,owner='owner',total=0)=>{sqlite.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) VALUES(?,'Person','Hair',?,'/images/maya-pair.png',?,?,?,'live',CURRENT_TIMESTAMP)").run(id,'Question '+id,JSON.stringify([0,0,total,0,0]),++position,owner);sqlite.prepare('UPDATE comparisons SET feed_limit=? WHERE id=?').run(target,id);};
  beforeMigration?.({sqlite,add});
  sqlite.exec(readFileSync(new URL('../migrations/0022_completion_emails.sql',import.meta.url),'utf8'));
+ // Apply the target-column migration after its completion-email dependency.
+ sqlite.exec(readFileSync(new URL('../migrations/0027_automatic_opinion_targets.sql',import.meta.url),'utf8'));
+ sqlite.exec('DROP TRIGGER extension_guard');
  const sent=[],env={DB,APP_ORIGIN:'https://onechange.me',EMAIL_ENABLED:'true',COMPLETION_EMAIL_ENABLED:'true',EMAIL_FROM:'hello@onechange.me',EMAIL:{async send(message){sent.push(message);return {messageId:'provider-'+sent.length};}}};
  const finish=(id,target=100,owner='owner')=>{add(id,target,owner,target-1);sqlite.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,1)').run(owner==='voter'?'other':'voter',id);};
  const row=id=>sqlite.prepare('SELECT * FROM completion_emails WHERE comparison_id=?').get(id);
@@ -152,4 +155,10 @@ test('unowned launch seeds send no completion emails and do not consume a member
   assert.equal(f.row('real-member-first').sequence,1);
   assert.match(f.sent[0].text,/I’m Lance/);
  } finally {f.sqlite.close();}
+});
+
+test('completion is queued at the five-opinion target of 115',()=>{
+ const f=fixture();f.finish('five-opinion-target',115);
+ assert.equal(f.row('five-opinion-target').opinion_target,115);
+ assert.equal(f.row('five-opinion-target').status,'pending');f.sqlite.close();
 });

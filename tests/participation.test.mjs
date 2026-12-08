@@ -63,3 +63,69 @@ test('feed cap does not close direct voting; failed publication rolls back its e
  assert.equal(db.prepare("SELECT COUNT(*) n FROM votes WHERE comparison_id='first'").get().n,1);
  assert.equal(db.prepare("SELECT status FROM comparisons WHERE id='first'").get().status,'live');db.close();
 });
+
+// Current schema: keep the historical migration tests above and exercise the
+// upgrade with genuine earned/spent records, plus automatic five-vote rewards.
+import {readdirSync} from 'node:fs';
+function automaticFixture(upgrade=true) {
+ const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
+ for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&!n.startsWith('0027')).sort())db.exec(migration(n));
+ db.exec("INSERT INTO user VALUES('new','New','new@example.com',1,NULL,0,0),('other','Other','other@example.com',1,NULL,0,0)");
+ db.exec("INSERT INTO profiles(user_id,gender,age_range,country,personal_style) SELECT id,'Prefer not to say','35–44','','Prefer not to say' FROM user");
+ for(let i=0;i<120;i++)db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) VALUES(?,'Other','Hair','Question','','[0,0,0,0,0]',?,CURRENT_TIMESTAMP)").run('sample-'+i,i+1000);
+ if(upgrade)db.exec(migration('0027_automatic_opinion_targets.sql'));
+ return db;
+}
+const target=(db,id='first')=>db.prepare('SELECT feed_limit FROM comparisons WHERE id=?').get(id).feed_limit;
+const spent=db=>db.prepare("SELECT spent_votes FROM participation WHERE user_id='new'").get().spent_votes;
+
+test('upgrade preserves data, claimed rewards and partial progress while applying banked fives',()=>{
+ const db=automaticFixture(false);for(let i=0;i<10;i++)vote(db,i);publish(db,'first');
+ for(let i=10;i<20;i++)vote(db,i);
+ db.exec("UPDATE comparisons SET feed_limit=120,original_key='keep-original',edited_key='keep-edited',framing='{\"ratio\":1}' WHERE id='first'");
+ for(let i=20;i<27;i++)vote(db,i);
+ db.exec("INSERT INTO reports(id,comparison_id,user_id,reason) VALUES('keep-report','sample-0','other','Other')");
+ const tables=['user','profiles','votes','reports','session','completion_emails'];
+ const before=Object.fromEntries(tables.map(t=>[t,db.prepare('SELECT * FROM '+t).all()]));
+ const photo=db.prepare("SELECT original_key,edited_key,framing,status FROM comparisons WHERE id='first'").get();
+ db.exec(migration('0027_automatic_opinion_targets.sql'));
+ assert.equal(target(db),125);assert.equal(spent(db),25);
+ for(const t of tables)assert.deepEqual(db.prepare('SELECT * FROM '+t).all(),before[t]);
+ assert.deepEqual(db.prepare("SELECT original_key,edited_key,framing,status FROM comparisons WHERE id='first'").get(),photo);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ vote(db,27);vote(db,28);assert.equal(target(db),125);vote(db,29);assert.equal(target(db),130);
+ db.close();
+});
+test('fifth distinct opinion raises target atomically; edits, retries and rolled-back votes do not',()=>{
+ const db=automaticFixture();for(let i=0;i<10;i++)vote(db,i);publish(db,'first');
+ assert.equal(target(db),110);assert.equal(spent(db),10);
+ for(let i=10;i<14;i++){vote(db,i);assert.equal(target(db),110);}
+ vote(db,14);assert.equal(target(db),115);assert.equal(spent(db),15);
+ vote(db,14,'new',2);assert.equal(target(db),115);assert.equal(spent(db),15);
+ assert.throws(()=>db.exec("UPDATE comparisons SET feed_limit=120 WHERE id='first'"),/extension_unavailable/);
+ db.exec('BEGIN');for(let i=15;i<20;i++)vote(db,i);assert.equal(target(db),120);db.exec('ROLLBACK');
+ assert.equal(target(db),115);assert.equal(spent(db),15);
+ assert.equal(db.prepare("SELECT COUNT(*) n FROM qualifying_votes WHERE user_id='new'").get().n,15);
+ db.close();
+});
+test('200 target caps automatic spending; banked opinions survive closing and apply once to a replacement',()=>{
+ const db=automaticFixture();for(let i=0;i<10;i++)vote(db,i);publish(db,'first');
+ for(let i=10;i<107;i++)vote(db,i);
+ assert.equal(target(db),200);assert.equal(spent(db),100);
+ db.exec("UPDATE comparisons SET status='retired' WHERE id='first'");
+ vote(db,107);assert.equal(target(db),200);assert.equal(spent(db),100);
+ db.exec('BEGIN');publish(db,'rolled-back');assert.equal(target(db,'rolled-back'),105);db.exec('ROLLBACK');
+ assert.equal(spent(db),100);
+ publish(db,'replacement');assert.equal(target(db,'replacement'),105);assert.equal(spent(db),105);
+ vote(db,108);assert.equal(target(db,'replacement'),105);vote(db,109);assert.equal(target(db,'replacement'),110);
+ assert.equal(target(db),200);assert.equal(spent(db),110);db.close();
+});
+test('removed changes do not consume rewards; restoring applies banked progress',()=>{
+ const db=automaticFixture();for(let i=0;i<10;i++)vote(db,i);publish(db,'first');
+ db.exec("UPDATE comparisons SET moderation_status='removed' WHERE id='first'");
+ for(let i=10;i<17;i++)vote(db,i);
+ assert.equal(target(db),110);assert.equal(spent(db),10);
+ assert.throws(()=>db.exec("UPDATE comparisons SET feed_limit=115 WHERE id='first'"),/extension_unavailable/);
+ db.exec("UPDATE comparisons SET moderation_status='visible' WHERE id='first'");
+ assert.equal(target(db),115);assert.equal(spent(db),15);db.close();
+});

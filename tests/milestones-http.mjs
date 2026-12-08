@@ -61,23 +61,23 @@ try {
  async function total(id,n) {await db.prepare('UPDATE comparisons SET baseline=? WHERE id=?').bind(JSON.stringify([0,0,n,0,0]),id).run();}
  await publish('milestone-first',uid);
  assert.equal((await owner('/api/comparisons/milestone-first')).data.feedLimit,110);
- for(let i=10;i<20;i++)await vote(owner,i);
- assert.equal((await owner('/api/comparisons/milestone-first/extend',{feedLimit:110})).status,200);
+ for(let i=10;i<15;i++)await vote(owner,i);
+ assert.equal((await owner('/api/comparisons/milestone-first')).data.feedLimit,115);
  await total('milestone-first',100);assert.equal((await claim(owner)).data,null);
- await total('milestone-first',119);assert.equal((await claim(device)).data,null);
+ await total('milestone-first',114);assert.equal((await claim(device)).data,null);
  assert.equal((await other('/api/comparisons/milestone-first/vote',{rating:1})).status,200);
  const finished=await Promise.all([claim(owner),claim(device)]);
  assert.equal(finished.filter(r=>r.data).length,1);
  const notice=finished.find(r=>r.data).data;
- assert.equal(notice.milestone.kind,'complete');assert.equal(notice.milestone.item.total,120);
- assert.equal(notice.milestone.item.feedLimit,120);assert.equal(notice.milestone.postingEnabled,true);assert.equal(notice.milestone.nextPostAt,null);
+ assert.equal(notice.milestone.kind,'complete');assert.equal(notice.milestone.item.total,115);
+ assert.equal(notice.milestone.item.feedLimit,115);assert.equal(notice.milestone.postingEnabled,true);assert.equal(notice.milestone.nextPostAt,null);
  assert.equal((await claim(owner)).data,null);
  const detail=(await owner('/api/my-comparisons/milestone-first/results')).data;
  assert.equal(detail.posting.postingEnabled,true);assert.equal(detail.posting.nextPostAt,null);
  assert.equal((await other('/api/my-comparisons/milestone-first/results')).status,404);
  // Extending a completed change or receiving later shared-link votes never replays it.
- for(let i=20;i<30;i++)await vote(owner,i);
- await owner('/api/comparisons/milestone-first/extend',{feedLimit:120});
+ for(let i=15;i<30;i++)await vote(owner,i);
+ assert.equal((await owner('/api/comparisons/milestone-first')).data.feedLimit,130);
  await total('milestone-first',130);assert.equal((await claim(device)).data,null);
  assert.equal((await other('/api/comparisons/milestone-first/vote',{rating:2})).status,200);
  assert.equal((await claim(owner)).data,null);
@@ -94,7 +94,7 @@ try {
  for(let i=0;i<100;i++)await db.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,0)').bind(maxAccount.user.id,'milestone-vote-'+i).run();
  await publish('milestone-maximum',maxAccount.user.id);
  assert.equal((await claim(maxOwner)).data,null); // Existing creator never gets "first change".
- for(let limit=110;limit<200;limit+=10)assert.equal((await maxOwner('/api/comparisons/milestone-maximum/extend',{feedLimit:limit})).status,200);
+ assert.equal((await maxOwner('/api/comparisons/milestone-maximum')).data.feedLimit,200);
  await total('milestone-maximum',199);assert.equal((await claim(maxOwner)).data,null);
  await other('/api/comparisons/milestone-maximum/vote',{rating:-1});
  const max=(await claim(maxOwner)).data;assert.equal(max.milestone.item.total,200);assert.equal(max.milestone.item.feedLimit,200);
@@ -106,5 +106,5 @@ try {
  assert.equal((await claim(maxOwner)).data,null);
  assert.equal((await db.prepare("SELECT completion_shown_at FROM comparisons WHERE id='milestone-closed'").first()).completion_shown_at,null);
  assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
- console.log('PASS: migration preserves data; auth/origin/ownership; tenth distinct saved vote; concurrent devices claim once; repeat/edit/failure safety; dynamic 100/120/200 thresholds; later visits/shared votes/extensions; new-change eligibility; allowance/reset results; retired-change suppression.');
+ console.log('PASS: migration preserves data; auth/origin/ownership; tenth distinct saved vote; concurrent devices claim once; repeat/edit/failure safety; automatic 100/115/200 thresholds; later visits/shared votes/rewards; new-change eligibility; allowance/reset results; retired-change suppression.');
 } finally {await mf.dispose();}

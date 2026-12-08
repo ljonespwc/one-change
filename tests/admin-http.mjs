@@ -46,13 +46,14 @@ let checks=0;
 function passed(label){console.log('PASS '+(++checks)+': '+label);}
 try {
   const migrations=readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort();
-  for(const name of migrations.filter(n=>!n.startsWith('0015')))await sql(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  for(const name of migrations.filter(n=>n<'0015'))await sql(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
   await db.prepare("INSERT INTO reports(id,comparison_id,reason) VALUES('legacy-report','maya-fringe','Misleading original')").run();
   const before=(await db.prepare('SELECT * FROM comparisons ORDER BY id').all()).results;
   const oldReports=(await db.prepare('SELECT * FROM reports ORDER BY id').all()).results;
   await sql(readFileSync(new URL('../migrations/0015_report_review.sql',import.meta.url),'utf8'));
   assert.deepEqual((await db.prepare('SELECT * FROM comparisons ORDER BY id').all()).results.map(({moderation_status,review_version,...row})=>row),before);
   assert.deepEqual((await db.prepare('SELECT * FROM reports ORDER BY id').all()).results.map(({resolution,reviewed_at,reviewed_by,...row})=>row),oldReports);
+  for(const name of migrations.filter(n=>n>'0015_report_review.sql'))await sql(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
   passed('migration preserves photos, comparisons, votes and historical reports');
   const ownerAccount=await login(owner,'admin-owner@example.com');
   const voterAccount=await login(voter,'admin-voter@example.com');

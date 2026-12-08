@@ -96,14 +96,14 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: grid-template-rows 460ms cubic-bezier(.22, .68, .25, 1), opacity 150ms ease, visibility 0s 150ms;
+  transition: grid-template-rows 300ms cubic-bezier(.22, .68, .25, 1), opacity 120ms ease, visibility 0s 120ms;
 }
 .vote-stage-pane.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: grid-template-rows 460ms cubic-bezier(.22, .68, .25, 1), opacity 240ms ease 130ms, visibility 0s;
+  transition: grid-template-rows 300ms cubic-bezier(.22, .68, .25, 1), opacity 160ms ease, visibility 0s;
 }
 .vote-action-pane { grid-template-rows: 1fr; }
 .vote-stage-clip { min-height: 0; overflow: hidden; }

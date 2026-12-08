@@ -69,7 +69,7 @@ try {
  const uid=(await voter('/api/session')).data.user.id;
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM votes v JOIN profiles p ON p.user_id=v.user_id WHERE v.user_id=? AND p.personal_style=?').bind(uid,profile.personalStyle).first()).n,8);
  for(const id of ids.slice(0,10))assert.equal((await voter('/api/comparisons/'+id+'/vote',{rating:0})).status,200);
- const progress=(await device('/api/session')).data.participation;assert.equal(progress.votesGiven,10);assert.equal(progress.unlocked,true);assert.equal(progress.availableExtensions,1);
+ const progress=(await device('/api/session')).data.participation;assert.equal(progress.votesGiven,10);assert.equal(progress.unlocked,true);assert.equal(progress.progressToNextTarget,0);
  // Replayed and overlapping five-choice claims are atomic and preserve existing votes.
  const returning=client();await login(returning,'returning@example.com');
  const returningChoices=ids.slice(0,5).map(id=>({id,rating:1}));

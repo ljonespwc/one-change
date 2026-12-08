@@ -13,12 +13,12 @@ const counts=new Map();
 function row(id){
   const second=id.endsWith('-b'),ratio=second?1:.75;
   const crop={x:id.startsWith('cropped-')?.2:.5,y:.5,zoom:id.startsWith('cropped-')?1.5:1,width:768,height:768/ratio};
-  const voted=id.startsWith('voted-');
+  const voted=/^(voted|creator|ready)-/.test(id);
   return {id,name:second?'Alex':'Maya',change:second?'A clean shave':'Copper curls',description:second?'Should the beard go? You decide!':'Copper curls, yes or no??',image:'',originalImage:`/api/comparisons/${id}/image/original`,editedImage:`/api/comparisons/${id}/image/edited`,framing:{ratio,original:crop,edited:crop},counts:[0,0,0,0,voted?1:0],total:voted?1:0,myVote:voted?2:null,status:'live',isOwner:false,feedLimit:100,inFeed:true};
 }
 const server=await createServer({root,configFile:false,cacheDir:`/private/tmp/onechange-photo-preview-${port}`,plugins:[react(),{
   name:'photo-transition-regression',
-  transformIndexHtml(html){return html.replace('<head>','<head><script>localStorage.clear();sessionStorage.clear();localStorage.setItem("one-change-introduced","yes");localStorage.setItem("one-change-repeat-voting",location.pathname.startsWith("/c/voted-")?"off":"on");localStorage.setItem("one-change-sound","off");</script>');},
+  transformIndexHtml(html){return html.replace('<head>','<head><script>localStorage.clear();sessionStorage.clear();localStorage.setItem("one-change-introduced","yes");localStorage.setItem("one-change-repeat-voting",/^\\/c\\/(voted|creator|ready)-/.test(location.pathname)?"off":"on");localStorage.setItem("one-change-sound","off");</script>');},
   configureServer(server){server.middlewares.use((req,res,next)=>{
     const url=new URL(req.url,origin);
     if(url.pathname==='/__test/mobile-photos'){
@@ -47,7 +47,12 @@ const server=await createServer({root,configFile:false,cacheDir:`/private/tmp/on
     let data;
     if(url.pathname==='/__test/requests')data=requests;
     else if(url.pathname==='/api/analytics/config')data={enabled:false};
-    else if(url.pathname==='/api/session')data=/\/c\/(mobile|voted)-/.test(req.headers.referer||'')?{user:{id:'isolated-photo-test',email:'photo-test@example.invalid'},profile:{gender:'Prefer not to say',ageRange:'35–44',personalStyle:'Prefer not to say'},participation:{votesGiven:0,opinionCounts:[0,0,0,0,0],unlocked:false,availableExtensions:0,activeLook:null}}:{user:null,profile:null,participation:null};
+    else if(url.pathname==='/api/session'){
+      const scenario=(req.headers.referer||'').match(/\/c\/(mobile|voted|creator|ready|reaction)-/)?.[1];
+      const creator=scenario==='creator',ready=scenario==='ready';
+      const votesGiven=creator?12:ready?10:scenario==='voted'?7:0;
+      data=scenario?{user:{id:'isolated-photo-test',email:'photo-test@example.invalid'},profile:{gender:'Prefer not to say',ageRange:'35–44',personalStyle:'Prefer not to say'},participation:{votesGiven,opinionCounts:[0,0,votesGiven,0,0],unlocked:creator||ready,progressToNextTarget:votesGiven%5,activeLook:creator?{id:'own-change',total:32,feedLimit:110}:null}}:{user:null,profile:null,participation:null};
+    }
     else if(url.pathname==='/api/feed'){
       const ref=new URL(req.headers.referer||'/',origin);const scenario=ref.pathname.match(/\/c\/([a-z]+)-[ab]/)?.[1]||'original';
       const seen=(url.searchParams.get('seen')||'').split(',');data=[row(scenario+'-b')].filter(r=>!seen.includes(r.id));

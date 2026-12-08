@@ -14,7 +14,7 @@ export const voted: Comparison = {
 };
 export const next: Comparison = { ...voted, id: 'nina-shorter-hair', name: 'Nina', description: 'Should I go shorter?', image: '/images/nina-pair.png', myVote: null };
 export function participation(hasLook = false): Participation {
-  return { votesGiven: hasLook ? 20 : 10, opinionCounts: hasLook ? [1, 2, 3, 9, 5] : [0, 1, 2, 5, 2], unlocked: true, availableExtensions: hasLook ? 0 : 1,
+  return { votesGiven: hasLook ? 20 : 10, opinionCounts: hasLook ? [1, 2, 3, 9, 5] : [0, 1, 2, 5, 2], unlocked: true, progressToNextTarget: 0,
     activeLook: hasLook ? { id: completed.id, feedLimit: 120, total: 120 } : null };
 }
 export function library(hasLook = false, blocked = false): Library {

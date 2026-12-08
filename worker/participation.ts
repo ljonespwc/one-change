@@ -16,14 +16,5 @@ export async function participation(db: D1Database, userId: string): Promise<Par
       FROM comparisons c WHERE owner_id=? AND status='live' AND moderation_status='visible'`).bind(userId).first<{id:string;feedLimit:number;total:number}>(),
   ]);
   const votesGiven=account?.votesGiven ?? 0;
-  return { votesGiven, opinionCounts:[account?.undo ?? 0,account?.notQuite ?? 0,account?.tossUp ?? 0,account?.intoIt ?? 0,account?.theOne ?? 0], unlocked:!!account?.unlocked, availableExtensions:Math.floor(Math.max(0,votesGiven-(account?.spentVotes ?? 0))/10), activeLook:active };
-}
-
-export async function extendFeed(db: D1Database, userId: string, id: string, expectedLimit:number) {
-  // The single guarded update and database trigger spend credit atomically, even across devices.
-  const result=await db.prepare(`UPDATE comparisons SET feed_limit=feed_limit+10
-    WHERE id=? AND owner_id=? AND status='live' AND moderation_status='visible' AND feed_limit<200 AND feed_limit=?
-    AND (SELECT COUNT(*) FROM qualifying_votes WHERE user_id=?)-COALESCE((SELECT spent_votes FROM participation WHERE user_id=?),0)>=10`)
-    .bind(id,userId,expectedLimit,userId,userId).run();
-  return { changed:result.meta.changes>0, participation:await participation(db,userId) };
+  return { votesGiven, opinionCounts:[account?.undo ?? 0,account?.notQuite ?? 0,account?.tossUp ?? 0,account?.intoIt ?? 0,account?.theOne ?? 0], unlocked:!!account?.unlocked, progressToNextTarget:Math.max(0,votesGiven-(account?.spentVotes ?? 0))%5, activeLook:active };
 }

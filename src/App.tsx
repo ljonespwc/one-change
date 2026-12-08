@@ -49,6 +49,7 @@ import { SiteSharePanel } from "./SiteSharePanel";
 import { SharePanel } from "./SharePanel";
 import { ParticipationProgress } from "./ParticipationProgress";
 import "./participation.css";
+import "./change-invitation.css";
 import { guestVoteLimit, profileVoteLimit } from "./onboardingRules";
 import { hasCompleteProfile, personalStyles, type Profile } from "./profile";
 const AdminPage = lazy(() => import('./AdminPage').then(module => ({default:module.AdminPage})));
@@ -610,14 +611,6 @@ function ComparisonScene({ item, activeReaction, results, pending, sceneRef }: {
               <div
                 key={activeReaction?.sequence ?? "rest"}
                 className={`edited-card ${item.myVote !== null ? `result-tone-${item.myVote + 2}` : ""} ${activeReaction ? "vote-pop" : ""}`}
-                style={
-                  {
-                    "--spring-scale":
-                      Math.abs(activeReaction?.rating ?? 0) === 2
-                        ? 1.025
-                        : 1.016,
-                  } as CSSProperties
-                }
               >
                 <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
                   <ComparisonImage item={item} side="edited" priority />
@@ -626,16 +619,11 @@ function ComparisonScene({ item, activeReaction, results, pending, sceneRef }: {
                     <>
                       <span className="vote-wash" aria-hidden="true" />
                       <span className="photo-reaction" aria-hidden="true">
-                        <ReactionCharacter index={item.myVote + 2} variant="photo" play={activeReaction?.sequence} delay={650} />
+                        <ReactionCharacter index={item.myVote + 2} variant="photo" play={activeReaction?.sequence} />
                       </span>
                     </>
                   )}
                 </div>
-                {activeReaction && (
-                  <svg className="vote-trace" aria-hidden="true">
-                    <rect width="100%" height="100%" rx="19" pathLength="100" />
-                  </svg>
-                )}
               </div>
             </figure>
           </div>
@@ -666,7 +654,7 @@ function VotingApp() {
   const pathname = path.split("?")[0];
   const votingRoute = pathname === "/" || pathname === "/welcome" || pathname.startsWith("/c/");
   const [authNotice, setAuthNotice] = useState("");
-  const [feedBusy,setFeedBusy]=useState(false), [extending,setExtending]=useState(false);
+  const [feedBusy,setFeedBusy]=useState(false);
   const feedRequest = useRef<AbortController | null>(null);
   const photoTransition = useComparisonTransition();
   const cancelFeed = useCallback(() => {
@@ -753,7 +741,7 @@ function VotingApp() {
   const nextLookButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!reaction || !characterMotion) { setShowVoteReaction(false); return; }
-    const timer = setTimeout(() => setShowVoteReaction(false), 1700);
+    const timer = setTimeout(() => setShowVoteReaction(false), 200);
     return () => clearTimeout(timer);
   }, [reaction, characterMotion]);
   const audioContext = useRef<AudioContext | null>(null),
@@ -852,8 +840,8 @@ function VotingApp() {
     trackedModal.current = modal;
   }, [modal,guest.length,session.participation?.votesGiven]);
   const activeReaction = reaction?.id === item?.id ? reaction : null;
-  const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion && !repeatVoting);
-  const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !extending && !holdingVote && !repeatVoting && !pending && !closedNotice && !isUnavailable
+  const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion);
+  const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !holdingVote && !repeatVoting && !pending && !closedNotice && !isUnavailable
     && (pathname === '/' || pathname.startsWith('/c/') || pathname.startsWith('/your-comparisons'));
   const { notice: milestoneNotice, dismiss: dismissMilestone } = useMilestone(session.user?.id, milestoneReady,
     `${path}:${session.participation?.votesGiven}:${session.participation?.activeLook?.feedLimit}:${resultsVersion}`);
@@ -1118,17 +1106,6 @@ function VotingApp() {
     setRepeatVoting(false);localStorage.setItem('one-change-repeat-voting','off');clearReaction();
     setModal(null);void loadNext(true);
   }
-  async function extendLook() {
-    const active=session.participation?.activeLook;
-    if(!active || extending) return;
-    setExtending(true);setError('');
-    try {
-      const result=await api<{participation:Participation}>(`/api/comparisons/${active.id}/extend`,{feedLimit:active.feedLimit});
-      setSession(old=>({...old,participation:result.participation}));
-      setItems(list=>list.map(c=>c.id===active.id?{...c,feedLimit:result.participation.activeLook!.feedLimit,inFeed:c.total<result.participation.activeLook!.feedLimit}:c));
-    } catch(e) {setError((e as Error).message);api<Session>('/api/session').then(setSession).catch(()=>{});}
-    finally {setExtending(false);}
-  }
   function tryLook() {rememberIntroduction();if(session.participation?.unlocked)goPage('/create');else setModal('unlock');}
   function skip() {
     if (!item || busy || feedRequest.current) return;
@@ -1242,7 +1219,7 @@ function VotingApp() {
   return (
     <div className="app-shell" onClick={localLink}>
       <AppHeader path={path} session={session} allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
-      {!loading && !showHomepage && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook} busy={extending}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && !showHomepage && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {!loading && !introduced && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {pathname === "/contact" ? <ContactPage /> : loading ? (
@@ -1260,7 +1237,7 @@ function VotingApp() {
           <ProfileForm initial={session.profile} onDone={refreshAccount} account />
         </AccountPage>
       ) : pathname === "/create" && !session.participation?.unlocked ? (
-        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Give an opinion</button>{error && <p className="error" role="alert">{error}</p>}</main>
+        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Give an opinion</button>{error && <p className="error" role="alert">{error}</p>}</main>
       ) : pathname === "/create" ? (
         <Suspense fallback={<main className="creator-page"><p>Loading your change…</p></main>}><CreateChange key={`${path}:${session.user!.id}:${createVisit}`} userId={session.user!.id} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
@@ -1417,12 +1394,12 @@ function VotingApp() {
                             role="listitem"
                             aria-label={`${label}: ${Math.round(percent)}%, ${item.counts[index]} ${item.counts[index] === 1 ? "vote" : "votes"}${yours ? ", your vote" : ""}`}
                             style={
-                              { "--row-delay": `${index * 40}ms` } as CSSProperties
+                              { "--row-delay": `${index * 10}ms` } as CSSProperties
                             }
                           >
                             <span className="result-label" aria-hidden="true">
                               <span className="result-face">
-                                <ReactionCharacter index={index} play={yours ? activeReaction?.sequence : undefined} delay={800 + index * 40} />
+                                <ReactionCharacter index={index} play={yours ? activeReaction?.sequence : undefined} />
                               </span>
                               <span>{label}</span>
                               {yours && (
@@ -1522,6 +1499,20 @@ function VotingApp() {
               </button>
             </div>
           </div>
+          {results && !holdingVote && !repeatVoting && !item.isOwner && !session.participation?.activeLook && (
+            <section className="change-invitation" aria-labelledby="change-invitation-title">
+              <div className="change-invitation-copy">
+                <h2 id="change-invitation-title">Got a change of your own in mind?</h2>
+                <p>That look you keep coming back to? See what people think before you take the plunge.</p>
+              </div>
+              <ul className="change-invitation-benefits">
+                {['Fresh eyes beyond friends and family', 'No attractiveness ratings', 'The final decision stays yours'].map(benefit => (
+                  <li key={benefit}><CheckCircle size={25} weight="duotone" aria-hidden="true"/><span>{benefit}</span></li>
+                ))}
+              </ul>
+              <button className="primary change-invitation-action" onClick={tryLook}>Get opinions on my change</button>
+            </section>
+          )}
         </main>
       ) : null}
       {(!loading || pathname === "/contact") && <footer className="site-footer">
@@ -1571,7 +1562,7 @@ function VotingApp() {
             <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
-          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook} onExtend={extendLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Give an opinion</button></>}
+          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Give an opinion</button></>}
           {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} choices={guest} continueVoting={guest.length>0 && votingRoute} />}
           {modal === "profile" && (
             <ProfileForm initial={session.profile} onDone={profileDone} />

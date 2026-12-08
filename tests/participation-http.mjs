@@ -55,20 +55,30 @@ try {
  assert.equal(hostedFeed.status,200);
  assert.equal(hostedFeed.data.some(c=>c.id===id || c.id==='qa-0'),false);
 
- assert.equal((await guest('/api/comparisons/'+id+'/extend',{feedLimit:110})).status,401);
- assert.equal((await other('/api/comparisons/'+id+'/extend',{feedLimit:110})).status,409);
- for(let n=10;n<20;n++)await owner('/api/comparisons/qa-'+n+'/vote',{rating:0});
+ const onlyOwnFeed='/api/feed?seen='+(await db.prepare('SELECT id FROM comparisons WHERE id<>?').bind(id).all()).results.map(c=>c.id).join(',');
+ // Reaching the current target removes it from the feed; the fifth contribution
+ // automatically brings it back without a claim request.
  await db.prepare("UPDATE comparisons SET baseline='[0,0,110,0,0]' WHERE id=?").bind(id).run();
- assert.equal((await guest('/api/feed')).data.some(c=>c.id===id),false);
- const claims=await Promise.all([owner('/api/comparisons/'+id+'/extend',{feedLimit:110}),device('/api/comparisons/'+id+'/extend',{feedLimit:110})]);assert.deepEqual(claims.map(r=>r.status).sort(),[200,409]);
+ assert.equal((await guest(onlyOwnFeed)).data.some(c=>c.id===id),false);
+ for(let n=10;n<14;n++)assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating:0})).data.participation.activeLook.feedLimit,110);
+ const fifth=await owner('/api/comparisons/qa-14/vote',{rating:0});
+ assert.equal(fifth.data.participation.activeLook.feedLimit,115);
+ assert.equal(fifth.data.participation.progressToNextTarget,0);
+ assert.equal((await device('/api/session')).data.participation.activeLook.feedLimit,115);
+ assert.equal((await guest(onlyOwnFeed)).data.some(c=>c.id===id),true);
+ // Editing/retrying the same vote does not earn another contribution.
+ const retry=await owner('/api/comparisons/qa-14/vote',{rating:2});
+ assert.equal(retry.data.participation.progressToNextTarget,0);
+ for(let n=15;n<19;n++)await owner('/api/comparisons/qa-'+n+'/vote',{rating:0});
+ // Two devices submitting the same fifth vote spend the earned five only once.
+ const races=await Promise.all([owner('/api/comparisons/qa-19/vote',{rating:0}),device('/api/comparisons/qa-19/vote',{rating:0})]);
+ assert.ok(races.every(r=>r.status===200));
  assert.equal((await owner('/api/my-comparisons')).data.comparisons[0].feedLimit,120);
- // Direct retrieval and voting remain available after feed exit.
  assert.equal((await guest('/api/comparisons/'+id)).status,200);
  assert.equal((await other('/api/comparisons/'+id+'/vote',{rating:0})).data.total,111);
  for(let n=20;n<100;n++)assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating:0})).status,200);
- for(let limit=120;limit<200;limit+=10)assert.equal((await owner('/api/comparisons/'+id+'/extend',{feedLimit:limit})).status,200);
- assert.equal((await owner('/api/comparisons/'+id+'/extend',{feedLimit:200})).status,400);
- assert.equal((await device('/api/session')).data.participation.availableExtensions,0);
+ const capped=(await device('/api/session')).data.participation;
+ assert.equal(capped.activeLook.feedLimit,200);assert.equal(capped.progressToNextTarget,0);
  assert.equal((await owner('/api/feed')).data.some(c=>c.id===id || c.id.startsWith('qa-')),false);
  assert.equal((await owner('/api/comparisons',body(crypto.randomUUID()))).status,409);
  const second=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(second,id))).data.feedLimit,100);
@@ -94,8 +104,7 @@ try {
  const afterClose=(await owner('/api/my-comparisons')).data;
  assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,0,1,1,0]);
  assert.equal(afterClose.dailyUsed,beforeClose.dailyUsed);
- assert.equal(afterClose.participation.unlocked,true);assert.equal(afterClose.participation.availableExtensions,beforeClose.participation.availableExtensions);
- assert.equal((await owner('/api/comparisons/'+second+'/extend',{feedLimit:100})).status,409);
+ assert.equal(afterClose.participation.unlocked,true);assert.equal(afterClose.participation.progressToNextTarget,beforeClose.participation.progressToNextTarget);
  assert.equal(afterClose.nextPostAt,null);
  const third=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(third))).status,201);
  await device('/api/comparisons/'+second+'/close',{});assert.equal((await owner('/api/session')).data.participation.activeLook.id,third);
@@ -105,5 +114,5 @@ try {
  assert.equal(final.status,'retired');assert.equal(final.total,race[0].status===200?1:0);
  assert.equal((await other('/api/comparisons/'+third+'/vote',{rating:0})).status,404);
  assert.equal((await guest('/api/feed')).data.some(c=>[second,third].includes(c.id)),false);
- console.log('PASS: isolated Worker/D1/R2 HTTP flow; upload gate, profile gate, tenth vote, second-device progress, first publication/110, retries, owner privacy, concurrent claims, direct-link voting, 200 cap, feed exclusions replacement without reused credit, owner-only closing, concurrent vote/close, preserved history/images/usage, retired public access and safe retries.');
+ console.log('PASS: isolated Worker/D1/R2 HTTP flow; upload gate, profile gate, tenth vote, second-device progress, first publication/110, retries, owner privacy, automatic fifth-vote rewards, concurrent duplicate fifth votes, direct-link voting, 200 cap, feed exclusions replacement without reused credit, owner-only closing, concurrent vote/close, preserved history/images/usage, retired public access and safe retries.');
 } finally {await mf.dispose();}

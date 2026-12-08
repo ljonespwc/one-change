@@ -1,5 +1,50 @@
 # One Change — local build verification
 
+## 7 December 2026 — faster voting feedback, local review
+
+final result: passed
+
+The approved motion revision removes the travelling SVG border, its unused styles/keyframes and the photo bounce. A single 200 ms outward glow runs alongside the immediate 150 ms colour-wash fade and 160 ms face entrance. Results start after a 200 ms hold, unfold over 300 ms, and fill bars over 260 ms with a maximum 40 ms stagger. The existing 1.5-second sculpted expression continues independently. The normal controls/Next transition also finishes in 300 ms. These are configured animation timings, verified through rendered computed styles; a frame-by-frame timing recording was not available through the browser tooling.
+
+Repeat voting now uses the same short hold and reveal on every click while retaining all five controls. The read-only `/c/reaction-a` fixture signs in an illustrative account with a complete profile and starts Repeat voting on. It uses the actual app, has no persistent database/provider connection and is excluded from hosted builds.
+
+Verification: all five choices select the correct response, overlay and photo character; choosing the same response again restarts its image playback; repeated choices leave exactly one illustrative response in the displayed totals. Computed styles confirm no entrance delay, no photo transform, a 200 ms glow, a 300 ms results reveal and no remaining travelling-border element. Normal guest voting (Repeat voting off) hides the five controls and reveals Next change/results/invitation, with focus on Next change. Navigating to the next pair clears the old glow, face and selection. Reduced-motion emulation produces no face/wash/results animation and no glow, with results immediately available. Both desktop and 393 px phone widths remain usable with no overflow. No application console errors remained in the clean review run. Browser media/viewport overrides were reset, and the delivered example was returned to its fresh state with Repeat voting enabled.
+
+Screenshots: `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/review-screenshots/fast-reaction-mobile.jpg` and `fast-reaction-ready-desktop.jpg` capture the result/replay layout and reset example. Still images document layout, not the animation itself; the open local page is the motion review artifact.
+
+The final local TypeScript/Vite build, 110 core tests, three human-verification tests and whitespace check pass. The wider 12-suite/staging/production-build verification for the prior invitation/reward change remains recorded below; no Worker, payment, voting persistence or reward logic changed in this motion revision. No source was pushed or deployed and no real votes were saved during browser checks.
+
+## 7 December 2026 — invitation and automatic opinion rewards, local release checks
+
+final result: passed
+
+No deployment, production writes, external mail, payments or image-provider requests were made.
+
+Source visual: `/Users/lancejones/.codex/generated_images/01a21bc4-b6d0-7e13-a627-dd319155838b/exec-164b89a8-f16b-4f77-938e-ffdd9eab6325.png` (Option 1, 1374 × 1145 presentation board). The approved subsequent copy replaces the mockup subheading and checkmarks. Existing site fonts, photos, header, results and footer remain authoritative.
+
+Browser evidence is under `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/review-screenshots/`:
+- `invitation-implemented-desktop-full.jpg`: 1280 CSS px viewport; 944 px invitation width, full page, 1 pixel per CSS px.
+- `invitation-implemented-mobile-full.jpg` and `invitation-implemented-mobile-card.jpg`: 393 CSS px viewport; 357 px card width, 1 pixel per CSS px.
+- `invitation-implemented-tablet-full.jpg`: 768 CSS px viewport.
+- `creator-tracker-desktop-full.jpg` and `creator-tracker-mobile-full.jpg`: existing-creator state at 1280 and 393 CSS px.
+
+The source board and implemented desktop full page/mobile card were opened together for visual comparison, accounting for the source board's presentation scaling. Full-page placement and the focused mobile card were inspected, with the desktop card also examined in the browser at readable size. An attempted separate desktop clip produced an incorrect crop and is not QA evidence.
+
+Fidelity surfaces: Jakarta and the site's text weights are retained; desktop heading uses a deliberate two-line block, with responsive 26/24 px phone headings. The contained lavender card, rounded corners, body spacing, horizontal desktop checkmarks, right-hand desktop CTA, stacked phone checkmarks and full-width phone CTA follow the selected reference. Approved copy is exact. Existing Phosphor check icons use purple; the shared blue CTA and visible focus treatment remain. No new raster assets were needed; existing photos and brand artwork are unchanged. The longer approved bullets wrap cleanly at 320 px. No horizontal overflow at 1280, 768, 393 or 320 px.
+
+Comparison history: the first desktop render kept the heading on one line and inherited the smaller generic button sizing (P2 hierarchy mismatch). Setting the heading width/size and scoped button sizing restored the selected hierarchy. The revised desktop full-page and mobile captures passed; no actionable P0/P1/P2 findings remain.
+
+Interaction checks: the invitation is absent before voting and for existing creators, appears after results for eligible viewers, and waits until vote-reaction/repeat-voting states finish. A seven-opinion viewer opens the existing unlock dialog with three remaining; an unlocked viewer reaches `/create`. Enter opens the dialog; Escape closes it and returns focus to the CTA. The read-only review harness cannot complete purchases/publication; these pathways use the unchanged full application. No application console errors were captured on the invitation or creator review. The existing interactive progress preview fills all five markers and automatically changes 110 to 115, then resets to the next group. Temporary viewport overrides were cleared.
+
+Regression checks:
+- 110 core tests plus three human-verification tests pass.
+- All 12 CI integration suites pass: human verification, completion emails, admin, milestones, onboarding, creator context, participation, account, hosted runtime, feed, credits and generation. Isolated D1/R2 and mocked external services; no real account changes or charges.
+- The wider pass caught two stale test assumptions: admin applied later migrations before the report-review migration, and milestone tests called the removed manual extension endpoint. Admin now tests ordered upgrades; milestones exercise automatic 115 completion, no repeated celebration after later rewards, and 200 at publication from banked opinions. Both suites pass, including all eight admin integration groups.
+- Local, staging and production builds pass. Production output includes the approved copy/tracker, excludes review entries and fixture identities, keeps live billing configuration and contains the exact generated mirror of migration 0027. No deployment command was run.
+- `git diff --check` passes; the full local app at port 3436 remains healthy. Earlier billing-return work is preserved.
+
+Release boundary: this verifies local behavior, hosted build outputs and disposable integration behavior. On deployment, back up hosted data, apply migration 0027 and verify staging before production; real hosted smoke checks and physical-device Safari checks have not been performed for this change.
+
 ## 30 November 2026 — remembered voting verification, released
 
 C88 adds a fixed 60-minute server grant after successful voting verification, bound to the authenticated account/session, origin and server secret. It reuses the existing verification table and cleanup. The client checks no-store session status before each vote, removes the consumed widget after a successful save and recreates it after expiry. Sign-in, agent policy, account/network limits, five-choice costs and vote eligibility are preserved. The release is based on 59237b1, retaining the newer five/eight-opinion onboarding and compact response layout.
@@ -1462,6 +1507,14 @@ C86 source 32975b9 passed exact-source CI (107 checks plus all 12 HTTP suites) a
 
 The staging browser guest journey completed all five opinions with a refresh after two. No email prompt interrupted the results; Next after five opened the intended invitation. Its dialog fits 390px and 320px with no overflow. The prior staging session was signed out for this test, and provisional browser choices were cleared without verification or saved votes. Production retains the existing signed-in account's ten opinions and upload access. Both photos load at 390px/320px, the page has no horizontal overflow, and real verification supplies a proof silently. No application console errors were observed on production; staging emitted third-party Turnstile diagnostics. Temporary viewport overrides were reset. No hosted email, vote, upload, purchase, generation or profile answer was submitted. Full signed-in five/eight/ten behavior and retries are covered by the earlier disposable browser and HTTP checks. RELEASE.md records exact versions, CI, recovery points and verification limits.
 
+
+## 7 December 2026 — automatic five-for-five voting rewards (local only)
+
+- Replaced manual +10 claims with automatic +5 targets on every five qualifying saved opinions. Removed the claim handler and endpoint. The server returns the next-group progress and actual received/target counts.
+- Migration 0027 swaps the two constrained columns in place, preserving the parent records and all relationships. Existing earned/spent amounts carry over; visible live changes receive complete unclaimed groups, closed history is untouched, and banked contributions at the cap carry to the next publication. The local SQLite backup is `.wrangler/backups/2026-12-07-before-five-for-five.sqlite`. Local migration also applied the previously pending 0026 onboarding migration. A before/after comparison verified every other table field, including images, votes, profiles and sessions, plus a clean foreign-key check. No remote migration or deployment.
+- Browser review: 1280px desktop, 768px tablet, 393px phone and 320px narrow phone; no horizontal overflow. Five outlined parallelograms fill individually. Phone counts stack beneath progress. Confirmed the fifth-opinion acknowledgement, next cycle, 200 cap, unchanged first-upload gate and no-live-change state. No browser errors. Verified the actual Tina change inside the normal header/footer; its photos and progress remain.
+- Full build and core tests pass. Disposable Worker HTTP checks cover automatic rewards, fifth-vote retries and concurrent submissions, cross-device progress, feed re-entry, closing/replacement, cap and saved history, plus the complete onboarding flow. Database tests cover migration preservation, partial progress, rollback, moderation restore and completion email at a 115 target.
+- Local interactive review: `/tests/participation-preview.html`. Its clearly separated controls use example counts only; it does not connect to accounts, votes, payments or email and is not included in hosted assets.
 
 ## Admin activity freshness — local verification, 4 December 2026
 

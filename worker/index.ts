@@ -10,7 +10,7 @@ import { adminAnalytics } from './adminAnalytics';
 import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './email';
 import { publicPage, robotsTxt } from './publicPage';
 import { claimMilestone } from './milestones';
-import { participation, extendFeed } from './participation';
+import { participation } from './participation';
 import { orderFeed, type FeedCandidate } from './feed';
 import { isRecentSignIn, resendEmailChange } from './emailChange';
 import { creatorResults } from './results';
@@ -297,14 +297,6 @@ export default {
       if(closeMatch && request.method==='POST') {
         if(!userId)return json({error:'Sign in to manage your change.'},401);
         return closeVoting(env,closeMatch[1],userId);
-      }
-      const extensionMatch=url.pathname.match(/^\/api\/comparisons\/([^/]+)\/extend$/);
-      if (extensionMatch && request.method==='POST') {
-        if (!userId) return json({error:'Sign in to extend voting on your change.'},401);
-        const {feedLimit}=await request.json() as {feedLimit:number};
-        if(!Number.isInteger(feedLimit) || feedLimit<100 || feedLimit>=200 || feedLimit%10!==0) return json({error:'Check your current feed limit and try again.'},400);
-        const result=await extendFeed(env.DB,userId,extensionMatch[1],feedLimit);
-        return result.changed?json(result):json({error:'No extension is available for this change. Check Your results and try again.',participation:result.participation},409);
       }
       if (url.pathname==='/api/feed' && request.method==='GET') {
         const ids=(key:string,max:number)=>(url.searchParams.get(key)||'').split(',').filter(id=>/^[a-zA-Z0-9-]{1,80}$/.test(id)).slice(-max);
