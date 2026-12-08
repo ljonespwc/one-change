@@ -1,11 +1,12 @@
 import { track } from './analytics';
+import { sharingUrl } from './acquisition';
 import { useEffect, useState } from 'react';
 import { Check, Copy, PaperPlaneTilt } from '@phosphor-icons/react';
 import { renderSiteShareCard } from './shareCard';
 
 export function SiteSharePanel() {
   const [card,setCard]=useState<{url:string;blob:Blob}|null>(null),[copied,setCopied]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0),[showLink,setShowLink]=useState(false);
-  const url=new URL('/',location.origin).href;
+  const url=sharingUrl(location.origin);
   useEffect(()=>{let active=true,objectUrl='';setError('');setCard(null);renderSiteShareCard().then(blob=>{if(active){objectUrl=URL.createObjectURL(blob);setCard({url:objectUrl,blob});}}).catch(()=>{if(active)setError('The image couldn’t load. You can still copy the link.');});return()=>{active=false;if(objectUrl)URL.revokeObjectURL(objectUrl);};},[retry]);
   async function copy(){try{await navigator.clipboard.writeText(url); track('share_completed', { method: 'copy_link', purpose: 'site' });setCopied(true);setError('');}catch{setShowLink(true);setError('Select the link below and copy it.');}}
   async function share(){try{const file=card?new File([card.blob],'one-change-invitation.png',{type:'image/png'}):null;await navigator.share({title:'OneChange',text:'For a change, ask a human. Give an opinion on one change and help someone decide.',url,...(file&&navigator.canShare?.({files:[file]})?{files:[file]}:{})});track('share_completed', { method: 'native_share', purpose: 'site' });}catch(e){if((e as Error).name!=='AbortError')setError('Try Copy invitation link.');}}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { track, measurementHeaders } from '../analytics';
 import { ArrowLeft, ArrowCounterClockwise, ArrowsOut, Check, CheckCircle, Circle, Copy, CreditCard, Crop, ImageSquare, Sparkle, UploadSimple, X } from '@phosphor-icons/react';
 import { ComparisonPair } from '../ComparisonImage';
 import { Dialog } from '../Dialog';
@@ -68,6 +69,14 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
   const [name, setName] = useState(''), [question, setQuestion] = useState(''), [context, setContext] = useState('');
   const [replace, setReplace] = useState(false), [phone, setPhone] = useState(false), [posted, setPosted] = useState(false);
   const [error, setError] = useState(''), [loading, setLoading] = useState(false), [announcement, setAnnouncement] = useState('');
+  const trackedStep = useRef('');
+  useEffect(() => {
+    if (!hydrated || localPreview || posted) return;
+    const currentStep = `${step}:${mode}`;
+    if (trackedStep.current === currentStep) return;
+    trackedStep.current = currentStep;
+    track('upload_step_viewed', { step: ['photos', 'question', 'preview'][step], upload_method: mode });
+  }, [hydrated, localPreview, posted, step, mode]);
   const [quality, setQuality] = useState<'form' | 'retrying' | 'review' | 'manual' | 'sent' | null>(null), [qualityTarget, setQualityTarget] = useState(0), [qualityReason, setQualityReason] = useState('It doesn’t look like the same person.'), [largeImage, setLargeImage] = useState<number | null>(null);
   const methodChoice = useRef<HTMLButtonElement>(null), aiHeading = useRef<HTMLHeadingElement>(null);
   const inputs = useRef<Record<string, HTMLInputElement | null>>({}), urls = useRef<string[]>([]), photoVersion = useRef(0), persistedFiles = useRef<Record<string, File | null>>({}), saveChain = useRef<Promise<unknown>>(Promise.resolve()), checkoutId = useRef<string | null>(null);
@@ -200,7 +209,10 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
     if (repair?.status === 'completed') setQuality('review');
     if (repair?.status === 'failed') { setQuality('form'); setError(repair.error || 'This retry did not finish. Please try again.'); }
   }, [server, quality, qualityTarget]);
-  function go(next: number) { setStep(next); setError(''); requestAnimationFrame(() => focusIntoView(heading.current)); }
+  function go(next: number) {
+    if (!localPreview && next > step) track('upload_step_completed', { step: ['photos', 'question', 'preview'][step], upload_method: mode, has_context: !!context.trim() });
+    setStep(next); setError(''); requestAnimationFrame(() => focusIntoView(heading.current));
+  }
   async function loadPhoto(file: File | undefined, side: PhotoSide) {
     if (!file || busy || pending || started) return; setError('');
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) { setError('Choose a JPG, PNG, or WebP photo under 8 MB.'); return; }
@@ -273,7 +285,9 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
   }
   async function publishChange() {
     if (!canPublish) return; setLoading(true); setError('');
-    try { await saveDraft(); const created = await api<Comparison>(`${endpoint}/publish`, { replaceId: replace ? current?.id || null : null }); setPosted(true); onDirtyChange?.(false); onCreated?.(created); setPurchased(''); window.scrollTo({ top: 0, behavior: 'instant' }); }
+    try { await saveDraft(); const created = await fetch(`${endpoint}/publish`, {method:'POST',headers:{'Content-Type':'application/json',...(localPreview ? {} : measurementHeaders({has_context:!!context.trim(),is_replacement:replace,upload_method:mode}))},body:JSON.stringify({ replaceId: replace ? current?.id || null : null })}).then(readResponse<Comparison>);
+      if (!localPreview) track('change_published', { $insert_id: `publish:${userId}:${created.id}`, comparison_id: created.id, has_context: !!context.trim(), is_replacement: replace, upload_method: mode });
+      setPosted(true); onDirtyChange?.(false); onCreated?.(created); setPurchased(''); window.scrollTo({ top: 0, behavior: 'instant' }); }
     catch (e) { setError((e as Error).message); setReplace(false); await refreshAccount().catch(() => {}); } finally { setLoading(false); }
   }
   const preview: Comparison | null = original && edited ? { id: draftId, name: name.trim(), change: question.trim() || 'Your proposed change', description: question.trim(), context: context.trim(), image: '', originalImage: original.url, editedImage: edited.url, framing: { ratio, original: original.crop, edited: edited.crop }, counts: [0, 0, 0, 0, 0], total: 0, myVote: null } : null;

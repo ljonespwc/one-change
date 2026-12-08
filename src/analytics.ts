@@ -1,13 +1,20 @@
 import type { PostHog } from 'posthog-js/dist/module.no-external';
+import { captureAcquisition } from './acquisition';
+import { adContext, adEvent, adRegistration, configureAdMeasurement, trackingBlocked, type MetaConfig } from './adMeasurement';
+import { cleanMeasurementContext } from './measurementPolicy';
 import { createViewTracker, safePath, sanitizeEvent, type AnalyticsEvent, type AnalyticsProperties } from './analyticsPolicy';
 
-type Config = { enabled: boolean; token?: string; environment?: string };
+type Config = { enabled: boolean; token?: string; environment?: string; meta?: MetaConfig };
 let client: PostHog | undefined;
 let started = false, finished = false;
 let pending: Array<(sdk: PostHog) => void> = [];
 let account: string | null | undefined;
 const viewChanged = createViewTracker();
 const testRun = new URLSearchParams(location.search).get('analytics_test')?.match(/^[a-zA-Z0-9_-]{1,64}$/)?.[0];
+let acquisition: ReturnType<typeof captureAcquisition> = { properties: {}, sharedEntry: false, sharePurpose: undefined };
+try {
+  if (!trackingBlocked()) acquisition = captureAcquisition(location.href, localStorage, sessionStorage);
+} catch { acquisition = captureAcquisition(location.href); }
 function withClient(action: (sdk: PostHog) => void) {
   try {
     if (client) action(client);
@@ -19,7 +26,8 @@ export async function initAnalytics() {
   started = true;
   try {
     const config: Config = await fetch('/api/analytics/config', { signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : { enabled: false });
-    if (!config.enabled || !config.token) return;
+    configureAdMeasurement(config.meta || {enabled:false});
+    if (!config.enabled || !config.token || trackingBlocked()) return;
     const { default: sdk } = await import('posthog-js/dist/module.no-external');
     sdk.init(config.token, {
       api_host: 'https://us.i.posthog.com', ui_host: 'https://us.posthog.com',
@@ -40,6 +48,10 @@ export async function initAnalytics() {
       },
     });
     client = sdk;
+    if (acquisition.sharedEntry) {
+      const id = location.pathname.match(/^\/c\/([a-zA-Z0-9-]{1,80})$/)?.[1];
+      track('shared_link_opened', { ...(acquisition.sharePurpose ? { purpose: acquisition.sharePurpose } : {}), ...(id ? { comparison_id: id } : {}) });
+    }
     for (const action of pending) { try { action(sdk); } catch { /* Fail open. */ } }
   } catch { /* Blocked analytics or a failed config request never blocks the app. */ }
   finally { finished = true; pending = []; }
@@ -55,8 +67,11 @@ export function analyticsUser(userId: string | null) {
 }
 export function track(event: AnalyticsEvent, properties: AnalyticsProperties = {}) {
   const path = safePath(location.href);
-  const context = { ...properties, $current_url: location.origin + path, $pathname: path.split('?')[0] };
-  withClient(sdk => { sdk.capture(event, context); });
+  const context = { ...acquisition.properties, ...properties, $current_url: location.origin + path, $pathname: path.split('?')[0] };
+  adEvent(event,properties);
+  // Publication is captured after the Worker confirms success. The browser
+  // counterpart is only for Meta, with the same conversion ID for deduplication.
+  if (event !== 'change_published') withClient(sdk => { sdk.capture(event, context); });
 }
 export function pageview(screen: string, properties: AnalyticsProperties = {}) {
   if (viewChanged(screen, location.href)) track('$pageview', { ...properties, screen });
@@ -65,8 +80,15 @@ export function signInSent(method: string) {
   try { localStorage.setItem('one-change-analytics-sign-in', String(Date.now())); } catch { /* Optional storage. */ }
   track('sign_in_email_sent', { method });
 }
-export function signedInAnalytics(userId: string) {
+export function measurementHeaders(properties: AnalyticsProperties = {}): Record<string,string> {
+  try {
+    const context=cleanMeasurementContext({disabled:trackingBlocked(),properties:{...acquisition.properties,...properties},sourcePath:safePath(location.href),distinctId:client?.get_distinct_id(),sessionId:client?.get_session_id(),testRun,ads:adContext()});
+    return {'X-OC-Measurement':JSON.stringify(context)};
+  } catch {return {};}
+}
+export function signedInAnalytics(userId: string, createdAt?: string) {
   analyticsUser(userId);
+  adRegistration(userId,createdAt);
   try {
     const startedAt = Number(localStorage.getItem('one-change-analytics-sign-in'));
     if (startedAt > 0 && Date.now() - startedAt < 30 * 60_000) {

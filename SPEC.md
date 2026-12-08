@@ -178,6 +178,12 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | C90 | Invitation after voting — released | Released as 93e1526 on 7 December: approved Option 1 lavender card below voting results and the Sound/Report row, before the shared footer. Heading: “Got a change of your own in mind?” Subheading: “That look you keep coming back to? See what people think before you take the plunge.” Checkmarks: “Fresh eyes beyond friends and family”, “No attractiveness ratings”, “The final decision stays yours”. Button: “Get opinions on my change”. Appears only after a vote/result reveal, for people without a live change; hidden before voting, during reaction/repeat-voting and on the owner’s change. Uses the existing ten-opinion unlock or `/create` flow. Responsive desktop/tablet/phone layout; C17 handles existing creators. Staging/production and exact-source CI checks pass; see RELEASE.md. |
 | C91 | Twelve adventurous changes and private marketing handoff — released | All twelve approved pairs, names, questions and eight comments verified live on staging and production, 7 December. Batch `adventurous-2026-12-07`; private `seed_metadata.marketing_collection=bold-changes-12` and `marketing_candidate=true`, ordinary UUID links and existing member-first seed rules. Zero starting votes. Handoff: `docs/marketing/bold-changes-12.md` and `.json`. All 24 images, public copy/framing, feed inclusion and metadata privacy verified; prior data preserved. D1/R2-only release; no runtime, schema or billing changes. |
 
+### In progress / local review
+
+| ID | Work | Status |
+| --- | --- | --- |
+| C92 | Meta acquisition and funnel measurement — prepared locally | Approved optional Meta measurement, safe campaign attribution, verified-signup and publication server events, uploader/share tracking and four launch funnels. Both MCP connections work. 133 unit checks, build and conversion/generation/creator HTTP checks pass; synthetic PostHog identity/deduplication and Meta Test Events verified. Desktop/mobile consent controls checked with a local Pixel recorder. Awaiting deployment approval and hosted browser verification; no ad spend. |
+
 ### Dropped
 
 | ID | Work | Decision |

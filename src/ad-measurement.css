@@ -1,0 +1,8 @@
+.ad-measurement-settings { grid-column:1/-1; text-align:center; }
+.ad-measurement-notice { position:fixed; z-index:90; right:16px; bottom:16px; width:min(390px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:20px; border:1px solid #d5cde9; border-radius:18px; background:#fff; color:#243253; box-shadow:0 8px 36px #24325326; text-align:left; }
+.ad-measurement-notice h2 { font-size:18px; margin:0 0 10px; }
+.ad-measurement-notice p { font-size:13px; line-height:1.5; margin:8px 0; }
+.ad-measurement-notice a { color:#60418c; text-decoration:underline; }
+.ad-measurement-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.ad-measurement-actions button { min-height:44px; padding:9px 12px; border:1px solid #cfc6e2; border-radius:10px; font:inherit; font-size:13px; cursor:pointer; }
+.ad-measurement-actions button:not(.primary) { background:#fff; color:#243253; }

@@ -1,13 +1,14 @@
 import { track } from './analytics';
+import { sharingUrl } from './acquisition';
 import { useEffect, useState } from 'react';
 import { Check, Copy, PaperPlaneTilt } from '@phosphor-icons/react';
 import { readResponse, type Comparison } from './comparison';
-import { comparisonLink, renderShareCard, type SharePurpose } from './shareCard';
+import { renderShareCard, type SharePurpose } from './shareCard';
 
 export function SharePanel({ item, initialPurpose = 'opinion' }: { item: Comparison; initialPurpose?: SharePurpose }) {
   const [purpose, setPurpose] = useState(initialPurpose), [copied, setCopied] = useState(false), [error, setError] = useState(''), [showLink, setShowLink] = useState(false);
   const [snapshot, setSnapshot] = useState<{ item: Comparison; at: Date } | null>(null), [card, setCard] = useState<{ url: string; blob: Blob } | null>(null), [retry, setRetry] = useState(0);
-  const url = comparisonLink(location.origin, item.id, purpose);
+  const url = sharingUrl(location.origin, item.id, purpose);
   useEffect(() => {
     let active = true; setSnapshot(null); setError('');
     fetch(`/api/comparisons/${item.id}`).then(readResponse<Comparison>).then(fresh => { if (active) setSnapshot({ item: fresh, at: new Date() }); }).catch(e => { if (active) setError(e.message); });
@@ -20,12 +21,12 @@ export function SharePanel({ item, initialPurpose = 'opinion' }: { item: Compari
     }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [snapshot, purpose]);
-  async function copy() { try { await navigator.clipboard.writeText(url); track('share_completed', { method: 'copy_link', purpose, comparison_id: item.id }); setCopied(true); setError(''); } catch { setShowLink(true); setError('Select the link below and copy it.'); } }
+  async function copy() { try { await navigator.clipboard.writeText(url); track('share_completed', { method: 'copy_link', purpose, comparison_id: item.id, own_change: !!item.isOwner }); setCopied(true); setError(''); } catch { setShowLink(true); setError('Select the link below and copy it.'); } }
   async function nativeShare() {
     try {
       const file = card ? new File([card.blob], `one-change-${purpose}.png`, { type: 'image/png' }) : null;
       await navigator.share({ title: item.description, text: purpose === 'results' ? 'Here’s what people thought.' : 'Would you try this change?', url, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) });
-      track('share_completed', { method: 'native_share', purpose, comparison_id: item.id });
+      track('share_completed', { method: 'native_share', purpose, comparison_id: item.id, own_change: !!item.isOwner });
     } catch (e) { if ((e as Error).name !== 'AbortError') setError('Try Copy link.'); }
   }
   return <div className="share-panel">

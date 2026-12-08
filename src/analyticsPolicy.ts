@@ -1,10 +1,11 @@
+import { campaignKeys, safeCampaignValue } from './acquisition.ts';
 /** Explicit product analytics only. Never send form content, titles or auth URLs. */
 export const analyticsEvents = [
   '$pageview', '$identify', 'homepage_started', 'guest_opinion_selected',
-  'sign_in_viewed', 'sign_in_email_sent', 'sign_in_completed', 'profile_viewed', 'profile_completed',
+  'sign_in_viewed', 'sign_in_email_sent', 'sign_in_completed', 'registration_completed', 'profile_viewed', 'profile_completed',
   'opinion_saved', 'opinion_updated', 'change_skipped', 'upload_step_viewed',
   'upload_step_completed', 'upload_suggestion_selected', 'change_published',
-  'results_group_selected', 'share_completed',
+  'results_group_selected', 'share_completed', 'shared_link_opened',
   'milestone_viewed', 'milestone_action',
 ] as const;
 export type AnalyticsEvent = typeof analyticsEvents[number];
@@ -18,7 +19,8 @@ const allowed = new Set([
   '$current_url', '$pathname', '$host', '$referring_domain',
   'environment', 'is_test', 'test_run', 'screen', 'signed_in', 'comparison_id',
   'source', 'method', 'step', 'has_context', 'used_suggestion', 'is_replacement',
-  'purpose', 'dimension', 'milestone', 'action', 'guest_vote_count', 'votes_given',
+  'purpose', 'dimension', 'milestone', 'action', 'guest_vote_count', 'votes_given', 'own_change', 'upload_method',
+  ...['first', 'visit'].flatMap(prefix => [...campaignKeys, 'share_purpose'].map(key => `${prefix}_${key}`)),
 ]);
 export function safePath(raw: string): string {
   try {
@@ -34,6 +36,7 @@ export function sanitizeProperties(properties: Record<string, unknown>): Analyti
   for (const [key, value] of Object.entries(properties)) {
     if (!allowed.has(key) || !['string', 'number', 'boolean'].includes(typeof value)) continue;
     if (typeof value === 'string' && value.length > 200) continue;
+    if (/^(first|visit)_/.test(key) && !safeCampaignValue(value)) continue;
     if (key === 'token' && !/^phc_[a-zA-Z0-9]+$/.test(String(value))) continue;
     if (key === '$current_url') {
       try { const url = new URL(String(value)); clean[key] = url.origin + safePath(url.href); } catch { /* Omit malformed URL. */ }

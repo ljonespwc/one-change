@@ -1,5 +1,22 @@
 # OneChange product analytics
 
+## Prepared tracking release — 8 December 2026, not deployed
+
+Branch `codex/onechange-meta-tracking` is prepared in an isolated checkout. Meta and PostHog MCP connections both work natively in Codex. This section and the event/configuration definitions below describe the prepared release; website production tracking has not changed yet.
+
+- Campaign attribution keeps allowlisted first-visit and current-visit UTM values, campaign/ad-set/ad IDs, placement and site source. First attribution lasts 90 days in this browser; visit attribution lasts 30 minutes between document entries. Values are limited to 120 letters, digits, dots, underscores or hyphens. Arbitrary query strings, email addresses and authentication data are excluded. Generated share links carry only `via=share` and `share_purpose`, without paid attribution.
+- The active uploader now measures Photos, Question and Preview after draft hydration, forward transitions and successful publication. Rerenders, failed publication and local preview do not count as success. `upload_method` distinguishes uploaded and generated images.
+- A server `registration_completed` event means a newly created, verified account. Returning login is separate. The existing expiring verification table carries the original visit and anonymous ID through a sign-in link opened in another browser. Context is keyed by an HMAC of the email, ignored after ten minutes, consumed on new signup and pruned on subsequent sign-in requests. No email is sent to an analytics provider. Publication is also server-confirmed, with stable event UUIDs for retries.
+- Meta measurement is optional, as approved by Lance. Nothing is initialized or sent to Meta until Allow ad measurement is selected. The footer reopens settings; declining/withdrawing revokes Pixel consent and clears Meta cookies. Do Not Track and Global Privacy Control suppress both analytics integrations. Meta receives only event names, opaque deduplication IDs, sanitized public/route URLs, ad-click/browser IDs, user agent and IP. No email, hashed email, photo, opinion choice, question, context or profile answer is included.
+- Browser Meta events are PageView, ViewContent, FirstVote, FiveVotes, ChangePublished and ShareChange (own-change shares only). Confirmed registration and publication also use direct Conversions API; matching event names and event IDs support browser/server deduplication. Pixel initialization is blocked on private/auth URLs, unknown query parameters, QA URLs and unsafe referrers. A draft URL can therefore use server publication without a browser counterpart. Automatic events, automatic advanced matching and Meta's automatic detailed page/product collection are off.
+- Four native, production-only funnels were added to the existing launch dashboard: voting to verified signup (`KEbz0wh1`), new users to publishing/sharing (`yZ7hNqdL`), ad visits to signup by entry ad (`0KyRlsLO`), and incoming shared links to signup (`HdoMh8bR`). All use ordered person-based steps within 14 days, allowing intervening actions. Voting entry requires the new attribution marker so older uninstrumented visits do not create false signup drop-off. The original five reports remain. These are project working definitions; Data Catalog/template discovery is outside the connection's read scopes, and no catalog or permissions were changed.
+
+Validation: all **133 unit/configuration tests**, TypeScript/Vite build, disposable conversion HTTP suite and generation HTTP regression pass. The legacy creator HTTP suite also passes against a fresh isolated local database at port 3494. Its initial run was misconfigured against the default local server and an empty worktree database; the two exact local fixture accounts/emails it created were removed, and no votes/uploads resulted. Local Chrome checks cover desktop and 393px mobile, initial off state, saved rejection, explicit allow, first-vote payload, revocation and Global Privacy Control. The browser preview replaces Meta's script with a local recorder; it is not proof of real-browser Meta ingestion.
+
+Real provider verification used disposable local Worker/D1/R2 and synthetic events only. Run `conversion-qa-1796754004419`: PostHog accepted all batches and independent MCP queries confirmed the original anonymous pageview and signup have the same person ID, three distinct test registrations, one publication despite retry, campaign attribution and `is_test=true`. Meta accepted four API requests and Events Manager showed two processed CompleteRegistration events plus one deduplicated ChangePublished event. Declined Meta consent still permits first-party PostHog; DNT suppresses both. Provider-outage tests cannot block signup. No production accounts, votes or uploads were created by these tests.
+
+Remaining release checks: deploy the approved source/runtime settings, verify the hosted optional-choice interface and real browser Pixel requests, then inspect production event diagnostics as real users arrive. No advertising has been launched or funded.
+
 PostHog project **772698**, OneChange organization, US Cloud. Reporting timezone: America/Vancouver. Free no-card plan; no paid products or scheduled reports were enabled.
 
 [Launch dashboard](https://us.posthog.com/project/772698/dashboard/2422874) · [Live events](https://us.posthog.com/project/772698/activity/events)
@@ -8,7 +25,7 @@ PostHog project **772698**, OneChange organization, US Cloud. Reporting timezone
 
 The launch dashboard contains traffic/unique visitors, homepage-to-first-saved-opinion, upload-to-publication, core feature usage, and results/milestone engagement. Every saved insight requires `environment = production` and `is_test = false`. Funnels count people, in order within 14 days, allowing other events between steps. Upload conversion counts people rather than individual drafts. Daily unique visitors should not be summed to obtain period-unique visitors.
 
-Events are browser observations, not an accounting ledger. Blocking, Do Not Track, network failure, closing a tab, or using multiple devices can cause missing events. The app database remains authoritative for accounts, opinions, publication and entitlement counts. Sign-in means successful authentication, not necessarily a new account. A completed share action does not prove delivery or a recipient opening the link.
+Browser events are observations; registration and publication are server-confirmed in the prepared release. Analytics remains separate from the accounting ledger. Blocking, Do Not Track, network failure, closing a tab, or using multiple devices can cause missing events. The app database remains authoritative for accounts, opinions, publication and entitlement counts. Sign-in means successful authentication, not necessarily a new account. A completed share action does not prove delivery or a recipient opening the link.
 
 ## Event definitions
 
@@ -19,6 +36,7 @@ Events are browser observations, not an accounting ledger. Blocking, Do Not Trac
 | `guest_opinion_selected` | A provisional guest choice, before sign-in; not yet a saved opinion. C86 adds `guest_vote_count` (up to five). |
 | `sign_in_viewed` | Sign-in dialog opens. C86 adds `guest_vote_count`, including zero for direct account entry. |
 | `sign_in_email_sent` | App confirms that the link/code request succeeded; `method`. Not proof of mailbox delivery. |
+| `registration_completed` | Newly created, verified account, captured by the server. Returning logins are excluded; first/visit campaign context and original anonymous identity follow the requesting browser through email verification. |
 | `sign_in_completed` | Successful authentication in the browser that requested email within 30 minutes. Existing cookie sessions and cross-device completion without this local marker are not counted. |
 | `profile_viewed` | C86: onboarding profile dialog opens; `votes_given` records the saved-opinion count. No answers sent. |
 | `profile_completed` | Onboarding profile successfully saved; no answers sent. |
@@ -28,13 +46,14 @@ Events are browser observations, not an accounting ledger. Blocking, Do Not Trac
 | `upload_step_viewed` | Photos, question or preview shown to a signed-in creator; `step`. |
 | `upload_step_completed` | Forward transition from photos or question; `step`, `has_context`, `used_suggestion`. |
 | `upload_suggestion_selected` | A suggestion chip selected; its text is omitted. |
-| `change_published` | Successful server publication response; `comparison_id`, `has_context`, `used_suggestion`, `is_replacement`. |
+| `change_published` | Successful server publication; `comparison_id`, `has_context`, `is_replacement`, `upload_method`. Browser PostHog capture is suppressed; stable root UUID deduplicates retries. |
 | `results_group_selected` | Gender/age/style breakdown selected; `dimension` names the grouping, without any answer or result data. |
-| `share_completed` | Clipboard copy succeeds or native share resolves; `method`, `purpose` (site/opinion/results), optional `comparison_id`. Cancelled/failed actions are excluded. |
+| `share_completed` | Clipboard copy succeeds or native share resolves; `method`, `purpose` (site/opinion/results), optional `comparison_id`, `own_change`. Cancelled/failed actions are excluded. |
+| `shared_link_opened` | Arrival with a generated share marker, deduplicated within a visit. `purpose` and optional public `comparison_id`. Does not prove friendship or a distinct recipient. |
 | `milestone_viewed` | Unlock/completion celebration actually displayed; `milestone`. |
 | `milestone_action` | Celebration CTA activated; `milestone`, `action` (create/results/continue). |
 
-Saved direct votes and publications carry stable insert IDs to reduce duplicate delivery. C86 extends vote IDs to guest claims. Anonymous activity is linked on sign-in using the opaque app user ID, prefixed `oc_user_`; sign-out resets browser analytics identity. PostHog's `$identify` event is allowed for this merge. No email/name is used to identify participants. C86 event changes are deployed on staging and production. No dashboard change was made, and live ingestion of these added fields was not separately queried during this release.
+Saved direct votes and publications carry stable insert IDs to reduce duplicate delivery. C86 extends vote IDs to guest claims. Anonymous activity is linked on sign-in using the opaque app user ID, prefixed `oc_user_`; sign-out resets browser analytics identity. PostHog's `$identify` event is allowed for this merge. No email/name is used to identify participants. C86 event changes are deployed on staging and production. The C86 release did not separately change the dashboard or query those added fields; the prepared 8 December update above adds acquisition reports.
 
 ## Privacy and failure handling
 
@@ -45,6 +64,15 @@ Autocapture, session replay, heatmaps, performance capture, exception capture, s
 Early disposable QA events predate the project IP-discard setting; they are marked as tests and excluded from launch reporting. No participant content was sent in those tests.
 
 ## Runtime configuration
+
+The prepared Meta integration additionally requires:
+
+- `META_TRACKING_ENABLED=true` and `META_PIXEL_ID=2664792614036750` on the intended Worker. Missing/false enablement disables it.
+- `META_CAPI_TOKEN` as an encrypted Worker secret, never a public variable or repository file. The approved dataset token is stored privately on this Mac at `~/.config/onechange/meta-capi.token` (0600).
+- `META_TEST_EVENT_CODE` only for intentional test delivery. Non-production/test-tagged server events are skipped without it. Browser Pixel is disabled in staging and on `analytics_test` pages. Production events never include the test code.
+
+Meta settings and credential generation are complete. Worker secrets/flags have **not** been added to staging or production. The separate Ads MCP credential controls ad management and is not used by the website.
+
 
 The Worker exposes only the public write-only project token at `/api/analytics/config`; never put a personal/read API key here. Set these runtime variables on the intended Worker:
 
@@ -66,3 +94,10 @@ On another machine, add the official MCP endpoint and sign in with reporting-onl
 ## Verification
 
 The isolated release passes the unit/schema checks including privacy, URL sanitization, rerender deduplication and environment gating, TypeScript/Vite build, and seven disposable HTTP suites. Real local browser testing covers guest voting, code sign-in and first-opinion claim, profile completion, ten-opinion unlock, photo/question/preview/publication, private/public results, group selection, copying a share link, sign-out and vote editing. Browser tests confirmed that voting still saves when analytics/config requests are blocked. MCP queries independently verify actual ingestion, sign-in identity continuity, publication and upload conversion, test segregation and privacy canaries. RELEASE.md records hosted rollout verification.
+
+### Repeatable prepared-release checks
+
+- `npm test` and `npm run build`.
+- `node tests/conversions-http.mjs` exercises real local authentication/publication with providers intercepted.
+- `node scripts/preview-ad-measurement.mjs` serves the real built UI at `http://localhost:3492/c/maya-fringe` with all Meta requests replaced by a local recorder. The fixture exposes only measurement-cookie names/values, never unrelated browser cookies.
+- Live test delivery is explicit: `ONECHANGE_LIVE_MEASUREMENT_TEST=1 node tests/conversions-http.mjs`. It reads owner-only `~/.config/onechange/measurement-test.json`, requires a Meta TEST code, uses disposable local app data and writes nonsecret receipts under ignored `verification/`. Keep Events Manager Test Events open. Production/test isolation is asserted before delivery.

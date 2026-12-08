@@ -1,6 +1,7 @@
 import { humanCheckConfig, protectHumanAction, pruneHumanChecks, votingVerifiedUntil, type HumanCheckEnv } from './humanCheck';
 import { flushCompletionEmails, completionPreference, unsubscribeCompletion, completionEmailHistory, type CompletionEnv } from './completionEmails';
 import { analyticsConfig, type AnalyticsEnv } from './analytics';
+import { metaConfig, rememberSignIn, registrationCreated, publicationCompleted, type ConversionEnv } from './conversions';
 import { generationApi, type GenerationEnv } from './generation';
 export { ImageGenerationJob } from './generationJob';
 import { contact, type ContactEnv } from './contact';
@@ -22,7 +23,7 @@ import { magicLink, emailOTP } from "better-auth/plugins";
 
 import { summary, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
 
-interface Env extends HumanCheckEnv, CompletionEnv, MailEnv, BillingEnv, ContactEnv, GenerationEnv, AnalyticsEnv {
+interface Env extends HumanCheckEnv, CompletionEnv, MailEnv, BillingEnv, ContactEnv, GenerationEnv, AnalyticsEnv, ConversionEnv {
   ASSETS?: Fetcher;
   APP_ORIGIN?: string;
   PUBLISH_EMAILS?: string;
@@ -61,7 +62,7 @@ const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const isLocal = localMail;
 
-function authentication(request: Request, env: Env, verifyCurrentEmail = true) {
+function authentication(request: Request, env: Env, verifyCurrentEmail = true, execution?: ExecutionContext) {
   const origin = env.APP_ORIGIN || new URL(request.url).origin;
   const send = (email: string, kind: string, body: string) => deliver(request,env,email,kind,body);
   return betterAuth({
@@ -74,12 +75,17 @@ function authentication(request: Request, env: Env, verifyCurrentEmail = true) {
     advanced: { cookiePrefix: "one-change", ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     rateLimit: { enabled: true, storage: "database", window: 60, max: 60 },
+    databaseHooks: { user: { create: { after: async user => {
+      const task = registrationCreated(request,env,user);
+      if (execution) execution.waitUntil(task); else await task;
+    } } } },
     plugins: [
       magicLink({
         expiresIn: 600,
         storeToken: "hashed",
         rateLimit: { window: 60, max: 3 },
         sendMagicLink: async ({ email, url }) => {
+          await rememberSignIn(request,env,email);
           await send(email, "link", url);
         },
       }),
@@ -99,6 +105,7 @@ function authentication(request: Request, env: Env, verifyCurrentEmail = true) {
               env.DB.prepare("INSERT INTO verification(id,identifier,value,expiresAt,createdAt,updatedAt) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(), `one-change-email:${current.id}`, JSON.stringify({ oldEmail: current.email, newEmail: email }), new Date(now + 600000).toISOString(), new Date(now).toISOString(), new Date(now).toISOString()),
             ]);
           }
+          if (type === 'sign-in') await rememberSignIn(request,env,email);
           await send(email, "code", otp);
           if (type === 'change-email') {
             const id=context!.context.session!.user.id;
@@ -112,7 +119,7 @@ function authentication(request: Request, env: Env, verifyCurrentEmail = true) {
 
 export default {
   async scheduled(_event: ScheduledController, env: Env) { await flushNotices(env); await flushCompletionEmails(env); await pruneHumanChecks(env); },
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, execution?: ExecutionContext): Promise<Response> {
     try {
       const url = new URL(request.url);
       if (env.APP_ORIGIN && url.origin !== env.APP_ORIGIN) {
@@ -120,7 +127,7 @@ export default {
         return Response.redirect(new URL(url.pathname+url.search,env.APP_ORIGIN).toString(),308);
       }
       if (url.pathname === '/api/human-check' && request.method === 'GET' && url.searchParams.get('action')!=='vote') return json(humanCheckConfig(env));
-      if (url.pathname === '/api/analytics/config' && request.method === 'GET') return json(analyticsConfig(request, env));
+      if (url.pathname === '/api/analytics/config' && request.method === 'GET') return json({...analyticsConfig(request, env),meta:metaConfig(request,env)});
       if (url.pathname === '/api/health') {
         await env.DB.prepare('SELECT 1 FROM comparisons LIMIT 1').first();
         return json({ok:true,emailReady:mailReady(request,env)});
@@ -152,7 +159,7 @@ export default {
           const denied=await protectHumanAction(request,env,'signin');
           if(denied)return denied;
         }
-        let auth = authentication(request, env);
+        let auth = authentication(request, env, true, execution);
         if (["/api/auth/email-otp/request-email-change", "/api/auth/email-otp/resend-email-change"].includes(url.pathname)) {
           if (request.method !== "POST" || request.headers.get("origin") !== url.origin) return json({ error: "Please refresh and try again." }, 403);
           const current = await auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true } });
@@ -167,7 +174,7 @@ export default {
               return json({ code: "CURRENT_EMAIL_VERIFICATION_REQUIRED", error: "Confirm your current email before changing it." }, 403);
             // Only this request may skip the old-mailbox OTP, based on the server session.
             // The normal pending-change guard, new-mailbox OTP and old-address notice still apply.
-            auth = authentication(request, env, false);
+            auth = authentication(request, env, false, execution);
           }
         }
         const response = await auth.handler(request);
@@ -212,7 +219,15 @@ export default {
         return json({...humanCheckConfig(env),verified:verifiedUntil>0,verifiedUntil});
       }
       if (url.pathname === '/api/account/completion-emails') return completionPreference(request,env,session?.user);
-      if (url.pathname === '/api/generation' || url.pathname.startsWith('/api/generation/')) return generationApi(request, env, userId);
+      if (url.pathname === '/api/generation' || url.pathname.startsWith('/api/generation/')) {
+        const result = await generationApi(request, env, userId);
+        if (result.ok && userId && request.method === 'POST' && /^\/api\/generation\/[0-9a-f-]{36}\/publish$/i.test(url.pathname)) {
+          const created = await result.clone().json() as {id:string};
+          const task = publicationCompleted(request,env,userId,created.id);
+          if (execution) execution.waitUntil(task); else await task;
+        }
+        return result;
+      }
       const admin = isAdministrator(session?.user);
       if (url.pathname.startsWith('/api/admin/')) {
         if (!userId) return json({error:"Sign in to open the admin dashboard."},401);
@@ -291,7 +306,13 @@ export default {
       if (url.pathname === "/api/comparisons" && request.method === "POST") {
         if (!userId) return json({ error: "Sign in to post your change." }, 401);
         if (!postingEnabled) return json({ error: "Posting new changes isn’t available here yet. Please check back soon." }, 503);
-        return publish(request, env, userId);
+        const result = await publish(request, env, userId);
+        if (result.ok) {
+          const created = await result.clone().json() as {id:string};
+          const task = publicationCompleted(request,env,userId,created.id);
+          if (execution) execution.waitUntil(task); else await task;
+        }
+        return result;
       }
       const closeMatch=url.pathname.match(/^\/api\/comparisons\/([^/]+)\/close$/);
       if(closeMatch && request.method==='POST') {

@@ -2,6 +2,82 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sanitizeProperties, sanitizeEvent, safePath, createViewTracker } from '../src/analyticsPolicy.ts';
 import { analyticsConfig } from '../worker/analytics.ts';
+import { acquisitionFromUrl, captureAcquisition, sharingUrl } from '../src/acquisition.ts';
+import { cleanMeasurementContext, pixelSafeLocation } from '../src/measurementPolicy.ts';
+import { requestMeasurement, metaConfig } from '../worker/conversions.ts';
+
+test('conversion context allows campaign IDs but rejects client identity and participant content', () => {
+  const context = cleanMeasurementContext({
+    properties: { first_ad_id: '123', visit_utm_source: 'instagram', first_utm_campaign: 'private@example.com', has_context: true, upload_method: 'upload', email: 'private@example.com', rating: -2 },
+    sourcePath: '/c/example?token=secret', distinctId: 'oc_user_someone_else', sessionId: '12345678-1234-1234-1234-123456789abc',
+    ads: { consent: true, fbc: 'fb.1.1796750000000.TestClick_123', fbp: 'private@example.com', ip: 'forged', userAgent: 'forged' },
+  });
+  assert.deepEqual(context, { properties: { first_ad_id: '123', visit_utm_source: 'instagram', has_context: true, upload_method: 'upload' }, sourcePath: '/c/example', sessionId: '12345678-1234-1234-1234-123456789abc', ads: { consent: true, fbc: 'fb.1.1796750000000.TestClick_123' } });
+  assert.deepEqual(cleanMeasurementContext({disabled:true,ads:{consent:true},properties:{first_ad_id:'123'}}), {properties:{},sourcePath:'/',disabled:true});
+});
+test('Meta browser requests are restricted to public URLs with safe query parameters', () => {
+  for (const path of ['/', '/welcome', '/create', '/c/example?view=results', '/c/example?utm_source=instagram&ad_id=123&fbclid=Click_123', '/?via=share&share_purpose=site']) assert.equal(pixelSafeLocation('https://onechange.me'+path),true,path);
+  for (const path of ['/auth/confirm', '/account', '/contact', '/create?draft=private', '/c/example?email=private@example.com', '/c/example?utm_campaign=private%40example.com', '/#continue=secret', '/?analytics_test=qa', '/?fbclid=private%40example.com']) assert.equal(pixelSafeLocation('https://onechange.me'+path),false,path);
+});
+test('server measurement honors consent rejection and browser privacy signals', () => {
+  const base={'X-OC-Measurement':JSON.stringify({ads:{consent:true,ip:'forged',userAgent:'forged'}}),'user-agent':'Actual browser','cf-connecting-ip':'192.0.2.50'};
+  const context=headers=>requestMeasurement(new Request('https://onechange.me/api/session',{headers:{...base,...headers}}));
+  assert.deepEqual(context({}).ads,{consent:true,userAgent:'Actual browser',ip:'192.0.2.50'});
+  assert.equal(context({cookie:'oc_ad_measurement=deny'}).ads,undefined);
+  for (const headers of [{DNT:'1'},{'Sec-GPC':'1'}]) assert.deepEqual(context(headers),{properties:{},sourcePath:'/',disabled:true});
+  assert.equal(context({'X-OC-Measurement':'x'.repeat(6001)}).ads,undefined);
+  assert.equal(context({'X-OC-Measurement':JSON.stringify({ads:{consent:false}})}).ads,undefined);
+});
+test('Meta integration requires explicit enablement and a matching environment', () => {
+  const env={ANALYTICS_ENVIRONMENT:'production',META_PIXEL_ID:'2664792614036750',META_TRACKING_ENABLED:'true'};
+  assert.equal(metaConfig(new Request('https://onechange.me'),env).browser,true);
+  assert.equal(metaConfig(new Request('http://localhost'),env).enabled,false);
+  assert.equal(metaConfig(new Request('https://onechange.me'),{...env,META_TRACKING_ENABLED:'false'}).enabled,false);
+  assert.equal(metaConfig(new Request('http://localhost'),{...env,ANALYTICS_ENVIRONMENT:'test',LOCAL_EMAIL:'true'}).browser,false);
+});
+
+const memoryStorage = () => { const values = new Map(); return { getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value) }; };
+test('campaign attribution survives refresh and keeps acquisition separate from later visits', () => {
+  const persistent = memoryStorage(), session = memoryStorage(), now = 1_000_000;
+  const paid = 'https://onechange.me/c/example?utm_source=instagram&utm_medium=paid_social&campaign_id=123&ad_id=456';
+  const first = captureAcquisition(paid, persistent, session, now);
+  assert.equal(first.properties.first_ad_id, '456');
+  const clean = captureAcquisition('https://onechange.me/create', persistent, session, now + 1000);
+  assert.deepEqual(clean.properties, first.properties);
+  const returned = captureAcquisition('https://onechange.me/', persistent, memoryStorage(), now + 2000);
+  assert.equal(returned.properties.first_ad_id, '456');
+  assert.equal(returned.properties.visit_utm_source, 'direct');
+  assert.equal(returned.properties.visit_ad_id, undefined);
+  const newAd = captureAcquisition('https://onechange.me/c/other?utm_source=facebook&ad_id=789', persistent, session, now + 3000);
+  assert.equal(newAd.properties.first_ad_id, '456');
+  assert.equal(newAd.properties.visit_ad_id, '789');
+});
+test('shared visits are distinguishable, refresh-deduplicated and cannot inherit paid tags', () => {
+  const persistent = memoryStorage(), session = memoryStorage();
+  const link = sharingUrl('https://onechange.me/?ad_id=123', 'example', 'results');
+  assert.equal(link, 'https://onechange.me/c/example?view=results&via=share&share_purpose=results');
+  assert.equal(sharingUrl('https://onechange.me'), 'https://onechange.me/?via=share&share_purpose=site');
+  const first = captureAcquisition(link + '&ad_id=123&utm_source=facebook', persistent, session, 1000);
+  assert.equal(first.sharedEntry, true);
+  assert.equal(first.properties.visit_utm_source, 'share');
+  assert.equal(first.properties.visit_ad_id, undefined);
+  assert.equal(captureAcquisition(link, persistent, session, 2000).sharedEntry, false);
+  assert.equal(captureAcquisition(link, persistent, session, 2_000_000).sharedEntry, true);
+});
+test('attribution rejects private input, malformed storage and expired entries without breaking the app', () => {
+  const url = 'https://onechange.me/c/example?email=secret@example.com&fbclid=secret&token=secret&utm_campaign=private%40example.com&utm_term=https%3A%2F%2Fsecret.com&utm_source=instagram#continue=secret';
+  assert.deepEqual(acquisitionFromUrl(url), { utm_source: 'instagram' });
+  const blocked = { getItem() { throw Error('blocked'); }, setItem() { throw Error('blocked'); } };
+  assert.equal(captureAcquisition(url, blocked, blocked).properties.first_utm_source, 'instagram');
+  const malformed = { getItem() { return '{invalid'; }, setItem() {} };
+  assert.equal(captureAcquisition(url, malformed, malformed).properties.visit_utm_source, 'instagram');
+  const persistent = memoryStorage(), session = memoryStorage();
+  captureAcquisition('https://onechange.me/?utm_source=facebook', persistent, session, 1000);
+  const expired = captureAcquisition('https://onechange.me/', persistent, session, 91 * 24 * 60 * 60_000);
+  assert.equal(expired.properties.first_utm_source, 'direct');
+  assert.equal(expired.properties.visit_utm_source, 'direct');
+  assert.deepEqual(sanitizeProperties({ first_ad_id: '123', visit_utm_campaign: 'private@example.com', first_fbclid: 'secret', own_change: true }), { first_ad_id: '123', own_change: true, $geoip_disable: true });
+});
 
 test('analytics excludes participant content, auth data and nested automatic profiles', () => {
   const input = {

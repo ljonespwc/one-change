@@ -1,4 +1,5 @@
-import { analyticsUser, pageview, signInSent, signedInAnalytics, track } from './analytics';
+import { analyticsUser, pageview, signInSent, signedInAnalytics, track, measurementHeaders } from './analytics';
+import { AdMeasurementChoice } from './AdMeasurementChoice';
 import { useHumanCheck } from './useHumanCheck';
 
 import { ContactPage } from './ContactPage';
@@ -55,7 +56,7 @@ import { hasCompleteProfile, personalStyles, type Profile } from "./profile";
 const AdminPage = lazy(() => import('./AdminPage').then(module => ({default:module.AdminPage})));
 export type Session = {
   isAdmin?: boolean;
-  user: { id: string; email: string } | null;
+  user: { id: string; email: string; createdAt?: string } | null;
   profile: Profile | null;
   participation?: Participation | null;
   emailChangeRequiresCurrentVerification?: boolean;
@@ -87,7 +88,7 @@ async function api<T>(
       : {
           method,
           credentials: "same-origin",
-          headers: { "Content-Type": "application/json", ...(humanToken ? {"X-Turnstile-Token":humanToken} : {}) },
+          headers: { "Content-Type": "application/json", ...(humanToken ? {"X-Turnstile-Token":humanToken} : {}), ...(path.startsWith('/api/auth/') ? measurementHeaders() : {}) },
           body: JSON.stringify(body),
         },
   );
@@ -824,7 +825,7 @@ function VotingApp() {
   const results = item && (item.myVote !== null || item.isOwner);
   useEffect(() => {
     if (loading) return;
-    if (session.user) signedInAnalytics(session.user.id);
+    if (session.user) signedInAnalytics(session.user.id,session.user.createdAt);
     else analyticsUser(null);
     if (pathname === '/admin' || privateResults || publicResults) return;
     const screen = showHomepage ? 'home' : pathname === '/create' ? (session.participation?.unlocked ? 'upload' : 'upload_locked')
@@ -883,7 +884,7 @@ function VotingApp() {
       directId?api<Comparison>(`/api/comparisons/${directId}`).catch(()=>null):null,
     ]);
     firstFeedId.current=comparisons[0]?.id ?? null;
-    if (account.user) signedInAnalytics(account.user.id);
+    if (account.user) signedInAnalytics(account.user.id,account.user.createdAt);
     else analyticsUser(null);
     setItems(direct?[direct,...comparisons.filter(c=>c.id!==direct.id)]:comparisons);
     setSession(account);
@@ -959,7 +960,7 @@ function VotingApp() {
     resuming.current=true;
     setBusy(true);
     const startedAt=navigationVersion.current;
-    if (account.user) signedInAnalytics(account.user.id);
+    if (account.user) signedInAnalytics(account.user.id,account.user.createdAt);
     rememberIntroduction(); finishGuestTurn(); setSession(account); setAuthNotice("");
     let token=continuation();
     try {
@@ -1529,6 +1530,7 @@ function VotingApp() {
             <p>A question for the human behind this?</p>
             <a href="/contact" aria-current={pathname === "/contact" ? "page" : undefined}>Contact us</a>
           </div>
+          <AdMeasurementChoice/>
       </footer>}
       {milestoneNotice && milestoneReady && <MilestoneCelebration milestone={milestoneNotice.milestone} onClose={dismissMilestone}
         onCreate={() => {dismissMilestone();goPage('/create');}}
