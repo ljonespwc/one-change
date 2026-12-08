@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
 const args=process.argv.slice(2),mode=args[0]||'check';
 const env=args.includes('--env')?args[args.indexOf('--env')+1]:undefined;
 if(!['staging','production'].includes(env))throw Error('Explicit --env staging or --env production is required.');
@@ -123,7 +124,7 @@ if(mode==='check'){
  const publicRows=await publicResponse.json();
  const forbidden=['is_seed','seed_batch','source_photo_id','seed_metadata','marketing_collection','marketing_candidate'];
  if(publicRows.some(r=>forbidden.some(k=>k in r)))throw Error('Private markers leaked through public API.');
- for(const row of m.rows){const v=row.values,p=publicRows.find(r=>r.id===v.id);if(!p||p.name!==v.name||p.description!==v.description||p.context!==v.context||JSON.stringify(p.framing)!==v.framing||(expectZeroVotes&&(p.total!==0||p.counts.some(n=>n!==0)))||p.inFeed!==(p.total<v.feed_limit))throw Error('Public comparison mismatch '+v.id);}
+ for(const row of m.rows){const v=row.values,p=publicRows.find(r=>r.id===v.id);if(!p||p.name!==v.name||p.description!==v.description||p.context!==v.context||!isDeepStrictEqual(p.framing,JSON.parse(v.framing))||(expectZeroVotes&&(p.total!==0||p.counts.some(n=>n!==0)))||p.inFeed!==(p.total<v.feed_limit))throw Error('Public comparison mismatch '+v.id);}
  let count=0;
  const media=await mapLimit(m.rows.flatMap(r=>Object.entries(r.assets).map(([side,asset])=>({id:r.values.id,side,asset}))),4,async ({id,side,asset})=>{
   const response=await fetch(m.origin+'/api/comparisons/'+id+'/image/'+side,{signal:AbortSignal.timeout(120000)});if(!response.ok)throw Error('App image failed '+id+' '+side+' '+response.status);
