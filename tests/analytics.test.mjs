@@ -10,27 +10,31 @@ test('conversion context allows campaign IDs but rejects client identity and par
   const context = cleanMeasurementContext({
     properties: { first_ad_id: '123', visit_utm_source: 'instagram', first_utm_campaign: 'private@example.com', has_context: true, upload_method: 'upload', email: 'private@example.com', rating: -2 },
     sourcePath: '/c/example?token=secret', distinctId: 'oc_user_someone_else', sessionId: '12345678-1234-1234-1234-123456789abc',
-    ads: { consent: true, fbc: 'fb.1.1796750000000.TestClick_123', fbp: 'private@example.com', ip: 'forged', userAgent: 'forged' },
+    ads: { enabled: true, fbc: 'fb.1.1796750000000.TestClick_123', fbp: 'private@example.com', ip: 'forged', userAgent: 'forged' },
   });
-  assert.deepEqual(context, { properties: { first_ad_id: '123', visit_utm_source: 'instagram', has_context: true, upload_method: 'upload' }, sourcePath: '/c/example', sessionId: '12345678-1234-1234-1234-123456789abc', ads: { consent: true, fbc: 'fb.1.1796750000000.TestClick_123' } });
-  assert.deepEqual(cleanMeasurementContext({disabled:true,ads:{consent:true},properties:{first_ad_id:'123'}}), {properties:{},sourcePath:'/',disabled:true});
+  assert.deepEqual(context, { properties: { first_ad_id: '123', visit_utm_source: 'instagram', has_context: true, upload_method: 'upload' }, sourcePath: '/c/example', sessionId: '12345678-1234-1234-1234-123456789abc', ads: { enabled: true, fbc: 'fb.1.1796750000000.TestClick_123' } });
+  assert.deepEqual(cleanMeasurementContext({disabled:true,ads:{enabled:true},properties:{first_ad_id:'123'}}), {properties:{},sourcePath:'/',disabled:true});
 });
 test('Meta browser requests are restricted to public URLs with safe query parameters', () => {
   for (const path of ['/', '/welcome', '/create', '/c/example?view=results', '/c/example?utm_source=instagram&ad_id=123&fbclid=Click_123', '/?via=share&share_purpose=site']) assert.equal(pixelSafeLocation('https://onechange.me'+path),true,path);
   for (const path of ['/auth/confirm', '/account', '/contact', '/create?draft=private', '/c/example?email=private@example.com', '/c/example?utm_campaign=private%40example.com', '/#continue=secret', '/?analytics_test=qa', '/?fbclid=private%40example.com']) assert.equal(pixelSafeLocation('https://onechange.me'+path),false,path);
 });
-test('server measurement honors consent rejection and browser privacy signals', () => {
-  const base={'X-OC-Measurement':JSON.stringify({ads:{consent:true,ip:'forged',userAgent:'forged'}}),'user-agent':'Actual browser','cf-connecting-ip':'192.0.2.50'};
-  const context=headers=>requestMeasurement(new Request('https://onechange.me/api/session',{headers:{...base,...headers}}));
-  assert.deepEqual(context({}).ads,{consent:true,userAgent:'Actual browser',ip:'192.0.2.50'});
+test('server measurement honors opt-outs, trusted geography and browser privacy signals', () => {
+  const base={'X-OC-Measurement':JSON.stringify({ads:{enabled:true,ip:'forged',userAgent:'forged'}}),'user-agent':'Actual browser','cf-connecting-ip':'192.0.2.50'};
+  const context=(headers,country='US')=>requestMeasurement(Object.assign(new Request('https://onechange.me/api/session',{headers:{...base,...headers}}),{cf:{country}}));
+  assert.deepEqual(context({}).ads,{enabled:true,userAgent:'Actual browser',ip:'192.0.2.50'});
   assert.equal(context({cookie:'oc_ad_measurement=deny'}).ads,undefined);
+  for (const country of ['CA','GB','DE','XX']) assert.equal(context({'CF-IPCountry':'US'},country).ads,undefined);
+  assert.equal(requestMeasurement(new Request('https://onechange.me/api/session',{headers:base})).ads,undefined);
   for (const headers of [{DNT:'1'},{'Sec-GPC':'1'}]) assert.deepEqual(context(headers),{properties:{},sourcePath:'/',disabled:true});
   assert.equal(context({'X-OC-Measurement':'x'.repeat(6001)}).ads,undefined);
-  assert.equal(context({'X-OC-Measurement':JSON.stringify({ads:{consent:false}})}).ads,undefined);
+  assert.equal(context({'X-OC-Measurement':JSON.stringify({ads:{enabled:false}})}).ads,undefined);
 });
 test('Meta integration requires explicit enablement and a matching environment', () => {
   const env={ANALYTICS_ENVIRONMENT:'production',META_PIXEL_ID:'2664792614036750',META_TRACKING_ENABLED:'true'};
   assert.equal(metaConfig(new Request('https://onechange.me'),env).browser,true);
+  assert.equal(metaConfig(new Request('https://onechange.me'),env).eligible,false);
+  assert.equal(metaConfig(Object.assign(new Request('https://onechange.me'),{cf:{country:'US'}}),env).eligible,true);
   assert.equal(metaConfig(new Request('http://localhost'),env).enabled,false);
   assert.equal(metaConfig(new Request('https://onechange.me'),{...env,META_TRACKING_ENABLED:'false'}).enabled,false);
   assert.equal(metaConfig(new Request('http://localhost'),{...env,ANALYTICS_ENVIRONMENT:'test',LOCAL_EMAIL:'true'}).browser,false);

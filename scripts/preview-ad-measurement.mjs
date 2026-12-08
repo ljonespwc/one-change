@@ -27,7 +27,7 @@ await db.prepare('UPDATE comparisons SET original_key=?,edited_key=?,framing=?')
 const server=createServer({maxHeaderSize:131072},async(req,res)=>{try{
  const url=new URL(req.url,origin);let response;
  if(!url.pathname.includes('..')&&extname(url.pathname)&&existsSync(join(repo,'dist/client',url.pathname)))response=await asset(new Request(url));
- else if(url.pathname==='/api/analytics/config')response=Response.json({enabled:false,meta:{enabled:true,pixelId:'2664792614036750',browser:true}});
+ else if(url.pathname==='/api/analytics/config')response=Response.json({enabled:false,meta:{enabled:true,eligible:!req.headers.referer?.includes('test_region=CA'),pixelId:'2664792614036750',browser:true}});
  else {const chunks=[];for await(const chunk of req)chunks.push(chunk);response=await mf.dispatchFetch(url.href,{method:req.method,headers:{...req.headers,'cf-connecting-ip':'192.0.2.50'},body:chunks.length?Buffer.concat(chunks):undefined,redirect:'manual'});}
  res.statusCode=response.status;for(const[key,value]of response.headers)if(key!=='set-cookie')res.setHeader(key,value);if(response.headers.getSetCookie().length)res.setHeader('set-cookie',response.headers.getSetCookie());res.end(Buffer.from(await response.arrayBuffer()));
 }catch(error){res.statusCode=500;res.end(String(error));}});

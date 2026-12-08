@@ -4,7 +4,7 @@ import { safePath, type AnalyticsProperties } from './analyticsPolicy.ts';
 export type MeasurementContext = {
   properties: AnalyticsProperties; sourcePath: string; disabled?: boolean;
   distinctId?: string; sessionId?: string; testRun?: string;
-  ads?: { consent: true; fbc?: string; fbp?: string; userAgent?: string; ip?: string };
+  ads?: { enabled: true; fbc?: string; fbp?: string; userAgent?: string; ip?: string };
 };
 export const anonymousId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const metaCookie = /^fb\.[0-9]{1,2}\.[0-9]{13}\.[a-zA-Z0-9_-]{1,500}$/;
@@ -25,8 +25,8 @@ export function cleanMeasurementContext(raw: unknown): MeasurementContext {
     if (['upload', 'ai'].includes(String(properties.upload_method))) clean.properties.upload_method = String(properties.upload_method);
   }
   const ads = value.ads as Record<string, unknown> | undefined;
-  if (ads && ads.consent === true) {
-    clean.ads = { consent: true };
+  if (ads && ads.enabled === true) {
+    clean.ads = { enabled: true };
     for (const name of ['fbc', 'fbp'] as const) if (typeof ads[name] === 'string' && metaCookie.test(ads[name])) clean.ads[name] = ads[name];
   }
   return clean;

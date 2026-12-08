@@ -30,17 +30,17 @@ const mf=new Miniflare(convertV4MiniflareOptions({scriptPath:root+'index.js',mod
 const db=await mf.getD1Database('DB'),base='http://localhost';let count=0;
 const events=()=>outbound.filter(r=>r.host==='us.i.posthog.com').flatMap(r=>r.body.batch);
 const meta=()=>outbound.filter(r=>r.host==='graph.facebook.com').flatMap(r=>r.body.data);
-function client(headers={}){const cookies=new Map(),ip=`192.0.2.${++count}`;return async(path,body)=>{
+function client(headers={},country='US'){const cookies=new Map(),ip=`192.0.2.${++count}`;return async(path,body)=>{
  const multipart=body instanceof FormData;
  const encoded=multipart?new Response(body):null;
- const response=await mf.dispatchFetch(new URL(path,base),{method:body===undefined?'GET':'POST',redirect:'manual',headers:{origin:base,'cf-connecting-ip':ip,'user-agent':'OneChange disposable browser',cookie:[...cookies].map(([k,v])=>k+'='+v).join('; '),...headers,...(encoded?{'content-type':encoded.headers.get('content-type')}:body!==undefined?{'content-type':'application/json'}:{})},body:body===undefined?undefined:encoded?await encoded.arrayBuffer():JSON.stringify(body)});
+ const response=await mf.dispatchFetch(new URL(path,base),{cf:{country},method:body===undefined?'GET':'POST',redirect:'manual',headers:{origin:base,'cf-connecting-ip':ip,'user-agent':'OneChange disposable browser',cookie:[...cookies].map(([k,v])=>k+'='+v).join('; '),...headers,...(encoded?{'content-type':encoded.headers.get('content-type')}:body!==undefined?{'content-type':'application/json'}:{})},body:body===undefined?undefined:encoded?await encoded.arrayBuffer():JSON.stringify(body)});
  for(const line of response.headers.getSetCookie()){const [k,...v]=line.split(';')[0].split('=');cookies.set(k,v.join('='));}
  const text=await response.text();return {status:response.status,location:response.headers.get('location'),data:response.headers.get('content-type')?.includes('json')&&text?JSON.parse(text):text};
 };}
 async function waitFor(check){for(let i=0;i<250;i++){if(check())return;await new Promise(r=>setTimeout(r,20));}assert.ok(check(),'Background measurement settled');}
 async function codeLogin(c,email){assert.equal((await c('/api/auth/email-otp/send-verification-otp',{email,type:'sign-in'})).status,200);const mail=(await c('/api/mail?email='+encodeURIComponent(email))).data;assert.equal((await c('/api/auth/sign-in/email-otp',{email,otp:mail.body})).status,200);return (await c('/api/session')).data.user;}
 const anonymous=randomUUID(),session=randomUUID(),fbc='fb.1.1796750000000.TestClick_123';
-const attribution={properties:{first_utm_source:'instagram',first_ad_id:'123456',visit_ad_id:'123456',email:'private-canary@example.com',question:'private-canary-question',rating:-2},sourcePath:'/c/maya-fringe?token=private-canary-secret',distinctId:anonymous,sessionId:session,testRun:run,ads:{consent:true,fbc,userAgent:'forged-agent',ip:'forged-ip'}};
+const attribution={properties:{first_utm_source:'instagram',first_ad_id:'123456',visit_ad_id:'123456',email:'private-canary@example.com',question:'private-canary-question',rating:-2},sourcePath:'/c/maya-fringe?token=private-canary-secret',distinctId:anonymous,sessionId:session,testRun:run,ads:{enabled:true,fbc,userAgent:'forged-agent',ip:'forged-ip'}};
 try{
  for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort()){
   const statements=JSON.parse(execFileSync('python3',['-c',"import sqlite3,sys,json\ns='';out=[]\nfor c in sys.stdin.read():\n s+=c\n if c==';' and sqlite3.complete_statement(s):out.append(s);s=''\nprint(json.dumps(out))"],{input:readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'),encoding:'utf8'}));for(const statement of statements)await db.prepare(statement).run();
@@ -64,7 +64,7 @@ try{
  assert.equal(events().filter(e=>e.event==='registration_completed').length,1,'Returning login does not create a registration');
  const rejected=client({'X-OC-Measurement':JSON.stringify({...attribution,distinctId:randomUUID(),sessionId:randomUUID()}),cookie:'oc_ad_measurement=deny'});
  await codeLogin(rejected,'denied@example.com');await waitFor(()=>events().filter(e=>e.event==='registration_completed').length===2);
- assert.equal(meta().length,1,'Declined consent suppresses Meta');
+ assert.equal(meta().length,1,'An opt-out suppresses Meta');
  const dntSource=client({'X-OC-Measurement':JSON.stringify({disabled:true}),DNT:'1'}),dntReceiver=client();
  await dntSource('/api/auth/sign-in/magic-link',{email:'dnt@example.com',callbackURL:'/'});
  await dntReceiver((await dntSource('/api/mail?email=dnt@example.com')).data.body);
@@ -88,8 +88,15 @@ try{
  assert.equal(events().filter(e=>e.event==='change_published')[1].uuid,published.uuid,'Retries use the same PostHog deduplication UUID');
  assert.equal(new Set(meta().filter(e=>e.event_name==='ChangePublished').map(e=>e.event_id)).size,1);
  assert.ok(outbound.filter(r=>r.host==='graph.facebook.com').every(r=>r.body.test_event_code===(credentials.META_TEST_EVENT_CODE||'TEST_ISOLATED')));
+ const beforeRegion=meta().length;
+ const outside=client({'X-OC-Measurement':JSON.stringify(attribution),'CF-IPCountry':'US'},'CA');
+ const outsideUser=await codeLogin(outside,'outside-us@example.com');await waitFor(()=>events().some(e=>e.event==='registration_completed'&&e.properties.distinct_id==='oc_user_'+outsideUser.id));
+ await new Promise(r=>setTimeout(r,100));assert.equal(meta().length,beforeRegion,'Client headers cannot enable Meta outside the U.S.');
+ await source('/api/auth/sign-in/magic-link',{email:'moved-country@example.com',callbackURL:'/'});
+ await outside((await source('/api/mail?email=moved-country@example.com')).data.body);
+ await new Promise(r=>setTimeout(r,100));assert.equal(meta().length,beforeRegion,'A stored U.S. context cannot bypass the completing request geography');
  assert.doesNotMatch(JSON.stringify(outbound),/private-canary|cross-device@example|creator-conversion@example|forged-/);
  if(live){await waitFor(()=>receipts.length===outbound.length);mkdirSync(new URL('../verification/',import.meta.url),{recursive:true});const receipt={run,anonymous,userId:user.id,creatorId:creator.id,comparisonId:id,receipts};writeFileSync(new URL('../verification/'+run+'.json',import.meta.url),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));assert.ok(receipts.every(r=>r.status===200),'Providers accept all test events');}
  unavailable=true;const offline=client({'X-OC-Measurement':JSON.stringify(attribution)});assert.ok((await codeLogin(offline,'offline@example.com')).id,'Provider outage cannot prevent signup');
- console.log('PASS: cross-device signup attribution, identity bridge, returning login, consent, DNT, publication, retry deduplication, privacy and provider failure isolation.');
+ console.log('PASS: cross-device signup attribution, identity bridge, returning login, opt-outs, trusted U.S. geography, DNT, publication, retry deduplication, privacy and provider failure isolation.');
 }finally{await mf.dispose();}

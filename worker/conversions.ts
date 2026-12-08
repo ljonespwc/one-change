@@ -6,14 +6,16 @@ export type ConversionEnv = AnalyticsEnv & { DB: D1Database; AUTH_SECRET: string
 export function metaConfig(request: Request, env: ConversionEnv) {
   const environment = analyticsConfig(request, { ...env, POSTHOG_PROJECT_TOKEN: 'phc_validation' });
   const enabled = environment.enabled && env.META_TRACKING_ENABLED === 'true' && /^\d{8,25}$/.test(env.META_PIXEL_ID || '');
-  return enabled ? { enabled: true, pixelId: env.META_PIXEL_ID, browser: env.ANALYTICS_ENVIRONMENT === 'production' } : { enabled: false };
+  const eligible = (request as Request & {cf?: {country?: string}}).cf?.country === 'US';
+  return enabled ? { enabled: true, eligible, pixelId: env.META_PIXEL_ID, browser: env.ANALYTICS_ENVIRONMENT === 'production' } : { enabled: false };
 }
 export function requestMeasurement(request: Request): MeasurementContext {
   let raw: unknown;
   try { const header = request.headers.get('X-OC-Measurement') || ''; if (header.length <= 6000) raw = JSON.parse(header); } catch { /* Optional metadata. */ }
   const context = cleanMeasurementContext(raw);
   if (request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1') return { properties: {}, sourcePath: '/', disabled: true };
-  if (request.headers.get('cookie')?.split(';').some(part => part.trim() === 'oc_ad_measurement=deny')) delete context.ads;
+  // Only trusted Cloudflare geography can enable U.S. measurement.
+  if ((request as Request & {cf?: {country?: string}}).cf?.country !== 'US' || request.headers.get('cookie')?.split(';').some(part => part.trim() === 'oc_ad_measurement=deny')) delete context.ads;
   if (context.ads) {
     context.ads.userAgent = request.headers.get('user-agent')?.slice(0,512);
     const ip = request.headers.get('cf-connecting-ip');
@@ -58,7 +60,7 @@ async function capturePostHog(request: Request, env: ConversionEnv, userId: stri
   try { const response=await fetch('https://us.i.posthog.com/batch/', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:config.token,batch}),signal:AbortSignal.timeout(2500)}); if (!response.ok) console.warn('PostHog conversion rejected',response.status); } catch { /* Fail open. */ }
 }
 async function captureMeta(request: Request, env: ConversionEnv, eventName: string, eventId: string, context: MeasurementContext) {
-  if (!metaConfig(request,env).enabled || !env.META_CAPI_TOKEN || !context.ads?.consent || context.disabled || !context.ads.userAgent) return;
+  if (!metaConfig(request,env).enabled || !metaConfig(request,env).eligible || !env.META_CAPI_TOKEN || !context.ads?.enabled || context.disabled || !context.ads.userAgent) return;
   const test = !!context.testRun || env.ANALYTICS_ENVIRONMENT !== 'production';
   if (test && !env.META_TEST_EVENT_CODE) return;
   const ads = context.ads;
@@ -75,7 +77,7 @@ export async function registrationCreated(request: Request, env: ConversionEnv, 
     const id = await registrationKey(env,user.email);
     const stored = await env.DB.prepare("DELETE FROM verification WHERE id=? AND identifier='oc-acquisition' AND expiresAt>? RETURNING value").bind(id,new Date().toISOString()).first<{value:string}>();
     const context: MeasurementContext = stored ? JSON.parse(stored.value) : current;
-    // A rejection on the completing browser overrides an earlier consent.
+    // An opt-out on the completing browser overrides the originating browser.
     if (request.headers.get('cookie')?.includes('oc_ad_measurement=deny')) delete context.ads;
     const eventId = registrationEventId(user.id);
     await Promise.all([capturePostHog(request,env,user.id,'registration_completed',eventId,context),captureMeta(request,env,'CompleteRegistration',eventId,context)]);
