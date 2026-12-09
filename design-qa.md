@@ -1649,3 +1649,47 @@ Browser checks used `scripts/preview-preferences.mjs` at localhost:3492, with di
 - No captured browser console errors. The source scan found no old preference-prototype entry, five-button selectors, wash/pop/bar selectors or obsolete social reaction text in current application sources.
 
 The review harness can be restarted to reset its test records. Canonical app data and unrelated working-tree changes remain untouched. No GitHub push, staging/production deployment or hosted database migration occurred. The complete local flow awaits Lance's review.
+
+### Homepage example card cleanup — local, 9 December 2026
+
+Removed See/Hide example results, its separate state, ChartBar import and unused action styles. Results now derive directly from the selected preference; No preference (zero) correctly reveals them. All three choices remain repeatable, and selecting another example resets its choice. Reduced bottom padding keeps the card close to No preference; the existing centered hero grid maintains its alignment. At the reviewed desktop width, the card is 54px shorter (601px to 547px).
+
+TypeScript/Vite build and whitespace checks pass. Browser checks covered all three choices, neutral results, switching examples, and removal of the toggle. Desktop, 390px phone and 768px tablet layouts were inspected; phone/tablet scroll widths equal their viewport widths. No captured console errors. The existing homepage tab was refreshed and retained. Ads and hosted environments remain unchanged.
+
+### Homepage first-person questions — local, 9 December 2026
+
+Replaced the generic homepage question with five individual first-person questions. The heading now aligns with the left photo and spans the card without the old 120px right margin. Increased desktop type from 21px to 24px; tablet uses 20px and phones scale from 19px to 22px. Existing promise badge placement and preference behavior are retained.
+
+Build and whitespace checks passed. Browser checks confirmed all five questions remain on one line, left-aligned and without overflow at desktop, 768px tablet, 390px phone and 320px narrow-phone widths. The desktop screenshot confirmed clear separation from the promise badge. Refreshed the existing homepage tab and closed the temporary check tab. Local only.
+
+### Homepage first-choice lock — local, 9 December 2026
+
+The hero now uses the shared preference component's normal first-choice lock instead of repeat mode. All three choices keep their results and selected styling after a click. Selecting a different example resets the interaction; clicking the current thumbnail leaves the choice locked. Returning to an example after switching also starts fresh.
+
+TypeScript/Vite build and whitespace checks passed. Desktop browser checks covered Original and No preference selections, a forced second click leaving the first choice unchanged, same-thumbnail retention, and switching away/back. A 390px phone check covered Proposed change locking all three choices and switching examples reopening them. No captured console errors. The existing local homepage tab was refreshed to an unselected example. No hosted changes.
+
+### Photo zoom separated from preference voting — local, 9 December 2026
+
+Moved each preference pill below its photo in the shared component used by the homepage, change page, and both upload Preview implementations. The whole photo is now one zoom button with the existing expand icon; the separate pill is the only vote target for that photo. No preference remains centered beneath the pair. Selected colours, in-pill percentages, first-choice locking, local repeat mode, and the existing photo/halo/face reaction targets are retained. Removed the old full-photo voting styles and overlay positioning. Phone pills have at least 48px height. Selected neutral colour now remains stable while hovering in local repeat mode.
+
+Updated the shared-link introduction to describe the pills and regenerated the website social-sharing image with the same below-photo placement. No ad artwork was edited; the review notes explicitly defer that layout update to the ad pass. Existing results cards and downloadable opinion/results cards do not depict the old overlaid controls and needed no layout change.
+
+Verification: TypeScript/Vite build, whitespace check, and both preference percentage/migration tests passed. Browser checks covered desktop, 768px tablet and 390px phone change pages, plus homepage checks at desktop, 768px, 390px and 320px. Pills stay beneath the correct photos, fit their columns, and create no horizontal overflow. Original, Proposed and No preference retain their colours and percentages. Opening and closing either photo before voting leaves all choices unselected; zooming after voting preserves the choice. Keyboard Enter opens zoom, Escape restores focus to the photo, and Enter on a pill votes and locks the homepage. Switching homepage examples remains the reset mechanism.
+
+The real uploader's desktop and embedded-phone Preview were checked with local marketing photos: pills stay disabled, zoom works, and the compact pill height is 48px. The test photos and question/name fields were cleared afterward; no change was published. The regenerated 1200×630 social image was visually inspected. No captured browser console errors. The React review found no added hooks, dependencies, nested buttons, or changed vote/animation lifecycle. The local change page is open for review; no push, deployment, hosted data change, or ad update occurred.
+
+### Single-row preference pills — local, 9 December 2026
+
+All three preference buttons now render from the same preference-key list in one equal-height row: Original, No preference, Proposed. Removed the separate neutral row and its bespoke styling. Neutral uses the same face/percentage presentation after voting. Container-based sizing keeps the layout consistent in the homepage hero and embedded upload preview as well as the full change page. The narrowest containers place the face above its label inside each pill; the three pills themselves remain in one row. Touch heights are at least 48px, with no vertical jump on result reveal. Updated the local website social-sharing image; ads remain deferred.
+
+Build, whitespace checks and both preference tests passed. Browser checks covered the change page and homepage at desktop, 768px tablet, 390px phone and 320px narrow phone, before and after choosing. All three controls have equal top positions/heights, with no text or page overflow. A narrow-phone neutral-label overflow found during checking was fixed. Desktop and Phone upload-preview modes also show equal-height rows with disabled voting. Test photos and fields were cleared without publishing. Zoom does not vote, homepage choices lock, switching examples reopens them, and all three repeat-mode choices map to the correct label and percentages. No captured browser console errors. Refreshed the existing change-page tab; local only.
+
+### Subtle zoom icons and compact owner results link — local, 9 December 2026
+
+Shared photo zoom icons now use 40% white backgrounds and borders with a softer shadow, rising to 65% white on hover/focus. No backdrop blur obscures the photo. The existing whole-photo zoom target and icon sizes remain. On screens wider than 700px, the owner-only “See your full results” control is a centered text link with an arrow and a 44px-tall target. Phones retain the existing full-width bar. Saved-change library links are unaffected.
+
+TypeScript/Vite build and whitespace checks passed. Browser verification confirmed transparent 165×44px results links on desktop and 768px tablet, and the unchanged 354×48px mobile bar at 390px with its arrow hidden. Keyboard focus remains visible. Following the desktop link opened the creator's correct private results with totals and target. Both homepage zoom icons have the expected translucent background; opening and closing the original photo still works. Refreshed the existing desktop, phone and tablet previews. No vote, purchase, generation, push or deployment occurred.
+
+### Unified photo viewer background — local, 9 December 2026
+
+Removed the gray background from the shared enlarged-photo viewport so unused space shows the modal’s existing pale background. This is one CSS property change; image fitting, saved crops and zoom logic are unchanged. TypeScript/Vite build and whitespace checks pass. Browser review verified the portrait proposed photo against the matching modal background, zoom to 125% and Fit back to 100%. The same proposed-photo viewer is left open for Lance. Local only.

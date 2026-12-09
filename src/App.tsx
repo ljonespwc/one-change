@@ -21,6 +21,7 @@ import {
   type Ref,
 } from "react";
 import {
+  ArrowRight,
   ArrowUpRight,
   CaretDown,
   Check,
@@ -1248,7 +1249,7 @@ function VotingApp() {
               <button className="icon-button" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}><X size={18}/></button>
             </aside>}
             {busy && <p className="saving" role="status">{voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…'}</p>}
-            {item.isOwner && <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See your full results</a>}
+            {item.isOwner && <a className="library-result-link comparison-results-link" href={`/your-comparisons/${item.id}`}><span>See your full results</span><ArrowRight size={17} aria-hidden="true" /></a>}
             {error && !modal && (
               <p className="error" role="alert">
                 {error}

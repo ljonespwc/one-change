@@ -1,13 +1,13 @@
 # Preference voting: local review
 
-Lance authorized the complete local conversion on 9 December. The website and queued creative are ready for review together. Staging, production, remote Meta drafts and the external creative gallery remain unchanged.
+Lance authorized the complete local conversion on 9 December. The website is ready for review. Queued creative remains at the earlier layout and awaits Lance's ad feedback, including adapting to the latest below-photo pill placement. Lance subsequently approved the website release through staging and production on 9 December; release checks are in progress. Remote Meta drafts and the external creative gallery remain out of scope.
 
 ## Review the journey
 
 Run `npm run build`, then `node --experimental-strip-types scripts/preview-preferences.mjs`. Start at [the local review index](http://localhost:3492/__review).
 
 1. The homepage teaches the same photo preference interaction and reveals illustrative results inline.
-2. A visitor chooses Original photo, No preference or Proposed change. The reaction, photo pulse and percentage reveal begin together. Their first choice locks.
+2. A visitor opens either photo to zoom without voting. Three equal-height pills in one row below the photos cast the vote, with No preference in the middle. The reaction, photo pulse and percentage reveal begin together. Their first choice locks, while zoom stays available.
 3. After five guest opinions, sign-in saves the eligible choices once. The profile appears after eight saved opinions, and ten unlocks uploading.
 4. Creators see total opinions and their current target, three preference cards, and private audience groups. Shared results retain counts; voter pills remain compact.
 5. The uploader's Preview uses the same photo/pill layout. A normal manual upload, replacement and confirmation follow the existing flow.
@@ -44,4 +44,4 @@ All ten PNGs are 1440 × 1800. `render-report.json` records text bounds, file si
 
 ## Review boundary
 
-The obsolete standalone prototype and five-response controls/bars are removed from the application. The existing reaction artwork remains available for milestone dialogs and source provenance. No dependencies were added. Detailed automated and browser evidence is recorded in `design-qa.md`. A production deployment and remote ad-draft replacement require the next approved step after this review.
+The obsolete standalone prototype and five-response controls/bars are removed from the application. The existing reaction artwork remains available for milestone dialogs and source provenance. No dependencies were added. Detailed automated and browser evidence is recorded in `design-qa.md`. The website release is now authorized; deployment evidence will be recorded in RELEASE.md. Remote ad-draft replacement remains deferred.

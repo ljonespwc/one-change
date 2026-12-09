@@ -1,16 +1,16 @@
 import { useRef, useState, type CSSProperties } from 'react';
-import { ChartBar, Check, X } from '@phosphor-icons/react';
+import { Check, X } from '@phosphor-icons/react';
 import { PreferenceVoting, PreferenceFace } from './PreferenceVoting';
 import type { Comparison } from './comparison';
 import './homepage.css';
 
 // Illustrative homepage distributions only; never submitted or added to real votes.
 const examples = [
-  { id: 'maya-copper-curls', title: 'Go copper?', image: 'maya', ratio: 0.75, previewCounts: [13, 13, 74], color: '#f7dfd0', ink: '#8a4327' },
-  { id: 'alex-clean-shave', title: 'Lose the beard?', image: 'alex', ratio: 0.75, previewCounts: [74, 14, 12], color: '#dceee3', ink: '#31654a' },
-  { id: 'lou-fuller-lips', title: 'Fuller lips?', image: 'lou', ratio: 0.75, previewCounts: [52, 23, 25], color: '#f9e9bc', ink: '#795b19' },
-  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', image: 'mike', ratio: 0.75, previewCounts: [10, 10, 80], color: '#e1e9f9', ink: '#385c98' },
-  { id: 'dalia-without-makeup', title: 'Without makeup?', image: 'dalia', ratio: 0.75, previewCounts: [29, 38, 33], color: '#e5defb', ink: '#6341a5' },
+  { id: 'maya-copper-curls', title: 'Go copper?', question: 'Should I try copper curls?', image: 'maya', ratio: 0.75, previewCounts: [13, 13, 74], color: '#f7dfd0', ink: '#8a4327' },
+  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should I lose the beard?', image: 'alex', ratio: 0.75, previewCounts: [74, 14, 12], color: '#dceee3', ink: '#31654a' },
+  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips suit me?', image: 'lou', ratio: 0.75, previewCounts: [52, 23, 25], color: '#f9e9bc', ink: '#795b19' },
+  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'What about a slimmer me?', image: 'mike', ratio: 0.75, previewCounts: [10, 10, 80], color: '#e1e9f9', ink: '#385c98' },
+  { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go makeup-free?', image: 'dalia', ratio: 0.75, previewCounts: [29, 38, 33], color: '#e5defb', ink: '#6341a5' },
 ] as const;
 
 const changeIdeas = [
@@ -37,18 +37,19 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
 }) {
   const [selected, setSelected] = useState(0);
   const [ideasExpanded, setIdeasExpanded] = useState(false);
-  const [resultsOpen, setResultsOpen] = useState(false);
   const [exampleVote, setExampleVote] = useState<number | null>(null);
   const example = examples[selected];
   const crop = { x: .5, y: .5, zoom: 1, width: 768, height: 1024 };
-  const preview: Comparison = { id: example.id, name: '', change: example.title, description: 'Which do you prefer?', image: '',
+  const preview: Comparison = { id: example.id, name: '', change: example.title, description: example.question, image: '',
     counts: [...example.previewCounts], total: 100, myVote: exampleVote,
     originalImage: `/images/marketing/20261128/${example.image}-original.webp`, editedImage: `/images/marketing/20261128/${example.image}-proposed.webp`,
     framing: { ratio: example.ratio, original: crop, edited: crop } };
 
   const showcase = useRef<HTMLDivElement>(null);
   function selectExample(index: number) {
-    setSelected(index); setResultsOpen(false); setExampleVote(null);
+    if (index !== selected) {
+      setSelected(index); setExampleVote(null);
+    }
     if (window.matchMedia('(max-width: 700px)').matches) {
       showcase.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
@@ -66,13 +67,8 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       </div>
       <div className="home-showcase" ref={showcase} style={{ '--example-color': example.color, '--example-ink': example.ink } as CSSProperties}>
         <img className="home-promise-seal" src="/brand/promise-seal.svg" width="400" height="400" alt="Our promise: 100 opinions within 72 hours" draggable={false}/>
-        <div className="home-question" aria-live="polite" aria-atomic="true"><h2>Which do you prefer?</h2></div>
-        <div id="home-example"><PreferenceVoting key={example.id} item={preview} showResults={resultsOpen} repeat onVote={rating => { setExampleVote(rating); setResultsOpen(true); }} /></div>
-        <div className="home-example-results-action">
-          <button className="home-see-results" type="button" aria-expanded={resultsOpen} onClick={() => { setResultsOpen(!resultsOpen); setExampleVote(null); }}>
-            <ChartBar size={18} weight="duotone" aria-hidden="true"/>{resultsOpen ? 'Hide example results' : 'See example results'}
-          </button>
-        </div>
+        <div className="home-question" aria-live="polite" aria-atomic="true"><h2>{example.question}</h2></div>
+        <div id="home-example"><PreferenceVoting key={example.id} item={preview} showResults={exampleVote !== null} onVote={setExampleVote} /></div>
         <span className="home-spark home-spark-one" aria-hidden="true">✦</span><span className="home-spark home-spark-two" aria-hidden="true">✧</span>
       </div>
     </section>
@@ -124,7 +120,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
 export function SharedIntroduction({ onDismiss, path }: { onDismiss: () => void; path: string }) {
   return <aside className="shared-introduction" aria-label="Welcome to OneChange">
     <PreferenceFace choice="edited"/>
-    <div><p><strong>One change. Your honest opinion.</strong></p><p>Tap the photo you prefer, or choose No preference. Then see how others voted. <a href={`/welcome?returnTo=${encodeURIComponent(path)}`}>Meet OneChange</a></p></div>
+    <div><p><strong>One change. Your honest opinion.</strong></p><p>Tap “Prefer this” below either photo, or choose No preference. Then see how others voted. <a href={`/welcome?returnTo=${encodeURIComponent(path)}`}>Meet OneChange</a></p></div>
     <button className="icon-button" aria-label="Dismiss introduction" onClick={onDismiss}><X size={19}/></button>
   </aside>;
 }

@@ -40,29 +40,30 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
   return <section className="preference-vote" ref={region} aria-label="Choose your preference">
     <div className="photo-pair preference-photos">
       {(['original', 'edited'] as const).map((side, position) => {
-        const index = position * 2, label = preferenceLabels[index];
+        const label = preferenceLabels[position * 2];
         return <figure key={side} className={`preference-${side}`}>
           <figcaption><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{label}</span></figcaption>
           <div className="preference-photo" data-photo={side} data-chosen={choice === side} data-neutral={choice === 'neither'}>
             <div className="photo-window" style={{ aspectRatio: item.framing?.ratio || 1 }}><ComparisonImage item={item} side={side} priority /></div>
             <span className="preference-halo" aria-hidden="true" />
-            <button type="button" className="preference-photo-button" aria-pressed={choice === side} aria-disabled={locked}
-              aria-label={showResults ? `${label}: ${percentages[index]} percent${choice === side ? ', your choice' : ''}` : `Prefer ${label.toLowerCase()}`}
-              onClick={() => vote(index)}>
-              <span className="preference-choice-pill">{face(side)}<span className="preference-pill-copy">
-                {choice === side && <Check size={16} weight="bold" aria-hidden="true" />}{showResults ? percentage(index) : 'Prefer this'}
-              </span></span>
+            <button type="button" className="preference-photo-zoom" aria-label={`Enlarge ${label.toLowerCase()}`} aria-haspopup="dialog" onClick={() => setEnlarged(side)}>
+              <span className="preference-enlarge" aria-hidden="true"><ArrowsOut size={20} weight="bold" /></span>
             </button>
-            <button type="button" className="preference-enlarge" aria-label={`Enlarge ${label.toLowerCase()}`} aria-haspopup="dialog" onClick={() => setEnlarged(side)}><ArrowsOut size={20} weight="bold" aria-hidden="true" /></button>
           </div>
         </figure>;
       })}
     </div>
-    <div className="preference-neutral-slot">
-      <button className="preference-neutral" type="button" aria-pressed={choice === 'neither'} aria-disabled={locked} onClick={() => vote(1)}
-        aria-label={showResults ? `No preference: ${percentages[1]} percent${choice === 'neither' ? ', your choice' : ''}` : 'No preference'}>
-        {face('neither')}<span>No preference</span><span className="preference-pill-copy">{choice === 'neither' && <Check size={17} weight="bold" aria-hidden="true" />}{showResults && percentage(1)}</span>
-      </button>
+    <div className="preference-choices" role="group" aria-label="Your preference">
+      {preferenceKeys.map((value, index) => {
+        const label = preferenceLabels[index];
+        return <button key={value} type="button" className={`preference-choice-pill preference-${value}`} aria-pressed={choice === value} aria-disabled={locked}
+          aria-label={showResults ? `${label}: ${percentages[index]} percent${choice === value ? ', your choice' : ''}` : value === 'neither' ? label : `Prefer ${label.toLowerCase()}`}
+          onClick={() => vote(index)}>
+          {face(value)}<span className="preference-pill-copy">
+            {choice === value && <Check size={16} weight="bold" aria-hidden="true" />}{showResults ? percentage(index) : value === 'neither' ? label : 'Prefer this'}
+          </span>
+        </button>;
+      })}
     </div>
     <p className="sr-only" role="status">{showResults ? `${choice ? `You chose ${preferenceLabels[item.myVote! + 1]}. ` : ''}${preferenceLabels.map((label, index) => `${label}: ${percentages[index]} percent`).join('. ')}.` : ''}</p>
     {enlarged && <ImageViewer label={enlarged === 'original' ? 'Original photo' : 'Proposed change'} close={() => setEnlarged(null)} frame={{ ratio: item.framing?.ratio || 1, image: <ComparisonImage item={item} side={enlarged} /> }} />}
