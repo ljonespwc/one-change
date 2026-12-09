@@ -1,5 +1,9 @@
 # OneChange
 
+## Skip reminder alignment — live, 9 December 2026
+
+The reminder after five skips now centers its sentence and keeps a 44px dismiss target at the right. Verified at phone, tablet and desktop widths through staging and production as `8b640a1`, with voting behavior and saved data unchanged. See RELEASE.md.
+
 ## Preference voting — live, 9 December 2026
 
 On `codex/preference-voting-preview`, run `npm run build`, then `node --experimental-strip-types scripts/preview-preferences.mjs`. Open http://localhost:3492/__review for the homepage, voting, private/public results, account, uploader, phone layouts, completion emails and ten queued ad replacements.

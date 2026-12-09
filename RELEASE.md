@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Skip reminder alignment — released, 9 December 2026
+
+Lance reported the reminder sentence and X gathering at the left after the preference release. Source `8b640a1b8fbc6b6cc3d9bf8d107362d28ce73732` replaces the obsolete icon/copy flex layout with a centered sentence and a dedicated right-hand 44×44px dismiss control. Unused styles are removed; live status semantics, keyboard focus and reduced-motion handling are explicit. Five-skip eligibility, copy and dismissal/reset behavior are unchanged. Unrelated billing and campaign work is excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `4ccd5cb6-b89d-4205-bd68-09c69352329b` | `cf0ecf2a-5ba7-438f-a2dc-d9bff8d9cb18` |
+| Production | `b46441c2-6734-4ad4-bcfc-fd1cef77a75c` | `f0cf54a0-df27-41ec-9c68-bec0e0857a40` |
+
+Clean installation, TypeScript/Vite, both environment builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48373351802) passed, including 136 core checks, four human-verification checks and all 13 disposable HTTP suites. Staging passed before production. All 64 assets on each host match the build; staging and production manifests are identical. Health, public photos, missing-change recovery and private admin/mail protection pass. Runtime settings, saved-record hashes/counts, foreign keys and migration ledgers remain intact. No migration was run; 122 staging and 123 production public changes remain.
+
+Local and hosted browser checks at 1280/768/390/320px verify zero text-center offset, no overlap or overflow, a 44×44px dismiss target and keyboard dismissal. Local follow-up skipping retains dismissal. Production's existing account still shows ten opinions. No vote, account, upload, purchase, generation or email was created. No application console errors were captured; production's previously observed Turnstile iframe diagnostics remain without a visible error. Physical-device testing is not claimed. Temporary viewport overrides were reset and test tabs closed.
+
+Private manifests, snapshots, CI/build logs, deployment receipts and browser observations are in `.wrangler/release-checkpoints/2026-12-09-skip-reminder/` in the skip-reminder-release worktree. Previous Worker versions above are code rollback points; no database rollback is required. This documentation follow-up changes no deployed source.
+
 ## Three photo preferences — released, 9 December 2026
 
 Lance approved the complete local review and authorized committing, pushing and deploying the website through staging to production. Application source `0b0cfad1acaefa1b5510e81bbf465dc07a89ec1e` includes the three photo preferences, first-choice locking, simultaneous reactions, below-photo pills, inline homepage examples, creator/public/group results, account opinion breakdown, upload Preview, sharing and website social image. Photos open the shared zoom viewer. The latest refinements include translucent zoom icons, a matching viewer background, and a compact owner-results link on tablet/desktop. Queued Meta ads and further selection-animation refinements remain deferred. Unrelated canonical billing/campaign edits are excluded and preserved.
