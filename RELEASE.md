@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Arcade Selection and consistent photo outlines — released, 9 December 2026
+
+Lance selected Arcade Selection and authorized production release and disposal of the motion study. Source `40c936f413b7a374311d396591efa382c57c5e48` brings corner brackets, a brief sheen/photo pulse, four sparkles, button bounce and face response to the change page. Effects start together without delaying percentages. No preference animates its own pill while both photos remain still. Old halo code is removed; reduced motion stays static. Homepage and upload selection behavior is unchanged. The shared photo frame loses its solid bottom shadow everywhere, retaining one uniform outline. No demo image-spacing workaround, dependency, server, schema or paid-provider change is included. Unrelated billing/campaign work is excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `5788aa4c-4e11-4365-b56c-0e01ab7b4b29` | `4ccd5cb6-b89d-4205-bd68-09c69352329b` |
+| Production | `8d37cca1-ec43-4ce8-947f-f10ed99ccce6` | `b46441c2-6734-4ad4-bcfc-fd1cef77a75c` |
+
+Clean installation, 136 core tests, four human-verification checks, all 13 disposable HTTP suites, TypeScript, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48385059217) pass. All 64 served assets per host match the build and the two manifests are identical. Health, public photos, missing-change recovery and private admin/mail protection pass. Runtime settings, data hashes/counts, foreign keys and migration ledgers are preserved. No migration; public inventory stays 122 staging / 123 production changes.
+
+Local browser coverage includes every choice, same-choice replay, rapid-tap cancellation, same-frame effect starts, neutral stationary photos, reduced motion, keyboard activation, zoom, Next navigation, homepage locking/reset and the real uploader's desktop/Phone Preview. Local and hosted layouts pass at 1280/768/390/320px. A staging guest choice verified effects, first-choice locking and refresh persistence without saving a server vote. Production verification was read-only: existing ten-opinion account, responsive change page, zoom to 125%, clean homepage frames and no Arcade nodes there. No production vote, account, draft, upload, payment, generation or email was created. No application console errors; known Turnstile iframe diagnostics remain without a visible error. Physical-device tests are not claimed.
+
+The disposable motion study/worktree and port 3494 server are removed, with canonical dependencies preserved; the port 3495 verification server is stopped. Existing local app data and unrelated work remain. Private snapshots, manifests, CI/build logs, deployment receipts and browser observations are in `.wrangler/release-checkpoints/2026-12-09-arcade-selection/` in the arcade-selection-release worktree. Previous versions above are code rollback points; no database rollback is needed. This documentation follow-up changes no deployed source.
+
 ## Skip reminder alignment — released, 9 December 2026
 
 Lance reported the reminder sentence and X gathering at the left after the preference release. Source `8b640a1b8fbc6b6cc3d9bf8d107362d28ce73732` replaces the obsolete icon/copy flex layout with a centered sentence and a dedicated right-hand 44×44px dismiss control. Unused styles are removed; live status semantics, keyboard focus and reduced-motion handling are explicit. Five-skip eligibility, copy and dismissal/reset behavior are unchanged. Unrelated billing and campaign work is excluded.
