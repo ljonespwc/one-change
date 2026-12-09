@@ -1,6 +1,6 @@
 # OneChange
 
-## Preference voting — complete local review, 9 December 2026
+## Preference voting — live, 9 December 2026
 
 On `codex/preference-voting-preview`, run `npm run build`, then `node --experimental-strip-types scripts/preview-preferences.mjs`. Open http://localhost:3492/__review for the homepage, voting, private/public results, account, uploader, phone layouts, completion emails and ten queued ad replacements.
 
@@ -8,7 +8,7 @@ This is the real application and Worker with disposable local D1/R2, local email
 
 Photos open zoom; only the three preference pills in one row below the photos cast a vote, with No preference in the middle. The first choice locks; the local Repeat voting switch replays without saving votes. Percentages live in the pills; creators retain totals and targets. Homepage examples use the same interaction with illustrative results, resetting only when switching examples. Legacy five-response votes and guest choices convert to Original / No preference / Proposed; no archive table or extra service is added. The old standalone prototype entry and five-button/result-bar UI are removed. See SPEC N32, design-qa.md and [the email/ad review](docs/PREFERENCE-REVIEW-2026-12-09.md).
 
-This branch is local only. Staging, production, Meta drafts and external galleries have not been changed. Review the complete flow before any push or deployment. Earlier release notes below describe the previously released five-response behavior.
+Released through staging to production as `0b0cfad` after clean-install checks, 136 core tests, four human-verification checks, all 13 HTTP suites, exact-source CI, responsive browser checks and verified migration 0028. Vote totals, account progress, purchases and image records are preserved. See RELEASE.md. Meta drafts and external creative galleries remain unchanged; further animation refinements are deferred. The local review harness remains available. Earlier release notes below describe the previous five-response behavior.
 
 ## Shorter voting prompt — live, 8 December 2026
 

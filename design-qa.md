@@ -1693,3 +1693,7 @@ TypeScript/Vite build and whitespace checks passed. Browser verification confirm
 ### Unified photo viewer background — local, 9 December 2026
 
 Removed the gray background from the shared enlarged-photo viewport so unused space shows the modal’s existing pale background. This is one CSS property change; image fitting, saved crops and zoom logic are unchanged. TypeScript/Vite build and whitespace checks pass. Browser review verified the portrait proposed photo against the matching modal background, zoom to 125% and Fit back to 100%. The same proposed-photo viewer is left open for Lance. Local only.
+
+### Preference voting release — staging and production, 9 December 2026
+
+Source 0b0cfad passed clean installation, 136 core tests, four human-verification checks, all 13 HTTP suites, both environment builds and exact-source CI. Migration 0028 and all 64 assets per host are verified, with equal staging/production manifests and preserved runtime settings, vote totals, participation, purchases, drafts, output records and completion history. Browser checks at 1280/768/390/320px cover pills, zoom, public results, homepage locking/reset, staging guest persistence/sharing, and production’s existing ten-opinion account. No new hosted vote, account, upload, generation, payment or email was submitted. Known Turnstile iframe diagnostics had no visible application error. Full evidence, version IDs, scope exclusions and verification limits are recorded in RELEASE.md.

@@ -1,6 +1,6 @@
 # Preference voting: local review
 
-Lance authorized the complete local conversion on 9 December. The website is ready for review. Queued creative remains at the earlier layout and awaits Lance's ad feedback, including adapting to the latest below-photo pill placement. Lance subsequently approved the website release through staging and production on 9 December; release checks are in progress. Remote Meta drafts and the external creative gallery remain out of scope.
+Lance authorized the complete local conversion on 9 December. The website is ready for review. Queued creative remains at the earlier layout and awaits Lance's ad feedback, including adapting to the latest below-photo pill placement. Lance subsequently approved the website release through staging and production on 9 December; the release is complete as `0b0cfad`, with migration and data preservation verified on both hosts. Remote Meta drafts and the external creative gallery remain out of scope.
 
 ## Review the journey
 
@@ -17,7 +17,7 @@ The review harness uses the real built application and Worker with disposable D1
 
 ## Conversion
 
-Migration `0028_photo_preferences.sql` combines negative ratings as Original photo (-1), neutral as No preference (0), and positive ratings as Proposed change (+1). Baselines become `[a+b,c,d+e]`. Total votes, vote timestamps, participation rewards and completion-email history remain unchanged. The database rejects other values and prevents changing the first choice. No recovery/archive tables are added. The matching release migration is prepared, not applied to a hosted database.
+Migration `0028_photo_preferences.sql` combines negative ratings as Original photo (-1), neutral as No preference (0), and positive ratings as Proposed change (+1). Baselines become `[a+b,c,d+e]`. Total votes, vote timestamps, participation rewards and completion-email history remain unchanged. The database rejects other values and prevents changing the first choice. No recovery/archive tables are added. The matching release migration is applied once on staging and production; exact converted counts and unchanged totals, progress and other saved records are verified.
 
 Existing guest storage and already-issued sign-in links undergo the same mapping. API routes, sharing URLs, the ten-opinion unlock, automatic five-for-five target increases, one-live-change rule, billing and AI generation retain their existing contracts.
 
@@ -44,4 +44,4 @@ All ten PNGs are 1440 × 1800. `render-report.json` records text bounds, file si
 
 ## Review boundary
 
-The obsolete standalone prototype and five-response controls/bars are removed from the application. The existing reaction artwork remains available for milestone dialogs and source provenance. No dependencies were added. Detailed automated and browser evidence is recorded in `design-qa.md`. The website release is now authorized; deployment evidence will be recorded in RELEASE.md. Remote ad-draft replacement remains deferred.
+The obsolete standalone prototype and five-response controls/bars are removed from the application. The existing reaction artwork remains available for milestone dialogs and source provenance. No dependencies were added. Detailed automated and browser evidence is recorded in `design-qa.md`. The website release is complete; deployment evidence is recorded in RELEASE.md. Remote ad-draft replacement remains deferred.
