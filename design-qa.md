@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 8 December 2026 — invitation promise released
+
+final result: passed
+
+Source a16e53d ships the approved bottom-promise layout and final “No hurtful ratings” / “No comments from voters” wording. Clean install, 137 unit/configuration checks, both builds and exact-source CI with all 13 disposable HTTP suites pass. Staging desktop/tablet/393/320px and production desktop/393/320px browser checks confirm exact copy, responsive layout, loaded photos and no horizontal overflow. The staging CTA/unlock dialog and restored focus pass; production retains the existing account and saved result. No application errors were captured; the production Turnstile iframe emitted existing obfuscated diagnostics. No production submission or spend. All 64 assets per host match, and settings/data/migrations remain unchanged. RELEASE.md records exact versions, evidence and rollback points. The earlier screenshots below predate the final two reassurance-string edits; `staging-desktop.jpg`, `staging-mobile.jpg`, `production-desktop.jpg` and `production-mobile.jpg` in the private release checkpoint show the shipped copy. Local working changes outside this release are preserved.
+
 ## 8 December 2026 — promise below the invitation, local revision
 
 final result: passed

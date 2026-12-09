@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Invitation promise banner — released, 8 December 2026
+
+Lance approved the revised invitation and authorized commit, push and deployment through staging to production. Application source `a16e53d93d63fab7172cd35102880c7e758a77cb` changes only the banner JSX and its stylesheet, plus supporting review documentation. The heading is “That look you keep thinking about?”; the reassurance points are “Free to post your change”, “No hurtful ratings” and “No comments from voters”. The compact desktop button sits beneath the copy, beside the reassurance column. The peach “100 opinions within 72 hours. That’s our promise.” strip finishes the card. Tablet/phone layouts stack naturally. Existing visibility, ten-opinion unlock and upload routing are unchanged. Concurrent billing and campaign edits are excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `a8d0ee53-2ae1-4149-b240-839a88d1ca2e` | `5881401a-b6be-4d0e-88f7-e599df7d7df8` |
+| Production | `12d9ec9b-4410-4396-af0a-2deff27de6f2` | `059ed0c0-a970-495c-a67e-c51a3b3a7f86` |
+
+Clean installation, 133 core tests, four human-verification checks, both environment builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48230979175) passed, including all 13 disposable HTTP suites. Staging passed before production. All 64 served assets per environment match their builds byte-for-byte; the two manifests are identical. Health, public photos, missing-change recovery and private admin/mail access checks pass. `--keep-vars` preserves runtime settings and bindings. Saved-record hashes, counts, migration ledgers and foreign keys match the pre-release snapshots; no migration was applied. Public inventory remains 122 staging / 123 production changes.
+
+Hosted browser checks cover staging at 1280/768/393/320px and production at 1280/393/320px, with the approved copy, bottom promise strip, loaded photos and no horizontal overflow. The staging CTA opens the existing unlock dialog, with focus restored on closing. A single staging guest response exercised reaction/results and the banner; it remains an unclaimed browser-only choice and was not saved to an account. Production uses an existing saved opinion and retains the signed-in ten-opinion account; its account page and before-vote banner hiding also pass. No production vote, signup, draft, upload, payment, generation or email was submitted. No application console errors were captured; production Turnstile emitted the previously observed obfuscated iframe diagnostics without a visible error. Viewport overrides were reset and temporary review tabs closed. Physical-device testing and a fresh live checkout are not claimed.
+
+Private snapshots, asset manifests, screenshots, CI/build logs and deployment/browser receipts are in `.wrangler/release-checkpoints/2026-12-08-invitation-promise/` in the invitation-promise-release worktree. The previous Worker versions above are code rollback points; no database rollback is needed. The selected image remains historical design reference; Lance’s later layout and wording decisions govern the shipped result. This documentation follow-up changes no application source.
+
 ## Footer measurement control removed — released, 8 December 2026
 
 Lance explicitly requested removal of only **Privacy & ad measurement**, preserving Invite them and Contact us. Application source `d686b041e5d755572ddbfa694226ab65ad8c2693` removes the shared footer control, its stylesheet and unused UI subscription/change handlers. Previously saved denials, DNT/GPC, geography restrictions and the existing analytics pipeline remain. Concurrent billing and campaign work is excluded.

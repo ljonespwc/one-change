@@ -1,8 +1,8 @@
 # OneChange
 
-## Invitation promise banner — release in progress, 8 December 2026
+## Invitation promise banner — live, 8 December 2026
 
-The selected Option 3 has been refined locally: the peach “100 opinions within 72 hours. That’s our promise.” strip finishes the banner. A compact button sits directly below the invitation copy, with reassurance points beside it on desktop and stacked on phones. Review at http://127.0.0.1:3487/c/voted-a using the existing read-only preview server. The full app at port 3436 uses the same component. Build and desktop/tablet/phone checks pass; see SPEC C90 and design-qa.md. The approved refresh is being verified through staging and production.
+The approved invitation is live on staging and production. A compact button sits below the copy, with “Free to post your change”, “No hurtful ratings” and “No comments from voters” beside it on desktop and stacked on phones. The peach “100 opinions within 72 hours. That’s our promise.” strip finishes the banner. Source a16e53d passed full CI, responsive browser checks and asset/data preservation checks. See SPEC C90, design-qa.md and RELEASE.md. Local review remains available at http://127.0.0.1:3487/c/voted-a through the existing read-only preview server; the full app on port 3436 uses the same component.
 
 ## Footer cleanup — live, 8 December 2026
 
