@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowsOut, ArrowClockwise, Check, PaperPlaneTilt } from '@phosphor-icons/react';
 import { AppFooter, AppHeader } from '../App';
 import { ComparisonImage } from '../ComparisonImage';
@@ -7,11 +7,11 @@ import { ImageViewer } from '../create/ImageViewer';
 import { Dialog } from '../Dialog';
 import { SiteSharePanel } from '../SiteSharePanel';
 import { choiceLabels, example, previewResults, type Preference } from './fixture';
+import { animatePreference } from './animatePreference';
 
 export function PreferencePreview() {
   const [choice, setChoice] = useState<Preference | null>(null);
   const [sequence, setSequence] = useState(0);
-  const [resultsVisible, setResultsVisible] = useState(false);
   const [enlarged, setEnlarged] = useState<'original' | 'edited' | null>(null);
   const [share, setShare] = useState<'change' | 'site' | null>(null);
   const [copied, setCopied] = useState(false);
@@ -21,14 +21,21 @@ export function PreferencePreview() {
   const [staticReview, setStaticReview] = useState(false);
   const immediateChoice = useRef<Preference | null>(null);
   const originalButton = useRef<HTMLButtonElement>(null);
+  const voteRegion = useRef<HTMLElement>(null);
+  const animatedSequence = useRef(0);
   const motion = useCharacterMotion() && !staticReview;
+  const hasChoice = choice !== null;
   const item = square ? { ...example, framing: { ...example.framing!, ratio: 1 } } : example;
+  const results = choice ? previewResults(choice) : [];
+  function percentage(value: Preference) {
+    return <strong className="preference-pill-percent">{results.find(result => result.key === value)?.percent}<span>%</span></strong>;
+  }
 
-  useEffect(() => {
-    setResultsVisible(false);
-    if (!choice) return;
-    const timer = setTimeout(() => setResultsVisible(true), motion ? 180 : 0);
-    return () => clearTimeout(timer);
+  useLayoutEffect(() => {
+    if (!choice || animatedSequence.current === sequence) return;
+    animatedSequence.current = sequence;
+    if (!motion || !voteRegion.current) return;
+    return animatePreference(voteRegion.current, choice);
   }, [choice, sequence, motion]);
 
   function vote(value: Preference) {
@@ -39,14 +46,14 @@ export function PreferencePreview() {
   }
   function reset(focus = false) {
     immediateChoice.current = null;
-    setChoice(null); setResultsVisible(false);
+    setChoice(null);
     if (focus) {
       originalButton.current?.focus({ preventScroll: true });
       originalButton.current?.closest('section')?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' });
     }
   }
   function face(value: Preference) {
-    return <span className={`preference-face preference-face-${value}`} data-colour={choice === value}>
+    return <span className={`preference-face preference-face-${value}`} data-preference-face={value} data-colour={choice === value}>
       {staticReview ? <img src={`/reactions/soft-sculpted/${value === 'neither' ? 'toss-up' : 'into-it'}/rest.webp`} alt="" /> :
         <ReactionCharacter index={value === 'neither' ? 2 : 3} variant="button" play={choice === value ? sequence : undefined} />}
     </span>;
@@ -60,44 +67,31 @@ export function PreferencePreview() {
     <AppHeader path="/c/preference-maya" session={{ user: null, profile: null }} allowSignIn={false} onSignIn={() => {}} />
     <main className="comparison preference-comparison">
       <section className="intro"><h1>{item.description}</h1></section>
-      <section className="preference-vote" aria-labelledby="preference-question">
-        <h2 id="preference-question">Which look do you prefer?</h2>
+      <section className="preference-vote" ref={voteRegion} aria-label="Choose your preference">
         <div className="photo-pair preference-photos">
           {(['original', 'edited'] as const).map(side => <figure key={side} className={`preference-${side}`}>
             <figcaption><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{choiceLabels[side]}</span></figcaption>
-            <div className="preference-photo" data-chosen={choice === side} data-acknowledged={choice === 'neither'} data-motion={motion}>
+            <div className="preference-photo" data-photo={side} data-chosen={choice === side} data-neutral={choice === 'neither'}>
               <div className="photo-window" style={{ aspectRatio: item.framing!.ratio }}><ComparisonImage item={item} side={side} priority /></div>
-              {(choice === side || choice === 'neither') && <span key={sequence} className="preference-flash" aria-hidden="true" />}
+              <span className="preference-halo" aria-hidden="true" />
               <button ref={side === 'original' ? originalButton : undefined} type="button" className="preference-photo-button"
-                aria-label={`Prefer ${choiceLabels[side].toLowerCase()}`} aria-pressed={choice === side}
+                aria-label={hasChoice ? `${choiceLabels[side]}: ${results.find(result => result.key === side)?.percent} percent${choice === side ? ', your choice' : ''}` : `Prefer ${choiceLabels[side].toLowerCase()}`} aria-pressed={choice === side}
                 aria-disabled={!!choice && !repeat} onClick={() => vote(side)}>
-                <span className="preference-choice-pill">{face(side)}<span>{choice === side ? <><Check size={16} weight="bold" aria-hidden="true" />Your choice</> : 'Prefer this'}</span></span>
+                <span className="preference-choice-pill">{face(side)}<span className="preference-pill-copy">{choice === side && <Check size={16} weight="bold" aria-hidden="true" />}{hasChoice ? percentage(side) : 'Prefer this'}</span></span>
               </button>
               <button type="button" className="preference-enlarge" aria-label={`Enlarge ${choiceLabels[side].toLowerCase()}`} aria-haspopup="dialog" onClick={() => setEnlarged(side)}><ArrowsOut size={20} weight="bold" aria-hidden="true" /></button>
             </div>
           </figure>)}
         </div>
-        <div className="preference-under-photos">
-          <div className="preference-neutral-slot">
-            <button className="preference-neutral" type="button" aria-pressed={choice === 'neither'} aria-disabled={!!choice && !repeat} onClick={() => vote('neither')}>
-              {face('neither')}<span>No preference</span>{choice === 'neither' && <Check size={17} weight="bold" aria-hidden="true" />}
+        <div className="preference-neutral-slot">
+            <button className="preference-neutral" type="button" aria-label={hasChoice ? `No preference: ${results.find(result => result.key === 'neither')?.percent} percent${choice === 'neither' ? ', your choice' : ''}` : 'No preference'} aria-pressed={choice === 'neither'} aria-disabled={!!choice && !repeat} onClick={() => vote('neither')}>
+              {face('neither')}<span>No preference</span><span className="preference-pill-copy">{choice === 'neither' && <Check size={17} weight="bold" aria-hidden="true" />}{hasChoice && percentage('neither')}</span>
             </button>
-          </div>
-          {choice && <div className="preference-results" data-visible={resultsVisible}>
-            <div className="preference-percentages" aria-label="Opinion percentages">
-              {previewResults(choice).map(result => <div key={result.key} className={`preference-percentage preference-${result.key}`}>
-                <strong>{result.percent}<span>%</span></strong>
-                <span className="preference-result-label">{result.label}</span>
-                <span className="preference-you">{choice === result.key && <><Check size={12} weight="bold" aria-hidden="true" />You</>}</span>
-              </div>)}
-            </div>
-            <p className="preference-total">100 opinions</p>
-          </div>}
         </div>
-        <p className="sr-only" role="status">{resultsVisible && choice ? `You chose ${choiceLabels[choice]}. ${previewResults(choice).map(result => `${result.label}: ${result.percent} percent`).join('. ')}. 100 opinions.` : ''}</p>
+        <p className="sr-only" role="status">{choice ? `You chose ${choiceLabels[choice]}. ${results.map(result => `${result.label}: ${result.percent} percent`).join('. ')}.` : ''}</p>
       </section>
       <div className="comparison-share"><button className="share-action" onClick={() => { setShare('change'); setCopied(false); setCopyError(false); }}><PaperPlaneTilt size={19} aria-hidden="true" />Send this change to a friend</button></div>
-      {resultsVisible && <div className="preference-next"><button className="primary" onClick={() => reset(true)}>Next change</button></div>}
+      {hasChoice && <div className="preference-next"><button className="primary" onClick={() => reset(true)}>Next change</button></div>}
     </main>
     <AppFooter pathname="/c/preference-maya" onShare={() => setShare('site')} />
     <aside className="preference-review-tools" aria-label="Local review controls">

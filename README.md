@@ -4,7 +4,7 @@
 
 On branch `codex/preference-voting-preview`, run `node tests/preference-preview.mjs` and open http://127.0.0.1:3491/c/preference-maya or the phone frame at http://127.0.0.1:3491/__test/mobile-preference. Click either photograph or No preference. Repeat voting starts on; Reset this change and Next change replay the same example. Square photos and reduced-motion switches sit below the footer. The percentages are illustrative, replaced on each replay rather than accumulated.
 
-The separate dev entry uses the actual header, footer, framed-photo renderer, image viewer and sculpted reactions. It never loads the Worker, connects providers, submits votes or initializes analytics. Its styles and entry are absent from the normal production bundle. Five-choice voting remains the released behavior. See SPEC N32 and design-qa.md. The experiment is one reversible local commit; no push or deployment is part of this review.
+The separate dev entry uses the actual header, footer, framed-photo renderer, image viewer and sculpted reactions. It never loads the Worker, connects providers, submits votes or initializes analytics. Its styles and entry are absent from the normal production bundle. Five-choice voting remains the released behavior. See SPEC N32 and design-qa.md. The experiment is isolated on its own local branch with reversible checkpoints; no push or deployment is part of this review.
 
 ## Shorter voting prompt — live, 8 December 2026
 

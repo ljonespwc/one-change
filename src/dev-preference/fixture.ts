@@ -7,7 +7,11 @@ export type Preference = typeof choices[number];
 export const choiceLabels = { original: 'Original photo', neither: 'No preference', edited: 'Proposed change' };
 const startingCounts = { original: 24, neither: 12, edited: 63 };
 export function previewResults(choice: Preference) {
-  return choices.map(key => ({ key, label: choiceLabels[key], percent: startingCounts[key] + (choice === key ? 1 : 0) }));
+  const total = Object.values(startingCounts).reduce((sum, count) => sum + count, 0) + 1;
+  return choices.map(key => {
+    const count = startingCounts[key] + (choice === key ? 1 : 0);
+    return { key, label: choiceLabels[key], percent: Math.round(count / total * 100) };
+  });
 }
 const crop = { x: .5, y: .5, zoom: 1, width: 768, height: 1024 };
 export const example: Comparison = {

@@ -2,19 +2,21 @@
    scoped so removing the entry/commit restores the five-response experience. */
 .preference-review .preference-comparison { max-width: 980px; }
 .preference-review .intro { margin-bottom: 23px; }
-.preference-review #preference-question { margin: 0 0 19px; text-align: center; font-size: 20px; line-height: 1.35; font-weight: 700; }
 .preference-review .preference-vote { scroll-margin-top: 20px; }
+.preference-review .preference-photos figcaption { justify-content: center; }
 .preference-original { --preference-colour: #4478c9; --preference-wash: #e9f1ff; }
 .preference-edited { --preference-colour: #8760bc; --preference-wash: #f1eafd; }
-.preference-neither { --preference-colour: #9a7328; --preference-wash: #fff4d9; }
 .preference-review .preference-photo { position: relative; border-radius: 23px; isolation: isolate; }
 .preference-review .preference-photo .photo-window { border: 3px solid #e0e5f1; border-radius: 23px; }
 .preference-review .preference-photo[data-chosen="true"] .photo-window { border-color: var(--preference-colour); }
 .preference-review .preference-photo-button { position: absolute; inset: 0; z-index: 2; width: 100%; border: 0; border-radius: 23px; background: transparent; padding: 0; color: #303a50; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .preference-review .preference-photo-button[aria-disabled="true"] { cursor: default; }
 .preference-review .preference-photo-button:focus-visible { outline: 4px solid #344cff; outline-offset: 5px; }
-.preference-review .preference-choice-pill { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 17px 0 3px; min-height: 54px; border-radius: 100px; background: #fffffff2; box-shadow: 0 3px 16px #1b25402b; white-space: nowrap; border: 1px solid #d5d8e0; font-size: 15px; font-weight: 800; transition: background .16s, box-shadow .16s; }
-.preference-review .preference-choice-pill > span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.preference-review .preference-choice-pill { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 17px 0 3px; min-width: 166px; min-height: 54px; border-radius: 100px; background: #fffffff2; box-shadow: 0 3px 16px #1b25402b; white-space: nowrap; border: 1px solid #d5d8e0; font-size: 15px; font-weight: 800; transition: background .16s, box-shadow .16s; }
+.preference-review .preference-pill-copy { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.preference-review .preference-pill-copy svg { flex-shrink: 0; }
+.preference-review .preference-pill-percent { font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.preference-review .preference-pill-percent > span { font-size: .72em; margin-left: 1px; }
 .preference-review .preference-photo-button:hover .preference-choice-pill, .preference-review .preference-photo-button:focus-visible .preference-choice-pill { box-shadow: 0 4px 20px #1b25404d; }
 .preference-review .preference-photo[data-chosen="true"] .preference-choice-pill { background: var(--preference-wash); border-color: var(--preference-colour); color: #273147; }
 .preference-review .preference-face { display: inline-flex; width: 62px; height: 62px; flex: 0 0 62px; filter: grayscale(1); transition: filter .16s; }
@@ -27,27 +29,16 @@
 .preference-review .preference-face-neither[data-colour="true"] { filter: none; }
 .preference-review .preference-enlarge { position: absolute; right: 12px; top: 12px; z-index: 3; min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 50%; background: #fffffff0; border: 1px solid #d8dfea; color: #283452; box-shadow: 0 2px 9px #121b3422; cursor: zoom-in; }
 .preference-review .preference-enlarge:focus-visible { outline: 3px solid #344cff; outline-offset: 3px; }
-.preference-review .preference-flash { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: color-mix(in srgb, var(--preference-colour), transparent 93%); pointer-events: none; }
-.preference-review .preference-photo[data-motion="true"] .preference-flash { animation: preference-glow 260ms ease-out both; }
-.preference-review .preference-photo[data-acknowledged="true"] .preference-flash { --preference-colour: #bea453; }
-@keyframes preference-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--preference-colour), transparent 45%); } 75% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: none; } }
+.preference-review .preference-halo { position: absolute; inset: -2px; z-index: 1; border: 2px solid var(--preference-colour); border-radius: inherit; box-shadow: 0 0 18px color-mix(in srgb, var(--preference-colour), transparent 50%); opacity: 0; pointer-events: none; }
+.preference-review .preference-photo[data-neutral="true"] .preference-halo { --preference-colour: #bea453; }
 .preference-review .preference-neutral-slot { display: flex; justify-content: center; margin-top: 13px; }
 .preference-review .preference-neutral { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 50px; padding: 0 16px 0 3px; border: 1px solid #cbd1de; border-radius: 100px; background: white; color: #303a50; font-size: 14px; font-weight: 700; cursor: pointer; }
 .preference-review .preference-neutral .preference-face { width: 45px; height: 45px; flex-basis: 45px; }
 .preference-review .preference-neutral .reaction-character { --character-size: 45px; }
+.preference-review .preference-neutral .preference-pill-copy:not(:empty) { margin-left: 5px; }
 .preference-review .preference-neutral:hover, .preference-review .preference-neutral:focus-visible { background: #f7f8fb; border-color: #818ca7; }
 .preference-review .preference-neutral[aria-pressed="true"] { background: #fff5df; border-color: #c6a761; }
 .preference-review .preference-neutral[aria-disabled="true"] { cursor: default; }
-.preference-review .preference-results { margin-top: 14px; opacity: 0; transform: translateY(5px); transition: opacity .18s ease, transform .18s ease; }
-.preference-review .preference-results[data-visible="true"] { opacity: 1; transform: none; }
-.preference-review .preference-percentages { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.preference-review .preference-percentage { display: flex; align-items: center; flex-direction: column; text-align: center; }
-.preference-review .preference-percentage:nth-child(2) { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 140px; }
-.preference-review .preference-percentage strong { color: var(--preference-colour); font-size: 36px; line-height: 1.15; letter-spacing: -.05em; font-weight: 800; }
-.preference-review .preference-percentage strong span { font-size: .65em; margin-left: 2px; }
-.preference-review .preference-result-label { margin-top: 4px; color: #4d5870; font-size: 13px; line-height: 1.4; }
-.preference-review .preference-you { height: 22px; display: flex; align-items: center; gap: 3px; color: #34415a; font-size: 11px; font-weight: 800; }
-.preference-review .preference-total { margin: 8px 0 0; text-align: center; color: #59657a; font-size: 13px; }
 .preference-review .comparison-share { margin-top: 13px; }
 .preference-review .preference-next { display: flex; justify-content: center; margin-top: 14px; }
 .preference-review .preference-next .primary { min-width: 190px; }
@@ -57,28 +48,21 @@
 .preference-review-tools p { flex-basis: 100%; text-align: center; margin: 0; }
 @media (max-width: 700px) {
   .preference-review .intro { margin-bottom: 17px; }
-  .preference-review #preference-question { font-size: 17px; margin-bottom: 15px; }
-  .preference-review .preference-photos, .preference-review .preference-percentages { gap: 12px; }
+  .preference-review .preference-photos { gap: 12px; }
   .preference-review .preference-photo, .preference-review .preference-photo .photo-window, .preference-review .preference-photo-button { border-radius: 17px; }
-  .preference-review .preference-choice-pill { bottom: 10px; font-size: 12px; padding-right: 11px; min-height: 42px; gap: 0; }
+  .preference-review .preference-choice-pill { bottom: 10px; font-size: 12px; padding-right: 11px; min-height: 42px; min-width: 120px; gap: 0; }
+  .preference-review .preference-pill-percent { font-size: 20px; }
   .preference-review .preference-face { width: 45px; height: 45px; flex-basis: 45px; }
   .preference-review .preference-face .reaction-character { --character-size: 45px; }
   .preference-review .preference-enlarge { top: 7px; right: 7px; }
-  .preference-review .preference-percentage strong { font-size: 29px; }
-  .preference-review .preference-percentage:nth-child(2) { width: 92px; }
-  .preference-review .preference-result-label { font-size: 11px; }
   .preference-review .preference-review-tools { gap: 8px 18px; }
 }
 @media (max-width: 360px) {
-  .preference-review .preference-result-label { max-width: 72px; min-height: 31px; }
-  .preference-review .preference-percentage:nth-child(2) { width: 75px; }
   .preference-review .preference-choice-pill { font-size: 11px; padding-right: 9px; }
   .preference-review .preference-choice-pill .preference-face { width: 39px; height: 42px; flex-basis: 39px; }
   .preference-review .preference-choice-pill .reaction-character { --character-size: 39px; }
 }
 .preference-review[data-static="true"] *, .preference-review[data-static="true"] *::before, .preference-review[data-static="true"] *::after { animation: none !important; transition: none !important; }
-.preference-review[data-static="true"] .preference-results { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .preference-review *, .preference-review *::before, .preference-review *::after { animation: none !important; transition: none !important; }
-  .preference-review .preference-results { transform: none; }
 }

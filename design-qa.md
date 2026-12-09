@@ -1608,3 +1608,23 @@ C89 was pushed and deployed through staging and production as f21d068 on 4 Decem
 - `npm run build` passes (existing third-party Zod annotation warnings only). Two focused tests pass via `node --experimental-strip-types --test tests/preference-preview.test.mjs`. `git diff --check` passes. No browser console errors observed. Normal client bundle contains the existing five rating labels and none of the preference entry selectors, route, question or helper strings.
 - Isolation checks: POST `/api/votes` on the review server returns 405; analytics config returns disabled; all other API paths are unavailable. Header navigation points to the existing local full app on port 3436. The footer was extracted unchanged into `AppFooter` for reuse. No database, provider, key, payment, email, upload, push or deployment is involved.
 - Review-only limits: one fixture; Next change replays it. Sharing provides the local review URL. This does not implement authenticated preference persistence, feed rewards, creator/account summaries, result sharing artwork, historical-rating conversion or production rollout.
+
+### Preference review follow-up — 9 December 2026
+
+Centered both photo tags. Removed the result-row You markers and separate total line. Each percentage now has its own smaller opinion count directly below it (1px CSS gap), followed by the category label. Count treatment remains under review. Desktop DOM measurements confirm both tags centered exactly, all three count gaps at 1px, and no old markers/total node; the existing selected choice survived HMR. At 320px, counts use 11px type and the document has no horizontal overflow. Type-checking, both focused fixture tests and diff whitespace checks pass. Local only; no deployment.
+
+Preference review follow-up: Lance removed the per-option opinion counts. Voter results now show percentages and category labels only, with no count/total line or You marker. Count copy is also removed from the screen-reader result announcement; centered photo tags and creator-facing counts are unchanged.
+
+Further cleanup: repeated category labels below percentages are removed. Each percentage retains a named accessible group. Photos and percentages remain side by side at phone widths, so no separate stacked-mobile labels are needed.
+
+### Results inside the pills — local follow-up, 9 December 2026
+
+Percentages now replace photo-pill action text after the existing 180ms reaction delay; No preference retains its label and adds its percentage. Removed the separate results markup and CSS. Only the selected pill has colour/check mark, with existing glow and face animation preserved. Desktop results update in place without resetting the selected choice. At 320px, both photo pills measure 120px inside 136px photos, with no page overflow. Repeat-off locks all three controls after the first choice; turning repeat on enables replay. Type-checking and diff whitespace checks pass. No production changes.
+
+Repeat-voting cleanup: removed the transient visible Your choice branch. Percentages now depend directly on having a choice, so they remain visible during every reaction/replay. The 180ms Next change reveal runs only for the first selection, not each replay. Browser-checked original → proposed → neutral → original → proposed: all three percentages were present after every click with no old action copy. Reset restores Prefer this before voting. Existing user selection preserved. Type-check and diff whitespace checks pass.
+
+### Coordinated photo feedback and cleanup — 9 December 2026
+
+Removed the extra Which look do you prefer heading, reveal state/timer/effect, old flash/wash and glow keyframes, percentage fade, unused neutral colour variables, redundant wrapper and duplicate pill rule. A single layout-effect batch now starts the selected photo pop, halo and face-wrapper response before the same paint that reveals colour, percentages and Next change. One-photo and neutral responses share the same finite animation helper; its cleanup cancels unfinished effects on replay/reset/unmount/motion changes. A consumed-sequence guard prevents visibility/reduced-motion toggles from replaying a choice. Existing shared facial clips are reused unchanged and do not gate feedback.
+
+Browser observation: selected original showed scale 1.01254 / Y -2.09px and halo opacity .55 while the other photo remained transform none / halo 0; neutral showed identical transforms/halo opacity on both. Reduced-motion selections showed transform none, halo 0 and static rest.webp faces while percentages and Next were immediately present. Targeted obsolete-code scan had no matches. TypeScript/Vite build and both fixture tests pass; production build still excludes the local preference entry.
