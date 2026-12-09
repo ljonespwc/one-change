@@ -28,23 +28,23 @@ try {
  const id=crypto.randomUUID();assert.equal((await owner('/api/comparisons',body(id))).status,403);
  assert.equal((await guest('/api/comparisons/maya-fringe/vote',{rating:0})).status,401);
  await owner('/api/profile',profile,'PUT');await other('/api/profile',profile,'PUT');
- assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[0,0,0,0,0]);
+ assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[0,0,0]);
  // More inventory exists only inside this disposable runtime.
- for(let n=0;n<100;n++)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) SELECT ?,'QA','Hair','Question','','[0,0,0,0,0]',MAX(position)+1,CURRENT_TIMESTAMP FROM comparisons").bind('qa-'+n).run();
+ for(let n=0;n<100;n++)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) SELECT ?,'QA','Hair','Question','','[0,0,0]',MAX(position)+1,CURRENT_TIMESTAMP FROM comparisons").bind('qa-'+n).run();
  for(let n=0;n<9;n++)assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating:0})).status,200);
- assert.equal((await owner('/api/comparisons/qa-0/vote',{rating:2})).data.participation.votesGiven,9);
- assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[0,0,8,0,1]);
- for(const [n,rating] of [[1,-2],[2,-1],[3,1]]) assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating})).status,200);
+ assert.equal((await owner('/api/comparisons/qa-0/vote',{rating:1})).data.participation.votesGiven,9);
+ assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[0,9,0]);
+ for(const [n,rating] of [[1,-1],[2,-1],[3,1]]) assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating})).status,200);
  assert.equal((await owner('/api/comparisons',body(id))).status,403);
  const tenth=await owner('/api/comparisons/qa-9/vote',{rating:0});assert.equal(tenth.data.participation.unlocked,true);
  assert.equal((await device('/api/session')).data.participation.votesGiven,10);
- assert.deepEqual(tenth.data.participation.opinionCounts,[1,1,6,1,1]);
- assert.deepEqual((await device('/api/session')).data.participation.opinionCounts,[1,1,6,1,1]);
- assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,0,0,0,0]);
+ assert.deepEqual(tenth.data.participation.opinionCounts,[0,10,0]);
+ assert.deepEqual((await device('/api/session')).data.participation.opinionCounts,[0,10,0]);
+ assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,0,0]);
  let posted=await owner('/api/comparisons',body(id));assert.equal(posted.status,201,JSON.stringify(posted.data));assert.equal(posted.data.feedLimit,110);assert.equal(posted.data.total,0);
  assert.equal((await owner('/api/comparisons',body(id))).data.feedLimit,110);
  assert.equal((await owner('/api/comparisons/'+id+'/vote',{rating:0})).status,403);
- assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[1,1,6,1,1]);
+ assert.deepEqual((await owner('/api/session')).data.participation.opinionCounts,[0,10,0]);
  assert.equal((await owner('/api/feed')).data.some(c=>c.id===id),false);
  const previewPath='/api/feed?preview=1&seen='+Array.from({length:99},(_,n)=>'qa-'+(n+1)).join(',');
  const previewFeed=(await owner(previewPath)).data;
@@ -58,7 +58,7 @@ try {
  const onlyOwnFeed='/api/feed?seen='+(await db.prepare('SELECT id FROM comparisons WHERE id<>?').bind(id).all()).results.map(c=>c.id).join(',');
  // Reaching the current target removes it from the feed; the fifth contribution
  // automatically brings it back without a claim request.
- await db.prepare("UPDATE comparisons SET baseline='[0,0,110,0,0]' WHERE id=?").bind(id).run();
+ await db.prepare("UPDATE comparisons SET baseline='[0,110,0]' WHERE id=?").bind(id).run();
  assert.equal((await guest(onlyOwnFeed)).data.some(c=>c.id===id),false);
  for(let n=10;n<14;n++)assert.equal((await owner('/api/comparisons/qa-'+n+'/vote',{rating:0})).data.participation.activeLook.feedLimit,110);
  const fifth=await owner('/api/comparisons/qa-14/vote',{rating:0});
@@ -66,9 +66,9 @@ try {
  assert.equal(fifth.data.participation.progressToNextTarget,0);
  assert.equal((await device('/api/session')).data.participation.activeLook.feedLimit,115);
  assert.equal((await guest(onlyOwnFeed)).data.some(c=>c.id===id),true);
- // Editing/retrying the same vote does not earn another contribution.
- const retry=await owner('/api/comparisons/qa-14/vote',{rating:2});
- assert.equal(retry.data.participation.progressToNextTarget,0);
+ // The first choice stays locked; retrying earns no extra contribution.
+ const retry=await owner('/api/comparisons/qa-14/vote',{rating:1});
+ assert.equal(retry.data.participation.progressToNextTarget,0);assert.equal(retry.data.myVote,0);
  for(let n=15;n<19;n++)await owner('/api/comparisons/qa-'+n+'/vote',{rating:0});
  // Two devices submitting the same fifth vote spend the earned five only once.
  const races=await Promise.all([owner('/api/comparisons/qa-19/vote',{rating:0}),device('/api/comparisons/qa-19/vote',{rating:0})]);
@@ -99,10 +99,10 @@ try {
  assert.equal((await guest(secondItem.originalImage)).status,404);
  assert.equal((await other(secondItem.editedImage)).status,404);
  assert.equal((await owner(secondItem.originalImage)).status,200);
- assert.equal((await other('/api/comparisons/'+second+'/vote',{rating:-2})).status,404);
+ assert.equal((await other('/api/comparisons/'+second+'/vote',{rating:-1})).status,404);
  assert.equal((await owner('/api/my-comparisons/'+second+'/results')).data.comparison.total,1);
  const afterClose=(await owner('/api/my-comparisons')).data;
- assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,0,1,1,0]);
+ assert.deepEqual((await other('/api/session')).data.participation.opinionCounts,[0,1,1]);
  assert.equal(afterClose.dailyUsed,beforeClose.dailyUsed);
  assert.equal(afterClose.participation.unlocked,true);assert.equal(afterClose.participation.progressToNextTarget,beforeClose.participation.progressToNextTarget);
  assert.equal(afterClose.nextPostAt,null);

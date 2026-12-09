@@ -16,13 +16,11 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
   type MouseEvent,
   type Ref,
 } from "react";
 import {
-  ArrowDown,
   ArrowUpRight,
   CaretDown,
   Check,
@@ -37,10 +35,9 @@ import {
 } from "@phosphor-icons/react";
 import { playFeedbackSound, type FeedbackSound } from "./sounds";
 import { type Comparison, type Participation, responseLabels, RequestError, readResponse } from "./comparison";
-import { ComparisonImage } from "./ComparisonImage";
-import { MobilePhotoEnlarge } from "./MobilePhotoEnlarge";
+import { PreferenceVoting, PreferenceFace } from "./PreferenceVoting";
+import { preferenceKeys } from "./preferences";
 import { useComparisonTransition } from "./useComparisonTransition";
-import { ReactionCharacter, useCharacterMotion } from "./ReactionCharacter";
 const CreateChange = lazy(() => import("./create/CreateChange").then(module => ({default:module.CreateChange})));
 import { YourComparisons } from "./YourComparisons";
 import "./creator.css";
@@ -70,7 +67,6 @@ type ModalName =
   | "share"
   | "report"
   | null;
-const labels = responseLabels;
 const localVotingControls = ["localhost", "127.0.0.1", "[::1]"].includes(
   location.hostname,
 );
@@ -112,7 +108,9 @@ async function api<T>(
 }
 function savedChoice(): Pending | null {
   try {
-    return JSON.parse(sessionStorage.getItem("one-change-choice") || "null");
+    const value = JSON.parse(sessionStorage.getItem("one-change-choice") || "null");
+    return value && typeof value.id === 'string' && Number.isInteger(value.rating) && Math.abs(value.rating)<=2
+      ? {id:value.id,rating:Math.sign(value.rating)} : null;
   } catch {
     return null;
   }
@@ -164,8 +162,8 @@ function AccountOpinions({ value, path, navigationOpen }: { value: Participation
     {expanded && <div className="opinion-breakdown-wrap" id="account-opinion-breakdown">
       <section className="opinion-breakdown" aria-label="Your opinions">
         <h2>Your opinions</h2>
-        <ul>{responseLabels.map((label, index) => <li key={label} className={`result-tone-${index}`}>
-          <ReactionCharacter index={index} /><span>{label}</span><strong>{(value?.opinionCounts?.[index] ?? 0).toLocaleString()}</strong>
+        <ul>{responseLabels.map((label, index) => <li key={label} className={`preference-${preferenceKeys[index]}`}>
+          <PreferenceFace choice={preferenceKeys[index]} /><span>{label}</span><strong>{(value?.opinionCounts?.[index] ?? 0).toLocaleString()}</strong>
         </li>)}</ul>
       </section>
     </div>}
@@ -592,51 +590,18 @@ function ProfileForm({
     </form>
   );
 }
-function ComparisonScene({ item, activeReaction, results, pending, sceneRef }: {
+function ComparisonScene({ item, activeReaction, results, pending, sceneRef, disabled, repeat, onVote }: {
   item: Comparison; activeReaction: (Pending & { sequence: number }) | null;
   results: boolean; pending: boolean; sceneRef: Ref<HTMLDivElement>;
+  disabled: boolean; repeat: boolean; onVote: (rating: number) => void;
 }) {
   return <div className={`comparison-scene${pending ? ' comparison-scene-pending' : ''}`} ref={sceneRef}
     data-comparison-id={item.id} aria-hidden={pending || undefined} inert={pending || undefined}>
-          <section className="intro" aria-labelledby={pending ? "pending-page-title" : "page-title"}>
-            <h1 id={pending ? "pending-page-title" : "page-title"} tabIndex={-1}>{item.description}</h1>
-            {item.context && <p className="comparison-context">{item.context}</p>}
-          </section>
-          <div className="photo-pair">
-            <figure>
-              <figcaption>
-                <span className="photo-label">Original photo</span>
-              </figcaption>
-              <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
-                <ComparisonImage item={item} side="original" priority />
-                <MobilePhotoEnlarge item={item} side="original" disabled={pending} />
-              </div>
-            </figure>
-            <figure>
-              <figcaption>
-                <span className="photo-label edited-label">
-                  Proposed change
-                </span>
-              </figcaption>
-              <div
-                key={activeReaction?.sequence ?? "rest"}
-                className={`edited-card ${item.myVote !== null ? `result-tone-${item.myVote + 2}` : ""} ${activeReaction ? "vote-pop" : ""}`}
-              >
-                <div className="photo-window" style={{ aspectRatio: item.framing?.ratio }}>
-                  <ComparisonImage item={item} side="edited" priority />
-                  <MobilePhotoEnlarge item={item} side="edited" disabled={pending} />
-                  {results && item.myVote !== null && (
-                    <>
-                      <span className="vote-wash" aria-hidden="true" />
-                      <span className="photo-reaction" aria-hidden="true">
-                        <ReactionCharacter index={item.myVote + 2} variant="photo" play={activeReaction?.sequence} />
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </figure>
-          </div>
+    <section className="intro" aria-labelledby={pending ? "pending-page-title" : "page-title"}>
+      <h1 id={pending ? "pending-page-title" : "page-title"} tabIndex={-1}>{item.description}</h1>
+      {item.context && <p className="comparison-context">{item.context}</p>}
+    </section>
+    <PreferenceVoting item={item} showResults={results} disabled={disabled || pending} repeat={repeat} reaction={activeReaction} onVote={onVote} />
   </div>;
 }
 
@@ -722,6 +687,7 @@ function VotingApp() {
     [soundEnabled, setSoundEnabled] = useState(
       () => localStorage.getItem("one-change-sound") === "on",
     ),
+    [optimisticVote, setOptimisticVote] = useState<Pending | null>(null),
     [previewVote, setPreviewVote] = useState<Pending | null>(null),
     [reaction, setReaction] = useState<(Pending & { sequence: number }) | null>(
       null,
@@ -745,15 +711,8 @@ function VotingApp() {
   const showHomepage = pathname === '/welcome' || (pathname === '/' && !introduced && !session.user && !pending && !authNotice);
   const returnTo = new URLSearchParams(path.split('?')[1]).get('returnTo') || '';
   const homeReturn = comparisonReturnPath(returnTo);
-  const characterMotion = useCharacterMotion();
-  const [showVoteReaction, setShowVoteReaction] = useState(false);
   const focusSavedVote = useRef(false);
   const nextLookButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!reaction || !characterMotion) { setShowVoteReaction(false); return; }
-    const timer = setTimeout(() => setShowVoteReaction(false), 200);
-    return () => clearTimeout(timer);
-  }, [reaction, characterMotion]);
   const audioContext = useRef<AudioContext | null>(null),
     soundPreference = useRef(soundEnabled),
     lastSoundAt = useRef(0);
@@ -806,32 +765,21 @@ function VotingApp() {
   const previewRating =
     previewVote?.id === currentId ? previewVote.rating : null;
   const guestPick = guest.find(choice=>choice.id===currentId);
-  // Rehearse one replacement vote against the real totals; never mutate them.
-  const item =
-    storedItem && repeatVoting
-      ? {
-          ...storedItem,
-          myVote: previewRating,
-          counts: storedItem.counts.map(
-            (count, index) =>
-              count -
-              (storedItem.myVote === index - 2 ? 1 : 0) +
-              (previewRating === index - 2 ? 1 : 0),
-          ),
-          total:
-            storedItem.total -
-            (storedItem.myVote !== null ? 1 : 0) +
-            (previewRating !== null ? 1 : 0),
-        }
-      : storedItem && (!session.user || continuation()) && guestPick?.id === storedItem.id
-        ? {...storedItem, myVote: guestPick.rating}
-        : storedItem;
+  const transientRating = repeatVoting ? previewRating
+    : optimisticVote?.id === currentId ? optimisticVote.rating
+    : (!session.user || continuation()) && guestPick ? guestPick.rating : undefined;
+  const item = storedItem && transientRating !== undefined ? {
+    ...storedItem, myVote: transientRating,
+    counts: storedItem.counts.map((count, index) => count
+      - (storedItem.myVote === index - 1 ? 1 : 0) + (transientRating === index - 1 ? 1 : 0)),
+    total: storedItem.total - (storedItem.myVote !== null ? 1 : 0) + (transientRating !== null ? 1 : 0),
+  } : storedItem;
   useEffect(() => {
     if (pathname === '/contact') document.title = 'Contact Lance — OneChange';
     else if (pathname.startsWith('/c/') && storedItem) document.title = `${storedItem.description} — OneChange`;
     else document.title = 'OneChange — A new look. A big decision.';
   }, [showHomepage, pathname, storedItem?.description]);
-  const results = item && (item.myVote !== null || item.isOwner);
+  const results = item && (item.myVote !== null || (!repeatVoting && item.isOwner));
   useEffect(() => {
     if (loading) return;
     if (session.user) signedInAnalytics(session.user.id,session.user.createdAt);
@@ -850,8 +798,7 @@ function VotingApp() {
     trackedModal.current = modal;
   }, [modal,guest.length,session.participation?.votesGiven]);
   const activeReaction = reaction?.id === item?.id ? reaction : null;
-  const holdingVote = Boolean(activeReaction && showVoteReaction && characterMotion);
-  const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !holdingVote && !repeatVoting && !pending && !closedNotice && !isUnavailable
+  const milestoneReady = !loading && !showHomepage && !modal && !busy && !feedBusy && !repeatVoting && !pending && !closedNotice && !isUnavailable
     && (pathname === '/' || pathname.startsWith('/c/') || pathname.startsWith('/your-comparisons'));
   const { notice: milestoneNotice, dismiss: dismissMilestone } = useMilestone(session.user?.id, milestoneReady,
     `${path}:${session.participation?.votesGiven}:${session.participation?.activeLook?.feedLimit}:${resultsVersion}`);
@@ -860,17 +807,16 @@ function VotingApp() {
     setSession(old => ({...old,participation:milestoneNotice.participation}));
     if (milestoneNotice.milestone.kind === 'complete') setResultsVersion(value => value + 1);
   }, [milestoneNotice]);
-  const showVoteControls = !results || repeatVoting || holdingVote;
-  const showVoteActions = repeatVoting || Boolean(results && !holdingVote);
   useEffect(() => {
-    if (!results || holdingVote || !focusSavedVote.current) return;
+    if (!results || !focusSavedVote.current) return;
     focusSavedVote.current = false;
     if (document.activeElement === document.body) nextLookButton.current?.focus({ preventScroll: true });
-  }, [results, holdingVote]);
+  }, [results]);
   function clearReaction() {
     focusSavedVote.current = false;
     setReaction(null);
     setPreviewVote(null);
+    setOptimisticVote(null);
   }
   function toggleRepeatVoting() {
     const enabled = !repeatVoting;
@@ -1124,7 +1070,8 @@ function VotingApp() {
     next();
   }
   async function vote(rating: number, id = item?.id, account = session) {
-    if (!id || busy || (!repeatVoting && items.find(i => i.id === id)?.isOwner)) return;
+    if (!id || busy || feedRequest.current || (!repeatVoting && (items.find(i => i.id === id)?.isOwner
+      || items.find(i => i.id === id)?.myVote != null || guestRef.current.some(choice => choice.id === id)))) return;
     rememberIntroduction();
     prepareSound();
     if (!account.user) {
@@ -1138,7 +1085,7 @@ function VotingApp() {
       keepGuest(choices);clearContinuation();setModal(null);
       track('guest_opinion_selected', { comparison_id:id, guest_vote_count:choices.length });
       setConsecutiveSkips(0);setSkipNudgeDismissed(false);
-      focusSavedVote.current=true;setShowVoteReaction(characterMotion);
+      focusSavedVote.current=true;
       setReaction({id,rating,sequence:++motionSequence.current});
       playSound('vote',rating);
       return;
@@ -1149,7 +1096,10 @@ function VotingApp() {
     }
     setBusy(true);
     setError("");
-    const previous = items.find((i) => i.id === id)?.myVote;
+    if (repeatVoting) setPreviewVote({ id, rating });
+    else setOptimisticVote({ id, rating });
+    setReaction({ id, rating, sequence: ++motionSequence.current });
+    playSound("vote", rating);
     const startedAt = navigationVersion.current;
     try {
       if (!repeatVoting) {
@@ -1160,10 +1110,7 @@ function VotingApp() {
         },'POST',humanToken);
         voteCheck.prepare();
         analyticsUser(account.user.id);
-        track(previous == null ? 'opinion_saved' : 'opinion_updated', {
-          comparison_id: id, source: 'voting',
-          ...(previous == null ? { $insert_id: `vote:${account.user.id}:${id}` } : {}),
-        });
+        track('opinion_saved', { comparison_id: id, source: 'voting', $insert_id: `vote:${account.user.id}:${id}` });
         setItems((list) => list.map((i) => (i.id === id ? updated : i)));
         setSession(old=>({...old,participation:updated.participation}));
       }
@@ -1177,9 +1124,6 @@ function VotingApp() {
       if (currentId !== id) navigate(id);
       if (repeatVoting) setPreviewVote({ id, rating });
       focusSavedVote.current = true;
-      setShowVoteReaction(characterMotion);
-      setReaction({ id, rating, sequence: ++motionSequence.current });
-      playSound("vote", rating);
       setModal(null);
       keepPending(null);
     } catch (e) {
@@ -1190,6 +1134,7 @@ function VotingApp() {
         if(navigationVersion.current===startedAt){setUnavailableId(id);setModal(null);keepPending(null);setError('');}
       } else if(navigationVersion.current===startedAt)setError((e as Error).message);
     } finally {
+      setOptimisticVote(null);
       setBusy(false);
     }
   }
@@ -1277,13 +1222,13 @@ function VotingApp() {
       ) : finished ? (
         <FeedEmpty participation={session.participation ?? null} hasBrowsed={seen.current.length > 0} busy={feedBusy} onCheck={() => void loadNext()} onCreate={tryLook} onResults={() => goPage("/your-comparisons")} onShare={() => setModal("site-share")}/>
       ) : item ? (
-        <main className="comparison">
+        <main className="comparison preference-comparison">
           <div className="comparison-stage" ref={photoTransition.stage}>
           {(photoTransition.pending && photoTransition.pending.id !== item.id ? [item, photoTransition.pending] : [item]).map(value =>
             <ComparisonScene key={value.id} item={value} pending={value.id !== item.id}
               sceneRef={value.id !== item.id ? photoTransition.pendingScene : photoTransition.scene}
               activeReaction={value.id === item.id ? activeReaction : null}
-              results={value.id === item.id && !!results} />
+              results={value.id === item.id && !!results} disabled={busy || feedBusy} repeat={repeatVoting} onVote={rating => void vote(rating)} />
           )}
           </div>
           {voteCheck.element}
@@ -1294,152 +1239,16 @@ function VotingApp() {
               Send this change to a friend
             </button>
           </div>
-          <section
-            className="voting"
-            aria-label={
-              results && !repeatVoting && !holdingVote ? "Votes and results" : undefined
-            }
-            aria-labelledby={
-              results && !repeatVoting && !holdingVote ? undefined : "vote-question"
-            }
-          >
-            <div className={`vote-stage ${repeatVoting ? "vote-stage-repeat" : ""}`}>
-              <div className={`vote-stage-pane vote-action-pane ${showVoteActions ? "is-open" : ""}`} inert={!showVoteActions} aria-hidden={!showVoteActions}>
-                <div className="vote-stage-clip">
-                  <div className="comparison-actions post-vote-actions">
-                    <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>
-                      {feedBusy ? "Loading…" : "Next change"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div className={`vote-stage-pane vote-controls-pane ${showVoteControls ? "is-open" : ""}`} inert={!showVoteControls} aria-hidden={!showVoteControls}>
-                <div className="vote-stage-clip"><div className="vote-controls-body">
-                {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && (
-                  <aside className="skip-nudge" aria-label="A little encouragement">
-                    <span className="skip-nudge-icon" aria-hidden="true"><UsersThree size={25} weight="duotone" /></span>
-                    <div className="skip-nudge-copy" role="status">
-                      <p className="skip-nudge-title">Got a take on this one?</p>
-                      <p>Your honest opinion could help {item.name} decide.</p>
-                    </div>
-                    <button className="skip-nudge-dismiss" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}>
-                      <X size={18} />
-                    </button>
-                  </aside>
-                )}
-                <h2 id="vote-question">
-                  How does the change look?
-                </h2>
-                <div
-                  className="rating-options"
-                  role="group"
-                  aria-labelledby="vote-question"
-                >
-                  {labels.map((label, index) => {
-                    return (
-                      <button
-                        key={label}
-                        className={`rating rating-${index} ${item.myVote === index - 2 ? "rating-selected" : ""}`}
-                        aria-pressed={item.myVote === index - 2}
-                        disabled={busy || holdingVote || feedBusy}
-                        onClick={() => vote(index - 2)}
-                      >
-                        <ReactionCharacter index={index} variant="button" play={activeReaction?.rating === index - 2 ? activeReaction.sequence : undefined} />
-                        <span className="rating-label">{label}</span>
-                        {item.myVote === index - 2 && (
-                          <Check
-                            className="rating-check"
-                            size={18}
-                            weight="bold"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                {busy && (
-                  <p className="saving" role="status">
-                    {voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…'}
-                  </p>
-                )}
-                </div></div>
-              </div>
-            </div>
-            {results && !holdingVote && (
-              <div
-                className={`results-expansion ${activeReaction ? "results-reveal" : ""}`}
-                key={activeReaction?.sequence ?? "saved"}
-              >
-                <div className="results-clip">
-                  <div className="result-panel">
-                    <div className="result-heading">
-                      <p className="acknowledgement" role="status">
-                        <ArrowDown size={22} weight="bold" aria-hidden="true" />
-                        Check out the results so far
-                      </p>
-                      <p className="vote-total">
-                        <UsersThree size={24} weight="duotone" aria-hidden="true" />
-                        <strong>{item.total.toLocaleString()}</strong>
-                        <span>{item.total === 1 ? "vote" : "votes"}</span>
-                      </p>
-                    </div>
-                    <div
-                      className="distribution"
-                      role="list"
-                      aria-label="Voting results"
-                    >
-                      {labels.map((label, index) => {
-                        const percent = item.total
-                          ? (item.counts[index] / item.total) * 100
-                          : 0;
-                        const yours = item.myVote === index - 2;
-                        return (
-                          <div
-                            className={`result-row result-tone-${index} ${yours ? "your-result" : ""}`}
-                            key={label}
-                            role="listitem"
-                            aria-label={`${label}: ${Math.round(percent)}%, ${item.counts[index]} ${item.counts[index] === 1 ? "vote" : "votes"}${yours ? ", your vote" : ""}`}
-                            style={
-                              { "--row-delay": `${index * 10}ms` } as CSSProperties
-                            }
-                          >
-                            <span className="result-label" aria-hidden="true">
-                              <span className="result-face">
-                                <ReactionCharacter index={index} play={yours ? activeReaction?.sequence : undefined} />
-                              </span>
-                              <span>{label}</span>
-                              {yours && (
-                                <span className="your-vote-chip">
-                                  <Check size={12} weight="bold" /> You
-                                </span>
-                              )}
-                            </span>
-                            <span className="result-numbers" aria-hidden="true">
-                              <span className="percentage">
-                                {Math.round(percent)}%
-                              </span>
-                              <span className="count">
-                                {item.counts[index]}{" "}
-                                {item.counts[index] === 1 ? "vote" : "votes"}
-                              </span>
-                            </span>
-                            <span className="bar-track" aria-hidden="true">
-                              <span
-                                className="bar-fill"
-                                style={{ width: `${percent}%` }}
-                              />
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {item.isOwner && <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See your full results</a>}
-
-                  </div>
-                </div>
-              </div>
-            )}
+          <section className="voting" aria-label="Voting status">
+            {(results || repeatVoting) && <div className="comparison-actions post-vote-actions">
+              <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>{feedBusy ? "Loading…" : "Next change"}</button>
+            </div>}
+            {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && <aside className="skip-nudge">
+              <p>Your honest opinion could help {item.name} decide.</p>
+              <button className="icon-button" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}><X size={18}/></button>
+            </aside>}
+            {busy && <p className="saving" role="status">{voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…'}</p>}
+            {item.isOwner && <a className="library-result-link" href={`/your-comparisons/${item.id}`}>See your full results</a>}
             {error && !modal && (
               <p className="error" role="alert">
                 {error}
@@ -1506,7 +1315,7 @@ function VotingApp() {
               </button>
             </div>
           </div>
-          {results && !holdingVote && !repeatVoting && !item.isOwner && !session.participation?.activeLook && (
+          {results && !repeatVoting && !item.isOwner && !session.participation?.activeLook && (
             <section className="change-invitation" aria-labelledby="change-invitation-title">
               <div className="change-invitation-body">
                 <div className="change-invitation-copy">

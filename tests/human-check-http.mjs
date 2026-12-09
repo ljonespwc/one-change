@@ -68,18 +68,18 @@ try {
  const vote=(id,rating,token)=>voter('/api/comparisons/'+id+'/vote',{rating},token);
  await clearLimits();
  const callsAfterGrant=calls;
- for(let n=0;n<20;n++)assert.equal((await vote(ids[0],n%5-2)).status,200);
+ for(let n=0;n<20;n++)assert.equal((await vote(ids[0],n%3-1)).status,200);
  assert.equal(calls,callsAfterGrant,'twenty saved votes use no new Turnstile proof or provider call');
  assert.deepEqual((await status(voter)).data,grant,'votes do not extend the fixed hour');
  assert.equal((await voter(sendPath,{email,callbackURL:'/'})).status,403,'voting grant never bypasses sign-in protection');
  await expireGrants();await clearLimits();
  assert.equal((await status(voter)).data.verified,false);
- assert.equal((await vote(ids[0],-2)).status,403);
- assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,2);
- assert.equal((await vote(ids[0],-2,fresh('vote','unavailable'))).status,503);
- assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,2);
+ assert.equal((await vote(ids[0],-1)).status,403);
+ assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,1);
+ assert.equal((await vote(ids[0],-1,fresh('vote','unavailable'))).status,503);
+ assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,1);
  assert.equal((await status(voter)).data.verified,false,'provider failure cannot renew verification');
- assert.equal((await vote(ids[0],-2,fresh())).status,200);assert.equal(await count(),1);
+ assert.equal((await vote(ids[0],-1,fresh())).status,200);assert.equal(await count(),1);
  assert.equal((await status(voter)).data.verified,true,'fresh proof renews an expired grant');
  // A second browser signs in with OTP; human checks do not alter its code flow.
  assert.equal((await device('/api/auth/email-otp/send-verification-otp',{email,type:'sign-in'},fresh('signin'))).status,200);
@@ -91,7 +91,7 @@ try {
  await clearLimits();await expireGrants();
  // Simulate Siteverify accepting the same token concurrently during convergence.
  const replay=fresh();
- const parallel=await Promise.all([vote(ids[1],0,replay),device('/api/comparisons/'+ids[2]+'/vote',{rating:2},replay)]);
+ const parallel=await Promise.all([vote(ids[1],0,replay),device('/api/comparisons/'+ids[2]+'/vote',{rating:1},replay)]);
  assert.deepEqual(parallel.map(r=>r.status).sort(),[200,403]);assert.equal(await count(),2);
  await expireGrants();
  assert.equal((await vote(ids[1],1,replay)).status,403);
@@ -103,11 +103,11 @@ try {
  for(let n=0;n<5;n++){assert.equal((await voter('/api/feed')).status,200);assert.equal((await voter('/api/comparisons/'+ids[0])).status,200);assert.equal((await status(voter)).data.verified,true);}
  assert.equal((await db.prepare("SELECT count FROM rateLimit WHERE key=?").bind('human:vote:account:'+uid).first()).count,before);
  await clearLimits();
- for(let n=0;n<30;n++)assert.equal((await vote(ids[0],n%5-2)).status,200);
- const limited=await vote(ids[0],2);assert.equal(limited.status,429);assert.ok(Number(limited.retry)>0&&Number(limited.retry)<=60);
+ for(let n=0;n<30;n++)assert.equal((await vote(ids[0],n%3-1)).status,200);
+ const limited=await vote(ids[0],1);assert.equal(limited.status,429);assert.ok(Number(limited.retry)>0&&Number(limited.retry)<=60);
  assert.equal((await device('/api/onboarding/claim',{token:choice},fresh())).status,429,'claim shares account vote limit');
  await db.prepare("UPDATE rateLimit SET lastRequest=? WHERE key=?").bind(Date.now()-61_000,'human:vote:account:'+uid).run();
- assert.equal((await vote(ids[0],2)).status,200);
+ assert.equal((await vote(ids[0],1)).status,200);
  assert.equal(await count(),10);assert.equal((await voter('/api/session')).data.participation.votesGiven,10);
  // A five-choice claim consumes five slots, retaining the existing per-opinion limit.
  await clearLimits();
@@ -130,7 +130,7 @@ try {
  await db.prepare("UPDATE rateLimit SET count=299 WHERE key LIKE 'human:vote:network:%'").run();
  assert.equal((await vote(ids[3],1,fresh())).status,200);
  assert.equal((await neighbor('/api/comparisons/'+ids[3]+'/vote',{rating:1},fresh())).status,429);
- assert.equal((await device('/api/comparisons/'+ids[3]+'/vote',{rating:2},fresh())).status,200);
+ assert.equal((await device('/api/comparisons/'+ids[3]+'/vote',{rating:1},fresh())).status,200);
  await clearLimits();
  // Unauthenticated/self/closed/removed votes cannot reach verification or count.
  assert.equal((await guest('/api/comparisons/'+ids[0]+'/vote',{rating:1},fresh())).status,401);

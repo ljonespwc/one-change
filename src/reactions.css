@@ -17,31 +17,6 @@
 .character-reacting .character-float { animation: none; }
 .character-reacting img { animation: character-response 1.5s ease-in-out both; }
 .character-button { --character-size: 110px; transition: transform 180ms ease, filter 180ms ease; }
-.rating { min-height: 164px; padding: 8px 8px 17px; gap: 2px; }
-.rating-label { white-space: normal; text-wrap: balance; line-height: 1.35; }
-.rating:not(:disabled):is(:hover, :focus-visible) .character-button {
-  transform: translateY(-5px) rotate(-4deg) scale(1.06);
-  filter: drop-shadow(0 7px 5px var(--tone-shadow));
-}
-.rating:not(:disabled):active .character-button { transform: translateY(3px) scale(.93); }
-.rating:disabled { opacity: 1; }
-.rating-selected:disabled { cursor: default; }
-.result-face { width: 56px; height: 56px; background: none; border-radius: 0; }
-.result-label { gap: 7px; }
-.results-reveal .result-face { animation: none; }
-.photo-reaction {
-  top: 2px;
-  right: 2px;
-  width: clamp(76px, 28%, 126px);
-  height: auto;
-  aspect-ratio: 1;
-  border: 0;
-  background: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-.character-photo { --character-size: 100%; }
-.photo-reaction .reaction-character img { filter: drop-shadow(0 5px 4px #29201940); }
 @keyframes character-idle {
   0%, 100% { transform: translateY(1px) rotate(-1.5deg); }
   50% { transform: translateY(-3px) rotate(1.5deg); }
@@ -54,74 +29,26 @@
   83% { transform: scale(.99) rotate(1deg); }
 }
 @media (max-width: 999px) {
-  .rating { min-height: 140px; padding: 10px 6px 12px; gap: 4px; font-size: 14px; }
   .character-button { --character-size: 76px; }
-  .rating-label { min-height: 2.7em; display: flex; align-items: center; justify-content: center; text-align: center; }
 }
 @media (max-width: 700px) {
-  .rating { min-height: 128px; padding: 9px 6px 12px; gap: 3px; }
   .character-button { --character-size: 64px; }
-  .photo-reaction { top: 0; right: 0; width: clamp(64px, 36%, 90px); height: auto; }
-  .result-face { width: 48px; height: 48px; }
   .character-result { --character-size: 48px; }
-  .result-label { gap: 4px; }
-  .result-numbers { gap: 5px; }
-  .result-label > span:not(.result-face):not(.your-vote-chip) { min-width: 0; }
-  .your-vote-chip { padding: 3px 4px; }
 }
 @media (max-width: 380px) {
-  .result-row { column-gap: 6px; padding-left: 7px; padding-right: 7px; }
-  .result-label { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 3px 4px; }
-  .result-face { width: 42px; height: 42px; }
   .character-result { --character-size: 42px; }
-  .result-label .result-face { grid-row: 1 / span 2; }
-  .your-vote-chip { grid-column: 2; justify-self: start; margin-left: 0; }
-  .result-numbers { flex-direction: column; align-items: flex-end; gap: 0; }
-  .count { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reaction-character, .character-float, .reaction-character img { animation: none !important; transition: none !important; transform: none !important; }
-  .rating:is(:hover, :focus-visible, :active) .character-button { transform: none; }
 }
 
 
-/* The two panes share one position while the voting area settles to its new height. */
-.vote-stage { display: grid; margin-inline: -8px; }
-.vote-stage-pane {
-  grid-area: 1 / 1;
-  align-self: start;
-  display: grid;
-  grid-template-rows: 0fr;
-  min-height: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: grid-template-rows 300ms cubic-bezier(.22, .68, .25, 1), opacity 120ms ease, visibility 0s 120ms;
-}
-.vote-stage-pane.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: grid-template-rows 300ms cubic-bezier(.22, .68, .25, 1), opacity 160ms ease, visibility 0s;
-}
-.vote-action-pane { grid-template-rows: 1fr; }
-.vote-stage-clip { min-height: 0; overflow: hidden; }
-.vote-controls-body { padding: 8px; }
-/* Sharing belongs to the photo pair and stays outside the voting transition. */
+/* Sharing stays available before and after a preference is chosen. */
 .comparison-share { display: flex; justify-content: center; margin-top: 12px; }
 .comparison-share .share-action { justify-content: center; font-size: 14px; text-align: center; }
 .comparison-share + .voting { margin-top: 4px; }
 .post-vote-actions { justify-content: center; padding: 8px; }
 .pre-vote-actions { justify-content: flex-end; }
-.voting > .results-expansion { margin-top: 22px; }
-.vote-stage-repeat { gap: 18px; }
-.vote-stage-repeat .vote-stage-pane { grid-area: auto; }
 @media (max-width: 700px) {
   .post-vote-actions .next-button { width: 100%; }
-  .vote-stage-repeat { gap: 12px; }
-  .voting > .results-expansion { margin-top: 18px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vote-stage-pane { transition: none; }
 }

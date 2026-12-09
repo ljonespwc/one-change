@@ -8,7 +8,7 @@ import {validChoices} from '../src/onboardingRules.ts';
 import {createHmac,createHash} from 'node:crypto';
 const secret='isolated-onboarding-test-secret';
 test('five portable opinions are signed, email-bound, expiring, and reject tampering',async()=>{
- const now=1000, choices=Array.from({length:5},(_,i)=>({id:'change-'+i,rating:i-2})), token=await choiceToken(secret,' Person@Example.com ',choices,now);
+ const now=1000, choices=Array.from({length:5},(_,i)=>({id:'change-'+i,rating:i%3-1})), token=await choiceToken(secret,' Person@Example.com ',choices,now);
  assert.deepEqual((await readChoice(secret,'person@example.com',token,now)).choices,choices);
  assert.equal(await readChoice(secret,'other@example.com',token,now),null);
  assert.equal(await readChoice('other-secret','person@example.com',token,now),null);
@@ -23,7 +23,7 @@ test('old signed links remain valid, and batches reject duplicates, bad ratings 
  const body=Buffer.from(JSON.stringify(value)).toString('base64url');
  const token=body+'.'+createHmac('sha256',secret).update('onechange-first-vote:'+body).digest('base64url');
  assert.deepEqual((await readChoice(secret,email,token,now)).choices,[{id:'old-change',rating:0}]);
- const choices=Array.from({length:5},(_,i)=>({id:String(i).repeat(80),rating:i-2}));
+ const choices=Array.from({length:5},(_,i)=>({id:String(i).repeat(80),rating:i%3-1}));
  assert.ok((await choiceToken(secret,email,choices,now)).length<2048);
  for(const value of [[],null,[{id:'one',rating:3}],[{id:'one',rating:'1'}],[{id:'a/b',rating:0}],[{id:'one',rating:0},{id:'one',rating:1}],[...choices,{id:'sixth',rating:0}]]) {
   assert.equal(validChoices(value),false);
@@ -31,18 +31,29 @@ test('old signed links remain valid, and batches reject duplicates, bad ratings 
  }
 });
 
-test('guest choices survive refresh, preserve edits and legacy storage, and recover links without browser storage',async t=>{
+test('previous five-response links combine both negative and positive choices without changing the neutral choice',async()=>{
+ const email='legacy@example.test',now=1000;
+ const value={choices:[-2,-1,0,1,2].map((rating,index)=>({id:'old-'+index,rating})),expires:now+10000,emailHash:createHash('sha256').update(email).digest('base64url')};
+ const body=Buffer.from(JSON.stringify(value)).toString('base64url');
+ const token=body+'.'+createHmac('sha256',secret).update('onechange-first-vote:'+body).digest('base64url');
+ assert.deepEqual((await readChoice(secret,email,token,now)).choices.map(choice=>choice.rating),[-1,-1,0,1,1]);
+});
+
+test('guest choices survive refresh, lock choices and preserve legacy storage, and recover links without browser storage',async t=>{
  const oldLocation=Object.getOwnPropertyDescriptor(globalThis,'location'),oldStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
  t.after(()=>{for(const [key,descriptor] of [['location',oldLocation],['localStorage',oldStorage]]){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}});
  const entries=new Map();
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>entries.get(key)??null,setItem:(key,value)=>entries.set(key,value),removeItem:key=>entries.delete(key)}});
  Object.defineProperty(globalThis,'location',{configurable:true,value:{hash:''}});
  const expires=Date.now()+60000,first={id:'one',rating:0,expires};
+ entries.set('one-change-guest-choices-v2',JSON.stringify([-2,-1,0,1,2].map((rating,index)=>({id:'legacy-'+index,rating,expires}))));
+ assert.deepEqual(guestChoices().map(choice=>choice.rating),[-1,-1,0,1,1]);
+ entries.clear();
  entries.set(legacyGuestKey,JSON.stringify(first));assert.deepEqual(guestChoices(),[first]);
  let choices=[first];for(let i=2;i<=5;i++)choices=withGuestChoice(choices,{id:'choice-'+i,rating:1,expires});
  saveGuest(choices);assert.equal(entries.has(legacyGuestKey),false);assert.deepEqual(guestChoices(),choices);
- choices=withGuestChoice(guestChoices(),{...first,rating:-2});saveGuest(choices);
- assert.equal(guestChoices().length,5);assert.equal(guestChoices()[0].rating,-2);
+ choices=withGuestChoice(guestChoices(),{...first,rating:-1});saveGuest(choices);
+ assert.equal(guestChoices().length,5);assert.equal(guestChoices()[0].rating,0);
  assert.deepEqual(withGuestChoice(choices,{id:'sixth',rating:0,expires}),choices);
  location.hash='#continue=malformed';assert.deepEqual(guestChoices(),choices);
  const token=await choiceToken(secret,'test@example.com',choices);
@@ -53,16 +64,16 @@ test('guest choices survive refresh, preserve edits and legacy storage, and reco
  assert.equal(withGuestChoice([{...first,expires:0}],{id:'fresh',rating:0,expires}).length,1);
 });
 function setup(){const db=new DatabaseSync(':memory:');for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort())db.exec(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));db.exec("INSERT INTO user VALUES('new','New','new@example.com',1,NULL,0,0)");return db;}
-test('eight profile-free votes earn credit; ninth is blocked; edits and retries add no credit',()=>{
+test('eight profile-free votes earn credit; ninth is blocked; choices lock and retries add no credit',()=>{
  const db=setup();try{
  const ids=db.prepare('SELECT id FROM comparisons LIMIT 10').all().map(r=>r.id);
  const insert=db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('new',?,?) ON CONFLICT(user_id,comparison_id) DO UPDATE SET rating=excluded.rating");
  for(const id of ids.slice(0,8))insert.run(id,0);
  const count=()=>db.prepare("SELECT COUNT(*) n FROM qualifying_votes WHERE user_id='new'").get().n;
  assert.equal(count(),8);assert.throws(()=>insert.run(ids[8],1),/profile_required/);
- insert.run(ids[0],2);assert.equal(count(),8);
- db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('new',?,-2) ON CONFLICT DO NOTHING").run(ids[0]);
- assert.equal(db.prepare("SELECT rating FROM votes WHERE user_id='new' AND comparison_id=?").get(ids[0]).rating,2);
+ assert.throws(()=>insert.run(ids[0],1),/preference_locked/);assert.equal(count(),8);
+ db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('new',?,-1) ON CONFLICT DO NOTHING").run(ids[0]);
+ assert.equal(db.prepare("SELECT rating FROM votes WHERE user_id='new' AND comparison_id=?").get(ids[0]).rating,0);
  db.exec("INSERT INTO profiles VALUES('new','Woman','35–44','','Mostly understated')");
  assert.equal(count(),8);
  for(const id of ids.slice(8))insert.run(id,0);

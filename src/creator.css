@@ -113,8 +113,6 @@
 .history-results { margin-top: 18px; }
 .history-results summary { font-size: 13px; font-weight: 600; cursor: pointer; min-height: 44px; padding: 12px 0; }
 .history-results .distribution { margin-top: 12px; }
-.history-results .result-label { font-size: 12px; }
-.history-results .result-numbers { gap: 8px; }
 .history-results .percentage { font-size: 15px; }
 .history-results .count { font-size: 10px; }
 .library-actions { padding-top: 12px; margin-top: 12px; gap: 8px; }

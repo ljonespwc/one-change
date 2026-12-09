@@ -26,8 +26,8 @@ test('admin metrics count verified accounts, distinct saved opinions, member pub
   user('future', Date.parse('2026-11-29T20:00:00Z'));
   // Launch seeds and their illustrative baselines aren't member uploads/votes.
   db.exec("UPDATE comparisons SET is_seed=1,baseline='[10,10,10,10,10]';");
-  db.exec("INSERT INTO votes(user_id,comparison_id,rating,created_at) VALUES('alice','maya-fringe',0,'2026-11-28 20:00:00'),('bob','maya-fringe',2,'2026-11-28 21:00:00'),('alice','nina-shorter-hair',1,'2026-11-20 20:00:00');");
-  db.exec("UPDATE votes SET rating=-1,updated_at='2026-11-29 19:00:00' WHERE user_id='alice';");
+  db.exec("INSERT INTO votes(user_id,comparison_id,rating,created_at) VALUES('alice','maya-fringe',0,'2026-11-28 20:00:00'),('bob','maya-fringe',1,'2026-11-28 21:00:00'),('alice','nina-shorter-hair',1,'2026-11-20 20:00:00');");
+  assert.throws(()=>db.exec("UPDATE votes SET rating=-1 WHERE user_id='alice';"),/preference_locked/);
   db.exec("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) VALUES('older','Alice','Hair','A question','','[0,0,0,0,0]',50,'alice','retired','2026-11-24 20:00:00'),('current','Alice','Hair','Another question','','[0,0,0,0,0]',51,'alice','live','2026-11-28 20:00:00');");
   // Moderator removals don't erase historical publications.
   db.exec("UPDATE comparisons SET moderation_status='removed' WHERE id='older';");

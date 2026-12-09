@@ -97,7 +97,7 @@ if(mode==='schema'){
  if(pending.length){
   save('import-recovery',await api('/d1/database/'+m.database_id+'/time_travel/bookmark'));
   for(let i=0;i<pending.length;i+=20){
-   await queries(pending.slice(i,i+20).map(({values:v})=>{const cols=Object.keys(v);return {sql:'INSERT INTO comparisons('+cols.join(',')+',position,created_at) SELECT '+cols.map(()=>'?').join(',')+",COALESCE(MAX(position),0)+1,CURRENT_TIMESTAMP FROM comparisons",params:cols.map(k=>v[k])};}));
+   await queries(pending.slice(i,i+20).map(({values:v})=>{const cols=Object.keys(v);return {sql:'INSERT INTO comparisons('+cols.join(',')+',position,created_at) SELECT '+cols.map(()=>'?').join(',')+",COALESCE(MAX(position),0)+1,CURRENT_TIMESTAMP FROM comparisons",params:cols.map(k=>k==='baseline'?'[0,0,0]':v[k])};}));
    console.log('Imported '+Math.min(i+20,pending.length)+'/'+pending.length+' new comparisons');
   }
  }

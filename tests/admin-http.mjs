@@ -91,7 +91,7 @@ try {
   const photo=readFileSync(new URL('./fixtures/upload-photo.png',import.meta.url));
   await bucket.put('admin-test/original',photo,{httpMetadata:{contentType:'image/png'}});await bucket.put('admin-test/edited',photo,{httpMetadata:{contentType:'image/png'}});
   const crop={x:.5,y:.5,zoom:1,width:1536,height:1024};
-  await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key) VALUES('admin-upload','Tess','Hair','Should Tess go shorter?','','[0,0,0,0,0]',99,?,'live',CURRENT_TIMESTAMP,?,'admin-test/original','admin-test/edited')")
+  await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key) VALUES('admin-upload','Tess','Hair','Should Tess go shorter?','','[0,0,0]',99,?,'live',CURRENT_TIMESTAMP,?,'admin-test/original','admin-test/edited')")
     .bind(ownerAccount.user.id,JSON.stringify({ratio:.75,original:crop,edited:crop})).run();
   assert.equal((await report(guest,'admin-upload','Explicit content')).status,200);
   assert.equal((await report(voter,'admin-upload','Someone else’s photo')).status,200);
@@ -128,7 +128,7 @@ try {
   for(const path of ['/api/comparisons/admin-upload','/c/admin-upload','/c/admin-upload?view=results','/api/comparisons/admin-upload/image/original','/api/comparisons/admin-upload/image/edited'])assert.equal((await guest(path)).status,404,path);
   assert.ok(!(await guest('/api/feed')).data.some(c=>c.id==='admin-upload'));
   assert.ok(!(await guest('/api/comparisons')).data.some(c=>c.id==='admin-upload'));
-  assert.equal((await voter('/api/comparisons/admin-upload/vote',{rating:2})).status,404);
+  assert.equal((await voter('/api/comparisons/admin-upload/vote',{rating:1})).status,404);
   assert.equal((await report(guest,'admin-upload')).status,404);
   assert.equal((await owner('/api/my-comparisons/admin-upload/results')).data.comparison.total,1);
   assert.equal((await owner('/api/comparisons/admin-upload/image/original')).status,200);
@@ -137,7 +137,7 @@ try {
   assert.equal((await owner('/api/session')).data.participation.activeLook,null);
   const userVotes=(await voter('/api/session')).data.participation.votesGiven;
   assert.equal(userVotes,1);
-  await assert.rejects(()=>db.prepare("UPDATE votes SET rating=2 WHERE comparison_id='admin-upload'").run(),/ineligible_vote/);
+  await assert.rejects(()=>db.prepare("UPDATE votes SET rating=-1 WHERE comparison_id='admin-upload'").run(),/preference_locked/);
   await assert.rejects(()=>db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,'admin-upload',0)").bind(administrator.user.id).run(),/ineligible_vote/);
   await assert.rejects(()=>db.prepare("UPDATE comparisons SET feed_limit=feed_limit+10 WHERE id='admin-upload'").run(),/extension_unavailable/);
   const html=(await guest('/c/admin-upload')).data;assert.ok(!html.includes('Should Tess go shorter?'));
@@ -145,8 +145,8 @@ try {
   const restored=await review(admin,'admin-upload',removed,'restore');assert.equal(restored.status,200);
   assert.equal((await guest('/api/comparisons/admin-upload')).data.total,1);
   assert.ok((await guest('/api/feed')).data.some(c=>c.id==='admin-upload'));
-  assert.equal((await voter('/api/comparisons/admin-upload/vote',{rating:2})).status,200);
-  await db.prepare("UPDATE comparisons SET baseline='[0,0,100,0,0]' WHERE id='admin-upload'").run();
+  assert.equal((await voter('/api/comparisons/admin-upload/vote',{rating:1})).status,200);
+  await db.prepare("UPDATE comparisons SET baseline='[0,100,0]' WHERE id='admin-upload'").run();
   state=(await detail('admin-upload')).data;await review(admin,'admin-upload',state,'remove');
   state=(await detail('admin-upload')).data;await review(admin,'admin-upload',state,'restore');
   assert.ok(!(await guest('/api/feed')).data.some(c=>c.id==='admin-upload'));
@@ -165,7 +165,7 @@ try {
   assert.equal((await review(admin,'maya-fringe',state,'ban')).status,400);
   assert.equal((await admin('/api/admin/reports/maya-fringe',{action:'remove',version:state.version,reviewThrough:'not-a-report'})).status,409);
   for(let i=0;i<27;i++){
-    await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) VALUES(?,'Jules','Hair',?,'/images/jules-copper-hair-pair.webp','[0,0,0,0,0]',?,CURRENT_TIMESTAMP)").bind('review-'+i,'Would this colour suit Jules? '+(i+1),200+i).run();
+    await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) VALUES(?,'Jules','Hair',?,'/images/jules-copper-hair-pair.webp','[0,0,0]',?,CURRENT_TIMESTAMP)").bind('review-'+i,'Would this colour suit Jules? '+(i+1),200+i).run();
     await report(guest,'review-'+i,'Misleading original');
   }
   const first=(await admin('/api/admin/reports')).data,second=(await admin('/api/admin/reports?offset=25')).data;
@@ -210,7 +210,7 @@ try {
       await db.prepare('INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES(?,?,?,1,?,?)').bind(id,'Preview member',`${id}@example.com`,Date.parse(at+'Z'),Date.parse(at+'Z')).run();
       await db.prepare('INSERT INTO participation(user_id,unlocked_at) VALUES(?,?)').bind(id,at).run();
       for(const comparison of ['maya-fringe','nina-shorter-hair','theo-glasses'].slice(0,1+i%3))await db.prepare('INSERT INTO votes(user_id,comparison_id,rating,created_at,updated_at) VALUES(?,?,0,?,?)').bind(id,comparison,at,at).run();
-      if(i%4===0)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) VALUES(?,'Preview member','Hair','A preview question','','[0,0,0,0,0]',?,?,'retired',?)").bind(id,10000+i,id,at).run();
+      if(i%4===0)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) VALUES(?,'Preview member','Hair','A preview question','','[0,0,0]',?,?,'retired',?)").bind(id,10000+i,id,at).run();
       if(i%5===0)await db.prepare("INSERT INTO test_purchases(id,user_id,package,session_id,status,created_at,paid_at,amount_total) VALUES(?,?,'ai',?,'paid',?,?,447)").bind(id,id,`cs_live_disposablepreview${i}`,at,at).run();
     }
     // Leave a small, attractive queue for hands-on testing on this isolated server.

@@ -50,14 +50,14 @@ try {
    assert.equal(metadata['og:site_name'],'OneChange');
    assert.equal(metadata['og:type'],'website');
    assert.equal(metadata['og:url'],'https://onechange.me/');
-   assert.equal(metadata['og:image'],'https://onechange.me'+socialPath+'?v=enamel-20261129');
+   assert.equal(metadata['og:image'],'https://onechange.me'+socialPath+'?v=preferences-20261209');
    assert.equal(metadata['og:image:type'],'image/jpeg');
    assert.equal(metadata['og:image:width'],'1200');assert.equal(metadata['og:image:height'],'630');
    assert.equal(metadata['og:description'],'Weigh in on a few changes, then share yours. See what people beyond your friends and family think before you decide.');
    assert.equal(metadata.description,metadata['og:description']);
    assert.equal(metadata['twitter:card'],'summary_large_image');
    for(const field of ['title','description','image','image:alt'])assert.equal(metadata['twitter:'+field],metadata['og:'+field]);
-   assert.match(metadata['og:image:alt'],/Original photo of Lena beside her proposed dark red lipstick/);
+   assert.match(metadata['og:image:alt'],/Choose Lena’s original photo, her proposed dark red lipstick, or no preference/);
    assert.match(markup,/rel="apple-touch-icon"/);
    assert.ok(markup.indexOf('property="og:image"')<1_000_000,'Previews must be in the initial HTML');
   }
@@ -74,7 +74,7 @@ try {
  const redirect=await mf.dispatchFetch('https://wrong.example/c/exact?x=1',{redirect:'manual'});
  assert.equal(redirect.status,308);assert.equal(redirect.headers.get('Location'),'https://onechange.me/c/exact?x=1');
  assert.equal((await mf.dispatchFetch('https://wrong.example/api/profile',{method:'PUT',body:'{}'})).status,403);
- await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position) VALUES('exact','A','Frames','A & B: a <new> look?','/images/maya-pair.png','[0,0,0,0,0]',1)").run();
+ await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position) VALUES('exact','A','Frames','A & B: a <new> look?','/images/maya-pair.png','[0,0,0]',1)").run();
  const r=await get('/c/exact'),html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
  assert.match(html,/property="og:url" content="https:\/\/onechange.me\/c\/exact"/);assert.match(html,/property="og:title" content="A &amp; B: a &lt;new&gt; look/);assert.match(html,/property="og:image"/);
  const results=await (await get('/c/exact?view=results')).text();

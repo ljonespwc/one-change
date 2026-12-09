@@ -36,7 +36,7 @@ test('qualifying votes queue once at the actual 100/120/200 target; edits and ex
   const id='target-'+target;f.add(id,target,'owner',target-2);
   f.sqlite.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,0)').run('voter',id);assert.equal(f.row(id),undefined);
   f.sqlite.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,0)').run('other',id);assert.equal(f.row(id).opinion_target,target);
-  f.sqlite.prepare('UPDATE votes SET rating=2 WHERE comparison_id=?').run(id);
+  assert.throws(()=>f.sqlite.prepare('UPDATE votes SET rating=1 WHERE comparison_id=?').run(id),/preference_locked/);
  }
  for(let n=0;n<3;n++)await flushCompletionEmails(f.env);
  assert.equal(f.sent.length,3);assert.match(f.sent[0].text,/I’m Lance/);assert.match(f.sent[1].text,/coming back/);assert.match(f.sent[2].text,/continuing to bring/);

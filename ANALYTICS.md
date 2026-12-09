@@ -45,7 +45,7 @@ Browser events are observations; registration and publication are server-confirm
 | `profile_viewed` | C86: onboarding profile dialog opens; `votes_given` records the saved-opinion count. No answers sent. |
 | `profile_completed` | Onboarding profile successfully saved; no answers sent. |
 | `opinion_saved` | Successful new vote or successful guest claim. `source` distinguishes voting and guest_claim. C86 emits one event per newly saved guest opinion, with `comparison_id` and the same stable insert ID as direct voting; retries do not create new events. Local repeat-voting mode is excluded. |
-| `opinion_updated` | Successful edit of an existing saved vote. Does not count as a new opinion. |
+| `opinion_updated` | Historical five-response event. The local preference build locks the first saved choice and no longer emits this event. Existing reports retain their history. |
 | `change_skipped` | Explicit Skip on an unrated change; `comparison_id`. |
 | `upload_step_viewed` | Photos, question or preview shown to a signed-in creator; `step`. |
 | `upload_step_completed` | Forward transition from photos or question; `step`, `has_context`, `used_suggestion`. |

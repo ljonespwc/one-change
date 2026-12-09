@@ -22,16 +22,21 @@ await text('A big decision.',52,286,63,'#7756dd','extrabold');
 await text('Get a fresh perspective',55,399,29,'#4f4863');
 await text('before you decide.',55,440,29,'#4f4863');
 await text('onechange.me',56,548,22,'#7756dd','extrabold');
-await text('does dark red lipstick suit me?',659,75,26,'#70441f','extrabold');
+await text('Which do you prefer?',710,75,28,'#70441f','extrabold');
 for(const [i,side] of ['original','proposed'].entries()) {
   const photo=await sharp(asset(`images/marketing/20261128/lena-${side}.webp`)).resize(237,316).png().toBuffer();
   layers.push({input:photo,left:650+i*243,top:145});
 }
 await text('Original photo',705,475,17,'#5b526a');
 await text('Proposed change',940,475,17,'#5b526a');
-layers.push({input:svg('<rect x="820" y="530" width="317" height="69" rx="23" fill="#b9a5d9" opacity=".25"/><rect x="814" y="522" width="317" height="69" rx="23" fill="#fff" stroke="#cab7f0" stroke-width="3"/>'),left:0,top:0});
-layers.push({input:await sharp(asset('reactions/soft-sculpted/into-it/rest.webp')).resize(104,104).png().toBuffer(),left:800,top:496});
-await text('Sure, looks good',905,546,24,'#302643','extrabold');
+for (const x of [672,915]) {
+  layers.push({input:svg(`<rect x="${x}" y="397" width="192" height="52" rx="26" fill="#ffffffef" stroke="#cbd1de"/>`),left:0,top:0});
+  layers.push({input:await sharp(asset('reactions/soft-sculpted/into-it/rest.webp')).grayscale().resize(62,62).png().toBuffer(),left:x+1,top:391});
+  await text('Prefer this',x+64,413,18,'#303a50','extrabold');
+}
+layers.push({input:svg('<rect x="780" y="530" width="220" height="52" rx="26" fill="#fff" stroke="#cbd1de"/>'),left:0,top:0});
+layers.push({input:await sharp(asset('reactions/soft-sculpted/toss-up/rest.webp')).grayscale().resize(62,62).png().toBuffer(),left:785,top:524});
+await text('No preference',847,545,18,'#303a50','extrabold');
 const output=asset('brand/homepage-social-20261128.jpg');
 await sharp({create:{width:1200,height:630,channels:3,background:'#fbf8f4'}}).composite(layers).jpeg({quality:90,mozjpeg:true,chromaSubsampling:'4:4:4'}).toFile(output);
 console.log(`${output} (${readFileSync(output).length.toLocaleString()} bytes)`);

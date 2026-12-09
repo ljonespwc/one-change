@@ -39,11 +39,11 @@ try {
   const first=crypto.randomUUID();created.push(first);
   let result=await creator('/api/comparisons',body(first)); assert.equal(result.status,201,JSON.stringify(result.data));
   assert.equal(result.data.total,0);assert.equal(result.data.isOwner,true);assert.deepEqual(result.data.framing.original,crop);
-  assert.equal((await creator('/api/comparisons/'+first+'/vote',{rating:2})).status,403);
+  assert.equal((await creator('/api/comparisons/'+first+'/vote',{rating:1})).status,403);
   const publicItem=(await guest('/api/comparisons/'+first)).data;assert.equal(publicItem.isOwner,false);assert.equal(publicItem.owner_id,undefined);assert.equal(publicItem.original_key,undefined);
   assert.equal((await guest(publicItem.originalImage)).status,200);
   assert.equal((await voter('/api/my-comparisons')).data.comparisons.length,0);
-  assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:2})).status,200);
+  assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:1})).status,200);
   await voter('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',personalStyle:'Prefer not to say'},'PUT');
   assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:0})).data.total,1);
   assert.equal((await creator('/api/comparisons',body(crypto.randomUUID()))).status,409);
@@ -56,7 +56,7 @@ try {
   assert.equal((await creator('/api/comparisons',body(second,first,.75))).status,200);
   assert.equal((await guest('/api/comparisons/'+first)).status,404);assert.equal((await guest(publicItem.originalImage)).status,404);
   assert.equal((await creator(publicItem.originalImage)).status,200);
-  assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:2})).status,404);
+  assert.equal((await voter('/api/comparisons/'+first+'/vote',{rating:1})).status,404);
   let saved=(await creator('/api/my-comparisons')).data;assert.equal(saved.comparisons.length,2);assert.equal(saved.comparisons.find(i=>i.id===first).total,1);assert.equal(saved.nextPostAt,null);
   const third=crypto.randomUUID();created.push(third);assert.equal((await creator('/api/comparisons',body(third,second))).status,201);
   assert.equal((await creator('/api/comparisons',body(crypto.randomUUID(),third))).status,429);

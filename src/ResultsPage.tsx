@@ -4,21 +4,21 @@ import type { PostingAvailability } from './milestones';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowClockwise, PaperPlaneTilt, UsersThree } from '@phosphor-icons/react';
 import { ComparisonPair } from './ComparisonImage';
-import { ReactionCharacter } from './ReactionCharacter';
+import { PreferenceFace } from './PreferenceVoting';
+import { preferenceKeys, preferencePercentages } from './preferences';
 import { readResponse, RequestError, responseLabels, type Comparison } from './comparison';
 import { lookStatus } from './lookStatus';
 import { resultSummary, type Audience } from './resultMath';
 
 export function Distribution({ counts }: { counts: number[] }) {
-  const total = counts.reduce((a, b) => a + b, 0);
-  return <div className="distribution" role="list" aria-label="Voting results">{responseLabels.map((label, index) => {
-    const percent = total ? counts[index] / total * 100 : 0;
-    return <div className={`result-row result-tone-${index}`} role="listitem" aria-label={`${label}: ${Math.round(percent)}%, ${counts[index]} ${counts[index] === 1 ? 'vote' : 'votes'}`} key={label}>
-      <span className="result-label" aria-hidden="true"><span className="result-face"><ReactionCharacter index={index} /></span><span>{label}</span></span>
-      <span className="result-numbers" aria-hidden="true"><span className="percentage">{Math.round(percent)}%</span><span className="count">{counts[index]} {counts[index] === 1 ? 'vote' : 'votes'}</span></span>
-      <span className="bar-track" aria-hidden="true"><span className="bar-fill" style={{ width: `${percent}%` }} /></span>
-    </div>;
-  })}</div>;
+  const percentages = preferencePercentages(counts);
+  return <div className="preference-breakdown" role="list" aria-label="Preference results">{responseLabels.map((label, index) =>
+    <div className={`preference-stat preference-${preferenceKeys[index]}`} role="listitem" key={label}>
+      <PreferenceFace choice={preferenceKeys[index]} />
+      <span>{label}</span><strong>{percentages[index]}<small>%</small></strong>
+      <span className="preference-count">{counts[index].toLocaleString()} {counts[index] === 1 ? 'opinion' : 'opinions'}</span>
+    </div>
+  )}</div>;
 }
 
 export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook, onCreate }: { id: string; ownerView: boolean; signedIn: boolean; signIn: () => void; share: (item: Comparison) => void; closeLook:(item:Comparison)=>void; onCreate:()=>void }) {
@@ -56,7 +56,8 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
     {ownerView && item.status === 'live' && item.moderationStatus !== 'removed' && !item.inFeed && data.posting && <CompletedChangePrompt {...data.posting} onCreate={onCreate}/>}
     <div className="results-layout"><div className="results-photos"><ComparisonPair item={item} /><span className={`status-pill ${status.tone}`}>{ownerView?status.label:item.status==='retired'?'Voting closed':'Open for votes'}</span>{ownerView && <p className="look-status-detail">{status.detail}</p>}</div>
       <section className="results-score" aria-label="Overall results">
-        <div className="results-total"><UsersThree size={30} weight="duotone" /><strong>{item.total.toLocaleString()}</strong><span>{item.total === 1 ? 'vote' : 'votes'}</span><button className="icon-button" aria-label="Refresh results" disabled={loading} onClick={() => setRefresh(v => v + 1)}><ArrowClockwise size={20} /></button></div>
+        <div className="results-total"><UsersThree size={30} weight="duotone" /><strong>{item.total.toLocaleString()}</strong><span>{item.total === 1 ? 'opinion' : 'opinions'}</span><button className="icon-button" aria-label="Refresh results" disabled={loading} onClick={() => setRefresh(v => v + 1)}><ArrowClockwise size={20} /></button></div>
+        {ownerView && <p className="results-target">{item.total.toLocaleString()} opinions received · Current target: {item.feedLimit || 100}</p>}
         <h2>{item.status === 'retired' && !item.total ? 'No votes on this change.' : result.title}</h2><Distribution counts={item.counts} />
         <div className="results-actions">{item.status !== 'retired' && item.moderationStatus !== 'removed' && <button className="primary" onClick={() => share(item)}><PaperPlaneTilt size={20} />{item.total ? 'Share results' : 'Send this change to a friend'}</button>}{!ownerView && <a className="text-button" href={`/c/${id}`}>Vote on this change</a>}</div>
         {ownerView && item.status==='live' && <button className="text-button close-look-link" onClick={()=>closeLook(item)}>Close voting</button>}

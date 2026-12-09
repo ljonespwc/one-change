@@ -1,17 +1,16 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { ChartBar, Check, X } from '@phosphor-icons/react';
-import { Dialog } from './Dialog';
-import { Distribution } from './ResultsPage';
-import { ReactionCharacter } from './ReactionCharacter';
+import { PreferenceVoting, PreferenceFace } from './PreferenceVoting';
+import type { Comparison } from './comparison';
 import './homepage.css';
 
 // Illustrative homepage distributions only; never submitted or added to real votes.
 const examples = [
-  { id: 'maya-copper-curls', title: 'Go copper?', question: 'Copper curls, yes or no??', image: 'maya', ratio: 0.75, previewCounts: [4, 9, 13, 46, 28], original: 'Maya with natural grey and dark curls', proposed: 'Maya in the same photo with warm copper curls', color: '#f7dfd0', ink: '#8a4327' },
-  { id: 'alex-clean-shave', title: 'Lose the beard?', question: 'Should the beard go? You decide!', image: 'alex', ratio: 0.75, previewCounts: [45, 29, 14, 9, 3], original: 'Alex wearing a red knit hat, with a full beard', proposed: 'Alex in the same photo with his beard and moustache removed', color: '#dceee3', ink: '#31654a' },
-  { id: 'lou-fuller-lips', title: 'Fuller lips?', question: 'Would fuller lips work with my face?', image: 'lou', ratio: 0.75, previewCounts: [14, 38, 23, 19, 6], original: 'Lou wearing dark-framed glasses, before the lip change', proposed: 'Lou in the same close-up photo with fuller lips', color: '#f9e9bc', ink: '#795b19' },
-  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', question: 'How does this slimmer version look?', image: 'mike', ratio: 0.75, previewCounts: [3, 7, 10, 25, 55], original: 'Mike taking a mirror selfie in a green shirt and cap', proposed: 'Mike in the same mirror selfie with a slimmer body shape', color: '#e1e9f9', ink: '#385c98' },
-  { id: 'dalia-without-makeup', title: 'Without makeup?', question: 'Should I go without the makeup more often?', image: 'dalia', ratio: 0.75, previewCounts: [13, 16, 38, 22, 11], original: 'Dalia wearing a floral headscarf, lipstick and eye makeup', proposed: 'Dalia in the same photo without the lipstick and eye makeup', color: '#e5defb', ink: '#6341a5' },
+  { id: 'maya-copper-curls', title: 'Go copper?', image: 'maya', ratio: 0.75, previewCounts: [13, 13, 74], color: '#f7dfd0', ink: '#8a4327' },
+  { id: 'alex-clean-shave', title: 'Lose the beard?', image: 'alex', ratio: 0.75, previewCounts: [74, 14, 12], color: '#dceee3', ink: '#31654a' },
+  { id: 'lou-fuller-lips', title: 'Fuller lips?', image: 'lou', ratio: 0.75, previewCounts: [52, 23, 25], color: '#f9e9bc', ink: '#795b19' },
+  { id: 'mike-slimmer-shape', title: 'A slimmer shape?', image: 'mike', ratio: 0.75, previewCounts: [10, 10, 80], color: '#e1e9f9', ink: '#385c98' },
+  { id: 'dalia-without-makeup', title: 'Without makeup?', image: 'dalia', ratio: 0.75, previewCounts: [29, 38, 33], color: '#e5defb', ink: '#6341a5' },
 ] as const;
 
 const changeIdeas = [
@@ -39,10 +38,17 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
   const [selected, setSelected] = useState(0);
   const [ideasExpanded, setIdeasExpanded] = useState(false);
   const [resultsOpen, setResultsOpen] = useState(false);
+  const [exampleVote, setExampleVote] = useState<number | null>(null);
   const example = examples[selected];
+  const crop = { x: .5, y: .5, zoom: 1, width: 768, height: 1024 };
+  const preview: Comparison = { id: example.id, name: '', change: example.title, description: 'Which do you prefer?', image: '',
+    counts: [...example.previewCounts], total: 100, myVote: exampleVote,
+    originalImage: `/images/marketing/20261128/${example.image}-original.webp`, editedImage: `/images/marketing/20261128/${example.image}-proposed.webp`,
+    framing: { ratio: example.ratio, original: crop, edited: crop } };
+
   const showcase = useRef<HTMLDivElement>(null);
   function selectExample(index: number) {
-    setSelected(index);
+    setSelected(index); setResultsOpen(false); setExampleVote(null);
     if (window.matchMedia('(max-width: 700px)').matches) {
       showcase.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
@@ -60,16 +66,11 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
       </div>
       <div className="home-showcase" ref={showcase} style={{ '--example-color': example.color, '--example-ink': example.ink } as CSSProperties}>
         <img className="home-promise-seal" src="/brand/promise-seal.svg" width="400" height="400" alt="Our promise: 100 opinions within 72 hours" draggable={false}/>
-        <div className="home-question" aria-live="polite" aria-atomic="true"><h2>{example.question}</h2></div>
-        <div className="home-photo-pair" key={example.id} id="home-example">
-          {(['original', 'proposed'] as const).map((side, index) => <figure key={side}>
-            <div className="home-photo-window" style={{ aspectRatio: example.ratio }}><img src={`/images/marketing/20261128/${example.image}-${side}.webp`} alt={example[side]} fetchPriority={selected === 0 ? 'high' : undefined} width="768" height={768 / example.ratio} draggable={false}/></div>
-            <figcaption>{index ? 'Proposed change' : 'Original photo'}</figcaption>
-          </figure>)}
-        </div>
+        <div className="home-question" aria-live="polite" aria-atomic="true"><h2>Which do you prefer?</h2></div>
+        <div id="home-example"><PreferenceVoting key={example.id} item={preview} showResults={resultsOpen} repeat onVote={rating => { setExampleVote(rating); setResultsOpen(true); }} /></div>
         <div className="home-example-results-action">
-          <button className="home-see-results" type="button" aria-haspopup="dialog" onClick={() => setResultsOpen(true)}>
-            <ChartBar size={18} weight="duotone" aria-hidden="true"/>See results
+          <button className="home-see-results" type="button" aria-expanded={resultsOpen} onClick={() => { setResultsOpen(!resultsOpen); setExampleVote(null); }}>
+            <ChartBar size={18} weight="duotone" aria-hidden="true"/>{resultsOpen ? 'Hide example results' : 'See example results'}
           </button>
         </div>
         <span className="home-spark home-spark-one" aria-hidden="true">✦</span><span className="home-spark home-spark-two" aria-hidden="true">✧</span>
@@ -101,7 +102,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
 
     <section className="home-reassurance" aria-labelledby="home-reassurance-title">
       <h2 id="home-reassurance-title">An outside opinion, without the pressure</h2>
-      <p>People choose from five simple reactions to the change you’re considering. You see the overall response, without a comment section or anyone scoring your appearance.</p>
+      <p>People choose the original photo, the proposed change, or no preference. You see what they prefer, without hurtful ratings or comments from voters.</p>
     </section>
 
     <section className="home-how" aria-labelledby="home-how-title">
@@ -112,27 +113,18 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
     </section>
 
     <section className="home-invitation" aria-labelledby="home-invitation-title">
-      <div className="home-opinion-crew" aria-hidden="true"><ReactionCharacter index={1}/><ReactionCharacter index={2}/><ReactionCharacter index={4}/></div>
+      <div className="home-opinion-crew" aria-hidden="true"><PreferenceFace choice="original"/><PreferenceFace choice="neither"/><PreferenceFace choice="edited"/></div>
       <div><h2 id="home-invitation-title">Just here to share your opinion?</h2><p>Join a community helping each other decide. Your honest take could make someone’s next change a little easier.</p></div>
       <button className="home-vote" onClick={onVote} disabled={busy}>{returnToChange ? 'Back to this change' : 'Help someone decide'}</button>
     </section>
-    {resultsOpen && <Dialog title="What 100 opinions can look like" kind="home-results" emblem={<></>} close={() => setResultsOpen(false)}>
-      <div className="home-results-context">
-        <div className="home-results-mini-pair" aria-hidden="true">
-          {(['original', 'proposed'] as const).map(side => <img key={side} src={`/images/marketing/20261128/${example.image}-${side}.webp`} alt="" width="32" height="43"/>)}
-        </div>
-        <p>{example.question}</p>
-      </div>
-      <Distribution counts={[...example.previewCounts]}/>
-      <button className="home-results-close" type="button" onClick={() => setResultsOpen(false)}>Back to the photos</button>
-    </Dialog>}
+
   </main>;
 }
 
 export function SharedIntroduction({ onDismiss, path }: { onDismiss: () => void; path: string }) {
   return <aside className="shared-introduction" aria-label="Welcome to OneChange">
-    <ReactionCharacter index={3}/>
-    <div><p><strong>One change. Your honest opinion.</strong></p><p>Compare the photos, give your take, and see what everyone thinks. <a href={`/welcome?returnTo=${encodeURIComponent(path)}`}>Meet OneChange</a></p></div>
+    <PreferenceFace choice="edited"/>
+    <div><p><strong>One change. Your honest opinion.</strong></p><p>Tap the photo you prefer, or choose No preference. Then see how others voted. <a href={`/welcome?returnTo=${encodeURIComponent(path)}`}>Meet OneChange</a></p></div>
     <button className="icon-button" aria-label="Dismiss introduction" onClick={onDismiss}><X size={19}/></button>
   </aside>;
 }

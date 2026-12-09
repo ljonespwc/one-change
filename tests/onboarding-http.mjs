@@ -30,7 +30,7 @@ try {
  assert.equal((await guest('/api/comparisons/'+ids[0]+'/vote',{rating:1})).status,401);
  assert.equal((await guest('/api/onboarding/choice',{email,id:ids[0],rating:1},'POST','https://wrong.example')).status,403);
  assert.equal((await guest('/api/onboarding/choice',{email,id:ids[0],rating:8})).status,400);
- const choices=ids.slice(0,5).map((id,i)=>({id,rating:i-2}));
+ const choices=ids.slice(0,5).map((id,i)=>({id,rating:i%3-1}));
  for(const invalid of [[],[...choices, {id:ids[5],rating:0}],[choices[0],choices[0]],[{id:ids[0],rating:9}]])
   assert.equal((await guest('/api/onboarding/choice',{email,choices:invalid})).status,400);
  const token=(await guest('/api/onboarding/choice',{email,choices})).data.token;
@@ -45,11 +45,11 @@ try {
  assert.deepEqual(claimed.data.outcomes.map(value=>value.outcome),Array(5).fill('saved'));
  assert.equal(claimed.data.participation.votesGiven,5);assert.equal(claimed.data.participation.unlocked,false);
  assert.equal((await voter('/api/session')).data.profile,null);
- assert.deepEqual(claimed.data.participation.opinionCounts,[1,1,1,1,1]);
+ assert.deepEqual(claimed.data.participation.opinionCounts,[2,2,1]);
  assert.equal((await voter('/api/comparisons/'+ids[0])).data.total,initialTotal+1);
  const retry=await voter('/api/onboarding/claim',{token});assert.ok(retry.data.outcomes.every(value=>value.outcome==='existing'));assert.equal(retry.data.participation.votesGiven,5);
  await voter('/api/comparisons/'+ids[0]+'/vote',{rating:-1});await voter('/api/onboarding/claim',{token});assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,-1);
- assert.deepEqual((await voter('/api/session')).data.participation.opinionCounts,[0,2,1,1,1]);
+ assert.deepEqual((await voter('/api/session')).data.participation.opinionCounts,[2,2,1]);
  await login(other,'other-onboarding@example.com');assert.equal((await other('/api/onboarding/claim',{token})).status,400);
  assert.equal((await voter('/api/onboarding/claim',{token:token+'x'})).status,400);
  const expired=await voter(link);assert.equal(expired.status,302);assert.match(expired.location,/INVALID_TOKEN/);
@@ -57,7 +57,7 @@ try {
   const vote=await voter('/api/comparisons/'+id+'/vote',{rating:0});assert.equal(vote.status,200);assert.equal(vote.data.participation.votesGiven,6+i);
  }
  await login(device,email);
- const parallel=await Promise.all([voter('/api/comparisons/'+ids[7]+'/vote',{rating:2}),device('/api/comparisons/'+ids[8]+'/vote',{rating:2})]);
+ const parallel=await Promise.all([voter('/api/comparisons/'+ids[7]+'/vote',{rating:1}),device('/api/comparisons/'+ids[8]+'/vote',{rating:1})]);
  assert.deepEqual(parallel.map(r=>r.status).sort(),[200,428]);
  assert.equal((await device('/api/session')).data.participation.votesGiven,8);
  assert.equal((await voter('/api/comparisons/'+ids[9]+'/vote',{rating:0})).status,428);

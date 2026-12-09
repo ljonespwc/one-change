@@ -35,7 +35,7 @@ function reactionFile(path: string) {
   return file;
 }
 
-type Props = { index: number; variant?: "button" | "photo" | "result"; play?: number; delay?: number };
+type Props = { index: number; variant?: "button" | "result"; play?: number; delay?: number };
 export function ReactionCharacter({ index, variant = "result", play, delay = 0 }: Props) {
   const path = `/reactions/soft-sculpted/${characters[index]}`;
   const motion = useCharacterMotion();

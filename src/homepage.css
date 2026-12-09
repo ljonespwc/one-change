@@ -15,12 +15,6 @@
 .home-showcase { position: relative; min-width: 0; margin-top: 56px; padding: 27px 22px 37px; border-radius: 36px; background: var(--example-color); transform: rotate(1deg); transition: background 220ms ease; }
 .home-question { text-align: center; margin: 0 120px 21px 0; }
 .home-question h2 { font-size: 21px; font-weight: 800; letter-spacing: -.5px; line-height: 1.35; text-wrap: balance; color: var(--example-ink); }
-.home-photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: home-photo-in .25s ease-out; }
-.home-photo-pair figure { min-width: 0; padding: 6px 6px 0; border-radius: 18px; background: #fff; box-shadow: 0 5px 18px #47261d12; }
-.home-photo-window { position: relative; overflow: clip; aspect-ratio: 3 / 4; border-radius: 12px; }
-.home-photo-window img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.home-photo-pair figcaption { justify-content: center; min-height: 35px; margin: 0; font-size: 12px; font-weight: 600; color: #626b81; }
-.home-photo-pair figure:last-child figcaption { color: #7545df; }
 .home-spark { position: absolute; color: #a779e3; font-size: 40px; pointer-events: none; }
 .home-spark-one { top: -22px; left: -19px; transform: rotate(-12deg); }
 .home-spark-two { bottom: 3px; left: -20px; color: #df9a46; font-size: 45px; }
@@ -60,8 +54,8 @@
 .home-invitation p { font-size: 14px; line-height: 1.6; color: #62617b; margin-top: 6px; }
 .home-invitation .home-vote { margin-left: auto; flex-shrink: 0; }
 .home-opinion-crew { display: flex; align-items: center; padding-right: 5px; }
-.home-opinion-crew .reaction-character { --character-size: 65px; margin-right: -21px; }
-.home-opinion-crew .reaction-character:nth-child(2) { transform: translateY(-9px); }
+.home-opinion-crew .preference-face + .preference-face { margin-left: -12px; }
+.home-opinion-crew .preference-face:nth-child(2) { transform: translateY(-9px); }
 .shared-introduction { width: min(100% - 64px, 944px); margin: 23px auto 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; background: #f2edfc; border: 1px solid #e6dcf8; border-radius: 19px; }
 .shared-introduction .reaction-character { --character-size: 63px; }
 .shared-introduction > div { flex: 1; }
@@ -82,8 +76,6 @@
   .home-promise { font-size: 18px; }
   .home-description { font-size: 15px; }
   .home-showcase { padding: 68px 14px 29px; border-radius: 28px; }
-  .home-photo-pair { gap: 8px; }
-  .home-photo-pair figcaption { font-size: 10px; }
   .home-question h2 { font-size: 17px; }
   .home-actions .primary, .home-vote { font-size: 14px; padding: 12px 17px; }
   .home-example-options { gap: 10px; }
@@ -106,7 +98,6 @@
   .home-actions .primary { width: 100%; padding-inline: 18px; }
   .home-showcase { margin: 0 3px; padding: 68px 14px 27px; }
   .home-question h2 { font-size: 20px; }
-  .home-photo-pair figcaption { font-size: 11px; }
   .home-spark-one { left: -10px; font-size: 32px; }
   .home-spark-two { left: -9px; font-size: 32px; }
   .home-examples { margin-top: 30px; }
@@ -144,7 +135,6 @@
   .home-idea-tags li:hover { transform: rotate(var(--tag-hover-angle)) translateY(var(--tag-offset)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-photo-pair { animation: none; }
   .home-showcase, .home-example-option, .home-vote { transition: none; }
   .home-example-option:hover { transform: none; }
 }
@@ -153,32 +143,3 @@
 .home-see-results { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 15px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--example-ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; transition: background 150ms ease; }
 .home-see-results:hover { background: #ffffff70; }
 .home-see-results:focus-visible { outline: 3px solid #7545df; outline-offset: 2px; }
-.dialog-kind-home-results { width: min(540px, calc(100% - 28px)); }
-.dialog-kind-home-results .dialog-inner { padding: 28px 26px 20px; background: radial-gradient(ellipse at 0 0, #f0eafa, transparent 50%), #fff; }
-.dialog-kind-home-results h2 { max-width: 390px; padding-right: 26px; font-size: 27px; line-height: 1.2; letter-spacing: -.8px; }
-.home-results-context { display: flex; align-items: center; gap: 12px; margin: 17px 0 20px; padding-bottom: 17px; border-bottom: 1px solid #eae5f1; }
-.home-results-mini-pair { display: flex; flex-shrink: 0; gap: 3px; }
-.home-results-mini-pair img { display: block; width: 32px; height: 43px; border-radius: 6px; object-fit: cover; }
-.home-results-context p { margin: 0; color: #62617b; font-size: 14px; line-height: 1.45; font-weight: 600; }
-.dialog-kind-home-results .distribution { margin: 0; gap: 9px; }
-.dialog-kind-home-results .result-row { padding: 8px 11px 10px; gap: 4px 10px; border: 1px solid var(--tone-bg); background: #ffffffad; font-size: 14px; }
-.dialog-kind-home-results .result-label { display: flex; flex-wrap: nowrap; gap: 7px; }
-.dialog-kind-home-results .result-face { width: 37px; height: 37px; }
-.dialog-kind-home-results .reaction-character { --character-size: 37px; }
-.dialog-kind-home-results .result-numbers { display: flex; flex-direction: row; align-items: baseline; gap: 10px; }
-.dialog-kind-home-results .percentage { font-size: 21px; }
-.dialog-kind-home-results .count { font-size: 11px; min-width: 43px; }
-.dialog-kind-home-results .bar-track { height: 10px; }
-.home-results-close { display: block; min-height: 44px; margin: 12px auto -4px; padding: 10px 16px; border: 0; border-radius: 10px; color: #6740b7; background: transparent; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.home-results-close:hover { background: #f4effc; }
-@media (max-width: 540px) {
-  .dialog-kind-home-results .dialog-inner { padding: 25px 18px 17px; }
-  .dialog-kind-home-results h2 { padding-right: 32px; font-size: 25px; }
-  .home-results-context { gap: 10px; margin: 15px 0 17px; padding-bottom: 15px; }
-  .home-results-context p { font-size: 13px; }
-  .dialog-kind-home-results .result-row { padding: 7px 9px 9px; gap: 3px 6px; font-size: 13px; }
-  .dialog-kind-home-results .result-face { width: 32px; height: 32px; }
-  .dialog-kind-home-results .reaction-character { --character-size: 32px; }
-  .dialog-kind-home-results .result-numbers { flex-direction: column; align-items: flex-end; gap: 0; }
-  .dialog-kind-home-results .percentage { font-size: 19px; }
-}

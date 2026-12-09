@@ -19,7 +19,7 @@ export async function summary(env: CreatorEnv, item: StoredComparison, userId?: 
     userId ? env.DB.prepare('SELECT rating FROM votes WHERE user_id=? AND comparison_id=?').bind(userId, item.id).first<{ rating: number }>() : null,
   ]);
   const counts = JSON.parse(item.baseline) as number[];
-  for (const row of grouped.results) counts[row.rating + 2] += row.count;
+  for (const row of grouped.results) counts[row.rating + 1] += row.count;
   return {
     id: item.id, name: item.name, change: item.change, description: item.description, context: item.context || '', image: item.image,
     feedLimit:item.feed_limit, inFeed:item.status==='live' && item.moderation_status!=='removed' && counts.reduce((a,b)=>a+b,0)<item.feed_limit,
@@ -116,7 +116,7 @@ export async function publish(request: Request, env: CreatorEnv, userId: string)
     if (writes.some(write => write.status === 'rejected')) throw new Error('Image storage failed');
     // Closing the current change and inserting its replacement are atomic.
     // A stale target, daily limit or failed insert leaves the old change live.
-    await env.DB.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key,context,test_purchase_id,replaces_id) SELECT ?,?,?,?,'','[0,0,0,0,0]',COALESCE(MAX(position),0)+1,?,'live',CURRENT_TIMESTAMP,?,?,?,?,?,? FROM comparisons")
+    await env.DB.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at,framing,original_key,edited_key,context,test_purchase_id,replaces_id) SELECT ?,?,?,?,'','[0,0,0]',COALESCE(MAX(position),0)+1,?,'live',CURRENT_TIMESTAMP,?,?,?,?,?,? FROM comparisons")
       .bind(id, data.name.trim(), question, question, userId, JSON.stringify(data.framing), keys[0], keys[1], context,null,data.replaceId).run();
     keys = [];
     const saved = await env.DB.prepare('SELECT * FROM comparisons WHERE id=?').bind(id).first<StoredComparison>();

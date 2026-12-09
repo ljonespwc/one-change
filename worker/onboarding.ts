@@ -10,7 +10,7 @@ const emailHash = async (email: string) => encode(new Uint8Array(await crypto.su
 const key = (secret: string) => crypto.subtle.importKey('raw', utf8.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 export async function choiceToken(secret: string, email: string, choices: OpinionChoice[], now = Date.now()) {
   if (!validChoices(choices)) throw new Error('Invalid guest choices');
-  const body = encode(utf8.encode(JSON.stringify({ choices: choices.map(({id,rating})=>({id,rating})), emailHash: await emailHash(email), expires: now + 30 * 60_000 })));
+  const body = encode(utf8.encode(JSON.stringify({ model:'preference', choices: choices.map(({id,rating})=>({id,rating})), emailHash: await emailHash(email), expires: now + 30 * 60_000 })));
   const signature = await crypto.subtle.sign('HMAC', await key(secret), utf8.encode('onechange-first-vote:' + body));
   return body + '.' + encode(new Uint8Array(signature));
 }
@@ -21,7 +21,8 @@ export async function readChoice(secret: string, email: string, token: unknown, 
     if (!body || !signature || extra || !await crypto.subtle.verify('HMAC', await key(secret), decode(signature), utf8.encode('onechange-first-vote:' + body))) return null;
     const value = JSON.parse(new TextDecoder().decode(decode(body)));
     // Previously issued single-choice links remain usable until they expire.
-    const choices = value.choices ?? [{id:value.id,rating:value.rating}];
+    const raw = value.choices ?? [{id:value.id,rating:value.rating}];
+    const choices = value.model === 'preference' ? raw : Array.isArray(raw) ? raw.map(choice => ({...choice,rating:Number.isInteger(choice?.rating) && Math.abs(choice.rating)<=2 ? Math.sign(choice.rating) : choice?.rating})) : raw;
     if (!validChoices(choices) || !Number.isFinite(value.expires) || value.expires <= now || value.emailHash !== await emailHash(email)) return null;
     return {choices,expires:value.expires};
   } catch { return null; }

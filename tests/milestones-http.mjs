@@ -40,10 +40,10 @@ try {
  const claim=c=>c('/api/milestones/claim',{});
  assert.equal((await claim(owner)).data,null);
  // Enough distinct, unowned comparisons for each real credit/extension path.
- for(let i=0;i<105;i++)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,status,created_at) VALUES(?,'Fictional','Hair','Question','/images/maya-pair.png','[0,0,0,0,0]',?,'live',CURRENT_TIMESTAMP)").bind('milestone-vote-'+i,100+i).run();
+ for(let i=0;i<105;i++)await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,status,created_at) VALUES(?,'Fictional','Hair','Question','/images/maya-pair.png','[0,0,0]',?,'live',CURRENT_TIMESTAMP)").bind('milestone-vote-'+i,100+i).run();
  const vote=async(c,i,rating=0)=>{const result=await c('/api/comparisons/milestone-vote-'+i+'/vote',{rating});assert.equal(result.status,200,JSON.stringify(result));return result;};
  for(let i=0;i<9;i++)await vote(owner,i);
- await vote(owner,0,2);assert.equal((await claim(owner)).data,null);
+ await vote(owner,0,1);assert.equal((await claim(owner)).data,null);
  assert.equal((await owner('/api/comparisons/milestone-vote-9/vote',{rating:9})).status,400);
  assert.equal((await claim(owner)).data,null);
  await vote(owner,9);
@@ -56,7 +56,7 @@ try {
  // A signed-in stranger cannot acknowledge another account's milestone.
  assert.equal((await other('/api/milestones/claim',{userId:uid,kind:'unlock'})).data,null);
  async function publish(id,userId) {
-  await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) SELECT ?,'Creator','Copper hair','Should I try copper hair?','/images/jules-copper-hair-pair.webp','[0,0,0,0,0]',MAX(position)+1,?,'live',CURRENT_TIMESTAMP FROM comparisons").bind(id,userId).run();
+  await db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) SELECT ?,'Creator','Copper hair','Should I try copper hair?','/images/jules-copper-hair-pair.webp','[0,0,0]',MAX(position)+1,?,'live',CURRENT_TIMESTAMP FROM comparisons").bind(id,userId).run();
  }
  async function total(id,n) {await db.prepare('UPDATE comparisons SET baseline=? WHERE id=?').bind(JSON.stringify([0,0,n,0,0]),id).run();}
  await publish('milestone-first',uid);
@@ -79,7 +79,7 @@ try {
  for(let i=15;i<30;i++)await vote(owner,i);
  assert.equal((await owner('/api/comparisons/milestone-first')).data.feedLimit,130);
  await total('milestone-first',130);assert.equal((await claim(device)).data,null);
- assert.equal((await other('/api/comparisons/milestone-first/vote',{rating:2})).status,200);
+ assert.equal((await other('/api/comparisons/milestone-first/vote',{rating:1})).status,200);
  assert.equal((await claim(owner)).data,null);
  assert.equal((await owner('/api/comparisons/milestone-first/close',{})).status,200);
  await publish('milestone-second',uid);await total('milestone-second',100);

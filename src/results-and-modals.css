@@ -14,11 +14,8 @@
 .results-total > span { color: #66728b; font-size: 15px; }
 .results-total .icon-button { margin-left: auto; flex-shrink: 0; }
 .results-score h2 { font-size: 22px; line-height: 1.35; letter-spacing: -.6px; margin-bottom: 25px; }
-.results-page .result-label { gap: 9px; font-size: 13px; }
-.results-page .result-numbers { gap: 7px; }
 .results-page .percentage { font-size: 18px; }
 .results-page .count { font-size: 11px; }
-.results-page .bar-track { height: 10px; }
 .results-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 25px; }
 .results-actions .primary { font-size: 14px; }
 .audience-section { margin-top: 58px; }
@@ -79,11 +76,8 @@
 @media (max-width:600px) {
   .results-page { width: calc(100% - 36px); }
   .results-score { padding: 21px 17px; border-radius: 21px; }
-  .results-page .result-label { font-size: 12px; gap: 6px; }
-  .results-page .result-label svg { width: 21px; flex-shrink: 0; }
   .results-page .count { font-size: 10px; }
   .results-page .percentage { font-size: 16px; }
-  .results-page .result-numbers { gap: 6px; }
   .audience-grid { grid-template-columns: 1fr; }
   .audience-card { padding: 20px 17px; }
   .audience-waiting { padding: 23px 19px; align-items: start; gap: 14px; }
@@ -115,9 +109,9 @@
 .opinion-breakdown { padding: 18px; border: 1px solid #e1d7f1; border-radius: 20px; background: #fff; color: #172346; box-shadow: 0 12px 32px #30204a26; }
 .opinion-breakdown h2 { margin: 0 0 14px; font-size: 18px; line-height: 1.3; letter-spacing: -.4px; }
 .opinion-breakdown ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.opinion-breakdown li { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: center; gap: 8px; min-height: 42px; padding: 6px 10px; border-radius: 11px; background: var(--tone-bg); color: var(--tone-ink); font-size: 13px; font-weight: 600; }
+.opinion-breakdown li { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; align-items: center; gap: 8px; min-height: 42px; padding: 6px 10px; border-radius: 11px; background: var(--preference-wash, #fff5df); color: #273147; font-size: 13px; font-weight: 600; }
 .opinion-breakdown strong { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.opinion-breakdown .reaction-character { width: 30px; height: 30px; margin: 0; }
+.opinion-breakdown .reaction-character { width: 38px; height: 38px; margin: 0; }
 .account-vote-count { display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #d9cbf1; background: #eee6fa; color: #65439c; font-size: 13px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .account-vote-count[data-compact="true"] { font-size: 11px; letter-spacing: -.2px; }
 @media (max-width: 1000px) {

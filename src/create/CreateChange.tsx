@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { track, measurementHeaders } from '../analytics';
 import { ArrowLeft, ArrowCounterClockwise, ArrowsOut, Check, CheckCircle, Circle, Copy, CreditCard, Crop, ImageSquare, Sparkle, UploadSimple, X } from '@phosphor-icons/react';
 import { ComparisonPair } from '../ComparisonImage';
+import { PreferenceVoting } from '../PreferenceVoting';
 import { Dialog } from '../Dialog';
 import { ImageViewer } from './ImageViewer';
 import { PhotoEditor, type Photo } from '../PhotoEditor';
@@ -290,10 +291,10 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
       setPosted(true); onDirtyChange?.(false); onCreated?.(created); setPurchased(''); window.scrollTo({ top: 0, behavior: 'instant' }); }
     catch (e) { setError((e as Error).message); setReplace(false); await refreshAccount().catch(() => {}); } finally { setLoading(false); }
   }
-  const preview: Comparison | null = original && edited ? { id: draftId, name: name.trim(), change: question.trim() || 'Your proposed change', description: question.trim(), context: context.trim(), image: '', originalImage: original.url, editedImage: edited.url, framing: { ratio, original: original.crop, edited: edited.crop }, counts: [0, 0, 0, 0, 0], total: 0, myVote: null } : null;
+  const preview: Comparison | null = original && edited ? { id: draftId, name: name.trim(), change: question.trim() || 'Your proposed change', description: question.trim(), context: context.trim(), image: '', originalImage: original.url, editedImage: edited.url, framing: { ratio, original: original.crop, edited: edited.crop }, counts: [0, 0, 0], total: 0, myVote: null } : null;
 
   const selectedVersion = selected === null ? deliveredIndexes.at(-1) : selected;
-  const generationPreview: Comparison | null = original && selectedVersion !== undefined && selectedVersion !== null && versions[selectedVersion]?.url ? { id: draftId, name: '', change: request, description: request, image: '', originalImage: original.url, editedImage: versions[selectedVersion].url, framing: { ratio, original: original.crop, edited: edited?.crop || versionCrops[versions[selectedVersion].id!] || { x: .5, y: .5, zoom: 1, width: 1152, height: 1536 } }, counts: [0,0,0,0,0], total: 0, myVote: null } : null;
+  const generationPreview: Comparison | null = original && selectedVersion !== undefined && selectedVersion !== null && versions[selectedVersion]?.url ? { id: draftId, name: '', change: request, description: request, image: '', originalImage: original.url, editedImage: versions[selectedVersion].url, framing: { ratio, original: original.crop, edited: edited?.crop || versionCrops[versions[selectedVersion].id!] || { x: .5, y: .5, zoom: 1, width: 1152, height: 1536 } }, counts: [0,0,0], total: 0, myVote: null } : null;
 
   function chooseMethod(next: 'upload' | 'ai') {
     setMode(next);
@@ -406,7 +407,7 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
     </form>}
     {(posted || step === 2) && preview && <>
       {!posted && <div className="preview-toolbar"><div className="segmented" role="group" aria-label="Preview size"><button aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button><button aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button></div></div>}
-      <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2>{preview.context && <p className="comparison-context">{preview.context}</p>}<ComparisonPair item={preview} /><p>How does the change look?</p></div>
+      <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2>{preview.context && <p className="comparison-context">{preview.context}</p>}<PreferenceVoting item={preview} disabled /></div>
       {!posted && <>
         <div className="photo-guidance final-photo-check"><p>Happy with your photos and framing?</p><button className="text-button" onClick={() => go(0)}><ArrowLeft size={17} /> Edit photos</button></div>
         <div className="publish-panel">

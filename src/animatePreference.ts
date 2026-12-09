@@ -1,4 +1,4 @@
-import type { Preference } from './fixture';
+import type { Preference } from './preferences';
 
 // One animation batch per choice. Cancelled on replay, reset, unmount or a
 // reduced-motion change; no timers, queued effects or remounted photo controls.

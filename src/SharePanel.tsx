@@ -25,13 +25,13 @@ export function SharePanel({ item, initialPurpose = 'opinion' }: { item: Compari
   async function nativeShare() {
     try {
       const file = card ? new File([card.blob], `one-change-${purpose}.png`, { type: 'image/png' }) : null;
-      await navigator.share({ title: item.description, text: purpose === 'results' ? 'Here’s what people thought.' : 'Would you try this change?', url, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) });
+      await navigator.share({ title: item.description, text: purpose === 'results' ? 'Here’s which look people preferred.' : 'Which do you prefer?', url, ...(file && navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) });
       track('share_completed', { method: 'native_share', purpose, comparison_id: item.id, own_change: !!item.isOwner });
     } catch (e) { if ((e as Error).name !== 'AbortError') setError('Try Copy link.'); }
   }
   return <div className="share-panel">
     <div className="segmented share-purpose" role="group" aria-label="What to share"><button aria-pressed={purpose === 'opinion'} onClick={() => { setPurpose('opinion'); setCopied(false); }}>Get opinions</button><button aria-pressed={purpose === 'results'} onClick={() => { setPurpose('results'); setCopied(false); }}>Share results</button></div>
-    <p className="dialog-copy">{purpose === 'results' ? 'Send the results so far. The link opens the latest votes.' : item.isOwner ? 'Share your change and get a friend’s take.' : `Share ${item.name}’s change and get a friend’s take.`}</p>
+    <p className="dialog-copy">{purpose === 'results' ? 'Send the results so far. The link opens the latest votes.' : item.isOwner ? 'Send both photos and find out which look a friend prefers.' : `Send ${item.name}’s photos and find out which look a friend prefers.`}</p>
     <div className="share-send-actions"><button className="primary" onClick={copy}>{copied ? <Check size={19} /> : <Copy size={19} />}<span aria-live="polite">{copied ? 'Copied. Pass it on!' : 'Copy link'}</span></button>{typeof navigator.share === 'function' && <button className="share-native" onClick={nativeShare}><PaperPlaneTilt size={19} />Send to a friend</button>}</div>
     {error && <div className="error" role="alert">{error}{!card && <button className="text-button" onClick={() => { setError(''); setRetry(v => v + 1); }}>Try the image again</button>}</div>}
     <details className="share-link-details" open={showLink} onToggle={e => setShowLink(e.currentTarget.open)}><summary>View link</summary><input className="manual-link" aria-label={purpose === 'results' ? 'Link to the latest results' : 'Link to this change'} readOnly value={url} onFocus={e => e.target.select()} /></details>

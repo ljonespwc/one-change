@@ -1,10 +1,14 @@
 # OneChange
 
-## Preference voting — isolated local review, 9 December 2026
+## Preference voting — complete local review, 9 December 2026
 
-On branch `codex/preference-voting-preview`, run `node tests/preference-preview.mjs` and open http://127.0.0.1:3491/c/preference-maya or the phone frame at http://127.0.0.1:3491/__test/mobile-preference. Click either photograph or No preference. Repeat voting starts on; Reset this change and Next change replay the same example. Square photos and reduced-motion switches sit below the footer. The percentages are illustrative, replaced on each replay rather than accumulated.
+On `codex/preference-voting-preview`, run `npm run build`, then `node --experimental-strip-types scripts/preview-preferences.mjs`. Open http://localhost:3492/__review for the homepage, voting, private/public results, account, uploader, phone layouts, completion emails and ten queued ad replacements.
 
-The separate dev entry uses the actual header, footer, framed-photo renderer, image viewer and sculpted reactions. It never loads the Worker, connects providers, submits votes or initializes analytics. Its styles and entry are absent from the normal production bundle. Five-choice voting remains the released behavior. See SPEC N32 and design-qa.md. The experiment is isolated on its own local branch with reversible checkpoints; no push or deployment is part of this review.
+This is the real application and Worker with disposable local D1/R2, local email and mock verification. It applies migration 0028 only to its in-memory database. No payment, image-generation or external-email provider is connected, and hosted analytics remain disabled on loopback. Sign in as `creator@example.test` using the local inbox to see a creator with ten opinions and one live change. Any other email starts a new voter. Restarting the harness resets its records. The regular canonical local app and its data are untouched.
+
+Choose either photo or No preference. The first choice locks; the local Repeat voting switch replays without saving votes. Percentages live in the pills; creators retain totals and targets. Homepage examples use the same interaction with illustrative results. Legacy five-response votes and guest choices convert to Original / No preference / Proposed; no archive table or extra service is added. The old standalone prototype entry and five-button/result-bar UI are removed. See SPEC N32, design-qa.md and [the email/ad review](docs/PREFERENCE-REVIEW-2026-12-09.md).
+
+This branch is local only. Staging, production, Meta drafts and external galleries have not been changed. Review the complete flow before any push or deployment. Earlier release notes below describe the previously released five-response behavior.
 
 ## Shorter voting prompt — live, 8 December 2026
 

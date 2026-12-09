@@ -69,7 +69,7 @@ test('feed cap does not close direct voting; failed publication rolls back its e
 import {readdirSync} from 'node:fs';
 function automaticFixture(upgrade=true) {
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
- for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&!n.startsWith('0027')).sort())db.exec(migration(n));
+ for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&n<'0027').sort())db.exec(migration(n));
  db.exec("INSERT INTO user VALUES('new','New','new@example.com',1,NULL,0,0),('other','Other','other@example.com',1,NULL,0,0)");
  db.exec("INSERT INTO profiles(user_id,gender,age_range,country,personal_style) SELECT id,'Prefer not to say','35–44','','Prefer not to say' FROM user");
  for(let i=0;i<120;i++)db.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,created_at) VALUES(?,'Other','Hair','Question','','[0,0,0,0,0]',?,CURRENT_TIMESTAMP)").run('sample-'+i,i+1000);

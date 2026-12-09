@@ -1,5 +1,6 @@
 import type { Comparison } from './comparison';
 import { responseLabels } from './comparison';
+import { preferencePercentages } from './preferences';
 
 export type SharePurpose = 'opinion' | 'results';
 export const comparisonLink = (origin: string, id: string, purpose: SharePurpose) => `${origin}/c/${encodeURIComponent(id)}${purpose === 'results' ? '?view=results' : ''}`;
@@ -54,20 +55,24 @@ export async function renderShareCard(item: Comparison, purpose: SharePurpose, c
   const bottom = top + h + 42;
   if (purpose === 'results') {
     ctx.font = '800 31px Jakarta, sans-serif'; ctx.fillStyle = '#243253'; ctx.fillText(`${item.total.toLocaleString()} ${item.total === 1 ? 'vote' : 'votes'}. Here’s how people voted.`, 78, bottom);
-    const colors = ['#d97a88', '#e4a782', '#e5c969', '#77bca1', '#54a58c'];
+    const colors = ['#e9f1ff', '#fff5df', '#f1eafd'];
+    const percentages = preferencePercentages(item.counts);
     responseLabels.forEach((label, i) => {
-      const y = bottom + 32 + i * 40, percent = item.total ? item.counts[i] / item.total * 100 : 0;
-      ctx.font = '600 21px Jakarta, sans-serif'; ctx.fillStyle = '#465370'; ctx.fillText(label, 78, y + 19);
-      rounded(ctx, 325, y, 510, 23, 11, '#f0f2f8'); if (percent) rounded(ctx, 325, y, Math.max(5, 510 * percent / 100), 23, 11, colors[i]);
-      ctx.fillStyle = '#465370'; ctx.fillText(`${Math.round(percent)}%  ·  ${item.counts[i]} ${item.counts[i] === 1 ? 'vote' : 'votes'}`, 868, y + 19);
+      const x = 78 + i * 354, y = bottom + 28;
+      rounded(ctx, x, y, 336, 150, 20, colors[i]);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#263358';
+      ctx.font = '600 23px Jakarta, sans-serif'; ctx.fillText(label, x + 168, y + 35);
+      ctx.font = '800 48px Jakarta, sans-serif'; ctx.fillText(`${percentages[i]}%`, x + 168, y + 94);
+      ctx.font = '500 20px Jakarta, sans-serif'; ctx.fillText(`${item.counts[i]} ${item.counts[i] === 1 ? 'opinion' : 'opinions'}`, x + 168, y + 126);
     });
+    ctx.textAlign = 'left';
     ctx.font = '500 18px Jakarta, sans-serif'; ctx.fillStyle = '#6a748b';
     ctx.fillText(`Snapshot · ${capturedAt.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`, 78, canvas.height - 93);
     ctx.fillText('Open the link for the latest results.', 78, canvas.height - 65);
   } else {
     rounded(ctx, 78, bottom - 2, 1044, 204, 28, '#eef0ff');
-    ctx.fillStyle = '#344bd0'; ctx.font = '800 48px Jakarta, sans-serif'; ctx.fillText('Good change? You tell us.', 113, bottom + 67);
-    ctx.fillStyle = '#586789'; ctx.font = '500 27px Jakarta, sans-serif'; ctx.fillText('Open the link and vote on the change.', 113, bottom + 124);
+    ctx.fillStyle = '#344bd0'; ctx.font = '800 48px Jakarta, sans-serif'; ctx.fillText('Which do you prefer?', 113, bottom + 67);
+    ctx.fillStyle = '#586789'; ctx.font = '500 27px Jakarta, sans-serif'; ctx.fillText('Original, proposed, or no preference. Have your say.', 113, bottom + 124);
   }
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The image didn’t save. Try again.')), 'image/png'));
 }

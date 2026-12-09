@@ -26,10 +26,10 @@ try {
   assert.equal((await taken(`/api/my-comparisons/${ids[0]}/results`)).status,404);
   assert.equal((await owner(`/api/my-comparisons/${ids[0]}/results`)).data.audience.gender.status,'empty');
   const inserts=[];
-  for(let n=0;n<20;n++){const id=`night-${stamp}-${n}`;inserts.push(`INSERT INTO user VALUES ('${id}','Voter','${id}@example.com',1,NULL,0,0); INSERT INTO profiles (user_id,gender,age_range,country,personal_style) VALUES ('${id}','${n<10?'Woman':'Man'}','35–44','','Mostly understated'); INSERT INTO votes(user_id,comparison_id,rating) VALUES ('${id}','${ids[0]}',${n%5-2});`);}
+  for(let n=0;n<20;n++){const id=`night-${stamp}-${n}`;inserts.push(`INSERT INTO user VALUES ('${id}','Voter','${id}@example.com',1,NULL,0,0); INSERT INTO profiles (user_id,gender,age_range,country,personal_style) VALUES ('${id}','${n<10?'Woman':'Man'}','35–44','','Mostly understated'); INSERT INTO votes(user_id,comparison_id,rating) VALUES ('${id}','${ids[0]}',${n%3-1});`);}
   sql(inserts.join('\n'));
   let result=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data;
-  assert.equal(result.comparison.total,20);assert.deepEqual(result.comparison.counts,[4,4,4,4,4]);assert.equal(result.audience.gender.groups.length,2);assert.equal(result.audience.age.groups[0].total,20);
+  assert.equal(result.comparison.total,20);assert.deepEqual(result.comparison.counts,[7,7,6]);assert.equal(result.audience.gender.groups.length,2);assert.equal(result.audience.age.groups[0].total,20);
   assert.equal(JSON.stringify(result).includes('night-'+stamp),false);
   sql(`DELETE FROM votes WHERE user_id='night-${stamp}-19'`);
   result=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data;

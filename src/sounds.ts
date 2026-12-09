@@ -35,9 +35,9 @@ export function playFeedbackSound(
     note(360, 0, 0.075, 0.016);
     return;
   }
-  const tones = [392, 440, 523.25, 587.33, 659.25];
+  const tones = [587.33, 523.25, 659.25];
   const frequency =
-    kind === "ready" ? 523.25 : tones[Math.max(0, Math.min(4, rating + 2))];
+    kind === "ready" ? 523.25 : tones[Math.max(0, Math.min(2, rating + 1))];
   note(frequency, 0, 0.13, 0.026);
   note(frequency * 1.5, 0.055, 0.14, 0.018);
 }

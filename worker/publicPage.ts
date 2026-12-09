@@ -32,9 +32,9 @@ export async function publicPage(request: Request, env: PageEnv) {
     : isContact ? 'A question, a suggestion, or something we could do better? Send a note to Lance, the person behind OneChange.'
     : 'Weigh in on a few changes, then share yours. See what people beyond your friends and family think before you decide.';
   // Keep exact shared changes tied to their own edited photo.
-  const imagePath = look ? (look.edited_key ? `/api/comparisons/${look.id}/image/edited` : look.image) : '/brand/homepage-social-20261128.jpg?v=enamel-20261129';
+  const imagePath = look ? (look.edited_key ? `/api/comparisons/${look.id}/image/edited` : look.image) : '/brand/homepage-social-20261128.jpg?v=preferences-20261209';
   const image = new URL(imagePath, origin).toString();
-  const imageAlt = look ? `Proposed change: ${look.description}` : 'OneChange: A new look. A big decision. Original photo of Lena beside her proposed dark red lipstick, with a “Sure, looks good” reaction.';
+  const imageAlt = look ? `Proposed change: ${look.description}` : 'OneChange: A new look. A big decision. Choose Lena’s original photo, her proposed dark red lipstick, or no preference.';
   // Welcome and tracking/return query strings describe the same public homepage.
   const canonical = new URL(look ? `/c/${look.id}` : isHomepage ? '/' : url.pathname, origin).toString();
   const response = await env.ASSETS.fetch(new Request(new URL('/index.html', origin), {method: request.method === 'HEAD' ? 'HEAD' : 'GET'}));

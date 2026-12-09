@@ -49,7 +49,7 @@ try {
  assert.equal(seen.length,131);assert.deepEqual(await feed(seen,seen.slice(-3)),[]);
  // Reaching the limit removes a seed from feed selection, not from public retrieval/results.
  const completedSeed=fixtures[1].id;
- await db.prepare("UPDATE comparisons SET baseline='[0,0,99,0,0]' WHERE id=?").bind(completedSeed).run();
+ await db.prepare("UPDATE comparisons SET baseline='[0,99,0]' WHERE id=?").bind(completedSeed).run();
  await db.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,1)').bind('owner-member-new',completedSeed).run();
  const completedResponse=await mf.dispatchFetch('https://feed.example/api/comparisons/'+completedSeed);assert.equal(completedResponse.status,200);
  const completed=await completedResponse.json();assert.equal(completed.total,100);assert.equal(completed.inFeed,false);assert.equal(completed.status,'live');
