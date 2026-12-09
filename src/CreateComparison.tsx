@@ -113,7 +113,7 @@ export function CreateComparison({ signedIn, signIn, onCreated, onDirtyChange }:
     </form>}
     {step === 2 && preview && <>
       <div className="preview-toolbar"><div className="segmented" role="group" aria-label="Preview size"><button aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button><button aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button></div></div>
-      <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2>{preview.context && <p className="comparison-context">{preview.context}</p>}<ComparisonPair item={preview} /><p>Compared with the original, how does the change look?</p></div>
+      <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2>{preview.context && <p className="comparison-context">{preview.context}</p>}<ComparisonPair item={preview} /><p>How does the change look?</p></div>
       <div className="photo-guidance final-photo-check"><p>Same pose, lighting and framing? That makes the change easier to judge.</p><button className="text-button" onClick={()=>go(0)}><ArrowLeft size={17}/>Edit photos</button></div>
       <div className="publish-panel">
         {current && <div className="replacement-card"><p>Posting this change will close voting on “{current.description}”. Your results stay saved.</p><label className="consent"><input type="checkbox" checked={replace} disabled={busy} onChange={e=>setReplace(e.target.checked)}/><span>Close that change and post this one.</span></label></div>}

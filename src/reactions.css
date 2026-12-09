@@ -111,7 +111,7 @@
 /* Sharing belongs to the photo pair and stays outside the voting transition. */
 .comparison-share { display: flex; justify-content: center; margin-top: 12px; }
 .comparison-share .share-action { justify-content: center; font-size: 14px; text-align: center; }
-.comparison-share + .voting { margin-top: 10px; }
+.comparison-share + .voting { margin-top: 4px; }
 .post-vote-actions { justify-content: center; padding: 8px; }
 .pre-vote-actions { justify-content: flex-end; }
 .voting > .results-expansion { margin-top: 22px; }

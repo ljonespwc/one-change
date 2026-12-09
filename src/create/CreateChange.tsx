@@ -406,7 +406,7 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
     </form>}
     {(posted || step === 2) && preview && <>
       {!posted && <div className="preview-toolbar"><div className="segmented" role="group" aria-label="Preview size"><button aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button><button aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button></div></div>}
-      <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2>{preview.context && <p className="comparison-context">{preview.context}</p>}<ComparisonPair item={preview} /><p>Compared with the original, how does the change look?</p></div>
+      <div className={`creation-preview ${phone ? 'phone-preview' : ''}`}><h2>{preview.description}</h2>{preview.context && <p className="comparison-context">{preview.context}</p>}<ComparisonPair item={preview} /><p>How does the change look?</p></div>
       {!posted && <>
         <div className="photo-guidance final-photo-check"><p>Happy with your photos and framing?</p><button className="text-button" onClick={() => go(0)}><ArrowLeft size={17} /> Edit photos</button></div>
         <div className="publish-panel">

@@ -1,5 +1,13 @@
 # One Change — local build verification
 
+## 8 December 2026 — shorter voting prompt, local review
+
+The voting heading is now “How does the change look?” and both gray encouragement sentences are removed. The two upload-preview implementations use the same prompt. Removed the unused reminder style; the share-to-voting margin is 4px instead of 10px, with a 16px heading-to-buttons gap and no default top heading margin. Button dimensions, order, values and actions are unchanged.
+
+TypeScript/Vite build and whitespace checks pass. Actual-app browser checks at 320/390/768/1280px show the heading on one line, all five complete labels, existing three-plus-two phone/five-across tablet-desktop arrangement and no horizontal overflow or console errors. At 390px, the space from sharing to the first voting row is 88.5px shorter; the buttons retain their 129.8px height. Sharing still opens its dialog and restores focus when closed. No new tests were added for this copy/spacing-only change.
+
+The existing read-only mobile preview is open at http://127.0.0.1:3487/__test/mobile-photos, with Repeat voting off so the initial layout is realistic. Screenshot and before/after geometry are in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/review-screenshots/voting-prompt-mobile-20261208.jpg` and `voting-prompt-spacing-20261208.json`. Temporary viewport overrides were reset. No production change, commit, push, saved vote, payment or generation. Unrelated local billing/campaign/archive edits are preserved.
+
 ## 8 December 2026 — invitation promise released
 
 final result: passed

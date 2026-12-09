@@ -311,17 +311,7 @@ figcaption {
   margin-bottom: 20px;
 }
 .voting #vote-question {
-  margin-bottom: 8px;
-}
-.vote-reminder {
-  max-width: 620px;
-  margin: 0 auto 20px;
-  color: #626b81;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.5;
-  text-align: center;
-  text-wrap: balance;
+  margin: 0 auto 16px;
 }
 .rating-options {
   display: grid;
