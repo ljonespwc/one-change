@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Upload-unlock banner copy and mobile spacing — released, 9 December 2026
+
+Lance approved the local copy and compact phone layout and authorized release through staging to production. Source `990fd4d0ca1453a2409db8be32a043bac02989f4` changes the unlocked/no-live-change banner to “You’ve unlocked free posting.”, “Get opinions on a change you’re considering.” and the text-style action “Create my change”. Desktop/tablet retain the action alongside the copy. At 600px and below it sits directly beneath the copy with no extra row gap and a 32px target, making the banner 22px shorter than the initial local revision. Existing unlock rules, creator tracker, CTA handler, lower invitation, voting and providers are unchanged. Unrelated billing/campaign work is excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `28f24a51-cd66-4d7b-b273-3dcbd4dc5174` | `12673c66-0c58-4c78-8546-52cb66287c94` |
+| Production | `fcddd191-70d2-4478-8992-6958f4552595` | `cd493b00-840f-4f2c-b111-bcc3c66128c5` |
+
+Clean installation, 136 core tests, four human-verification checks, all 13 disposable HTTP suites, TypeScript, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48397421808) pass. Staging passed before production. All 64 served assets on each host match identical build manifests. Health, public images, missing-change handling and private admin/mail protections pass. Runtime settings, saved-record hashes/counts, migration ledgers and foreign keys are preserved. No migration; public inventory remains 122 staging / 123 production changes.
+
+Local browser checks cover unlocked, locked countdown and active-creator tracker states. Staging browser checks cover 1280/768/390/320px guest layouts, the existing upload gate, retained locked guest choice and zoom; staging had no unlocked signed-in account. Production's existing 12-opinion account verifies the new unlocked copy and CTA at all four widths: no overflow, 44px desktop/tablet action, 32px phone action and zero layout gap above it. The stable 80px voting-navigation row and lower invitation remain intact, and zoom works. No application console errors. Hosted checks were read-only; no vote, draft, upload, account, report, payment, generation or email was created. CTA routing was reviewed in source and remains unchanged; the uploader was not opened during these checks. Physical-device testing is not claimed.
+
+Private snapshots, manifests, CI/build logs and browser/deployment receipts are in `.wrangler/release-checkpoints/2026-12-09-unlock-banner/` in the unlock-banner-release worktree. The previous versions above are code rollback points; no database rollback is needed. This documentation follow-up changes no deployed source.
+
 ## Persistent voting invitation and stable feedback — released, 9 December 2026
 
 Lance approved the local layout and authorized commit, push and deployment through staging to production. Source `d4260fa4cff5dd32cae2a58a06479bd628dd3e3f` keeps the invitation mounted before voting, through saving/results and between changes. Sound, Report and local Repeat voting sit below it. Skip/Next share an 80px navigation row; routine Checking/Saving feedback appears inside the disabled button and accessible status without adding vertical space. Required verification, errors and retry controls remain visible. Banner copy, voting rules, Arcade reactions, providers, data and schema are unchanged. Unrelated billing/campaign work is excluded.
