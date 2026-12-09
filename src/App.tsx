@@ -1244,9 +1244,9 @@ function VotingApp() {
             {(results || repeatVoting) && <div className="comparison-actions post-vote-actions">
               <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>{feedBusy ? "Loading…" : "Next change"}</button>
             </div>}
-            {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && <aside className="skip-nudge">
-              <p>Your honest opinion could help {item.name} decide.</p>
-              <button className="icon-button" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}><X size={18}/></button>
+            {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && <aside className="skip-nudge" aria-label="Voting reminder">
+              <p className="skip-nudge-copy" role="status">Your honest opinion could help {item.name} decide.</p>
+              <button type="button" className="skip-nudge-dismiss" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}><X size={18}/></button>
             </aside>}
             {busy && <p className="saving" role="status">{voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…'}</p>}
             {item.isOwner && <a className="library-result-link comparison-results-link" href={`/your-comparisons/${item.id}`}><span>See your full results</span><ArrowRight size={17} aria-hidden="true" /></a>}

@@ -1697,3 +1697,9 @@ Removed the gray background from the shared enlarged-photo viewport so unused sp
 ### Preference voting release — staging and production, 9 December 2026
 
 Source 0b0cfad passed clean installation, 136 core tests, four human-verification checks, all 13 HTTP suites, both environment builds and exact-source CI. Migration 0028 and all 64 assets per host are verified, with equal staging/production manifests and preserved runtime settings, vote totals, participation, purchases, drafts, output records and completion history. Browser checks at 1280/768/390/320px cover pills, zoom, public results, homepage locking/reset, staging guest persistence/sharing, and production’s existing ten-opinion account. No new hosted vote, account, upload, generation, payment or email was submitted. Known Turnstile iframe diagnostics had no visible application error. Full evidence, version IDs, scope exclusions and verification limits are recorded in RELEASE.md.
+
+### Skip reminder alignment repair — local, 9 December 2026
+
+The preference conversion simplified the reminder markup but left the old icon/copy flex layout behind. Replaced that mismatch with a three-column grid: balanced 44px side columns center the existing sentence across the banner, while the dismiss button stays at the right. Removed unused icon/title styles, restored the live status announcement and added a visible keyboard focus ring. Five-skip eligibility, copy and dismissal/reset behavior are unchanged.
+
+The real local app was exercised by skipping five changes. Browser measurements at 1280/768/390/320px confirm zero center offset, a 44×44px dismiss target, no text/button overlap, and no overflow. Desktop/tablet height is 70px; phone text wraps within 66–85px. Keyboard Enter dismisses the reminder and another skip keeps it dismissed. No console errors. TypeScript/Vite build and whitespace checks pass. Hosted deployment follows exact-source CI and staging verification.

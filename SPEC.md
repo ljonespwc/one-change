@@ -342,7 +342,7 @@ Launch seeds retain the approved real original, selected edit, actual framing an
 
 Optional creator commentary appears in a larger, lightly lavender quotation panel beneath the voting headline. Empty commentary renders no panel.
 
-Skip records no vote. After five consecutive explicit skips, an unrated comparison shows “Got a take on this one? Your honest opinion could help [name] decide.” Dismissal lasts until a successful vote resets the run. Next, reporting, failed saves and cancelled sign-in do not count as votes or skips. The reminder is visit-local; a reload resets it. There is no hard skip limit.
+Skip records no vote. After five consecutive explicit skips, an unrated comparison shows “Your honest opinion could help [name] decide.” The single sentence is centered in the reminder, with a separate 44px dismiss button anchored at the right. The layout wraps safely on phones. Dismissal lasts until a successful vote resets the run. Next, reporting, failed saves and cancelled sign-in do not count as votes or skips. The reminder is visit-local; a reload resets it. There is no hard skip limit.
 
 The empty-feed **Check again** action refreshes with the current visit’s seen IDs intact. Viewed or skipped changes stay excluded for that visit, and saved votes remain excluded. Without a newly eligible unseen change, the empty state remains. A later visit may show unvoted changes again. The header logo continues to reopen the homepage, as Lance confirmed on 26 November. This refresh consistency fix is released to staging and production; RELEASE.md records versions and verification.
 
