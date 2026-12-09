@@ -1,36 +1,52 @@
 import type { Preference } from './preferences';
 
-// One animation batch per choice. Cancelled on replay, reset, unmount or a
-// reduced-motion change; no timers, queued effects or remounted photo controls.
+// Arcade Selection: one simultaneous, cancellable batch. Replays replace the
+// current effects; results and controls never wait for animation to finish.
 export function animatePreference(region: HTMLElement, choice: Preference) {
   const animations: Animation[] = [];
+  const button = region.querySelector<HTMLElement>(`[data-choice="${choice}"]`);
+  const photo = region.querySelector<HTMLElement>(`[data-photo="${choice}"]`);
+  const target = photo ?? button?.parentElement;
   const neutral = choice === 'neither';
-  const timing = { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' };
+  const direction = choice === 'original' ? -1 : 1;
+  const animate = (element: Element | null | undefined, frames: Keyframe[], duration: number) => {
+    if (element) animations.push(element.animate(frames, { duration, easing: 'cubic-bezier(.2,.8,.25,1)' }));
+  };
 
-  for (const side of neutral ? ['original', 'edited'] : [choice]) {
-    const photo = region.querySelector<HTMLElement>(`[data-photo="${side}"]`);
-    const halo = photo?.querySelector<HTMLElement>('.preference-halo');
-    if (!photo || !halo) continue;
-    animations.push(photo.animate([
-      { transform: 'translateY(0) scale(1)' },
-      { transform: neutral ? 'translateY(-1px) scale(1.008)' : 'translateY(-3px) scale(1.018)', offset: .34 },
-      { transform: 'translateY(0) scale(1)' },
-    ], timing));
-    animations.push(halo.animate([
-      { opacity: neutral ? .35 : .65, transform: 'scale(1)' },
-      { opacity: neutral ? .18 : .3, transform: 'scale(1.018)', offset: .35 },
-      { opacity: 0, transform: neutral ? 'scale(1.035)' : 'scale(1.055)' },
-    ], { duration: 280, easing: 'ease-out' }));
-  }
-
-  // Start the face's physical response in the same frame as the photo. The
-  // existing sculpted facial clip can then continue without gating the UI.
-  const face = region.querySelector<HTMLElement>(`[data-preference-face="${choice}"]`);
-  if (face) animations.push(face.animate([
-    { transform: 'scale(1) rotate(0deg)' },
-    { transform: neutral ? 'scale(1.08) rotate(-5deg)' : 'scale(1.12) rotate(-3deg)', offset: .34 },
-    { transform: 'scale(1) rotate(0deg)' },
-  ], timing));
+  animate(button, [
+    { transform: 'translateY(0) scale(1)' },
+    { transform: 'translateY(3px) scale(.96)', offset: .13 },
+    { transform: 'translateY(-2px) scale(1.035)', offset: .45 },
+    { transform: 'translateY(0) scale(1)' },
+  ], 360);
+  animate(target?.querySelector('.preference-brackets'), [
+    { opacity: 0, transform: 'scale(1.12)' },
+    { opacity: 1, transform: 'scale(1.055)', offset: .12 },
+    { opacity: 1, transform: 'scale(.985)', offset: .34 },
+    { opacity: .85, transform: 'scale(1)', offset: .65 },
+    { opacity: 0, transform: 'scale(1)' },
+  ], 520);
+  animate(photo?.querySelector('.preference-sheen'), [
+    { opacity: 0 }, { opacity: .24, offset: .12 }, { opacity: 0, offset: .5 }, { opacity: 0 },
+  ], 420);
+  animate(photo, [
+    { transform: 'scale(1)' }, { transform: 'scale(1.014)', offset: .25 }, { transform: 'scale(1)' },
+  ], 360);
+  target?.querySelectorAll('.preference-accent').forEach((accent, index) => {
+    const x = (index % 2 ? 1 : -1) * 16, y = (index < 2 ? -1 : 1) * 16;
+    animate(accent, [
+      { opacity: 0, transform: 'translate(0,0) scale(.2)' },
+      { opacity: 1, transform: `translate(${x * .25}px,${y * .25}px) scale(1.1)`, offset: .22 },
+      { opacity: 0, transform: `translate(${x}px,${y}px) scale(.3)` },
+    ], 440);
+  });
+  animate(button?.querySelector('.preference-face'), [
+    { transform: 'translateY(0) scale(1)' },
+    { transform: 'translateY(2px) scale(.86, .94)', offset: .12 },
+    { transform: `translateY(-8px) scale(1.28) rotate(${neutral ? -10 : direction * -7}deg)`, offset: .38 },
+    { transform: 'translateY(1px) scale(.97)', offset: .74 },
+    { transform: 'translateY(0) scale(1)' },
+  ], 480);
 
   return () => animations.forEach(animation => animation.cancel());
 }

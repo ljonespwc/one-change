@@ -602,7 +602,7 @@ function ComparisonScene({ item, activeReaction, results, pending, sceneRef, dis
       <h1 id={pending ? "pending-page-title" : "page-title"} tabIndex={-1}>{item.description}</h1>
       {item.context && <p className="comparison-context">{item.context}</p>}
     </section>
-    <PreferenceVoting item={item} showResults={results} disabled={disabled || pending} repeat={repeat} reaction={activeReaction} onVote={onVote} />
+    <PreferenceVoting item={item} showResults={results} disabled={disabled || pending} repeat={repeat} animateSelection reaction={activeReaction} onVote={onVote} />
   </div>;
 }
 

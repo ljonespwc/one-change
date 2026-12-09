@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowsOut, Check } from '@phosphor-icons/react';
+import { ArrowsOut, Check, CornersOut, Sparkle } from '@phosphor-icons/react';
 import type { Comparison } from './comparison';
 import { ComparisonImage } from './ComparisonImage';
 import { ImageViewer } from './create/ImageViewer';
@@ -14,8 +14,21 @@ export function PreferenceFace({ choice, colour = true, play }: { choice: Prefer
   </span>;
 }
 
-export function PreferenceVoting({ item, showResults = false, disabled = false, repeat = false, reaction, onVote }: {
+function SelectionEffects({ neutral = false }: { neutral?: boolean }) {
+  return <>
+    {!neutral && <span className="preference-sheen" aria-hidden="true" />}
+    <span className="preference-brackets" aria-hidden="true">
+      {[0, 1, 2, 3].map(index => <CornersOut key={index} weight="bold" viewBox="24 24 80 80" className={`preference-corner preference-corner-${index}`} />)}
+    </span>
+    <span className={`preference-accents${neutral ? ' preference-accents-centre' : ''}`} aria-hidden="true">
+      {[0, 1, 2, 3].map(index => <Sparkle key={index} size={20} weight="fill" className={`preference-accent preference-accent-${index}`} />)}
+    </span>
+  </>;
+}
+
+export function PreferenceVoting({ item, showResults = false, disabled = false, repeat = false, animateSelection = false, reaction, onVote }: {
   item: Comparison; showResults?: boolean; disabled?: boolean; repeat?: boolean;
+  animateSelection?: boolean;
   reaction?: { rating: number; sequence: number } | null; onVote?: (rating: number) => void;
 }) {
   const [enlarged, setEnlarged] = useState<'original' | 'edited' | null>(null);
@@ -27,9 +40,9 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
   useLayoutEffect(() => {
     if (!reaction || animatedSequence.current === reaction.sequence) return;
     animatedSequence.current = reaction.sequence;
-    if (!motion || !region.current) return;
+    if (!animateSelection || !motion || !region.current) return;
     return animatePreference(region.current, preferenceKeys[reaction.rating + 1]);
-  }, [reaction, motion]);
+  }, [reaction, motion, animateSelection]);
   function vote(index: number) { if (!locked) onVote?.(index - 1); }
   function percentage(index: number) {
     return <strong className="preference-pill-percent">{percentages[index]}<span>%</span></strong>;
@@ -37,15 +50,15 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
   function face(value: Preference) {
     return <PreferenceFace choice={value} colour={choice === value} play={choice === value ? reaction?.sequence : undefined} />;
   }
-  return <section className="preference-vote" ref={region} aria-label="Choose your preference">
+  return <section className={`preference-vote${animateSelection ? ' preference-arcade' : ''}`} ref={region} aria-label="Choose your preference">
     <div className="photo-pair preference-photos">
       {(['original', 'edited'] as const).map((side, position) => {
         const label = preferenceLabels[position * 2];
         return <figure key={side} className={`preference-${side}`}>
           <figcaption><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{label}</span></figcaption>
-          <div className="preference-photo" data-photo={side} data-chosen={choice === side} data-neutral={choice === 'neither'}>
+          <div className="preference-photo" data-photo={side} data-chosen={choice === side}>
             <div className="photo-window" style={{ aspectRatio: item.framing?.ratio || 1 }}><ComparisonImage item={item} side={side} priority /></div>
-            <span className="preference-halo" aria-hidden="true" />
+            {animateSelection && <SelectionEffects />}
             <button type="button" className="preference-photo-zoom" aria-label={`Enlarge ${label.toLowerCase()}`} aria-haspopup="dialog" onClick={() => setEnlarged(side)}>
               <span className="preference-enlarge" aria-hidden="true"><ArrowsOut size={20} weight="bold" /></span>
             </button>
@@ -56,13 +69,16 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
     <div className="preference-choices" role="group" aria-label="Your preference">
       {preferenceKeys.map((value, index) => {
         const label = preferenceLabels[index];
-        return <button key={value} type="button" className={`preference-choice-pill preference-${value}`} aria-pressed={choice === value} aria-disabled={locked}
+        const button = <button key={value} type="button" data-choice={value} className={`preference-choice-pill preference-${value}`} aria-pressed={choice === value} aria-disabled={locked}
           aria-label={showResults ? `${label}: ${percentages[index]} percent${choice === value ? ', your choice' : ''}` : value === 'neither' ? label : `Prefer ${label.toLowerCase()}`}
           onClick={() => vote(index)}>
           {face(value)}<span className="preference-pill-copy">
             {choice === value && <Check size={16} weight="bold" aria-hidden="true" />}{showResults ? percentage(index) : value === 'neither' ? label : 'Prefer this'}
           </span>
         </button>;
+        return animateSelection ? <div key={value} className={`preference-choice-shell preference-${value}`}>
+          {button}{value === 'neither' && <SelectionEffects neutral />}
+        </div> : button;
       })}
     </div>
     <p className="sr-only" role="status">{showResults ? `${choice ? `You chose ${preferenceLabels[item.myVote! + 1]}. ` : ''}${preferenceLabels.map((label, index) => `${label}: ${percentages[index]} percent`).join('. ')}.` : ''}</p>

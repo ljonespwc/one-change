@@ -32,8 +32,35 @@
 .preference-face-neither[data-colour="true"] { filter: none; }
 .preference-enlarge { position: absolute; right: 12px; top: 12px; min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 50%; background: #ffffff66; border: 1px solid #ffffff66; color: #283452; box-shadow: 0 1px 4px #121b3414; transition: background .15s; }
 .preference-photo-zoom:is(:hover, :focus-visible) .preference-enlarge { background: #ffffffa6; }
-.preference-halo { position: absolute; inset: -2px; z-index: 1; border: 2px solid var(--preference-colour); border-radius: inherit; box-shadow: 0 0 18px color-mix(in srgb, var(--preference-colour), transparent 50%); opacity: 0; pointer-events: none; }
-.preference-photo[data-neutral="true"] .preference-halo { --preference-colour: #bea453; }
+/* Arcade Selection is enabled only on the change page. */
+.preference-arcade .preference-photo { transform-origin: 50% 60%; }
+.preference-choice-shell { position: relative; width: 100%; max-width: 210px; }
+.preference-choice-shell:has([aria-pressed="true"]) { z-index: 5; }
+.preference-arcade .preference-choice-pill { position: relative; overflow: visible; height: 100%; }
+.preference-arcade .preference-face { position: relative; z-index: 6; }
+.preference-arcade .preference-photo[data-chosen="true"] { z-index: 3; }
+.preference-arcade .preference-face .character-reacting img { animation: none; }
+.preference-sheen { position: absolute; inset: 3px; border-radius: inherit; background: white; pointer-events: none; opacity: 0; z-index: 3; }
+.preference-brackets { position: absolute; inset: -11px; opacity: 0; pointer-events: none; z-index: 4; color: var(--preference-colour); }
+.preference-brackets .preference-corner { position: absolute; display: block; width: 36px; height: 36px; }
+.preference-corner-0 { left: 0; top: 0; }
+.preference-corner-1 { right: 0; top: 0; transform: rotate(90deg); }
+.preference-corner-2 { right: 0; bottom: 0; transform: rotate(180deg); }
+.preference-corner-3 { left: 0; bottom: 0; transform: rotate(270deg); }
+.preference-choice-shell > .preference-brackets { inset: -8px; }
+.preference-choice-shell > .preference-brackets .preference-corner { width: 24px; height: 24px; }
+.preference-accents { position: absolute; inset: 0; pointer-events: none; z-index: 5; color: var(--preference-colour); }
+.preference-accent { position: absolute; opacity: 0; }
+.preference-accent-0 { top: 7px; left: 7px; }
+.preference-accent-1 { top: 7px; right: 7px; }
+.preference-accent-2 { bottom: 7px; left: 7px; }
+.preference-accent-3 { bottom: 7px; right: 7px; }
+.preference-accents-centre { inset: auto; width: 70px; height: 50px; left: calc(50% - 35px); bottom: 28px; }
+@media (max-width: 700px) {
+  .preference-choice-shell { max-width: none; }
+  .preference-brackets { inset: -7px; }
+  .preference-accent { width: 14px; height: 14px; }
+}
 .preference-comparison .comparison-share { margin-top: 13px; }
 .comparison-results-link > svg { display: none; }
 .comparison-results-link:focus-visible { outline: 3px solid #344cff; outline-offset: 3px; }

@@ -277,7 +277,6 @@ figcaption {
   border: 3px solid #bdc8e8;
   border-radius: 22px;
   background: var(--soft);
-  box-shadow: 0 5px 0 #e3e8f5;
 }
 .portrait {
   display: block;
