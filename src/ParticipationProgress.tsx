@@ -25,7 +25,7 @@ export function ParticipationProgress({value,onCreate,compact=false}: {value:Par
   const shownProgress=completedGroup?5:progress;
   const heading=!unlocked
     ? `Vote on ${remaining} more ${remaining===1?'change':'changes'} to unlock your first upload.`
-    : !active ? 'You’re ready to get opinions.'
+    : !active ? 'You’ve unlocked free posting.'
     : earnedTarget!==null ? `Your opinion target is now ${earnedTarget}`
     : capped ? 'Your target is set to 200 opinions'
     : `Give ${remaining}${progress?' more':''} ${remaining===1?'opinion':'opinions'} to raise your target to ${Math.min(200,active.feedLimit+5)}`;
@@ -34,6 +34,7 @@ export function ParticipationProgress({value,onCreate,compact=false}: {value:Par
     <span className="participation-icon" aria-hidden="true">{!unlocked?<LockSimple size={22} weight="duotone"/>:capped || earnedTarget!==null?<CheckCircle size={24} weight="duotone"/>:<Sparkle size={24} weight="duotone"/>}</span>
     <div className="participation-copy">
       <strong aria-live="polite" aria-atomic="true">{heading}</strong>
+      {unlocked && !active && <p>Get opinions on a change you’re considering.</p>}
       {capped && <p>Your shared link can still receive opinions.</p>}
       {active && !capped && <div className="participation-progress">
         <div className="participation-steps" role="progressbar" aria-label="Opinions given toward your next five" aria-valuemin={0} aria-valuemax={5} aria-valuenow={shownProgress} aria-valuetext={completedGroup?`Five opinions completed; your target is now ${earnedTarget}`:`${progress} of 5 opinions given; ${remaining} more raises your target to ${Math.min(200,active.feedLimit+5)}`}>
@@ -47,6 +48,6 @@ export function ParticipationProgress({value,onCreate,compact=false}: {value:Par
       <div><dt>Opinions received</dt><dd>{active.total.toLocaleString()}</dd></div>
       <div><dt>Current target</dt><dd>{active.feedLimit}</dd></div>
     </dl>}
-    {unlocked && !active && <button className="text-button" onClick={onCreate}>Get opinions</button>}
+    {unlocked && !active && <button className="text-button" onClick={onCreate}>Create my change</button>}
   </section>;
 }

@@ -46,6 +46,9 @@
  .participation-progress { gap:7px 12px; margin-top:10px; }
  .participation-steps span { width:23px; height:12px; }
  .participation-card .text-button { margin-left:44px; }
+ .participation-card.unlocked:not(.has-change) .participation-copy { flex-basis:calc(100% - 44px); }
+ .participation-card.unlocked:not(.has-change) { row-gap:0; }
+ .participation-card.unlocked:not(.has-change) .text-button { min-height:32px; padding-block:0; }
  .main-nav a { padding-inline:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .participation-meter span,.participation-steps span { transition:none; } }
