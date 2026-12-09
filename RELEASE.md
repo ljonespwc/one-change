@@ -1,5 +1,18 @@
 # Cloudflare release runbook
 
+## Footer measurement control removed — released, 8 December 2026
+
+Lance explicitly requested removal of only **Privacy & ad measurement**, preserving Invite them and Contact us. Application source `d686b041e5d755572ddbfa694226ab65ad8c2693` removes the shared footer control, its stylesheet and unused UI subscription/change handlers. Previously saved denials, DNT/GPC, geography restrictions and the existing analytics pipeline remain. Concurrent billing and campaign work is excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `5881401a-b6be-4d0e-88f7-e599df7d7df8` | `538a3b08-3367-4f8d-b15b-1e36da769376` |
+| Production | `059ed0c0-a970-495c-a67e-c51a3b3a7f86` | `5f1ecb58-a36b-4fef-9253-042e4fad5a1a` |
+
+Clean install, 133 core tests, four human-verification checks, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48194008837) pass, including all 13 disposable HTTP suites. Staging passed before production. All 64 served assets per host match their builds, and both asset manifests agree. Health, public photos, missing-route handling and private admin/mail protection pass. No migration was applied; runtime settings and durable record hashes match pre-release snapshots. Deployed with `--keep-vars`.
+
+Browser checks on both environments at 1280px and 393px confirm the disclosure is absent, Invite them opens its dialog, Contact us opens the contact page, photos load and there is no horizontal overflow or captured console error. Existing production account/results remain visible. No vote, message, signup, upload, payment or generation was submitted. Viewport overrides were reset. Private receipts are in `.wrangler/release-checkpoints/2026-12-08-footer-removal/` in the remove-privacy-footer worktree. Previous Worker versions above are code rollback points; no database rollback is required.
+
 ## Shorter voting labels — released, 8 December 2026
 
 Lance approved the local labels and authorized commit, push and production release. Application source [aa3903c](https://github.com/ljonespwc/one-change/commit/aa3903cd4716628081f2ff5fc8903fc34bc036ef), based on current main 87b2bee, changes only three strings in the shared response list: **Don't do it! · Not quite · Maybe · Looks good · Go for it!**. Voting controls, results, account breakdowns, homepage previews and newly generated result cards use that list. End punctuation, -2 through +2 mapping, colours, characters, animations and stored votes are unchanged. Static social artwork and its accurate alternative text remain unchanged. Concurrent canonical billing, archive notes and campaign work are excluded and preserved.

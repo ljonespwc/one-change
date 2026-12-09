@@ -1,5 +1,9 @@
 # OneChange
 
+## Footer cleanup — live, 8 December 2026
+
+The Privacy & ad measurement footer control is removed. Invite them and Contact us remain. Source d686b04 passed full CI and staging/production regression checks; see RELEASE.md.
+
 ## Shorter voting labels — live, 8 December 2026
 
 The five responses are **Don't do it! · Not quite · Maybe · Looks good · Go for it!** across the voting controls, results, account breakdowns, homepage previews and newly generated result cards. Only the three middle strings changed; order, values, stored votes and reaction behaviour are unchanged. Source aa3903c passed full CI and staging/production checks. See SPEC C78 and RELEASE.md.
