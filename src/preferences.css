@@ -61,7 +61,6 @@
   .preference-brackets { inset: -7px; }
   .preference-accent { width: 14px; height: 14px; }
 }
-.preference-comparison .comparison-share { margin-top: 13px; }
 .comparison-results-link > svg { display: none; }
 .comparison-results-link:focus-visible { outline: 3px solid #344cff; outline-offset: 3px; }
 @media (min-width: 701px) {

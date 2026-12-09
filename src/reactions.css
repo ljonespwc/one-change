@@ -43,13 +43,12 @@
 }
 
 
-/* Sharing stays available before and after a preference is chosen. */
-.comparison-share { display: flex; justify-content: center; margin-top: 12px; }
+/* Sharing stays centered; navigation takes space only after a choice. */
+.comparison-share { display: flex; justify-content: center; margin-top: 13px; }
 .comparison-share .share-action { justify-content: center; font-size: 14px; text-align: center; }
-.comparison-share + .voting { margin-top: 4px; }
-.comparison-navigation { min-height: 80px; padding: 8px; }
-.post-vote-actions { justify-content: center; }
-.pre-vote-actions { justify-content: flex-end; }
+.comparison-share + .voting { margin-top: 0; }
+.comparison-navigation { display: flex; align-items: center; justify-content: center; min-height: 84px; padding: 12px 8px 8px; }
+.comparison-navigation .next-button { min-width: 290px; min-height: 64px; padding: 19px 30px; border-radius: 16px; font-size: 18px; font-weight: 800; box-shadow: 0 5px 0 #c5ccf5; }
 @media (max-width: 700px) {
-  .post-vote-actions .next-button { width: 100%; }
+  .comparison-navigation .next-button { width: 100%; min-width: 0; }
 }

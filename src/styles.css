@@ -302,12 +302,6 @@ figcaption {
 .voting {
   margin-top: 29px;
 }
-.comparison-actions {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
 .secondary-actions {
   display: flex;
   align-items: center;
@@ -387,16 +381,6 @@ figcaption {
 }
 .repeat-toggle[aria-checked="true"] .switch-track span {
   transform: translateX(12px);
-}
-.primary.next-button {
-  margin-left: 0;
-  min-width: 290px;
-  min-height: 64px;
-  padding: 19px 30px;
-  border-radius: 16px;
-  font-size: 18px;
-  font-weight: 800;
-  box-shadow: 0 5px 0 #c5ccf5;
 }
 .primary {
   border: 0;
@@ -751,9 +735,6 @@ figcaption {
   .voting {
     margin-top: 23px;
   }
-  .comparison-actions {
-    gap: 12px;
-  }
   .secondary-actions {
     margin-top: 20px;
     gap: 12px;
@@ -776,10 +757,6 @@ figcaption {
   }
   .repeat-toggle {
     min-height: 44px;
-  }
-  .primary.next-button {
-    width: 100%;
-    min-width: 0;
   }
   .standalone {
     margin-top: 65px;
@@ -804,29 +781,6 @@ figcaption {
   }
 }
 
-
-.skip-nudge {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 12px;
-  margin-bottom: 24px;
-  border: 1px solid #dce1f5;
-  border-radius: 18px;
-  background: linear-gradient(110deg, #f0f4ff, #f8f3ff);
-  text-align: center;
-  animation: appear .2s ease-out;
-}
-.skip-nudge-copy { grid-column: 2; min-width: 0; margin: 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
-.skip-nudge-dismiss { grid-column: 3; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #707a98; }
-.skip-nudge-dismiss:hover { background: #e6eafb; color: #354d9b; }
-.skip-nudge-dismiss:focus-visible { outline: 3px solid #344cff; outline-offset: 2px; }
-@media (max-width: 700px) {
-  .skip-nudge { gap: 4px; padding: 10px 8px; margin-bottom: 22px; }
-  .skip-nudge-copy { font-size: 14px; }
-}
-@media (prefers-reduced-motion: reduce) { .skip-nudge { animation: none; } }
 
 @media (max-width: 360px) {
   .brand { grid-template-columns: 64px auto; gap: 6px; }

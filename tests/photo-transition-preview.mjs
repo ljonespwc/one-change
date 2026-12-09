@@ -13,12 +13,12 @@ const counts=new Map();
 function row(id){
   const second=id.endsWith('-b'),ratio=second?1:.75;
   const crop={x:id.startsWith('cropped-')?.2:.5,y:.5,zoom:id.startsWith('cropped-')?1.5:1,width:768,height:768/ratio};
-  const voted=/^(voted|creator|ready)-/.test(id);
+  const voted=/^(voted|creator|ready|answered)-/.test(id);
   return {id,name:second?'Alex':'Maya',change:second?'A clean shave':'Copper curls',description:second?'Should I lose the beard?':'Should I try copper curls?',image:'',originalImage:`/api/comparisons/${id}/image/original`,editedImage:`/api/comparisons/${id}/image/edited`,framing:{ratio,original:crop,edited:crop},counts:[0,0,voted?1:0],total:voted?1:0,myVote:voted?1:null,status:'live',isOwner:false,feedLimit:100,inFeed:true};
 }
 const server=await createServer({root,configFile:false,cacheDir:`/private/tmp/onechange-photo-preview-${port}`,plugins:[react(),{
   name:'photo-transition-regression',
-  transformIndexHtml(html){return html.replace('<head>','<head><script>localStorage.clear();sessionStorage.clear();localStorage.setItem("one-change-introduced","yes");localStorage.setItem("one-change-repeat-voting",/^\\/c\\/(voted|creator|ready)-/.test(location.pathname)?"off":"on");localStorage.setItem("one-change-sound","off");</script>');},
+  transformIndexHtml(html){return html.replace('<head>','<head><script>localStorage.clear();sessionStorage.clear();localStorage.setItem("one-change-introduced","yes");localStorage.setItem("one-change-repeat-voting",/^\\/c\\/(voted|creator|ready|unvoted|answered)-/.test(location.pathname)?"off":"on");localStorage.setItem("one-change-sound","off");</script>');},
   configureServer(server){server.middlewares.use((req,res,next)=>{
     const url=new URL(req.url,origin);
     if(url.pathname==='/__test/mobile-photos'){

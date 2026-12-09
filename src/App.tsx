@@ -624,8 +624,6 @@ function VotingApp() {
   const profileNext = useRef(false);
   function finishGuestTurn() { rememberTurn(); setTurnComplete(true); }
   function clearGuest() { keepGuest([]); }
-  const [consecutiveSkips, setConsecutiveSkips] = useState(0);
-  const [skipNudgeDismissed, setSkipNudgeDismissed] = useState(false);
   const [path, setPath] = useState(location.pathname + location.search);
   const pathname = path.split("?")[0];
   const votingRoute = pathname === "/" || pathname === "/welcome" || pathname.startsWith("/c/");
@@ -1064,12 +1062,6 @@ function VotingApp() {
     setModal(null);void loadNext(true);
   }
   function tryLook() {rememberIntroduction();if(session.participation?.unlocked)goPage('/create');else setModal('unlock');}
-  function skip() {
-    if (!item || busy || feedRequest.current) return;
-    if (item.myVote === null) track('change_skipped', { comparison_id: item.id });
-    if (item.myVote === null) setConsecutiveSkips(count => Math.min(count + 1, 5));
-    next();
-  }
   async function vote(rating: number, id = item?.id, account = session) {
     if (!id || busy || feedRequest.current || (!repeatVoting && (items.find(i => i.id === id)?.isOwner
       || items.find(i => i.id === id)?.myVote != null || guestRef.current.some(choice => choice.id === id)))) return;
@@ -1085,7 +1077,6 @@ function VotingApp() {
       const choices=withGuestChoice(current,choice);
       keepGuest(choices);clearContinuation();setModal(null);
       track('guest_opinion_selected', { comparison_id:id, guest_vote_count:choices.length });
-      setConsecutiveSkips(0);setSkipNudgeDismissed(false);
       focusSavedVote.current=true;
       setReaction({id,rating,sequence:++motionSequence.current});
       playSound('vote',rating);
@@ -1115,8 +1106,6 @@ function VotingApp() {
         setItems((list) => list.map((i) => (i.id === id ? updated : i)));
         setSession(old=>({...old,participation:updated.participation}));
       }
-      setConsecutiveSkips(0);
-      setSkipNudgeDismissed(false);
       // A late response must not animate a different person's comparison.
       if (navigationVersion.current !== startedAt) {
         keepPending(null);
@@ -1241,19 +1230,11 @@ function VotingApp() {
             </button>
           </div>
           <section className="voting" aria-label="Voting status">
-            {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && <aside className="skip-nudge" aria-label="Voting reminder">
-              <p className="skip-nudge-copy" role="status">Your honest opinion could help {item.name} decide.</p>
-              <button type="button" className="skip-nudge-dismiss" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}><X size={18}/></button>
-            </aside>}
-            <div className={`comparison-actions comparison-navigation ${results || repeatVoting ? 'post-vote-actions' : 'pre-vote-actions'}`}>
-              {results || repeatVoting ? (
+            {(results || repeatVoting) && <div className="comparison-navigation">
                 <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>
                   {busy ? voteCheck.waiting ? "Checking…" : "Saving…" : feedBusy ? "Loading…" : "Next change"}
                 </button>
-              ) : (
-                <div className="quiet-actions"><button onClick={skip} disabled={busy || feedBusy}>{feedBusy ? "Loading…" : "Skip"}</button></div>
-              )}
-            </div>
+            </div>}
             <p className="sr-only" role="status">{busy ? voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…' : ''}</p>
             {item.isOwner && <a className="library-result-link comparison-results-link" href={`/your-comparisons/${item.id}`}><span>See your full results</span><ArrowRight size={17} aria-hidden="true" /></a>}
             {error && !modal && (
