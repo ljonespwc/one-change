@@ -1,9 +1,0 @@
-.ad-measurement-settings { grid-column:1/-1; text-align:center; }
-.ad-measurement-settings summary { cursor:pointer; font-size:13px; text-decoration:underline; }
-.ad-measurement-notice { width:min(640px,100%); margin:16px auto 0; padding:0 8px; color:#243253; text-align:left; box-sizing:border-box; }
-.ad-measurement-notice h2 { font-size:18px; margin:0 0 10px; }
-.ad-measurement-notice p { font-size:13px; line-height:1.5; margin:8px 0; }
-.ad-measurement-notice a { color:#60418c; text-decoration:underline; }
-.ad-measurement-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-.ad-measurement-actions button { min-height:44px; padding:9px 12px; border:1px solid #cfc6e2; border-radius:10px; font:inherit; font-size:13px; cursor:pointer; }
-.ad-measurement-actions button:not(.primary) { background:#fff; color:#243253; }

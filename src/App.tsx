@@ -1,5 +1,4 @@
 import { analyticsUser, pageview, signInSent, signedInAnalytics, track, measurementHeaders } from './analytics';
-import { AdMeasurementChoice } from './AdMeasurementChoice';
 import { useHumanCheck } from './useHumanCheck';
 
 import { ContactPage } from './ContactPage';
@@ -1530,7 +1529,6 @@ function VotingApp() {
             <p>A question for the human behind this?</p>
             <a href="/contact" aria-current={pathname === "/contact" ? "page" : undefined}>Contact us</a>
           </div>
-          <AdMeasurementChoice/>
       </footer>}
       {milestoneNotice && milestoneReady && <MilestoneCelebration milestone={milestoneNotice.milestone} onClose={dismissMilestone}
         onCreate={() => {dismissMilestone();goPage('/create');}}

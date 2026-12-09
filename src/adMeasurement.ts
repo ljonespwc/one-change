@@ -5,37 +5,23 @@ type Choice = 'allow' | 'deny' | 'unset' | 'blocked';
 type Pixel = ((...args: unknown[]) => void) & { callMethod?: (...args: unknown[]) => void; queue: unknown[][]; push?: Pixel; loaded: boolean; version: string };
 declare global { interface Window { fbq?: Pixel; _fbq?: Pixel } }
 export type MetaConfig = { enabled: boolean; pixelId?: string; browser?: boolean; eligible?: boolean };
-let config: MetaConfig = { enabled:false }, initialized = false, memoryChoice: Choice = 'unset';
+let config: MetaConfig = { enabled:false }, initialized = false;
 let currentPage: AnalyticsProperties | undefined;
-const listeners = new Set<() => void>(), registrationSent = new Set<string>();
+const registrationSent = new Set<string>();
 const consentKey = 'onechange-ad-measurement-v1', lifetime = 365 * 24 * 60 * 60_000;
 const entryClick = new URLSearchParams(location.search).get('fbclid');
 const testTraffic = new URLSearchParams(location.search).has('analytics_test');
 export function trackingBlocked() { return navigator.doNotTrack === '1' || (navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl === true; }
 export function adChoice(): Choice {
   if (trackingBlocked()) return 'blocked';
-  if (memoryChoice !== 'unset') return memoryChoice;
   try { const saved = JSON.parse(localStorage.getItem(consentKey) || 'null'); if (saved && Date.now()-saved.at >= 0 && (saved.choice === 'deny' || Date.now()-saved.at < lifetime) && ['allow','deny'].includes(saved.choice)) return saved.choice; } catch { /* Storage is optional. */ }
   return config.eligible ? 'allow' : 'unset';
 }
-export const measurementSnapshot = () => `${config.enabled ? 'enabled' : 'disabled'}:${config.eligible ? 'eligible' : 'ineligible'}:${adChoice()}`;
-export function subscribeMeasurement(listener: () => void) { listeners.add(listener); return () => {listeners.delete(listener);}; }
-function notify() { listeners.forEach(listener=>listener()); }
 function cookie(name: string) { return document.cookie.split(';').map(v=>v.trim()).find(v=>v.startsWith(`${name}=`))?.slice(name.length+1); }
 function setCookie(name: string, value: string, seconds: number, domain = '') {
   document.cookie = `${name}=${value}; Path=/; SameSite=Lax; Max-Age=${seconds}${location.protocol === 'https:' ? '; Secure' : ''}${domain ? `; Domain=${domain}` : ''}`;
 }
-export function chooseAdMeasurement(choice: 'allow' | 'deny') {
-  memoryChoice = choice;
-  try { localStorage.setItem(consentKey,JSON.stringify({choice,at:Date.now()})); } catch { /* Keep this page's choice. */ }
-  try { setCookie('oc_ad_measurement',choice,lifetime/1000); } catch { /* Optional cookies. */ }
-  if (choice === 'deny' || trackingBlocked()) {
-    window.fbq?.('consent','revoke');
-    for (const name of ['_fbp','_fbc']) for (const domain of ['',location.hostname,`.${location.hostname}`]) { try {setCookie(name,'',0,domain);} catch { /* Optional cookies. */ } }
-  } else if (currentPage) adEvent('$pageview',currentPage);
-  notify();
-}
-export function configureAdMeasurement(next: MetaConfig) { config = next; notify(); if (currentPage && adChoice() === 'allow') adEvent('$pageview',currentPage); }
+export function configureAdMeasurement(next: MetaConfig) { config = next; if (currentPage && adChoice() === 'allow') adEvent('$pageview',currentPage); }
 export function adContext() {
   if (!config.enabled || !config.eligible || adChoice() !== 'allow') return undefined;
   try {

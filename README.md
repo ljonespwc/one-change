@@ -6,7 +6,7 @@ The five responses are **Don't do it! · Not quite · Maybe · Looks good · Go 
 
 ## Acquisition tracking — live, 8 December 2026
 
-Ad visits now retain campaign attribution through voting, verified signup, publishing and sharing. Meta measurement runs in the background for U.S. visits, with opt-out controls behind the ordinary Privacy & ad measurement footer disclosure. There is no automatic popup, banner or consent card. Non-U.S./unknown locations and browser privacy signals suppress Meta. The separate PostHog product funnel and four new launch reports are connected.
+Ad visits now retain campaign attribution through voting, verified signup, publishing and sharing. Meta measurement runs in the background for U.S. visits. The footer measurement disclosure has been removed at Lance’s request; previously saved opt-outs remain honored. There is no automatic popup, banner or consent card. Non-U.S./unknown locations and browser privacy signals suppress Meta. The separate PostHog product funnel and four new launch reports are connected.
 
 Source b5bec07 is released on staging and production with encrypted server credentials. Full CI, both builds, deployed assets and hosted PostHog ingestion are verified; real U.S. browser Meta traffic remains to observe. See ANALYTICS.md, SPEC C92 and RELEASE.md.
 
