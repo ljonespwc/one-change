@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Intent replaces personal style — released, 9 December 2026
+
+Lance approved the local question and authorized commit, GitHub push, staging and production release. Source [`5642291`](https://github.com/ljonespwc/one-change/commit/564229152eafef085c8de29efe7eea07439817de) asks **Are you considering a change of your own?** with **Yes**, **Maybe**, and **I’m just here to vote** in both onboarding and Your account. Existing age/gender remain prefilled; intent starts unanswered. The account fields align when the longer label wraps. Creator group results retain Gender and Age; intent is not exposed as a breakdown. Meta Ads, unrelated billing fixes and other pending backlog documentation are excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `3f800fa1-3ff4-451b-b0ab-f693fa146241` | `5134cbab-2654-430a-93fa-a522150531ee` |
+| Production | `9f64fcb0-4e4a-4625-869c-1558f0ac4468` | `449003c1-30c9-4db9-9c05-6f054a7f2a57` |
+
+Migration `0029_change_intent.sql` adds nullable `change_intent` with the three valid answers and updates the existing atomic ninth-opinion guard. It does not reinterpret or overwrite `personal_style`, `country`, age or gender. Before/after hashes preserve all existing profiles, votes, comparisons, participation, qualifying votes, purchases, completion-email records, generation drafts and outputs. All existing intent answers remain null. Production retains six accounts, 164 saved votes, 124 stored changes and one purchase; staging retains two accounts, zero votes, 125 stored changes and one purchase. Public inventory remains 123 production / 122 staging. Prior migration ledgers and foreign-key integrity pass. Runtime settings, bindings, credentials and provider/access flags are unchanged. Recovery bookmarks were saved before each migration.
+
+A clean installation, 137 core tests, four human-verification checks, all 13 disposable HTTP suites, TypeScript, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48433624702) pass. Staging passed before production. All 64 served assets per host match identical manifests; health, public photos, missing-change handling and private admin/mail protections pass.
+
+Local browser/testing covers required-answer validation, all three values, returning users, old-answer preservation, resume after the profile gate, group privacy and responsive account layout. Hosted staging checks cover signed-out account/sign-in/navigation; no signed-in staging session was available. Production’s existing signed-in account retains its earlier age/gender, 12 opinions and posting access while showing the blank new question. Account layout passes at 1280/768/390/320px and Your results navigation works. No hosted profile answer, vote, account, upload, report, payment, generation or email was submitted for verification. Production has no console errors; staging has known third-party Turnstile iframe diagnostics without a visible failure. Physical-device testing and a fresh hosted profile save are not claimed.
+
+Private evidence is under `.wrangler/release-checkpoints/2026-12-09-intent-question/` in the intent-question-release worktree. Code rollback alone to the previous Worker would leave the new intent guard with the old style form: use a forward fix, or explicitly coordinate a compatible guard and code rollback while retaining the added column and answers. Do not restore the database merely to roll back the form. This documentation follow-up changes no deployed application code.
+
 ## Centered voting controls and removal of Skip — released, 9 December 2026
 
 Lance approved the local before/after layouts and authorized commit, push and release through staging to production. Application source `8bc5f7ecf9c51a2fac52da3ccc1a7bf80f146cb4` removes Skip, its handler/state and the five-skip reminder. The full “Send this change to a friend” link stays centered at every size. Before voting, the invitation follows sharing without reserved navigation space. After a choice, the original-size centered Next change button adds one 84px row; owners and local Repeat voting retain Next. Routine Checking/Saving remains inline and accessible. No vote-rule, animation, billing, analytics, provider or schema change. Meta Ads and unrelated canonical billing/documentation work are excluded.
