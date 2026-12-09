@@ -1,5 +1,9 @@
 # OneChange
 
+## Shorter voting labels — live, 8 December 2026
+
+The five responses are **Don't do it! · Not quite · Maybe · Looks good · Go for it!** across the voting controls, results, account breakdowns, homepage previews and newly generated result cards. Only the three middle strings changed; order, values, stored votes and reaction behaviour are unchanged. Source aa3903c passed full CI and staging/production checks. See SPEC C78 and RELEASE.md.
+
 ## Acquisition tracking — live, 8 December 2026
 
 Ad visits now retain campaign attribution through voting, verified signup, publishing and sharing. Meta measurement runs in the background for U.S. visits, with opt-out controls behind the ordinary Privacy & ad measurement footer disclosure. There is no automatic popup, banner or consent card. Non-U.S./unknown locations and browser privacy signals suppress Meta. The separate PostHog product funnel and four new launch reports are connected.

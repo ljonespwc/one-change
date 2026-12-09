@@ -1,5 +1,9 @@
 # One Change — local build verification
 
+## 8 December 2026 — shortened labels released
+
+Source aa3903c passed clean installation, 137 unit/configuration checks, both builds, exact-source GitHub CI and all 13 disposable HTTP suites. Staging passed before production; both serve all 64 matching assets and preserve runtime bindings, migration ledgers and checked saved-data hashes. Hosted voting buttons/results use the five approved labels at desktop and 393/320px phone widths, with loaded photos, no overflow and no captured application errors. Existing production account and saved opinions remain intact. No hosted test data or votes were submitted. RELEASE.md records versions, the deployment-description-only verifier adjustment and rollback points; local review evidence follows.
+
 ## 8 December 2026 — shortened voting labels, local review
 
 Changed only the three middle strings in the shared response list: Don't do it! / Not quite / Maybe / Looks good / Go for it! Endpoint punctuation and the existing -2 to +2 ordering are preserved. Buttons, voting results, account breakdowns, homepage previews and newly generated results cards share that list. Static social artwork and its accurate alternative text remain unchanged. No migration, commit, push or deployment.

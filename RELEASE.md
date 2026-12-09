@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Shorter voting labels — released, 8 December 2026
+
+Lance approved the local labels and authorized commit, push and production release. Application source [aa3903c](https://github.com/ljonespwc/one-change/commit/aa3903cd4716628081f2ff5fc8903fc34bc036ef), based on current main 87b2bee, changes only three strings in the shared response list: **Don't do it! · Not quite · Maybe · Looks good · Go for it!**. Voting controls, results, account breakdowns, homepage previews and newly generated result cards use that list. End punctuation, -2 through +2 mapping, colours, characters, animations and stored votes are unchanged. Static social artwork and its accurate alternative text remain unchanged. Concurrent canonical billing, archive notes and campaign work are excluded and preserved.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `538a3b08-3367-4f8d-b15b-1e36da769376` | `6351a9e5-bdb2-4260-91f6-8824286e9122` |
+| Production | `5f1ecb58-a36b-4fef-9253-042e4fad5a1a` | `17df0c2e-f5c0-47d5-9845-816dcc6541d2` |
+
+Both are verified active. Clean installation, migration parity, 133 core and four human-verification tests, both hosted builds and [exact-source main CI](https://github.com/ljonespwc/one-change/actions/runs/48191976600) pass. CI also passed all 13 disposable HTTP suites, including conversions, voting, onboarding, accounts, billing and generation. The release-branch CI passed before promotion. Staging passed before the completed production deployment. All 64 directly served assets per host match the reviewed build byte-for-byte; both manifests agree. Health, public photos/metadata, missing-change recovery, private mail/admin-route denial and enabled analytics configuration pass.
+
+No migration was applied. Existing votes, profiles, participation, comparisons and purchase records match their pre-release hashes; account/vote/change/purchase totals, migration ledgers and foreign keys are preserved. Runtime settings/bindings match exactly apart from the per-version deployment-description annotation, which the verifier now excludes explicitly. `--keep-vars` preserved the current Meta/PostHog, billing, generation, email and human-verification configuration. Public inventory remains 122 staging / 123 production changes.
+
+Browser checks verify the exact five button labels and public results on staging at 1280/393px, and production's existing saved result plus an unvoted change at desktop/320px. Both photos load, labels fit without horizontal overflow, existing signed-in participation is retained, and no application errors were captured. No hosted vote, account, draft, profile answer, upload, payment, generation or email was submitted. Viewport overrides were reset. Previous local review verified all five selections map to their original result index. Physical-device checks are not claimed.
+
+Private snapshots, manifests, CI/build receipts and deployment/browser checks are in `.wrangler/release-checkpoints/2026-12-08-short-labels/` in the short-voting-labels worktree. The preceding Worker versions above are code rollback points preserving the current tracking release; no database restore is needed. This documentation follow-up changes no deployed application source.
+
 ## Acquisition tracking without visitor prompts — released, 8 December 2026
 
 Lance authorized deployment through staging and production with the encrypted tracking credential, then rejected automatic consent prompts. Application source [b5bec07](https://github.com/ljonespwc/one-change/commit/b5bec07f08e0d6f16e040dd861f9c7fcfecc75a8) replaces the prepared opt-in card with background U.S. measurement and an ordinary, initially collapsed footer disclosure. It never opens automatically. Persistent opt-out, DNT/GPC and trusted Cloudflare geography gate both browser/server Meta delivery. Non-U.S. and unknown locations remain off. This does not assert worldwide legal compliance.
