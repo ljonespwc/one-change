@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Shorter voting prompt and spacing — released, 8 December 2026
+
+Lance approved the local mobile view and authorized commit, push and deployment through production. Application source `b3dec9edb635db9bdd9019c861df430861276527` changes the voting heading to “How does the change look?”, removes both gray encouragement sentences and their unused style, and tightens the gap below sharing. Both upload-preview implementations use the same heading. Five-response labels, order, values, button sizes, voting logic, reactions and the previously released invitation remain unchanged. Concurrent billing, archive and campaign edits are excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `41289d80-8862-4cc1-8332-ee470a2b3062` | `a8d0ee53-2ae1-4149-b240-839a88d1ca2e` |
+| Production | `e0a8865d-74c1-47c4-aeed-d613deea5273` | `12d9ec9b-4410-4396-af0a-2deff27de6f2` |
+
+Clean installation, 133 core tests, four human-verification checks, both environment builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48233400905) pass, including all 13 disposable HTTP suites. Staging passed before production. All 64 served assets per environment match their build byte-for-byte; staging and production manifests are identical. Health, public photos, unavailable-change recovery and private admin/mail access checks pass. Runtime settings/bindings, saved-record hashes/counts, migration ledgers and foreign keys are preserved with `--keep-vars`. No migration was applied; public inventory remains 122 staging / 123 production changes.
+
+The first staging JavaScript asset response immediately after deployment had a different hash. A fresh identified request returned the expected 381943-byte bundle, the homepage referenced that bundle, and a repeat of the complete unmodified asset verifier passed before production. No runtime setting, cache rule or verification gate was weakened.
+
+Hosted browser checks at 320/390/768/1280px on both environments confirm the one-line heading, absent gray copy, all five labels, loaded photos and no horizontal overflow. Production before/after measurement at 390px confirms an 88.5px reduction between sharing and the first voting row, with identical button dimensions and labels. Sharing opens and closes normally, restoring focus. The existing production ten-opinion account, saved vote/results and final invitation are intact. No hosted vote, signup, draft, upload, payment, generation or email was submitted. No application console errors were captured; production Turnstile emitted the previously observed obfuscated iframe diagnostics without a visible error. Temporary viewport overrides were reset and review tabs closed; the user's local mobile preview remains available. Physical-device and fresh live checkout tests are not claimed.
+
+Private snapshots, manifests, screenshots, CI/build/deployment logs and browser receipts are in `.wrangler/release-checkpoints/2026-12-08-voting-prompt/` in the voting-prompt-release worktree. Previous Worker versions above are code rollback points; no database rollback is needed. This documentation follow-up changes no application source.
+
 ## Invitation promise banner — released, 8 December 2026
 
 Lance approved the revised invitation and authorized commit, push and deployment through staging to production. Application source `a16e53d93d63fab7172cd35102880c7e758a77cb` changes only the banner JSX and its stylesheet, plus supporting review documentation. The heading is “That look you keep thinking about?”; the reassurance points are “Free to post your change”, “No hurtful ratings” and “No comments from voters”. The compact desktop button sits beneath the copy, beside the reassurance column. The peach “100 opinions within 72 hours. That’s our promise.” strip finishes the card. Tablet/phone layouts stack naturally. Existing visibility, ten-opinion unlock and upload routing are unchanged. Concurrent billing and campaign edits are excluded.

@@ -1,8 +1,8 @@
 # OneChange
 
-## Shorter voting prompt — release in progress, 8 December 2026
+## Shorter voting prompt — live, 8 December 2026
 
-The approved local prompt is “How does the change look?” The gray encouragement copy is removed and spacing below sharing is tighter, bringing voting controls up by about 89px at 390px phone width. Upload previews use the same wording. Button sizes, labels, order, rating values and actions are unchanged. Local review remains at http://127.0.0.1:3487/__test/mobile-photos. See SPEC C76/C78 and design-qa.md; hosted release checks are in progress.
+The voting prompt is “How does the change look?” The gray encouragement copy is removed and spacing below sharing is tighter, bringing voting controls up by about 89px at 390px phone width. Upload previews use the same wording. Button sizes, labels, order, rating values and actions are unchanged. Local review remains at http://127.0.0.1:3487/__test/mobile-photos. Released as b3dec9e after full CI, staging/production responsive checks, exact asset matching and data/settings verification. See SPEC C76/C78, design-qa.md and RELEASE.md.
 
 ## Invitation promise banner — live, 8 December 2026
 

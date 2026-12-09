@@ -1,5 +1,9 @@
 # One Change — local build verification
 
+## 8 December 2026 — voting prompt cleanup released
+
+Source b3dec9e passed clean installation, 137 unit/configuration checks, both environment builds and full exact-source CI, including 13 disposable HTTP suites. Both hosted environments passed 320/390/768/1280px checks with the new one-line heading, no gray copy, full labels, loaded photos and no overflow. Production's 390px before/after measurements confirm 88.5px less space before voting, with identical button dimensions and labels. Sharing and focus restoration pass; the existing account, saved result and approved invitation remain intact. No application console errors or hosted submissions. All 64 assets per host match; settings/data/migrations are preserved. RELEASE.md records the transient first staging asset response, successful complete recheck, versions and rollback references. Screenshots and detailed geometry are in the private release checkpoint. Local review evidence follows.
+
 ## 8 December 2026 — shorter voting prompt, local review
 
 The voting heading is now “How does the change look?” and both gray encouragement sentences are removed. The two upload-preview implementations use the same prompt. Removed the unused reminder style; the share-to-voting margin is 4px instead of 10px, with a 16px heading-to-buttons gap and no default top heading margin. Button dimensions, order, values and actions are unchanged.
