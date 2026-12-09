@@ -1,5 +1,11 @@
 # OneChange
 
+## Preference voting — isolated local review, 9 December 2026
+
+On branch `codex/preference-voting-preview`, run `node tests/preference-preview.mjs` and open http://127.0.0.1:3491/c/preference-maya or the phone frame at http://127.0.0.1:3491/__test/mobile-preference. Click either photograph or No preference. Repeat voting starts on; Reset this change and Next change replay the same example. Square photos and reduced-motion switches sit below the footer. The percentages are illustrative, replaced on each replay rather than accumulated.
+
+The separate dev entry uses the actual header, footer, framed-photo renderer, image viewer and sculpted reactions. It never loads the Worker, connects providers, submits votes or initializes analytics. Its styles and entry are absent from the normal production bundle. Five-choice voting remains the released behavior. See SPEC N32 and design-qa.md. The experiment is one reversible local commit; no push or deployment is part of this review.
+
 ## Shorter voting prompt — live, 8 December 2026
 
 The voting prompt is “How does the change look?” The gray encouragement copy is removed and spacing below sharing is tighter, bringing voting controls up by about 89px at 390px phone width. Upload previews use the same wording. Button sizes, labels, order, rating values and actions are unchanged. Local review remains at http://127.0.0.1:3487/__test/mobile-photos. Released as b3dec9e after full CI, staging/production responsive checks, exact asset matching and data/settings verification. See SPEC C76/C78, design-qa.md and RELEASE.md.

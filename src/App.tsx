@@ -227,6 +227,16 @@ export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: stri
       </header>
   );
 }
+// Shared unchanged site footer, also used by isolated local interaction reviews.
+export function AppFooter({ onShare, pathname }: { onShare: () => void; pathname: string }) {
+  return <footer className="site-footer">
+    <div className="postscript-invitation">
+      <span className="postscript-mark" aria-hidden="true"><img src="/contact/postscript.png" alt="" width="1484" height="1060" /></span>
+      <div className="postscript-copy"><p>Know someone with strong opinions?</p><button className="postscript-share" onClick={onShare}>Invite them</button></div>
+    </div>
+    <div className="postscript-contact"><p>A question for the human behind this?</p><a href="/contact" aria-current={pathname === "/contact" ? "page" : undefined}>Contact us</a></div>
+  </footer>;
+}
 function MailPage() {
   const email = new URLSearchParams(location.search).get("email") || "";
   const [mail, setMail] = useState<{ kind: string; body: string } | null>(null);
@@ -1518,21 +1528,7 @@ function VotingApp() {
           )}
         </main>
       ) : null}
-      {(!loading || pathname === "/contact") && <footer className="site-footer">
-          <div className="postscript-invitation">
-            <span className="postscript-mark" aria-hidden="true"><img src="/contact/postscript.png" alt="" width="1484" height="1060" /></span>
-            <div className="postscript-copy">
-              <p>Know someone with strong opinions?</p>
-              <button className="postscript-share" onClick={() => setModal("site-share")}>
-                Invite them
-              </button>
-            </div>
-          </div>
-          <div className="postscript-contact">
-            <p>A question for the human behind this?</p>
-            <a href="/contact" aria-current={pathname === "/contact" ? "page" : undefined}>Contact us</a>
-          </div>
-      </footer>}
+      {(!loading || pathname === "/contact") && <AppFooter pathname={pathname} onShare={() => setModal("site-share")} />}
       {milestoneNotice && milestoneReady && <MilestoneCelebration milestone={milestoneNotice.milestone} onClose={dismissMilestone}
         onCreate={() => {dismissMilestone();goPage('/create');}}
         onResults={() => {const milestone=milestoneNotice.milestone;dismissMilestone();if(milestone.kind==='complete')goPage(`/your-comparisons/${milestone.item.id}`);}}
