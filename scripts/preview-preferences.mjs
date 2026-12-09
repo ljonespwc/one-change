@@ -48,11 +48,13 @@ for(const side of ['original','proposed'])await images.put(side,readFileSync(joi
 await db.prepare('UPDATE comparisons SET original_key=?,edited_key=?,framing=?').bind('original','proposed',JSON.stringify({ratio:.75,original:{x:.5,y:.5,zoom:1,width:600,height:800},edited:{x:.5,y:.5,zoom:1,width:600,height:800}})).run();
 // A local creator account provides meaningful private results without external mail.
 await db.prepare("INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES('review-owner','Review creator','creator@example.test',1,0,0)").run();
-await db.prepare("INSERT INTO profiles(user_id,gender,age_range,country,personal_style) VALUES('review-owner','Woman','35–44','','Mostly understated')").run();
+await db.prepare("INSERT INTO profiles(user_id,gender,age_range,country,personal_style,change_intent) VALUES('review-owner','Woman','35–44','','Mostly understated','Yes')").run();
 const inventory=(await db.prepare('SELECT id FROM comparisons LIMIT 10').all()).results;
 for(const row of inventory)await db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('review-owner',?,0)").bind(row.id).run();
 await db.prepare("INSERT INTO comparisons(id,name,change,description,context,image,baseline,position,owner_id,status,framing,original_key,edited_key) SELECT 'review-copper','Maya','Copper curls','Should I try copper curls?','I’ve had dark hair forever. Time for something warmer?','','[24,12,63]',MAX(position)+1,'review-owner','live',?,'original','proposed' FROM comparisons").bind(JSON.stringify({ratio:.75,original:{x:.5,y:.5,zoom:1,width:768,height:1024},edited:{x:.5,y:.5,zoom:1,width:768,height:1024}})).run();
 await db.prepare("UPDATE comparisons SET created_at=CURRENT_TIMESTAMP WHERE id='review-copper'").run();
+// Returning creator: preserve earlier answers and progress; leave intent unanswered.
+await db.prepare("UPDATE profiles SET change_intent=NULL WHERE user_id='review-owner'").run();
 const adRoot=join(repo,'private/queued-preference-ads-2026-12-09');
 if(existsSync(join(adRoot,'designs.json'))) {
  const designs=JSON.parse(readFileSync(join(adRoot,'designs.json'),'utf8'));

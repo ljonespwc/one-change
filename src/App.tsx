@@ -49,7 +49,7 @@ import { ParticipationProgress } from "./ParticipationProgress";
 import "./participation.css";
 import "./change-invitation.css";
 import { guestVoteLimit, profileVoteLimit } from "./onboardingRules";
-import { hasCompleteProfile, personalStyles, type Profile } from "./profile";
+import { hasCompleteProfile, changeIntents, type Profile } from "./profile";
 const AdminPage = lazy(() => import('./AdminPage').then(module => ({default:module.AdminPage})));
 export type Session = {
   isAdmin?: boolean;
@@ -486,7 +486,7 @@ function ProfileForm({
   account?: boolean;
 }) {
   const [value, setValue] = useState<Profile>(
-      initial || { gender: "", ageRange: "", personalStyle: "" },
+      initial || { gender: "", ageRange: "", changeIntent: "" },
     ),
     [saved, setSaved] = useState(false),
     [error, setError] = useState(""),
@@ -509,7 +509,7 @@ function ProfileForm({
   return (
     <form onSubmit={save} className={account ? "profile-form account-profile-form" : "profile-form"} onChange={() => setSaved(false)}>
       <p className="dialog-copy">
-        Help creators understand who’s voting. Your email is never shared.
+        Tell us a little about yourself. Your email is never shared.
       </p>
       <label className="field">
         Gender
@@ -561,18 +561,18 @@ function ProfileForm({
         <CaretDown className="profile-select-chevron" size={16} weight="bold" aria-hidden="true" />
       </label>
       <label className="field">
-        Personal style
+        Are you considering a change of your own?
         <select
           disabled={busy}
           required
-          value={value.personalStyle ?? ""}
-          onChange={(e) => setValue({ ...value, personalStyle: e.target.value })}
+          value={value.changeIntent ?? ""}
+          onChange={(e) => setValue({ ...value, changeIntent: e.target.value })}
         >
           <option value="" disabled>
             Choose an answer
           </option>
-          {personalStyles.map((v) => (
-            <option key={v} value={v}>{v === "A mix of understated and bold" ? "A mix of both" : v}</option>
+          {changeIntents.map((v) => (
+            <option key={v} value={v}>{v}</option>
           ))}
         </select>
         <CaretDown className="profile-select-chevron" size={16} weight="bold" aria-hidden="true" />

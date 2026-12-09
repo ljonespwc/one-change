@@ -74,7 +74,7 @@ test('eight profile-free votes earn credit; ninth is blocked; choices lock and r
  assert.throws(()=>insert.run(ids[0],1),/preference_locked/);assert.equal(count(),8);
  db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('new',?,-1) ON CONFLICT DO NOTHING").run(ids[0]);
  assert.equal(db.prepare("SELECT rating FROM votes WHERE user_id='new' AND comparison_id=?").get(ids[0]).rating,0);
- db.exec("INSERT INTO profiles VALUES('new','Woman','35–44','','Mostly understated')");
+ db.exec("INSERT INTO profiles(user_id,gender,age_range,country,change_intent) VALUES('new','Woman','35–44','','Yes')");
  assert.equal(count(),8);
  for(const id of ids.slice(8))insert.run(id,0);
  assert.equal(count(),10);assert.ok(db.prepare("SELECT unlocked_at FROM participation WHERE user_id='new'").get().unlocked_at);
@@ -82,7 +82,7 @@ test('eight profile-free votes earn credit; ninth is blocked; choices lock and r
 });
 test('migration retains existing votes, profiles, unlocks, and spent extension credit',()=>{
  const db=new DatabaseSync(':memory:');try{
- for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&!n.startsWith('0026')).sort())db.exec(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));
+ for(const n of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)&&n<'0026').sort())db.exec(readFileSync(new URL('../migrations/'+n,import.meta.url),'utf8'));
  db.exec("INSERT INTO user VALUES('old','Old','old@example.com',1,NULL,0,0); INSERT INTO profiles VALUES('old','Man','35–44','','Mostly bold')");
  for(const {id} of db.prepare('SELECT id FROM comparisons LIMIT 10').all())db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('old',?,0)").run(id);
  db.exec("UPDATE participation SET spent_votes=10 WHERE user_id='old'");

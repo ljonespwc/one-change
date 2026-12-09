@@ -1,7 +1,7 @@
 export type AudienceRow = { group: string; rating: number; count: number };
 export type AudienceGroup = { label: string; counts: number[]; total: number };
 export type AudienceView = { status: 'ready' | 'waiting' | 'empty'; groups: AudienceGroup[] };
-export type Audience = Record<'gender' | 'age' | 'style', AudienceView>;
+export type Audience = Record<'gender' | 'age', AudienceView>;
 
 export function audienceView(rows: AudienceRow[], minimum = 10): AudienceView {
   const groups = new Map<string, AudienceGroup>();

@@ -18,7 +18,7 @@ try {
   // Existing-creator fixtures isolate this suite from first-upload onboarding.
   const takenId=(await taken('/api/session')).data.user.id;
   sql(`INSERT INTO participation(user_id,unlocked_at) VALUES ('${ownerId.replaceAll("'","''")}',CURRENT_TIMESTAMP),('${takenId.replaceAll("'","''")}',CURRENT_TIMESTAMP)`);
-  await owner('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'},'PUT');
+  await owner('/api/profile',{gender:'Woman',ageRange:'35–44',changeIntent:'Yes'},'PUT');
   assert.equal((await owner('/api/comparisons',upload(ids[0]))).status,201);
   assert.equal((await taken('/api/comparisons',upload(ids[1]))).status,201);
   assert.equal((await owner(`/api/comparisons/${ids[1]}/vote`,{rating:0})).status,200);
@@ -56,7 +56,7 @@ try {
   assert.equal((await owner('/api/auth/email-otp/change-email',{newEmail,otp:firstNewCode})).status,400);
   const changed=await owner('/api/auth/email-otp/change-email',{newEmail,otp:newCode});assert.equal(changed.status,200,JSON.stringify(changed));
   const after=(await owner('/api/session')).data;
-  assert.equal(after.user.id,ownerId);assert.equal(after.user.email,newEmail);assert.equal(after.profile.personalStyle,'Mostly understated');
+  assert.equal(after.user.id,ownerId);assert.equal(after.user.email,newEmail);assert.equal(after.profile.changeIntent,'Yes');
   assert.equal((await owner('/api/my-comparisons')).data.comparisons[0].id,ids[0]);
   assert.equal((await owner(`/api/comparisons/${ids[1]}`)).data.myVote,0);
   assert.equal((await owner('/api/my-comparisons')).data.comparisons.length,1);

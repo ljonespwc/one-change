@@ -25,7 +25,7 @@ let keep=false;
 try{
  for(const name of readdirSync(new URL('../migrations/',import.meta.url)).filter(n=>/^\d+.*\.sql$/.test(n)).sort())await sql(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
  const account=await login(owner,'lancecj@gmail.com'),stranger=await login(other,'founder-other@example.com');
- for(const [c,u] of [[owner,account],[other,stranger]]){await db.prepare('INSERT OR IGNORE INTO participation(user_id,unlocked_at) VALUES(?,CURRENT_TIMESTAMP)').bind(u.id).run();assert.equal((await c('/api/profile',{gender:'Prefer not to say',ageRange:'35–44',personalStyle:'Mostly understated'},'PUT')).status,200);}
+ for(const [c,u] of [[owner,account],[other,stranger]]){await db.prepare('INSERT OR IGNORE INTO participation(user_id,unlocked_at) VALUES(?,CURRENT_TIMESTAMP)').bind(u.id).run();assert.equal((await c('/api/profile',{gender:'Prefer not to say',ageRange:'35–44',changeIntent:'Yes'},'PUT')).status,200);}
  assert.equal((await guest('/api/account/completion-emails')).status,401);
  assert.equal((await guest('/api/admin/completion-emails')).status,401);
  assert.equal((await other('/api/admin/completion-emails')).status,403);

@@ -38,7 +38,7 @@ export async function claimChoices(db: D1Database, userId: string, choices: Opin
       AND NOT EXISTS(SELECT 1 FROM votes WHERE user_id=? AND comparison_id=c.id)
       AND ((SELECT COUNT(*) FROM qualifying_votes WHERE user_id=?)<? OR EXISTS(
         SELECT 1 FROM profiles WHERE user_id=? AND gender<>'' AND age_range<>''
-        AND personal_style IN ('Mostly understated','A mix of understated and bold','Mostly bold','Prefer not to say')))
+        AND change_intent IN ('Yes','Maybe','I’m just here to vote')))
       ON CONFLICT(user_id,comparison_id) DO NOTHING RETURNING comparison_id`)
       .bind(userId,rating,id,userId,userId,userId,profileVoteLimit,userId)),
     db.prepare(`SELECT c.id,c.owner_id,c.status,c.moderation_status,

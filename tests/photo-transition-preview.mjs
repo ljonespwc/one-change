@@ -51,7 +51,7 @@ const server=await createServer({root,configFile:false,cacheDir:`/private/tmp/on
       const scenario=(req.headers.referer||'').match(/\/c\/(mobile|voted|creator|ready|reaction)-/)?.[1];
       const creator=scenario==='creator',ready=scenario==='ready';
       const votesGiven=creator?12:ready?10:scenario==='voted'?7:0;
-      data=scenario?{user:{id:'isolated-photo-test',email:'photo-test@example.invalid'},profile:{gender:'Prefer not to say',ageRange:'35–44',personalStyle:'Prefer not to say'},participation:{votesGiven,opinionCounts:[0,votesGiven,0],unlocked:creator||ready,progressToNextTarget:votesGiven%5,activeLook:creator?{id:'own-change',total:32,feedLimit:110}:null}}:{user:null,profile:null,participation:null};
+      data=scenario?{user:{id:'isolated-photo-test',email:'photo-test@example.invalid'},profile:{gender:'Prefer not to say',ageRange:'35–44',changeIntent:'I’m just here to vote'},participation:{votesGiven,opinionCounts:[0,votesGiven,0],unlocked:creator||ready,progressToNextTarget:votesGiven%5,activeLook:creator?{id:'own-change',total:32,feedLimit:110}:null}}:{user:null,profile:null,participation:null};
     }
     else if(url.pathname==='/api/feed'){
       const ref=new URL(req.headers.referer||'/',origin);const scenario=ref.pathname.match(/\/c\/([a-z]+)-[ab]/)?.[1]||'original';

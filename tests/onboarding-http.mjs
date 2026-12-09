@@ -62,12 +62,12 @@ try {
  assert.equal((await device('/api/session')).data.participation.votesGiven,8);
  assert.equal((await voter('/api/comparisons/'+ids[9]+'/vote',{rating:0})).status,428);
  assert.equal((await voter('/api/profile',{gender:'Woman',ageRange:'35–44'},'PUT')).status,400);
- const profile={gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'};
+ const profile={gender:'Woman',ageRange:'35–44',changeIntent:'Yes'};
  assert.equal((await device('/api/profile',profile,'PUT')).status,200);
  assert.equal((await voter('/api/session')).data.participation.votesGiven,8);
  // Earlier opinions gain the saved profile without being rewritten.
  const uid=(await voter('/api/session')).data.user.id;
- assert.equal((await db.prepare('SELECT COUNT(*) n FROM votes v JOIN profiles p ON p.user_id=v.user_id WHERE v.user_id=? AND p.personal_style=?').bind(uid,profile.personalStyle).first()).n,8);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM votes v JOIN profiles p ON p.user_id=v.user_id WHERE v.user_id=? AND p.change_intent=?').bind(uid,profile.changeIntent).first()).n,8);
  for(const id of ids.slice(0,10))assert.equal((await voter('/api/comparisons/'+id+'/vote',{rating:0})).status,200);
  const progress=(await device('/api/session')).data.participation;assert.equal(progress.votesGiven,10);assert.equal(progress.unlocked,true);assert.equal(progress.progressToNextTarget,0);
  // Replayed and overlapping five-choice claims are atomic and preserve existing votes.

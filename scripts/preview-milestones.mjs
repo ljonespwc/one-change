@@ -20,7 +20,7 @@ const server = await createServer({
       const page = new URL(req.headers.referer || '/', 'http://localhost:3462');
       const hasLook = page.pathname.includes(completed.id) || page.searchParams.get('from') === 'complete' || page.pathname === '/your-comparisons';
       let data;
-      if (url.pathname === '/api/session') data = {user: {id: 'local-milestone-review', email: 'milestones@example.com'}, profile: {gender: 'Prefer not to say', ageRange: 'Prefer not to say', personalStyle: 'Prefer not to say'}, participation: participation(hasLook)};
+      if (url.pathname === '/api/session') data = {user: {id: 'local-milestone-review', email: 'milestones@example.com'}, profile: {gender: 'Prefer not to say', ageRange: 'Prefer not to say', changeIntent: 'I’m just here to vote'}, participation: participation(hasLook)};
       else if (url.pathname === '/api/my-comparisons') data = library(hasLook, page.searchParams.get('allowance') === 'used');
       else if (url.pathname.endsWith('/results')) data = {comparison: completed};
       else if (url.pathname === '/api/feed') data = [next].filter(item => !url.searchParams.get('seen')?.split(',').includes(item.id));

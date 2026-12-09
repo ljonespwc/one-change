@@ -95,7 +95,7 @@ try {
  assert.deepEqual(parallel.map(r=>r.status).sort(),[200,403]);assert.equal(await count(),2);
  await expireGrants();
  assert.equal((await vote(ids[1],1,replay)).status,403);
- await voter('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'},undefined,'PUT');
+ await voter('/api/profile',{gender:'Woman',ageRange:'35–44',changeIntent:'Yes'},undefined,'PUT');
  for(const id of ids.slice(0,10))assert.equal((await vote(id,0,fresh())).status,200);
  assert.equal((await voter('/api/session')).data.participation.votesGiven,10);
  // Feed, skip-equivalent reads, results and social preview reads consume no slots.

@@ -20,7 +20,7 @@ assert.equal(mail.kind,'code');
 assert.equal((await voter('/api/auth/sign-in/email-otp',{email,otp:'000000'})).status,400);
 assert.equal((await voter('/api/auth/sign-in/email-otp',{email,otp:mail.body})).status,200);
 assert.equal((await voter('/api/comparisons/maya-fringe/vote',{rating:1})).status,403);
-assert.equal((await voter('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',personalStyle:'Prefer not to say'},'PUT')).status,200);
+assert.equal((await voter('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',changeIntent:'I’m just here to vote'},'PUT')).status,200);
 const before=(await voter('/api/comparisons/maya-fringe')).data;
 assert.equal(before.myVote,null);
 assert.equal((await voter('/api/comparisons/maya-fringe/vote',{rating:3})).status,400);

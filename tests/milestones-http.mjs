@@ -27,7 +27,7 @@ try {
  const guest=client(),owner=client(),device=client(),other=client(),maxOwner=client();
  const account=await login(owner,'milestone-owner@example.com');
  const uid=account.user.id;
- await owner('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'},'PUT');
+ await owner('/api/profile',{gender:'Woman',ageRange:'35–44',changeIntent:'Yes'},'PUT');
  await login(device,'milestone-owner@example.com');
  await login(other,'milestone-other@example.com');
  const initial=(await db.prepare('SELECT * FROM comparisons ORDER BY id').all()).results;
@@ -90,7 +90,7 @@ try {
  assert.equal((await device('/api/my-comparisons/milestone-second/results')).data.posting.nextPostAt,second.milestone.nextPostAt);
  // Maximum earned threshold: 199 must wait, 200 celebrates, shared links remain open.
  const maxAccount=await login(maxOwner,'milestone-max@example.com');
- await maxOwner('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',personalStyle:'Prefer not to say'},'PUT');
+ await maxOwner('/api/profile',{gender:'Prefer not to say',ageRange:'Prefer not to say',changeIntent:'I’m just here to vote'},'PUT');
  for(let i=0;i<100;i++)await db.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,0)').bind(maxAccount.user.id,'milestone-vote-'+i).run();
  await publish('milestone-maximum',maxAccount.user.id);
  assert.equal((await claim(maxOwner)).data,null); // Existing creator never gets "first change".

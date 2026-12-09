@@ -34,23 +34,28 @@ try {
   // Existing-creator fixtures isolate this suite from first-upload onboarding.
   const takenId=(await taken('/api/session')).data.user.id;
   await sql(`INSERT INTO participation(user_id,unlocked_at) VALUES ('${ownerId.replaceAll("'","''")}',CURRENT_TIMESTAMP),('${takenId.replaceAll("'","''")}',CURRENT_TIMESTAMP)`);
-  assert.equal((await guest('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'},'PUT')).status,401);
+  assert.equal((await guest('/api/profile',{gender:'Woman',ageRange:'35–44',changeIntent:'Yes'},'PUT')).status,401);
   // A returning account keeps its earlier answers but must answer the new question.
-  await db.prepare('INSERT INTO profiles (user_id,gender,age_range,country) VALUES (?,?,?,?)').bind(ownerId,'Woman','35–44','Canada').run();
+  await db.prepare('INSERT INTO profiles (user_id,gender,age_range,country,personal_style) VALUES (?,?,?,?,?)').bind(ownerId,'Woman','35–44','Canada','Mostly understated').run();
   const legacy=(await owner('/api/session')).data;
-  assert.deepEqual(legacy.profile,{gender:'Woman',ageRange:'35–44',personalStyle:null});
+  assert.deepEqual(legacy.profile,{gender:'Woman',ageRange:'35–44',changeIntent:null});
   assert.equal(legacy.participation.unlocked,true);
-  for(const answer of [undefined,null,'','Canada','Something else']) {
-    assert.equal((await owner('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:answer},'PUT')).status,400);
+  for(const answer of [undefined,null,'','Canada','Mostly understated','Something else']) {
+    assert.equal((await owner('/api/profile',{gender:'Woman',ageRange:'35–44',changeIntent:answer},'PUT')).status,400);
   }
   assert.equal((await owner('/api/profile',{gender:'Woman',ageRange:'35–44',country:'Canada'},'PUT')).status,400);
-  assert.equal((await owner('/api/session')).data.profile.personalStyle,null);
+  assert.equal((await owner('/api/session')).data.profile.changeIntent,null);
   assert.equal((await owner('/api/comparisons',upload(ids[0]))).status,201);
   assert.equal((await taken('/api/comparisons',upload(ids[1]))).status,201);
   assert.equal((await owner(`/api/comparisons/${ids[1]}/vote`,{rating:0})).status,200);
-  assert.equal((await owner('/api/profile',{gender:'Woman',ageRange:'35–44',personalStyle:'Mostly understated'},'PUT')).status,200);
-  assert.equal((await owner('/api/session')).data.profile.personalStyle,'Mostly understated');
+  assert.equal((await owner('/api/profile',{gender:'Woman',ageRange:'35–44',changeIntent:'Yes'},'PUT')).status,200);
+  assert.equal((await owner('/api/session')).data.profile.changeIntent,'Yes');
   assert.equal((await db.prepare('SELECT country FROM profiles WHERE user_id=?').bind(ownerId).first()).country,'Canada');
+  assert.equal((await db.prepare('SELECT personal_style FROM profiles WHERE user_id=?').bind(ownerId).first()).personal_style,'Mostly understated');
+  for(const changeIntent of ['Maybe','I’m just here to vote','Yes']) {
+    assert.equal((await owner('/api/profile',{gender:'Woman',ageRange:'35–44',changeIntent},'PUT')).status,200);
+    assert.equal((await owner('/api/session')).data.profile.changeIntent,changeIntent);
+  }
   assert.equal((await owner(`/api/comparisons/${ids[1]}/vote`,{rating:0})).status,200);
   assert.equal((await guest(`/api/my-comparisons/${ids[0]}/results`)).status,401);
   assert.equal((await taken(`/api/my-comparisons/${ids[0]}/results`)).status,404);
@@ -61,19 +66,14 @@ try {
   let result=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data;
   assert.equal(result.comparison.total,20);assert.deepEqual(result.comparison.counts,[7,7,6]);assert.equal(result.audience.gender.groups.length,2);assert.equal(result.audience.age.groups[0].total,20);
   assert.equal(result.audience.country,undefined);
-  assert.equal(result.audience.style.groups[0].label,'Mostly understated');
-  // Unanswered legacy profiles remain Not shared, never assigned a style.
-  await sql(`UPDATE profiles SET personal_style=NULL WHERE user_id LIKE 'night-${stamp}-%'`);
-  let styles=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data.audience.style;
-  assert.equal(styles.groups[0].label,'Not shared');assert.equal(styles.groups[0].total,20);
-  for(let n=0;n<20;n++)await db.prepare('UPDATE profiles SET personal_style=? WHERE user_id=?').bind(n<10?'Mostly understated':'Mostly bold',`night-${stamp}-${n}`).run();
-  styles=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data.audience.style;
-  assert.equal(styles.status,'ready');assert.equal(styles.groups.length,2);
-  assert.equal(styles.groups.every(group=>group.total===10),true);
+  assert.deepEqual(Object.keys(result.audience).sort(),['age','gender']);
+  assert.equal(result.audience.style,undefined);
+  assert.equal(result.audience.intent,undefined);
+  assert.equal(result.audience.changeIntent,undefined);
   assert.equal(JSON.stringify(result).includes('night-'+stamp),false);
   await sql(`DELETE FROM votes WHERE user_id='night-${stamp}-19'`);
   result=(await owner(`/api/my-comparisons/${ids[0]}/results`)).data;
-  assert.deepEqual(result.audience.gender,{status:'waiting',groups:[]});assert.deepEqual(result.audience.style,{status:'waiting',groups:[]});
+  assert.deepEqual(result.audience.gender,{status:'waiting',groups:[]});
   const publicResult=(await guest(`/api/comparisons/${ids[0]}`)).data;
   assert.equal(publicResult.audience,undefined);assert.equal(publicResult.total,19);
   // An older session must still verify the current inbox, even after recent activity.
@@ -102,7 +102,7 @@ try {
   assert.equal((await owner('/api/auth/email-otp/change-email',{newEmail,otp:firstNewCode})).status,400);
   const changed=await owner('/api/auth/email-otp/change-email',{newEmail,otp:newCode});assert.equal(changed.status,200,JSON.stringify(changed));
   const after=(await owner('/api/session')).data;
-  assert.equal(after.user.id,ownerId);assert.equal(after.user.email,newEmail);assert.equal(after.profile.personalStyle,'Mostly understated');
+  assert.equal(after.user.id,ownerId);assert.equal(after.user.email,newEmail);assert.equal(after.profile.changeIntent,'Yes');
   assert.equal((await owner('/api/my-comparisons')).data.comparisons[0].id,ids[0]);
   assert.equal((await owner(`/api/comparisons/${ids[1]}`)).data.myVote,0);
   assert.equal((await owner('/api/my-comparisons')).data.comparisons.length,1);
@@ -148,7 +148,7 @@ try {
   assert.equal((await taken(`/api/comparisons/${ids[0]}`)).status,404);
   assert.equal((await owner(`/api/my-comparisons/${ids[0]}/results`)).data.comparison.total,19);
   const afterBaseline=(await taken('/api/comparisons')).data.filter(i=>baseline.some(b=>b.id===i.id)).map(i=>({id:i.id,counts:i.counts}));assert.deepEqual(afterBaseline,baseline);
-  console.log('PASS: legacy profile preservation, personal-style validation and vote gating, personal-style results and small-group suppression, private results ownership, neutral counting, demographic threshold/subtraction protection, public privacy, email verification, resend/cooldown/old-code invalidation, existing address rejection, same account/history/allowance/votes, old magic-link invalidation, old-address notices for both paths, 30-minute recent-sign-in boundary, stale/future session and client-flag rejection, cross-client sign-in, retired-result access, and all original live comparisons unchanged.');
+  console.log('PASS: legacy profile preservation, intent validation and legacy-answer preservation, gender/age results and small-group suppression, private results ownership, neutral counting, demographic threshold/subtraction protection, public privacy, email verification, resend/cooldown/old-code invalidation, existing address rejection, same account/history/allowance/votes, old magic-link invalidation, old-address notices for both paths, 30-minute recent-sign-in boundary, stale/future session and client-flag rejection, cross-client sign-in, retired-result access, and all original live comparisons unchanged.');
 } finally {await sql(`UPDATE comparisons SET status='retired' WHERE id IN ('${ids[0]}','${ids[1]}')`);}
 
 }finally{await mf.dispose();}

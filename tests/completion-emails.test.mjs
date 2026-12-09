@@ -11,7 +11,7 @@ function fixture({beforeMigration}={}) {
  const DB={prepare(sql){let values=[];return {bind(...args){values=args;return this;},async first(){return sqlite.prepare(sql).get(...values)||null;},async all(){return {results:sqlite.prepare(sql).all(...values)};},_run(){return {meta:sqlite.prepare(sql).run(...values)};},async run(){return this._run();}};},async batch(items){sqlite.exec('BEGIN');try{const result=items.map(s=>s._run());sqlite.exec('COMMIT');return result;}catch(e){sqlite.exec('ROLLBACK');throw e;}}};
  // Historical mail fixtures bypass publication-only limits, covered by creator/billing suites.
  sqlite.exec("INSERT INTO participation(user_id,unlocked_at) VALUES('owner',CURRENT_TIMESTAMP),('voter',CURRENT_TIMESTAMP),('other',CURRENT_TIMESTAMP); DROP INDEX IF EXISTS one_live_free_comparison; DROP INDEX IF EXISTS one_live_comparison; DROP TRIGGER comparison_publication_limit;");
- sqlite.exec("INSERT INTO profiles(user_id,gender,age_range,country,personal_style) SELECT id,'Prefer not to say','35–44','','Mostly understated' FROM user");
+ sqlite.exec("INSERT INTO profiles(user_id,gender,age_range,country,change_intent) SELECT id,'Prefer not to say','35–44','','Yes' FROM user");
  let position=100;
  const add=(id,target=100,owner='owner',total=0)=>{sqlite.prepare("INSERT INTO comparisons(id,name,change,description,image,baseline,position,owner_id,status,created_at) VALUES(?,'Person','Hair',?,'/images/maya-pair.png',?,?,?,'live',CURRENT_TIMESTAMP)").run(id,'Question '+id,JSON.stringify([0,0,total,0,0]),++position,owner);sqlite.prepare('UPDATE comparisons SET feed_limit=? WHERE id=?').run(target,id);};
  beforeMigration?.({sqlite,add});

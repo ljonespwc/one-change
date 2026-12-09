@@ -247,7 +247,7 @@ export default {
       }
       const profile = userId
         ? await env.DB.prepare(
-            "SELECT gender,age_range AS ageRange,personal_style AS personalStyle FROM profiles WHERE user_id=?",
+            "SELECT gender,age_range AS ageRange,change_intent AS changeIntent FROM profiles WHERE user_id=?",
           )
             .bind(userId)
             .first<Profile>()
@@ -288,9 +288,9 @@ export default {
         )
           return json({ error: "Please answer all three questions." }, 400);
         await env.DB.prepare(
-          "INSERT INTO profiles (user_id,gender,age_range,country,personal_style) VALUES (?,?,?,'',?) ON CONFLICT(user_id) DO UPDATE SET gender=excluded.gender,age_range=excluded.age_range,personal_style=excluded.personal_style",
+          "INSERT INTO profiles (user_id,gender,age_range,country,change_intent) VALUES (?,?,?,'',?) ON CONFLICT(user_id) DO UPDATE SET gender=excluded.gender,age_range=excluded.age_range,change_intent=excluded.change_intent",
         )
-          .bind(userId, body.gender, body.ageRange, body.personalStyle)
+          .bind(userId, body.gender, body.ageRange, body.changeIntent)
           .run();
         return json({ ok: true });
       }

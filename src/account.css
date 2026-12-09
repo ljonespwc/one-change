@@ -12,7 +12,7 @@
 .account-profile-form > .dialog-copy { grid-column: 1 / -1; margin: 15px 0 24px; font-size: 15px; }
 .profile-form .field { position: relative; }
 .profile-form .field select { appearance: none; -webkit-appearance: none; padding-right: 44px; }
-.account-profile-form .field { font-size: 14px; margin-bottom: 0; }
+.account-profile-form .field { font-size: 14px; margin-bottom: 0; align-self: end; }
 .account-profile-form .field select { font-size: 16px; height: 51px; border-radius: 12px; padding: 0 44px 0 14px; }
 .profile-select-chevron { position: absolute; right: 16px; bottom: 17.5px; color: #737d96; pointer-events: none; }
 .profile-form select:disabled + .profile-select-chevron { opacity: .5; }
