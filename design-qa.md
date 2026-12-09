@@ -1,5 +1,34 @@
 # One Change — local build verification
 
+## 8 December 2026 — promise below the invitation, local revision
+
+final result: passed
+
+Lance requested moving the peach promise strip to the bottom and reworking the isolated, long desktop button. The prior approved implementation and new capture were opened together at the same 944px banner width. The revised visual target is Option 3 plus these explicit layout instructions. The lavender body now groups the headline, description and content-width button on the left, with a compact three-item reassurance column on the right. The promise closes the banner, with matching bottom corner radii. Mobile stacks the invitation, reassurance, button and closing promise.
+
+Fonts, licensed Jakarta, copy, navy/lavender/peach palette, accessible orange and existing Phosphor icons remain consistent. Desktop CTA is approximately 248px wide and 50px high rather than 288px wide, with 16px text. No extra raster assets, features or copy. The section is 944 × 297px at a 1280 × 900 viewport; responsive layouts have no horizontal overflow at 768, 393 or 320px. Button opens the correct existing upload-unlock dialog and closing it restores focus; no console errors. Viewport overrides reset and the updated local view remains open.
+
+Screenshots in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/review-screenshots/`: `invitation-bottom-promise-banner.jpg`, `invitation-bottom-promise-desktop.jpg` and `invitation-bottom-promise-mobile.jpg`. The earlier `invitation-promise-desktop-banner.jpg` is the before image. Their complete banner views were legible for comparison, with no further crop needed. No actionable P0/P1/P2 findings remain. Build and whitespace checks pass. Local only; no commit, push, deployment or user-data changes. Unrelated working changes preserved.
+
+## 8 December 2026 — invitation promise banner, local review
+
+final result: passed
+
+Selected target: `design-references/invitation-promise-20261208-option3.png`, the third displayed generated image. Actual implementation: `http://127.0.0.1:3487/c/voted-a`, using the existing actual-app read-only fixture. No new service, database change, live vote, checkout, generation, commit, push or deployment. Existing banner visibility and `tryLook` upload/unlock behavior are preserved.
+
+Comparison evidence is in `/Users/lancejones/Documents/ChatGPT/One Change Comparison App/review-screenshots/`: `invitation-promise-reference-normalized.png` and `invitation-promise-desktop-banner.jpg` were opened together in the same comparison input at 944px width. Source PNG is 2079 × 756; its banner crop is 1962 × 535, normalized to 944 × 258. Actual desktop capture is 1280 × 900 at one image pixel per CSS pixel; the banner is 944 × 268. Full desktop, 393px phone and 768px tablet screenshots use the `invitation-promise-` prefix. The complete banner comparison contains legible type and controls, so further focused crops were unnecessary.
+
+Initial P2 findings and fixes: the first implementation was 299px tall with a weaker promise hierarchy and smaller CTA. Reduced padding/gaps and increased promise/button type; final recapture is 268px tall and retains the selected horizontal composition. On phones, “72” and “hours” split across lines; a nonbreaking space keeps the unit together. Both fixes were recaptured and reviewed.
+
+- Typography: existing licensed Jakarta font; 800-weight promise/headline, 18px desktop body/button and readable 14px benefits. No truncation. The real font differs slightly from the generated approximation; natural line wrapping is accepted.
+- Spacing/layout: peach strip, lavender body, full-width heading, copy left/button right and three checkmarks below match the selected structure. The approximately 10px height difference allows the actual 54px control and product line heights. Tablet/phone stack copy, benefits and action; no horizontal overflow at 1280, 768, 393 or 320px.
+- Colors: flat existing lavender and blue button with peach strip. Promise accent darkened from the mock to `#ce550f` for 3.55:1 contrast against `#fce7d4`, sufficient for its large bold text. This intentional accessibility adjustment is the only material palette deviation.
+- Assets: no raster decoration in the selected design. Uses the existing Phosphor CheckCircle icon in regular weight; no new icon dependencies or custom drawings. The selected PNG is design reference only, not shipped as banner content.
+- Copy: all selected wording is present, including the 100-opinions/72-hours promise and three reassurances. No 200-opinion promise or fine print was added.
+- Interaction: button opens the existing ten-opinion unlock dialog with the correct three remaining for the seven-opinion fixture; closing restores button focus. Existing unlocked `/create` handler and visibility conditions are unchanged. No application console errors. Viewport overrides reset and desktop review left open.
+
+Final TypeScript/Vite build and `git diff --check` pass. Unrelated billing, campaign and earlier documentation changes remain. No actionable P0/P1/P2 findings remain; physical-device testing is not claimed.
+
 ## 8 December 2026 — shortened labels released
 
 Source aa3903c passed clean installation, 137 unit/configuration checks, both builds, exact-source GitHub CI and all 13 disposable HTTP suites. Staging passed before production; both serve all 64 matching assets and preserve runtime bindings, migration ledgers and checked saved-data hashes. Hosted voting buttons/results use the five approved labels at desktop and 393/320px phone widths, with loaded photos, no overflow and no captured application errors. Existing production account and saved opinions remain intact. No hosted test data or votes were submitted. RELEASE.md records versions, the deployment-description-only verifier adjustment and rollback points; local review evidence follows.

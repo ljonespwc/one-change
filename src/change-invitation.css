@@ -1,33 +1,51 @@
 .change-invitation {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "copy action" "benefits benefits";
-  gap: 22px 32px;
   margin-top: 36px;
-  padding: 32px 36px;
   border-radius: 24px;
   background: #f0eafa;
 }
-.change-invitation-copy { grid-area: copy; }
-.change-invitation-copy h2 {
-  max-width: 450px;
+.change-invitation-promise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
   margin: 0;
-  font-size: 36px;
+  padding: 14px 28px;
+  border-radius: 0 0 24px 24px;
+  background: #fce7d4;
+  font-size: 34px;
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -1.2px;
+  letter-spacing: -1px;
 }
-.change-invitation-copy p {
+.change-invitation-promise strong { font-weight: inherit; }
+.change-invitation-promise span { color: #ce550f; }
+.change-invitation-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-areas: "copy benefits" "action benefits";
+  gap: 20px 32px;
+  padding: 28px;
+}
+.change-invitation-copy { grid-area: copy; }
+.change-invitation-body h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+.change-invitation-description {
   max-width: 60ch;
   margin: 12px 0 0;
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 18px;
+  line-height: 1.45;
 }
 .change-invitation-benefits {
   grid-area: benefits;
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+  flex-direction: column;
+  align-self: center;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -42,27 +60,41 @@
 .change-invitation-benefits svg { flex: 0 0 auto; color: #7440d3; }
 .change-invitation .change-invitation-action {
   grid-area: action;
-  align-self: end;
-  min-height: 54px;
-  font-size: 15px;
-  box-shadow: 0 4px 0 #c8c7f5;
+  justify-self: start;
+  min-height: 50px;
+  padding: 14px 20px;
+  font-size: 16px;
+  box-shadow: none;
   white-space: nowrap;
 }
 @media (max-width: 900px) {
-  .change-invitation {
+  .change-invitation-promise { font-size: 27px; }
+  .change-invitation-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "copy" "benefits" "action";
-    gap: 22px;
+    gap: 18px;
   }
-  .change-invitation-action { justify-self: start; }
+  .change-invitation-body h2 { font-size: 30px; }
+  .change-invitation-benefits { flex-direction: row; flex-wrap: wrap; gap: 12px 24px; }
 }
 @media (max-width: 600px) {
-  .change-invitation { margin-top: 28px; padding: 24px; border-radius: 20px; }
-  .change-invitation-copy h2 { font-size: 26px; letter-spacing: -.8px; }
+  .change-invitation { margin-top: 28px; border-radius: 20px; }
+  .change-invitation-promise {
+    display: block;
+    padding: 20px 24px;
+    border-radius: 0 0 20px 20px;
+    font-size: 25px;
+    letter-spacing: -.7px;
+  }
+  .change-invitation-promise span { display: block; margin-top: 6px; }
+  .change-invitation-body { padding: 24px; }
+  .change-invitation-body h2 { font-size: 26px; letter-spacing: -.8px; }
+  .change-invitation-description { font-size: 16px; }
   .change-invitation-benefits { flex-direction: column; gap: 10px; }
-  .change-invitation-action { justify-self: stretch; padding-inline: 12px; white-space: normal; }
+  .change-invitation .change-invitation-action { justify-self: stretch; padding-inline: 12px; white-space: normal; }
 }
 @media (max-width: 360px) {
-  .change-invitation { padding: 22px 18px; }
-  .change-invitation-copy h2 { font-size: 24px; }
+  .change-invitation-promise { padding: 18px; font-size: 23px; }
+  .change-invitation-body { padding: 22px 18px; }
+  .change-invitation-body h2 { font-size: 24px; }
 }

@@ -1501,16 +1501,22 @@ function VotingApp() {
           </div>
           {results && !holdingVote && !repeatVoting && !item.isOwner && !session.participation?.activeLook && (
             <section className="change-invitation" aria-labelledby="change-invitation-title">
-              <div className="change-invitation-copy">
-                <h2 id="change-invitation-title">Got a change of your own in mind?</h2>
-                <p>That look you keep coming back to? See what people think before you take the plunge.</p>
+              <div className="change-invitation-body">
+                <div className="change-invitation-copy">
+                  <h2 id="change-invitation-title">That look you keep thinking about?</h2>
+                  <p className="change-invitation-description">A shorter cut. Different glasses. A bolder colour. See it on your own photo, then find out what people think before you decide.</p>
+                </div>
+                <ul className="change-invitation-benefits">
+                  {['Free to post your change', 'No hurtful ratings', 'No comments from voters'].map(benefit => (
+                    <li key={benefit}><CheckCircle size={25} weight="regular" aria-hidden="true"/><span>{benefit}</span></li>
+                  ))}
+                </ul>
+                <button className="primary change-invitation-action" onClick={tryLook}>Get opinions on my change</button>
               </div>
-              <ul className="change-invitation-benefits">
-                {['Fresh eyes beyond friends and family', 'No attractiveness ratings', 'The final decision stays yours'].map(benefit => (
-                  <li key={benefit}><CheckCircle size={25} weight="duotone" aria-hidden="true"/><span>{benefit}</span></li>
-                ))}
-              </ul>
-              <button className="primary change-invitation-action" onClick={tryLook}>Get opinions on my change</button>
+              <p className="change-invitation-promise">
+                <strong>100 opinions within 72&nbsp;hours.</strong>{' '}
+                <span>That’s our promise.</span>
+              </p>
             </section>
           )}
         </main>
