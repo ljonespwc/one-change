@@ -308,10 +308,6 @@ figcaption {
   gap: 24px;
   flex-wrap: wrap;
 }
-.pre-vote-actions {
-  justify-content: space-between;
-  margin-top: 23px;
-}
 .secondary-actions {
   display: flex;
   align-items: center;
@@ -350,12 +346,6 @@ figcaption {
   min-width: 44px;
   justify-content: center;
   color: inherit;
-}
-.saving {
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 12px;
 }
 .repeat-toolbar {
   display: flex;

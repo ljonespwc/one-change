@@ -169,6 +169,6 @@ export function useHumanCheck(action:'signin'|'vote', active=true) {
   return {getToken,prepare,cancel,waiting,interactive,element:<div ref={prompt} className="human-check" data-action={action} data-interactive={interactive} hidden={!active && !waiting}>
     {interactive && action==='vote' && <p className="human-check-instruction" role="status"><strong>One quick check before you vote</strong><span>Check the box below to continue.</span></p>}
     <div ref={attach}/>
-    {waiting && <p className="small muted" role="status">{interactive ? action==='vote' ? 'Your choice is still here.' : 'Please check the box to continue. Your choice is still here.' : 'Checking your connection…'}</p>}
+    {waiting && <p className={action==='vote' && !interactive ? 'sr-only' : 'small muted'} role="status">{interactive ? action==='vote' ? 'Your choice is still here.' : 'Please check the box to continue. Your choice is still here.' : 'Checking your connection…'}</p>}
   </div>};
 }

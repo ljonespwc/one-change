@@ -1241,14 +1241,20 @@ function VotingApp() {
             </button>
           </div>
           <section className="voting" aria-label="Voting status">
-            {(results || repeatVoting) && <div className="comparison-actions post-vote-actions">
-              <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>{feedBusy ? "Loading…" : "Next change"}</button>
-            </div>}
             {!results && consecutiveSkips >= 5 && !skipNudgeDismissed && <aside className="skip-nudge" aria-label="Voting reminder">
               <p className="skip-nudge-copy" role="status">Your honest opinion could help {item.name} decide.</p>
               <button type="button" className="skip-nudge-dismiss" aria-label="Dismiss voting reminder" onClick={() => setSkipNudgeDismissed(true)}><X size={18}/></button>
             </aside>}
-            {busy && <p className="saving" role="status">{voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…'}</p>}
+            <div className={`comparison-actions comparison-navigation ${results || repeatVoting ? 'post-vote-actions' : 'pre-vote-actions'}`}>
+              {results || repeatVoting ? (
+                <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>
+                  {busy ? voteCheck.waiting ? "Checking…" : "Saving…" : feedBusy ? "Loading…" : "Next change"}
+                </button>
+              ) : (
+                <div className="quiet-actions"><button onClick={skip} disabled={busy || feedBusy}>{feedBusy ? "Loading…" : "Skip"}</button></div>
+              )}
+            </div>
+            <p className="sr-only" role="status">{busy ? voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…' : ''}</p>
             {item.isOwner && <a className="library-result-link comparison-results-link" href={`/your-comparisons/${item.id}`}><span>See your full results</span><ArrowRight size={17} aria-hidden="true" /></a>}
             {error && !modal && (
               <p className="error" role="alert">
@@ -1264,15 +1270,24 @@ function VotingApp() {
               </p>
             )}
           </section>
-          {!results && !repeatVoting && (
-            <div className="comparison-actions pre-vote-actions">
-              <div className="quiet-actions">
-                <button onClick={skip} disabled={busy || feedBusy}>
-                  {feedBusy ? "Loading…" : "Skip"}
-                </button>
+          <section className="change-invitation" aria-labelledby="change-invitation-title">
+            <div className="change-invitation-body">
+              <div className="change-invitation-copy">
+                <h2 id="change-invitation-title">That look you keep thinking about?</h2>
+                <p className="change-invitation-description">A shorter cut. Different glasses. A bolder colour. See it on your own photo, then find out what people think before you decide.</p>
               </div>
+              <ul className="change-invitation-benefits">
+                {['Free to post your change', 'No hurtful ratings', 'No comments from voters'].map(benefit => (
+                  <li key={benefit}><CheckCircle size={25} weight="regular" aria-hidden="true"/><span>{benefit}</span></li>
+                ))}
+              </ul>
+              <button className="primary change-invitation-action" onClick={tryLook}>Get opinions on my change</button>
             </div>
-          )}
+            <p className="change-invitation-promise">
+              <strong>100 opinions within 72&nbsp;hours.</strong>{' '}
+              <span>That’s our promise.</span>
+            </p>
+          </section>
           <div className="secondary-actions">
             <div className="repeat-toolbar">
               <button
@@ -1316,26 +1331,6 @@ function VotingApp() {
               </button>
             </div>
           </div>
-          {results && !repeatVoting && !item.isOwner && !session.participation?.activeLook && (
-            <section className="change-invitation" aria-labelledby="change-invitation-title">
-              <div className="change-invitation-body">
-                <div className="change-invitation-copy">
-                  <h2 id="change-invitation-title">That look you keep thinking about?</h2>
-                  <p className="change-invitation-description">A shorter cut. Different glasses. A bolder colour. See it on your own photo, then find out what people think before you decide.</p>
-                </div>
-                <ul className="change-invitation-benefits">
-                  {['Free to post your change', 'No hurtful ratings', 'No comments from voters'].map(benefit => (
-                    <li key={benefit}><CheckCircle size={25} weight="regular" aria-hidden="true"/><span>{benefit}</span></li>
-                  ))}
-                </ul>
-                <button className="primary change-invitation-action" onClick={tryLook}>Get opinions on my change</button>
-              </div>
-              <p className="change-invitation-promise">
-                <strong>100 opinions within 72&nbsp;hours.</strong>{' '}
-                <span>That’s our promise.</span>
-              </p>
-            </section>
-          )}
         </main>
       ) : null}
       {(!loading || pathname === "/contact") && <AppFooter pathname={pathname} onShare={() => setModal("site-share")} />}
