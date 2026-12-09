@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Centered voting controls and removal of Skip — released, 9 December 2026
+
+Lance approved the local before/after layouts and authorized commit, push and release through staging to production. Application source `8bc5f7ecf9c51a2fac52da3ccc1a7bf80f146cb4` removes Skip, its handler/state and the five-skip reminder. The full “Send this change to a friend” link stays centered at every size. Before voting, the invitation follows sharing without reserved navigation space. After a choice, the original-size centered Next change button adds one 84px row; owners and local Repeat voting retain Next. Routine Checking/Saving remains inline and accessible. No vote-rule, animation, billing, analytics, provider or schema change. Meta Ads and unrelated canonical billing/documentation work are excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `5134cbab-2654-430a-93fa-a522150531ee` | `28f24a51-cd66-4d7b-b273-3dcbd4dc5174` |
+| Production | `449003c1-30c9-4db9-9c05-6f054a7f2a57` | `fcddd191-70d2-4478-8992-6958f4552595` |
+
+Clean installation, 136 core tests, four human-verification checks, all 13 disposable HTTP suites, TypeScript, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48424727017) pass. Staging passed before production. All 64 served assets per host match identical build manifests. Health, public photos, private admin/mail protection and unavailable-change handling pass. Runtime settings, stored-record hashes/counts, migration ledgers and foreign keys are preserved. No migration was needed; public inventory remains 122 staging / 123 production changes.
+
+Local browser checks cover both states at 1280/768/390/320px, keyboard selection, first-choice locking, sharing before/after, and Next loading a fresh unvoted comparison. The invitation stays mounted; adding Next creates the one intended 84px position change with no extra Saving row. Staging verifies both layouts at all four widths using an existing browser-only guest choice, sharing before/after, zoom to 125%, and the correct sign-in gate when Next follows five guest choices. Production verifies the unvoted layout at all four widths with its existing 12-opinion account, sharing, zoom to 125% with Escape dismissal, unavailable-change recovery and the unchanged phone homepage. Sharing is centered, no Skip/empty navigation row remains before voting, and there is no horizontal overflow. No production vote was submitted; post-vote UI was covered locally and on staging. No hosted account, draft, upload, report, payment, generation or email was created. No application console errors; known third-party Turnstile iframe diagnostics remain without a visible failure. Physical-device testing is not claimed. Temporary viewport overrides were reset and test tabs closed.
+
+Private snapshots, scope checks, manifests, CI/build logs and browser/deployment receipts are in `.wrangler/release-checkpoints/2026-12-09-centered-voting/` in the centered-voting-release worktree. The previous versions above are code rollback points; no database rollback is needed. This documentation follow-up does not change deployed application source.
+
 ## Upload-unlock banner copy and mobile spacing — released, 9 December 2026
 
 Lance approved the local copy and compact phone layout and authorized release through staging to production. Source `990fd4d0ca1453a2409db8be32a043bac02989f4` changes the unlocked/no-live-change banner to “You’ve unlocked free posting.”, “Get opinions on a change you’re considering.” and the text-style action “Create my change”. Desktop/tablet retain the action alongside the copy. At 600px and below it sits directly beneath the copy with no extra row gap and a 32px target, making the banner 22px shorter than the initial local revision. Existing unlock rules, creator tracker, CTA handler, lower invitation, voting and providers are unchanged. Unrelated billing/campaign work is excluded.

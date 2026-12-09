@@ -1,8 +1,8 @@
 # OneChange
 
-## Skip reminder alignment — live, 9 December 2026
+## Centered sharing and voting navigation — live, 9 December 2026
 
-The reminder after five skips now centers its sentence and keeps a 44px dismiss target at the right. Verified at phone, tablet and desktop widths through staging and production as `8b640a1`, with voting behavior and saved data unchanged. See RELEASE.md.
+Skip and its reminder are removed. “Send this change to a friend” stays centered at every size. Before voting, the invitation follows sharing without an empty navigation row. After a choice, Next change appears centered; owners and local Repeat voting retain access to Next. Released as `8bc5f7e` through staging and production after full CI, responsive checks and asset/data/settings verification. Meta Ads and unrelated billing work are excluded. See RELEASE.md.
 
 ## Preference voting — live, 9 December 2026
 
