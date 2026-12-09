@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Persistent voting invitation and stable feedback — released, 9 December 2026
+
+Lance approved the local layout and authorized commit, push and deployment through staging to production. Source `d4260fa4cff5dd32cae2a58a06479bd628dd3e3f` keeps the invitation mounted before voting, through saving/results and between changes. Sound, Report and local Repeat voting sit below it. Skip/Next share an 80px navigation row; routine Checking/Saving feedback appears inside the disabled button and accessible status without adding vertical space. Required verification, errors and retry controls remain visible. Banner copy, voting rules, Arcade reactions, providers, data and schema are unchanged. Unrelated billing/campaign work is excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `12673c66-0c58-4c78-8546-52cb66287c94` | `5788aa4c-4e11-4365-b56c-0e01ab7b4b29` |
+| Production | `cd493b00-840f-4f2c-b111-bcc3c66128c5` | `8d37cca1-ec43-4ce8-947f-f10ed99ccce6` |
+
+Clean installation, 136 core tests, four human-verification checks, all 13 disposable HTTP suites, TypeScript, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48392766028) pass. Staging passed before production. All 64 served assets per host match; staging and production manifests are identical. Health, public photos, unavailable-change handling and private admin/mail protection pass. Runtime settings, saved-record hashes/counts, foreign keys and migration ledgers are preserved. No migration was run; public inventory remains 122 staging / 123 production changes.
+
+Local authenticated voting, guest voting and reduced-motion keyboard voting showed no banner displacement through checking/saving/results. Hosted browser checks pass at 1280/768/390/320px with no overflow, an 80px navigation row and controls below the invitation. Staging guest voting retained the same banner element and position, locked the choice and survived reload; Next retained the banner during loading. Zoom, Sound, Report and the invitation unlock dialog work. Production checks were read-only: the existing account showed 12 opinions, zoom reached 125%, Report opened/dismissed, and the homepage retained its existing layout with no Arcade nodes or broken images. No application console errors were captured. No hosted server vote, account, report, upload, purchase, generation or email was created. Physical-device testing is not claimed.
+
+Private snapshots, manifests, CI/build logs, deployment receipts and browser observations are in `.wrangler/release-checkpoints/2026-12-09-stable-voting/` in the stable-voting-release worktree. Previous versions above are code rollback points; no database rollback is needed. This documentation follow-up changes no deployed source.
+
 ## Arcade Selection and consistent photo outlines — released, 9 December 2026
 
 Lance selected Arcade Selection and authorized production release and disposal of the motion study. Source `40c936f413b7a374311d396591efa382c57c5e48` brings corner brackets, a brief sheen/photo pulse, four sparkles, button bounce and face response to the change page. Effects start together without delaying percentages. No preference animates its own pill while both photos remain still. Old halo code is removed; reduced motion stays static. Homepage and upload selection behavior is unchanged. The shared photo frame loses its solid bottom shadow everywhere, retaining one uniform outline. No demo image-spacing workaround, dependency, server, schema or paid-provider change is included. Unrelated billing/campaign work is excluded.
