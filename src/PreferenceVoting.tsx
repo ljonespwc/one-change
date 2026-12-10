@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowsOut, Check, CornersOut, Sparkle } from '@phosphor-icons/react';
+import { ArrowBendLeftUp, ArrowsOut, Check, CornersOut, Sparkle } from '@phosphor-icons/react';
 import type { Comparison } from './comparison';
 import { ComparisonImage } from './ComparisonImage';
 import { ImageViewer } from './create/ImageViewer';
@@ -75,12 +75,14 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
     <div className="preference-choices" role="group" aria-label="Your preference">
       {preferenceKeys.map((value, index) => {
         const label = preferenceLabels[index];
+        const photoArrow = inviteVote && value !== 'neither' ? <ArrowBendLeftUp className="preference-photo-arrow" weight="bold" aria-hidden="true" focusable="false" /> : null;
         const button = <button key={value} type="button" data-choice={value} className={`preference-choice-pill preference-${value}`} aria-pressed={choice === value} aria-disabled={locked}
           aria-label={showResults ? `${label}: ${percentages[index]} percent${choice === value ? ', your choice' : ''}` : value === 'neither' ? label : `Prefer ${label.toLowerCase()}`}
           onClick={() => vote(index)}>
-          {face(value)}<span className="preference-pill-copy">
+          {value === 'original' && photoArrow}{face(value)}<span className="preference-pill-copy">
             {choice === value && <Check size={16} weight="bold" aria-hidden="true" />}{showResults ? percentage(index) : value === 'neither' ? label : 'Prefer this'}
           </span>
+          {value === 'edited' && photoArrow}
         </button>;
         return animateSelection ? <div key={value} className={`preference-choice-shell preference-${value}`}>
           {button}{value === 'neither' && <SelectionEffects neutral />}

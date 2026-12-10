@@ -48,6 +48,10 @@
 /* Arcade Selection is enabled only on the change page. */
 .preference-arcade .preference-photo { transform-origin: 50% 60%; }
 .preference-choice-shell { position: relative; width: 100%; max-width: 210px; }
+.preference-photo-arrow { flex: 0 0 22px; width: 22px; height: 22px; color: var(--preference-colour); stroke: currentColor; stroke-width: 8; stroke-linejoin: round; pointer-events: none; }
+.preference-original > .preference-photo-arrow { margin-left: 8px; }
+.preference-edited > .preference-photo-arrow { margin-left: 5px; transform: scaleX(-1); }
+.preference-inviting[data-results="true"] .preference-choice-pill[aria-pressed="false"] > .preference-photo-arrow { color: #919caf; }
 .preference-choice-shell:has([aria-pressed="true"]) { z-index: 5; }
 .preference-arcade .preference-choice-pill { position: relative; overflow: visible; height: 100%; }
 .preference-arcade .preference-face { position: relative; z-index: 6; }
@@ -86,6 +90,9 @@
 .preference-next .primary { min-width: 190px; }
 /* Size the row to its actual space, including homepage cards and phone previews. */
 @container (max-width: 600px) {
+  .preference-photo-arrow { flex-basis: 18px; width: 18px; height: 18px; }
+  .preference-original > .preference-photo-arrow { margin-left: 5px; }
+  .preference-edited > .preference-photo-arrow { margin-left: 2px; }
   .preference-thanks { bottom: 14px; }
   .preference-thanks > span { gap: 7px; padding: 10px 13px; font-size: 13px; }
   .preference-thanks-emoji { font-size: 18px; }
@@ -105,6 +112,9 @@
   .preference-pill-percent { font-size: 18px; }
 }
 @container (max-width: 330px) {
+  .preference-photo-arrow { position: absolute; top: 10px; left: 10px; margin: 0; }
+  .preference-original > .preference-photo-arrow { margin: 0; }
+  .preference-edited > .preference-photo-arrow { left: auto; right: 10px; margin: 0; }
   .preference-choice-pill { flex-direction: column; gap: 0; min-height: 62px; padding: 4px 3px; font-size: 11px; }
   .preference-choices .preference-face { width: 26px; height: 26px; flex-basis: 26px; }
   .preference-choices .preference-face .reaction-character { --character-size: 26px; }
