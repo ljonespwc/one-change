@@ -1798,3 +1798,12 @@ Lance approved release after local review. Source `5642291` passed a clean insta
 Staging browser checks cover signed-out account entry, phone sign-in dialog/open-close and navigation to the three-choice voting page, without horizontal overflow. There was no signed-in staging session; hosted profile saving was not repeated. Production’s existing signed-in account shows the exact new question/three answers, blank intent, unchanged age/gender and 12 opinions. At 1280/768px the selects align; 390/320px stack without overflow. Private-results navigation and earned posting access remain intact. No production answer or vote was submitted. Production console has no errors; staging has its previously observed Turnstile iframe diagnostics without a visible failure. Viewport overrides were cleared and test tabs closed. Local disposable account/onboarding tests cover saving every new answer, returning-user continuation, validation and privacy. Physical-device testing is not claimed.
 
 See RELEASE.md for deployment receipts and the migration-aware rollback boundary. Canonical Meta Ads/backlog and unrelated billing edits remain outside the release.
+
+
+## N36 pressable voting controls and rotating thank-yous — release candidate, 9 December 2026
+
+The change page uses lightly coloured, raised blue/gold/purple pills with coloured faces before selection. Chosen colour strengthens and other choices mute when percentages appear. The Help me decide label and heart are removed; the original 14px desktop / 12px phone photo-to-control spacing is retained. Homepage and upload previews keep their existing treatment.
+
+A small non-interactive acknowledgement overlays the photo pair for 2.6 seconds alongside Arcade Selection. The 25 approved emoji messages live in src/voteThanks.ts and shuffle once per tab without repeating until the whole set is used, including no adjacent repeat across sets. Replay cancels the previous animation; reduced motion shows a static acknowledgement before clearing it. No layout height, voting rule, API, database or paid-provider change.
+
+Local review: TypeScript/build and 139 tests pass. Desktop, 768px tablet, 390px and 320px phone layouts pass. All 25 messages fit at 320px; the row stays stable during selection. All three choices, rapid replay, zoom, keyboard selection, ordinary first-choice locking and reduced motion were checked. Exact final gap and absence of the removed label were rechecked after Lance's last revision. Hosted release checks remain pending.

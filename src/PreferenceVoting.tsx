@@ -6,6 +6,7 @@ import { ImageViewer } from './create/ImageViewer';
 import { ReactionCharacter, useCharacterMotion } from './ReactionCharacter';
 import { preferenceKeys, preferenceLabels, preferencePercentages, type Preference } from './preferences';
 import { animatePreference } from './animatePreference';
+import { nextVoteThanks, type VoteThanks } from './voteThanks';
 import './preferences.css';
 
 export function PreferenceFace({ choice, colour = true, play }: { choice: Preference; colour?: boolean; play?: number }) {
@@ -26,12 +27,13 @@ function SelectionEffects({ neutral = false }: { neutral?: boolean }) {
   </>;
 }
 
-export function PreferenceVoting({ item, showResults = false, disabled = false, repeat = false, animateSelection = false, reaction, onVote }: {
+export function PreferenceVoting({ item, showResults = false, disabled = false, repeat = false, animateSelection = false, inviteVote = false, reaction, onVote }: {
   item: Comparison; showResults?: boolean; disabled?: boolean; repeat?: boolean;
-  animateSelection?: boolean;
+  animateSelection?: boolean; inviteVote?: boolean;
   reaction?: { rating: number; sequence: number } | null; onVote?: (rating: number) => void;
 }) {
   const [enlarged, setEnlarged] = useState<'original' | 'edited' | null>(null);
+  const [thankYou, setThankYou] = useState<VoteThanks | null>(null);
   const region = useRef<HTMLElement>(null), animatedSequence = useRef(0);
   const motion = useCharacterMotion();
   const choice = item.myVote === null ? null : preferenceKeys[item.myVote + 1];
@@ -40,17 +42,18 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
   useLayoutEffect(() => {
     if (!reaction || animatedSequence.current === reaction.sequence) return;
     animatedSequence.current = reaction.sequence;
-    if (!animateSelection || !motion || !region.current) return;
-    return animatePreference(region.current, preferenceKeys[reaction.rating + 1]);
-  }, [reaction, motion, animateSelection]);
+    if (!animateSelection || !showResults || !region.current) return;
+    if (inviteVote) setThankYou(nextVoteThanks());
+    return animatePreference(region.current, preferenceKeys[reaction.rating + 1], motion);
+  }, [reaction, motion, animateSelection, showResults, inviteVote]);
   function vote(index: number) { if (!locked) onVote?.(index - 1); }
   function percentage(index: number) {
     return <strong className="preference-pill-percent">{percentages[index]}<span>%</span></strong>;
   }
   function face(value: Preference) {
-    return <PreferenceFace choice={value} colour={choice === value} play={choice === value ? reaction?.sequence : undefined} />;
+    return <PreferenceFace choice={value} colour={choice === value || (inviteVote && !showResults)} play={choice === value ? reaction?.sequence : undefined} />;
   }
-  return <section className={`preference-vote${animateSelection ? ' preference-arcade' : ''}`} ref={region} aria-label="Choose your preference">
+  return <section className={`preference-vote${animateSelection ? ' preference-arcade' : ''}${inviteVote ? ' preference-inviting' : ''}`} data-results={showResults} ref={region} aria-label="Choose your preference">
     <div className="photo-pair preference-photos">
       {(['original', 'edited'] as const).map((side, position) => {
         const label = preferenceLabels[position * 2];
@@ -65,6 +68,9 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
           </div>
         </figure>;
       })}
+      {inviteVote && <div className="preference-thanks" aria-hidden="true">
+        <span><span className="preference-thanks-emoji">{thankYou?.emoji}</span>{thankYou?.text}</span>
+      </div>}
     </div>
     <div className="preference-choices" role="group" aria-label="Your preference">
       {preferenceKeys.map((value, index) => {
@@ -81,7 +87,7 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
         </div> : button;
       })}
     </div>
-    <p className="sr-only" role="status">{showResults ? `${choice ? `You chose ${preferenceLabels[item.myVote! + 1]}. ` : ''}${preferenceLabels.map((label, index) => `${label}: ${percentages[index]} percent`).join('. ')}.` : ''}</p>
+    <p className="sr-only" role="status">{showResults ? `${inviteVote && reaction && thankYou ? `${thankYou.text}${/[.!?]$/.test(thankYou.text) ? '' : '.'} ` : ''}${choice ? `You chose ${preferenceLabels[item.myVote! + 1]}. ` : ''}${preferenceLabels.map((label, index) => `${label}: ${percentages[index]} percent`).join('. ')}.` : ''}</p>
     {enlarged && <ImageViewer label={enlarged === 'original' ? 'Original photo' : 'Proposed change'} close={() => setEnlarged(null)} frame={{ ratio: item.framing?.ratio || 1, image: <ComparisonImage item={item} side={enlarged} /> }} />}
   </section>;
 }

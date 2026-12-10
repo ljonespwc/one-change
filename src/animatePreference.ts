@@ -2,7 +2,7 @@ import type { Preference } from './preferences';
 
 // Arcade Selection: one simultaneous, cancellable batch. Replays replace the
 // current effects; results and controls never wait for animation to finish.
-export function animatePreference(region: HTMLElement, choice: Preference) {
+export function animatePreference(region: HTMLElement, choice: Preference, motion = true) {
   const animations: Animation[] = [];
   const button = region.querySelector<HTMLElement>(`[data-choice="${choice}"]`);
   const photo = region.querySelector<HTMLElement>(`[data-photo="${choice}"]`);
@@ -12,6 +12,16 @@ export function animatePreference(region: HTMLElement, choice: Preference) {
   const animate = (element: Element | null | undefined, frames: Keyframe[], duration: number) => {
     if (element) animations.push(element.animate(frames, { duration, easing: 'cubic-bezier(.2,.8,.25,1)' }));
   };
+  const cancel = () => animations.forEach(animation => animation.cancel());
+
+  // Acknowledge the choice without moving the layout or delaying the results.
+  animate(region.querySelector('.preference-thanks'), motion ? [
+    { opacity: 0, transform: 'translateY(10px) scale(.96)' },
+    { opacity: 1, transform: 'translateY(0) scale(1)', offset: .08 },
+    { opacity: 1, transform: 'translateY(0) scale(1)', offset: .78 },
+    { opacity: 0, transform: 'translateY(-6px) scale(.99)' },
+  ] : [{ opacity: 1 }, { opacity: 1, offset: .999 }, { opacity: 0 }], 2600);
+  if (!motion) return cancel;
 
   animate(button, [
     { transform: 'translateY(0) scale(1)' },
@@ -48,5 +58,5 @@ export function animatePreference(region: HTMLElement, choice: Preference) {
     { transform: 'translateY(0) scale(1)' },
   ], 480);
 
-  return () => animations.forEach(animation => animation.cancel());
+  return cancel;
 }

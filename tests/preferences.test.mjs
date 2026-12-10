@@ -3,7 +3,34 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { preferencePercentages, validPreference } from '../src/preferences.ts';
+import { createVoteThanksPicker, voteThanks } from '../src/voteThanks.ts';
 const migrations=new URL('../migrations/',import.meta.url);
+test('thank-yous cover all 25 approved messages before repeating, including shuffle boundaries',()=>{
+  assert.equal(voteThanks.length,25);
+  assert.equal(new Set(voteThanks.map(message=>message.text)).size,25);
+  for(const random of [()=>0,()=>.999999,Math.random]) {
+    const pick=createVoteThanksPicker(random);
+    let previous;
+    for(let cycle=0;cycle<10;cycle++) {
+      const seen=new Set();
+      for(let i=0;i<voteThanks.length;i++) {
+        const message=pick();
+        assert.ok(voteThanks.includes(message));
+        assert.ok(message.emoji);
+        assert.notEqual(message,previous);
+        assert.ok(!seen.has(message));
+        seen.add(message);previous=message;
+      }
+      assert.equal(seen.size,25);
+    }
+  }
+});
+test('thank-you order is shuffled and picker instances have independent progress',()=>{
+  const first=createVoteThanksPicker(()=>0), same=createVoteThanksPicker(()=>0), other=createVoteThanksPicker(()=>.999999);
+  const sequence=Array.from({length:25},first);
+  assert.deepEqual(sequence,Array.from({length:25},same));
+  assert.notDeepEqual(sequence,Array.from({length:25},other));
+});
 test('three preferences, honest whole percentages, and empty results',()=>{
   for(const value of [-1,0,1]) assert.ok(validPreference(value));
   for(const value of [-2,2,3,.5,null,'1',NaN]) assert.equal(validPreference(value),false);
