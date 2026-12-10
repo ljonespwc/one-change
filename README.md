@@ -1,5 +1,9 @@
 # OneChange
 
+## Contained preference arrows — live, 9 December 2026
+
+Bold curved arrows now sit fully inside the two photo-preference pills on the change page, connecting each choice to its photo. No preference has no arrow. Responsive layouts preserve the button heights, reactions and thank-yous. Released as `82633de` through staging and production after full CI, browser checks and asset/data/settings verification. Other pages, Meta Ads and unrelated billing work are unchanged. See RELEASE.md.
+
 ## Pressable voting controls and thank-yous — live, 9 December 2026
 
 The change page now has coloured, raised preference buttons and 25 shuffled emoji thank-yous that briefly appear over the photos. The Help me decide label is removed; the compact photo-to-button spacing is retained. Existing reactions, zoom, locking and reduced-motion support remain. Released as `51bed66` through staging and production after full CI, responsive browser checks and asset/data/settings verification. Homepage, Meta Ads and unrelated billing work are unchanged. See RELEASE.md. The local repeat-voting review remains at http://localhost:3498/c/review-copper.

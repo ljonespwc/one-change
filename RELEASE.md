@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Contained photo-preference arrows — released, 9 December 2026
+
+Lance approved the desktop, phone and tablet previews and authorized commit, GitHub push, staging and production release. Source [`82633de`](https://github.com/ljonespwc/one-change/commit/82633de20795d1db1edffc8af7df2b3abe17c8b6).
+
+The change page adds a bold curved arrow fully inside each photo-preference pill: Original on the left, Proposed change mirrored on the right, and no arrow on No preference. The existing icon set supplies the shape. Icons use 22px on desktop and 18px in compact controls; the smallest layout puts them beside the face above the label. They mute with unselected results and add no layout height or interactive target. Photos still open zoom; the three choices, Arcade reactions, percentages and 25 thank-yous are unchanged. Homepage, uploader previews, Meta Ads and unrelated billing work are excluded. No dependency, API, voting-rule, provider or schema change.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `a28086fd-da68-4b88-9a5d-c895011c67a4` | `b8b739a3-1bff-4aa6-8d00-e3287ecfd377` |
+| Production | `5dffac07-5355-4d54-b1d9-334c74b00f15` | `adf9f72c-2c4d-41b6-b8db-6b5b026c134c` |
+
+A clean installation, 139 core tests, four human-verification tests, all 13 disposable HTTP suites, TypeScript, both builds and [exact-source CI](https://github.com/ljonespwc/one-change/actions/runs/48472993219) pass. Staging passed before production. All 64 served assets on each host match identical manifests. Health, public photos, missing-change handling and private admin/mail protections pass. Runtime settings, saved-record hashes/counts, migration ledgers and foreign-key integrity are unchanged. No migration ran; public inventory remains 122 staging / 123 production changes.
+
+In-app browser checks covered 320px and 390px phones, 768px tablet and 1280px desktop on both hosts. The arrows stay inside aligned pills without overlapping faces or text or causing horizontal overflow. Staging saved results retain percentages, locked choices and muted arrows at all four widths. Original/proposed photo zoom opens, reaches 125% and closes; production sharing opens and closes without sending. Both homepages have no arrows. Live production was checked without casting new votes or making purchases. Local repeat-voting checks exercised all three choices, keyboard selection, reactions and rotating thank-yous. No application console errors appeared; production logged only obfuscated third-party Turnstile debug messages. Temporary viewport overrides were reset and verification tabs closed; the three local preview tabs remain available.
+
+Private scope snapshots, logs, manifests, data/settings fingerprints and deployment/browser receipts are in `.wrangler/release-checkpoints/2026-12-09-contained-arrows/` in the contained-arrows-release worktree. The previous Workers above are code rollback points; no database rollback is needed. This documentation follow-up changes no deployed application code.
+
 ## Pressable voting controls and rotating thank-yous — released, 9 December 2026
 
 Lance approved the final local treatment and authorized commit, GitHub push, staging and production release. Source [`51bed66`](https://github.com/ljonespwc/one-change/commit/51bed661b26ff9a9128a63e67ffd0fe6c2ccc447).
