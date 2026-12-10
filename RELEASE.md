@@ -1,5 +1,22 @@
 # Cloudflare release runbook
 
+## Pressable voting controls and rotating thank-yous — released, 9 December 2026
+
+Lance approved the final local treatment and authorized commit, GitHub push, staging and production release. Source [`51bed66`](https://github.com/ljonespwc/one-change/commit/51bed661b26ff9a9128a63e67ffd0fe6c2ccc447).
+
+The change page now has lightly coloured, raised blue/gold/purple preference pills and coloured faces before selection. Chosen colour strengthens and the other choices mute when percentages appear. The Help me decide label and heart are removed, retaining the compact 14px desktop / 12px phone photo-to-button gap. One of 25 approved emoji thank-yous appears over the photo pair for 2.6 seconds alongside Arcade Selection. Messages shuffle across changes in the same tab without repeating until the set is used, including no immediate repeat between sets. Replays cancel the prior animation; reduced motion shows a static acknowledgement. The overlay adds no layout height and does not intercept taps. Homepage and uploader previews retain their existing treatment. Voting rules, API, schema and providers are unchanged. Meta Ads and unrelated billing work are excluded.
+
+| Environment | Released Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `b8b739a3-1bff-4aa6-8d00-e3287ecfd377` | `3f800fa1-3ff4-451b-b0ab-f693fa146241` |
+| Production | `adf9f72c-2c4d-41b6-b8db-6b5b026c134c` | `9f64fcb0-4e4a-4625-869c-1558f0ac4468` |
+
+A clean installation, 139 core tests, four human-verification tests, all 13 disposable HTTP suites, TypeScript, both builds and [exact-source GitHub CI](https://github.com/ljonespwc/one-change/actions/runs/48467874699) pass. Staging passed before production. All 64 served assets on each host match identical build manifests. Health, public photos, missing-change handling and private admin/mail protections pass. Runtime settings, complete saved-record hashes/counts, migration ledgers and foreign-key integrity are unchanged. No migration ran; public inventory remains 122 staging / 123 production changes.
+
+Local browser checks cover all three choices, keyboard use, ordinary locking, rapid replay, zoom, reduced motion and all 25 messages at 320px. The thank-you and percentages do not change row height. Hosted staging checks cover the before-vote and retained-choice layouts at 1280/768/390/320px, loaded faces, compact gaps, zoom to 125%, and homepage locking/reset when switching examples. The existing five-choice guest limit correctly opens sign-in; no new hosted guest choice was saved, so fresh thank-you playback was verified locally rather than through that gated session. Production checks are read-only: its existing 12-opinion account, the new controls at all four widths, zoom, sharing and the unchanged phone homepage. No application console errors; existing third-party Turnstile iframe diagnostics remain without visible failure. No hosted vote, account, upload, report, purchase, generation or email was created. Viewport overrides were reset and temporary test tabs closed. Physical-device testing is not claimed.
+
+Private scope snapshots, manifests, logs, data/settings fingerprints and deployment/browser receipts are in `.wrangler/release-checkpoints/2026-12-09-pressable-voting/` in the pressable-voting-release worktree. The previous Workers above are code rollback points; no database rollback is needed. This documentation follow-up changes no deployed application code.
+
 ## Intent replaces personal style — released, 9 December 2026
 
 Lance approved the local question and authorized commit, GitHub push, staging and production release. Source [`5642291`](https://github.com/ljonespwc/one-change/commit/564229152eafef085c8de29efe7eea07439817de) asks **Are you considering a change of your own?** with **Yes**, **Maybe**, and **I’m just here to vote** in both onboarding and Your account. Existing age/gender remain prefilled; intent starts unanswered. The account fields align when the longer label wraps. Creator group results retain Gender and Age; intent is not exposed as a breakdown. Meta Ads, unrelated billing fixes and other pending backlog documentation are excluded.
