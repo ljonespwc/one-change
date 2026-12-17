@@ -7,23 +7,49 @@ export interface CreatorEnv extends BillingEnv { DB: D1Database; IMAGES: R2Bucke
 export interface StoredComparison {
   id: string; name: string; change: string; description: string; context: string; image: string;
   baseline: string; position: number; owner_id: string | null; status: 'live' | 'retired';
-  feed_limit:number; moderation_status:'visible'|'removed'; review_version:number;
+  is_seed: number; feed_limit:number; moderation_status:'visible'|'removed'; review_version:number;
   created_at: string; framing: string | null; original_key: string | null; edited_key: string | null;
   test_purchase_id:string|null;
 }
 export const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
-export async function summary(env: CreatorEnv, item: StoredComparison, userId?: string) {
-  const [grouped, vote] = await Promise.all([
-    env.DB.prepare('SELECT rating,COUNT(*) AS count FROM votes WHERE comparison_id=? GROUP BY rating').bind(item.id).all<{ rating: number; count: number }>(),
-    userId ? env.DB.prepare('SELECT rating FROM votes WHERE user_id=? AND comparison_id=?').bind(userId, item.id).first<{ rating: number }>() : null,
-  ]);
+// These counts use the existing (comparison_id, rating) index. Keep the
+// viewer lookup separate so zero (No preference) stays distinct from null.
+const voteFields = `
+  (SELECT COUNT(*) FROM votes WHERE comparison_id=c.id AND rating=-1) AS originalVotes,
+  (SELECT COUNT(*) FROM votes WHERE comparison_id=c.id AND rating=0) AS neutralVotes,
+  (SELECT COUNT(*) FROM votes WHERE comparison_id=c.id AND rating=1) AS proposedVotes,
+  (SELECT rating FROM votes WHERE comparison_id=c.id AND user_id=?) AS myVote`;
+type VoteFields = { originalVotes: number; neutralVotes: number; proposedVotes: number; myVote: number | null };
+
+function withCounts(item: StoredComparison & VoteFields) {
   const counts = JSON.parse(item.baseline) as number[];
-  for (const row of grouped.results) counts[row.rating + 1] += row.count;
+  counts[0] += item.originalVotes;
+  counts[1] += item.neutralVotes;
+  counts[2] += item.proposedVotes;
+  return { ...item, counts, total: counts.reduce((a,b) => a+b, 0) };
+}
+
+export async function liveComparisons(db: D1Database, userId?: string) {
+  const rows = await db.prepare(`SELECT c.*, ${voteFields} FROM comparisons c
+    WHERE c.status='live' AND c.moderation_status='visible' ORDER BY c.position`)
+    .bind(userId ?? null).all<StoredComparison & VoteFields>();
+  return rows.results.map(withCounts);
+}
+
+export async function summary(env: CreatorEnv, item: StoredComparison, userId?: string) {
+  const votes = await env.DB.prepare(`SELECT ${voteFields} FROM comparisons c WHERE c.id=?`)
+    .bind(userId ?? null, item.id).first<VoteFields>();
+  if (!votes) throw new Error('Comparison unavailable');
+  return comparisonSummary(withCounts({ ...item, ...votes }), userId);
+}
+
+// Always project explicitly. The underlying rows include private fields.
+export function comparisonSummary(item: ReturnType<typeof withCounts>, userId?: string) {
   return {
     id: item.id, name: item.name, change: item.change, description: item.description, context: item.context || '', image: item.image,
-    feedLimit:item.feed_limit, inFeed:item.status==='live' && item.moderation_status!=='removed' && counts.reduce((a,b)=>a+b,0)<item.feed_limit,
-    counts, total: counts.reduce((a, b) => a + b, 0), myVote: vote?.rating ?? null,
+    feedLimit:item.feed_limit, inFeed:item.status==='live' && item.moderation_status!=='removed' && item.total<item.feed_limit,
+    counts: item.counts, total: item.total, myVote: item.myVote,
     isOwner: !!userId && item.owner_id === userId, status: item.status, moderationStatus:item.moderation_status, createdAt: item.created_at,
     ...(userId && item.owner_id===userId?{postingSource:'free'}:{}),
     ...(item.framing ? { framing: JSON.parse(item.framing), originalImage: `/api/comparisons/${item.id}/image/original`, editedImage: `/api/comparisons/${item.id}/image/edited` } : {}),
@@ -31,10 +57,11 @@ export async function summary(env: CreatorEnv, item: StoredComparison, userId?: 
 }
 export async function library(env: CreatorEnv, userId: string) {
   const [rows,progress] = await Promise.all([
-    env.DB.prepare('SELECT * FROM comparisons WHERE owner_id=? ORDER BY created_at DESC,rowid DESC').bind(userId).all<StoredComparison>(),
+    env.DB.prepare(`SELECT c.*, ${voteFields} FROM comparisons c WHERE c.owner_id=? ORDER BY c.created_at DESC,c.rowid DESC`)
+      .bind(userId, userId).all<StoredComparison & VoteFields>(),
     participation(env.DB,userId),
   ]);
-  return { participation:progress, comparisons:await Promise.all(rows.results.map(item=>summary(env,item,userId))),
+  return { participation:progress, comparisons: rows.results.map(row => comparisonSummary(withCounts(row), userId)),
     ...publicationAllowance(rows.results.map(item=>item.created_at)),
   };
 }

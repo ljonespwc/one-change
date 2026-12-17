@@ -3,7 +3,6 @@ import { responseLabels } from './comparison';
 import { preferencePercentages } from './preferences';
 
 export type SharePurpose = 'opinion' | 'results';
-export const comparisonLink = (origin: string, id: string, purpose: SharePurpose) => `${origin}/c/${encodeURIComponent(id)}${purpose === 'results' ? '?view=results' : ''}`;
 
 async function loadPhoto(source: string) {
   const image = new Image(); image.src = source;

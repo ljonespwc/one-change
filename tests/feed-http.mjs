@@ -26,6 +26,12 @@ try {
  // These are real saved vote rows inside this disposable fixture, not an assumption of zero-vote seeds.
  for(const user of ['owner-member-new','owner-member-extended'])await db.prepare('INSERT INTO votes(user_id,comparison_id,rating) VALUES(?,?,1)').bind(user,fixtures[0].id).run();
  const votedSeed=await (await mf.dispatchFetch('https://feed.example/api/comparisons/'+fixtures[0].id)).json();assert.equal(votedSeed.total,2);
+ const comparisons=await (await mf.dispatchFetch('https://feed.example/api/comparisons')).json();
+ assert.deepEqual(comparisons.map(row=>row.id),[...fixtures.map(row=>row.id),...memberIds]);
+ assert.deepEqual(comparisons[0],votedSeed);
+ assert.deepEqual(votedSeed.counts,[0,0,2,0,0]);
+ assert.equal(votedSeed.myVote,null);
+ assert.doesNotMatch(JSON.stringify(comparisons),/owner_id|is_seed|seed_metadata|original_key|originalVotes|neutralVotes|proposedVotes|response_ms|medianMs/);
 
  async function feed(seen=[],recent=[]){
   const response=await mf.dispatchFetch('https://feed.example/api/feed?'+new URLSearchParams({seen:seen.join(','),recent:recent.join(',')}));
@@ -34,6 +40,7 @@ try {
   return data;
  }
  let page=await feed([],['member-new']);
+ for(const row of page)assert.deepEqual(row,comparisons.find(item=>item.id===row.id));
  assert.deepEqual(page.slice(0,2).map(r=>r.id),['member-new','member-extended']);
  assert.equal(page.length,20);assert.ok(page.slice(2).every(r=>r.id.startsWith('launch-')));
  assert.equal((await feed(['member-new'],['member-extended']))[0].id,'member-extended');

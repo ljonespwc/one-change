@@ -56,7 +56,7 @@ export function Dialog({
         >
           <X size={21} />
         </button>
-        {emblem ?? <div className="modal-emblem" aria-hidden="true">{kind === "join" ? <ReactionCharacter index={3} variant="button" /> : kind === "auth" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>}
+        {emblem ?? <div className="modal-emblem" aria-hidden="true">{kind === "join" ? <ReactionCharacter index={3} /> : kind === "auth" ? <EnvelopeSimple size={29} weight="duotone" /> : kind === "report" ? <Flag size={29} weight="duotone" /> : (kind === "share" || kind === "site-share") ? <PaperPlaneTilt size={29} weight="duotone" /> : <UsersThree size={29} weight="duotone" />}</div>}
         <h2 id="dialog-title" tabIndex={-1}>{title}</h2>
         {children}
       </div>

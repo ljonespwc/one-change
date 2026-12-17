@@ -97,6 +97,9 @@ try {
   await insert[20].run();
   const detailed = (await secondDevice(resultsPath)).data;
   assert.equal(detailed.comparison.total,21);
+  assert.deepEqual(detailed.comparison.counts,[10,6,5]);
+  assert.deepEqual((await owner('/api/my-comparisons')).data.comparisons.find(item=>item.id===id), detailed.comparison);
+  assert.deepEqual((await owner('/api/comparisons')).data.find(item=>item.id===id), detailed.comparison);
   assert.deepEqual(detailed.timing, {count:20,medianMs:2625,choices:[null,null,null],ranges:[3,4,12,1]});
   assert.doesNotMatch(JSON.stringify(detailed),/response_ms|responseMs/);
   assert.equal((await other(resultsPath)).status,404);
@@ -118,6 +121,7 @@ try {
   const history = (await owner('/api/my-comparisons')).data;
   assert.equal(history.comparisons.find(item => item.id === id).context, context);
   assert.equal(history.comparisons.find(item => item.id === id).status, 'retired');
+  assert.deepEqual(history.comparisons.find(item => item.id === id).counts,[10,6,5]);
   assert.deepEqual((await owner(resultsPath)).data.timing,detailed.timing);
   assert.equal(history.comparisons.length, 2);
 

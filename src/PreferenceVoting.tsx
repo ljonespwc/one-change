@@ -9,9 +9,9 @@ import { animatePreference } from './animatePreference';
 import type { VoteThanks } from './voteThanks';
 import './preferences.css';
 
-export function PreferenceFace({ choice, colour = true, play }: { choice: Preference; colour?: boolean; play?: number }) {
+export function PreferenceFace({ choice, colour = true, play, preload }: { choice: Preference; colour?: boolean; play?: number; preload?: boolean }) {
   return <span className={`preference-face preference-face-${choice}`} data-preference-face={choice} data-colour={colour}>
-    <ReactionCharacter index={choice === 'neither' ? 2 : 3} variant="button" play={play} />
+    <ReactionCharacter index={choice === 'neither' ? 2 : 3} preload={preload} play={play} />
   </span>;
 }
 
@@ -70,7 +70,7 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
     return <strong className="preference-pill-percent">{percentages[index]}<span>%</span></strong>;
   }
   function face(value: Preference) {
-    return <PreferenceFace choice={value} colour={choice === value || (inviteVote && !showResults)} play={choice === value ? reaction?.sequence : undefined} />;
+    return <PreferenceFace choice={value} preload={animateSelection && (!showResults || repeat)} colour={choice === value || (inviteVote && !showResults)} play={choice === value ? reaction?.sequence : undefined} />;
   }
   return <section className={`preference-vote${animateSelection ? ' preference-arcade' : ''}${inviteVote ? ' preference-inviting' : ''}`} data-results={showResults} ref={region} aria-label="Choose your preference">
     <div className="photo-pair preference-photos" style={{ '--photo-ratio': item.framing?.ratio || 1 } as CSSProperties}>

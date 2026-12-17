@@ -12,7 +12,7 @@ import { deliver, localMail, mailReady, flushNotices, type MailEnv } from './ema
 import { publicPage, robotsTxt } from './publicPage';
 import { claimMilestone } from './milestones';
 import { participation } from './participation';
-import { orderFeed, type FeedCandidate } from './feed';
+import { orderFeed } from './feed';
 import { isRecentSignIn, resendEmailChange } from './emailChange';
 import { creatorResults } from './results';
 import { choiceToken, readChoice, claimChoices } from './onboarding';
@@ -21,7 +21,7 @@ import { hasCompleteProfile, type Profile } from '../src/profile';
 import { betterAuth } from "better-auth";
 import { magicLink, emailOTP } from "better-auth/plugins";
 
-import { summary, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
+import { summary, comparisonSummary, liveComparisons, library, publish, closeVoting, serveImage, type StoredComparison as Comparison } from "./creator";
 
 interface Env extends HumanCheckEnv, CompletionEnv, MailEnv, BillingEnv, ContactEnv, GenerationEnv, AnalyticsEnv, ConversionEnv {
   ASSETS?: Fetcher;
@@ -245,15 +245,14 @@ export default {
         if (!userId || !session?.user.emailVerified) return json({error:'Sign in to see your milestones.'},401);
         return json(await claimMilestone(env,userId,postingEnabled));
       }
-      const profile = userId
-        ? await env.DB.prepare(
-            "SELECT gender,age_range AS ageRange,change_intent AS changeIntent FROM profiles WHERE user_id=?",
-          )
-            .bind(userId)
-            .first<Profile>()
-        : null;
-      if (url.pathname === "/api/session")
-        return json({ user: session?.user ?? null, isAdmin:admin, profile, participation:userId?await participation(env.DB,userId):null, emailChangeRequiresCurrentVerification: !isRecentSignIn(session?.session.createdAt) });
+      if (url.pathname === "/api/session") {
+        const [profile, progress] = userId ? await Promise.all([
+          env.DB.prepare("SELECT gender,age_range AS ageRange,change_intent AS changeIntent FROM profiles WHERE user_id=?")
+            .bind(userId).first<Profile>(),
+          participation(env.DB,userId),
+        ]) : [null, null];
+        return json({ user: session?.user ?? null, isAdmin:admin, profile, participation:progress, emailChangeRequiresCurrentVerification: !isRecentSignIn(session?.session.createdAt) });
+      }
       if (url.pathname === '/api/onboarding/choice' && request.method === 'POST') {
         const raw = await request.text();
         if (raw.length > 4096) return json({error:'Please try that opinion again.'},400);
@@ -321,28 +320,19 @@ export default {
       }
       if (url.pathname==='/api/feed' && request.method==='GET') {
         const ids=(key:string,max:number)=>(url.searchParams.get(key)||'').split(',').filter(id=>/^[a-zA-Z0-9-]{1,80}$/.test(id)).slice(-max);
-        const rows=await env.DB.prepare(`SELECT c.*,
-          (SELECT COUNT(*) FROM votes WHERE comparison_id=c.id)+(SELECT SUM(value) FROM json_each(c.baseline)) AS total,
-          (SELECT rating FROM votes WHERE user_id=? AND comparison_id=c.id) AS myVote
-          FROM comparisons c WHERE status='live' AND moderation_status='visible'`).bind(userId ?? '').all<Comparison & FeedCandidate>();
-        const recent=ids('recent',3).flatMap(id=>rows.results.filter(c=>c.id===id));
+        const rows=await liveComparisons(env.DB,userId);
+        const recent=ids('recent',3).flatMap(id=>rows.filter(c=>c.id===id));
         // Only the existing loopback-only testing mode can browse owned/rated changes.
         // Vote writes still enforce ownership and one saved vote per person.
         const preview=isLocal(request,env) && url.searchParams.get('preview')==='1';
-        const ordered=orderFeed(rows.results,userId,ids('seen',200),recent,Date.now(),Math.random,preview).slice(0,20);
-        return json(await Promise.all(ordered.map(item=>summary(env,item,userId))));
+        const ordered=orderFeed(rows,userId,ids('seen',200),recent,Date.now(),Math.random,preview).slice(0,20);
+        return json(ordered.map(item => comparisonSummary(item,userId)));
       }
       const imageMatch = url.pathname.match(/^\/api\/comparisons\/([^/]+)\/image\/(original|edited)$/);
       if (imageMatch && request.method === "GET") return serveImage(env, imageMatch[1], imageMatch[2], userId, admin);
       if (url.pathname === "/api/comparisons" && request.method === "GET") {
-        const items = await env.DB.prepare(
-          "SELECT * FROM comparisons WHERE status='live' AND moderation_status='visible' ORDER BY position",
-        ).all<Comparison>();
-        return json(
-          await Promise.all(
-            items.results.map((item) => summary(env, item, userId)),
-          ),
-        );
+        const items = await liveComparisons(env.DB,userId);
+        return json(items.map(item => comparisonSummary(item,userId)));
       }
       const match = url.pathname.match(
         /^\/api\/comparisons\/([^/]+)(?:\/(vote|report))?$/,
@@ -367,7 +357,8 @@ export default {
         )
           .bind(userId, item.id, rating, voteDuration(responseMs) ?? null)
           .run();
-        return json({...await summary(env, item, userId),participation:await participation(env.DB,userId!)});
+        const [updated, progress] = await Promise.all([summary(env, item, userId), participation(env.DB, userId)]);
+        return json({...updated, participation:progress});
       }
       if (match[2] === "report" && request.method === "POST") {
         const { reason } = (await request.json()) as { reason: string };

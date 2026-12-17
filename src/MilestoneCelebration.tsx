@@ -15,7 +15,7 @@ function postingDate(value: string) {
 function MilestoneArt({ kind }: { kind: Milestone['kind'] }) {
   return <div className={`milestone-art milestone-art-${kind}`} aria-hidden="true">
     <span className="milestone-halo" />
-    <ReactionCharacter index={kind === 'unlock' ? 4 : 3} variant="button" play={1} delay={180} />
+    <ReactionCharacter index={kind === 'unlock' ? 4 : 3} preload play={1} delay={180} />
     <Sparkle className="milestone-sparkle one" size={26} weight="fill" />
     <Sparkle className="milestone-sparkle two" size={18} weight="fill" />
     <span className="milestone-confetti one" /><span className="milestone-confetti two" /><span className="milestone-confetti three" />

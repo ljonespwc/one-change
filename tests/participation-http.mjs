@@ -49,7 +49,11 @@ try {
  const previewPath='/api/feed?preview=1&seen='+Array.from({length:99},(_,n)=>'qa-'+(n+1)).join(',');
  const previewFeed=(await owner(previewPath)).data;
  assert.equal(previewFeed.some(c=>c.id===id),true);
- assert.equal(previewFeed.some(c=>c.id==='qa-0'),true);
+ const neutral=previewFeed.find(c=>c.id==='qa-0');
+ assert.equal(neutral.myVote,0);
+ assert.deepEqual(neutral.counts,[0,1,0]);
+ assert.deepEqual(neutral,(await owner('/api/comparisons/qa-0')).data);
+ assert.deepEqual(neutral,(await owner('/api/comparisons')).data.find(c=>c.id==='qa-0'));
  assert.equal((await owner('/api/session',undefined,'GET','http://qa.example','http://qa.example')).data.user.email,'owner@example.com');
  const hostedFeed=await owner(previewPath,undefined,'GET','http://qa.example','http://qa.example');
  assert.equal(hostedFeed.status,200);

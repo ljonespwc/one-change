@@ -24,14 +24,12 @@ import {
   ArrowRight,
   ArrowUpRight,
   CaretDown,
-  Check,
   CheckCircle,
   EnvelopeSimple,
   Flag,
   LockSimple,
   List,
   PaperPlaneTilt,
-  UsersThree,
   X,
 } from "@phosphor-icons/react";
 import { playFeedbackSound, type FeedbackSound } from "./sounds";
@@ -683,12 +681,12 @@ function VotingApp() {
     }
   }
   const [items, setItems] = useState<Comparison[]>([]),
-    [currentId, setCurrentId] = useState<string | null>(requestedId()),
+    [currentId, setCurrentId] = useState<string | null>(requestedId),
     [session, setSession] = useState<Session>({ user: null, profile: null }),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [modal, setModal] = useState<ModalName>(null),
-    [pending, setPending] = useState<Pending | null>(savedChoice()),
+    [pending, setPending] = useState<Pending | null>(savedChoice),
     [busy, setBusy] = useState(false),
     [reason, setReason] = useState(""),
     [reported, setReported] = useState(false),

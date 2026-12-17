@@ -83,8 +83,6 @@
   .preference-comparison .comparison-results-link:hover { background: transparent; color: #303d96; }
   .comparison-results-link:hover > span { text-decoration: underline; text-underline-offset: 3px; }
 }
-.preference-next { display: flex; justify-content: center; margin-top: 14px; }
-.preference-next .primary { min-width: 190px; }
 /* Size the row to its actual space, including homepage cards and phone previews. */
 @container (max-width: 600px) {
   .preference-photo-arrow { flex-basis: 18px; width: 18px; height: 18px; }

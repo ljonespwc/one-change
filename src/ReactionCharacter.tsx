@@ -35,8 +35,8 @@ function reactionFile(path: string) {
   return file;
 }
 
-type Props = { index: number; variant?: "button" | "result"; play?: number; delay?: number };
-export function ReactionCharacter({ index, variant = "result", play, delay = 0 }: Props) {
+type Props = { index: number; preload?: boolean; play?: number; delay?: number };
+export function ReactionCharacter({ index, preload = false, play, delay = 0 }: Props) {
   const path = `/reactions/soft-sculpted/${characters[index]}`;
   const motion = useCharacterMotion();
   const host = useRef<HTMLSpanElement>(null);
@@ -51,15 +51,15 @@ export function ReactionCharacter({ index, variant = "result", play, delay = 0 }
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (motion && visible && variant === "button") void reactionFile(path).catch(() => {});
-  }, [motion, visible, variant, path]);
+    if (motion && visible && preload) void reactionFile(path).catch(() => {});
+  }, [motion, visible, preload, path]);
   useEffect(() => {
     let cancelled = false;
     let url: string | undefined;
     setClip(null);
     if (!motion) consumed.current = play;
+    if (!motion || play === undefined || consumed.current === play) return;
     const start = setTimeout(() => {
-      if (!motion || play === undefined || consumed.current === play) return;
       consumed.current = play;
       void reactionFile(path).then(blob => {
         if (cancelled) return;
@@ -76,7 +76,7 @@ export function ReactionCharacter({ index, variant = "result", play, delay = 0 }
   }, [path, play, delay, motion]);
   const animating = motion && !failed;
   const source = animating && clip ? clip : `${path}/${animating && visible ? "idle" : "rest"}.webp`;
-  return <span ref={host} className={`reaction-character character-${variant}${animating && visible ? " character-awake" : ""}${animating && clip ? " character-reacting" : ""}`} aria-hidden="true" style={{ "--character-phase": `${index * -.57}s` } as CSSProperties}>
+  return <span ref={host} className={`reaction-character character-button${animating && visible ? " character-awake" : ""}${animating && clip ? " character-reacting" : ""}`} aria-hidden="true" style={{ "--character-phase": `${index * -.57}s` } as CSSProperties}>
     <span className="character-float"><img key={source} src={source} alt="" width={384} height={384} draggable={false}
       onLoad={() => { if (clip && source === clip) stop.current = setTimeout(() => setClip(null), 1500); }}
       onError={() => { setFailed(true); setClip(null); }} /></span>

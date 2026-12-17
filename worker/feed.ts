@@ -20,6 +20,8 @@ export function changeCategory(change:string) {
 }
 export function orderFeed<T extends FeedCandidate>(candidates:T[], userId:string|undefined, seen:string[], recent:T[], now=Date.now(), random=Math.random, preview=false):T[] {
   const excluded=new Set(seen);
+  const lastThree=recent.slice(-3);
+  const categories=lastThree.map(r=>changeCategory(r.change));
   return candidates.filter(c=>c.status==='live' && (preview || ((!userId || c.owner_id!==userId) && c.myVote===null)) && c.total<c.feed_limit && !excluded.has(c.id))
     .map(c=>{
       const timestamp=Date.parse(c.created_at.includes('T')?c.created_at:c.created_at.replace(' ','T')+'Z');
@@ -27,9 +29,9 @@ export function orderFeed<T extends FeedCandidate>(candidates:T[], userId:string
       // Within members and seeds separately, keep initial-100 needs and existing urgency/variety scoring.
       let score=Math.max(0,100-c.total)+Math.min(80,ageHours*80/48);
       const category=changeCategory(c.change);
-      if (recent.at(-1) && changeCategory(recent.at(-1)!.change)===category) score-=35;
-      score-=recent.slice(-3).filter(r=>changeCategory(r.change)===category).length*10;
-      if (c.owner_id && recent.slice(-3).some(r=>r.owner_id===c.owner_id)) score-=40;
+      if (categories.at(-1)===category) score-=35;
+      score-=categories.filter(value=>value===category).length*10;
+      if (c.owner_id && lastThree.some(r=>r.owner_id===c.owner_id)) score-=40;
       // Untagged legacy rows retain normal priority; only the explicit seed flag demotes a row.
       return {item:c,seedTier:c.is_seed===1?1:0,tier:c.total<100?0:1,score:score+random()*4};
     }).sort((a,b)=>a.seedTier-b.seedTier || a.tier-b.tier || b.score-a.score || a.item.id.localeCompare(b.item.id)).map(c=>c.item);
