@@ -14,13 +14,6 @@ export function animatePreference(region: HTMLElement, choice: Preference, motio
   };
   const cancel = () => animations.forEach(animation => animation.cancel());
 
-  // Acknowledge the choice without moving the layout or delaying the results.
-  animate(region.querySelector('.preference-thanks'), motion ? [
-    { opacity: 0, transform: 'translateY(10px) scale(.96)' },
-    { opacity: 1, transform: 'translateY(0) scale(1)', offset: .08 },
-    { opacity: 1, transform: 'translateY(0) scale(1)', offset: .78 },
-    { opacity: 0, transform: 'translateY(-6px) scale(.99)' },
-  ] : [{ opacity: 1 }, { opacity: 1, offset: .999 }, { opacity: 0 }], 2600);
   if (!motion) return cancel;
 
   animate(button, [
