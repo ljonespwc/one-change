@@ -87,6 +87,24 @@ try {
   assert.equal((await secondDevice('/api/my-comparisons')).data.comparisons[0].context, context);
   assert.equal((await secondDevice('/api/my-comparisons/' + id + '/results')).data.comparison.context, context);
   assert.equal((await other('/api/my-comparisons/' + id + '/results')).status, 404);
+  const resultsPath = '/api/my-comparisons/' + id + '/results';
+  const voters = Array.from({length:21}, (_,i) => 'voter-'+i);
+  await db.batch(voters.map(voter => db.prepare("INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES(?,'Test',?,1,0,0)").bind(voter,voter+'@example.test')));
+  const insert = voters.map((voter,i) => db.prepare('INSERT INTO votes(user_id,comparison_id,rating,response_ms) VALUES(?,?,?,?)')
+    .bind(voter,id,i<10 ? -1 : i<16 ? 0 : 1,i===0 ? null : i*250));
+  await db.batch(insert.slice(0,20));
+  assert.equal((await owner(resultsPath)).data.timing, undefined);
+  await insert[20].run();
+  const detailed = (await secondDevice(resultsPath)).data;
+  assert.equal(detailed.comparison.total,21);
+  assert.deepEqual(detailed.timing, {count:20,medianMs:2625,choices:[null,null,null],ranges:[3,4,12,1]});
+  assert.doesNotMatch(JSON.stringify(detailed),/response_ms|responseMs/);
+  assert.equal((await other(resultsPath)).status,404);
+  assert.equal((await guest(resultsPath)).status,401);
+  for (const data of [detailed.comparison, detailed.audience, (await guest('/api/comparisons/'+id)).data,
+    (await guest('/api/feed')).data, (await owner('/api/my-comparisons')).data]) {
+    assert.doesNotMatch(JSON.stringify(data),/response_ms|responseMs|medianMs|"timing"/);
+  }
   assert.equal((await guest(saved.originalImage)).status, 200);
   assert.deepEqual(Buffer.from((await guest(saved.editedImage)).data), photo);
   assert.equal((await owner('/api/comparisons', upload({ replaceId: id, context: 'x'.repeat(251) }))).status, 400);
@@ -100,6 +118,7 @@ try {
   const history = (await owner('/api/my-comparisons')).data;
   assert.equal(history.comparisons.find(item => item.id === id).context, context);
   assert.equal(history.comparisons.find(item => item.id === id).status, 'retired');
+  assert.deepEqual((await owner(resultsPath)).data.timing,detailed.timing);
   assert.equal(history.comparisons.length, 2);
 
   const maximum = await other('/api/comparisons', upload({ context: 'x'.repeat(250), description: 'q'.repeat(160) }));

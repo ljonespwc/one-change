@@ -3,6 +3,32 @@ export type AudienceGroup = { label: string; counts: number[]; total: number };
 export type AudienceView = { status: 'ready' | 'waiting' | 'empty'; groups: AudienceGroup[] };
 export type Audience = Record<'gender' | 'age', AudienceView>;
 
+export type TimedVote = { rating: number; responseMs: number };
+export type VoteTiming = { count: number; medianMs: number };
+export type TimingResults = VoteTiming & {
+  choices: (VoteTiming | null)[];
+  ranges: number[];
+};
+
+// The overall median is computed from every timed vote, never from the three medians.
+export function timingResults(rows: TimedVote[]): TimingResults | undefined {
+  if (rows.length < 20) return undefined;
+  const choices: number[][] = [[], [], []];
+  const ranges = [0, 0, 0, 0];
+  const all = rows.map(({rating, responseMs}) => {
+    choices[rating + 1].push(responseMs);
+    ranges[responseMs < 1000 ? 0 : responseMs < 2000 ? 1 : responseMs < 5000 ? 2 : 3]++;
+    return responseMs;
+  });
+  function summary(values: number[]): VoteTiming {
+    values.sort((a,b) => a - b);
+    const count = values.length;
+    const mid = Math.floor(count / 2);
+    return { count, medianMs: count % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2 };
+  }
+  return { ...summary(all), choices: choices.map(values => values.length >= 10 ? summary(values) : null), ranges };
+}
+
 export function audienceView(rows: AudienceRow[], minimum = 10): AudienceView {
   const groups = new Map<string, AudienceGroup>();
   for (const row of rows) {

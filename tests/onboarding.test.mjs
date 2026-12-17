@@ -4,9 +4,17 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
 import {choiceToken,readChoice} from '../worker/onboarding.ts';
-import {validChoices} from '../src/onboardingRules.ts';
+import {validChoices,voteDuration} from '../src/onboardingRules.ts';
 import {createHmac,createHash} from 'node:crypto';
 const secret='isolated-onboarding-test-secret';
+test('a signed choice preserves valid elapsed time and drops malformed timing without losing the vote',async()=>{
+ for(const value of [0,-1,1.5,'400',true,Infinity,NaN,null,undefined,300001]) assert.equal(voteDuration(value),undefined);
+ for(const value of [1,300000]) assert.equal(voteDuration(value),value);
+ const email='timed@example.test';
+ const choices=[{id:'a',rating:0,responseMs:790,expires:123},{id:'b',rating:-1,responseMs:300001}];
+ const token=await choiceToken(secret,email,choices);
+ assert.deepEqual((await readChoice(secret,email,token)).choices,[{id:'a',rating:0,responseMs:790},{id:'b',rating:-1}]);
+});
 test('five portable opinions are signed, email-bound, expiring, and reject tampering',async()=>{
  const now=1000, choices=Array.from({length:5},(_,i)=>({id:'change-'+i,rating:i%3-1})), token=await choiceToken(secret,' Person@Example.com ',choices,now);
  assert.deepEqual((await readChoice(secret,'person@example.com',token,now)).choices,choices);

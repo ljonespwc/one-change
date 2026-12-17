@@ -30,7 +30,7 @@ try {
  assert.equal((await guest('/api/comparisons/'+ids[0]+'/vote',{rating:1})).status,401);
  assert.equal((await guest('/api/onboarding/choice',{email,id:ids[0],rating:1},'POST','https://wrong.example')).status,403);
  assert.equal((await guest('/api/onboarding/choice',{email,id:ids[0],rating:8})).status,400);
- const choices=ids.slice(0,5).map((id,i)=>({id,rating:i%3-1}));
+ const choices=ids.slice(0,5).map((id,i)=>({id,rating:i%3-1,responseMs:[1234,0,300001,'500',undefined][i]}));
  for(const invalid of [[],[...choices, {id:ids[5],rating:0}],[choices[0],choices[0]],[{id:ids[0],rating:9}]])
   assert.equal((await guest('/api/onboarding/choice',{email,choices:invalid})).status,400);
  const token=(await guest('/api/onboarding/choice',{email,choices})).data.token;
@@ -48,13 +48,17 @@ try {
  assert.deepEqual(claimed.data.participation.opinionCounts,[2,2,1]);
  assert.equal((await voter('/api/comparisons/'+ids[0])).data.total,initialTotal+1);
  const retry=await voter('/api/onboarding/claim',{token});assert.ok(retry.data.outcomes.every(value=>value.outcome==='existing'));assert.equal(retry.data.participation.votesGiven,5);
- await voter('/api/comparisons/'+ids[0]+'/vote',{rating:-1});await voter('/api/onboarding/claim',{token});assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,-1);
+ await voter('/api/comparisons/'+ids[0]+'/vote',{rating:-1,responseMs:8999});await voter('/api/onboarding/claim',{token});assert.equal((await voter('/api/comparisons/'+ids[0])).data.myVote,-1);
+ const duration = async id => (await db.prepare('SELECT response_ms FROM votes WHERE comparison_id=?').bind(id).first()).response_ms;
+ assert.deepEqual(await Promise.all(ids.slice(0,5).map(duration)),[1234,null,null,null,null]);
  assert.deepEqual((await voter('/api/session')).data.participation.opinionCounts,[2,2,1]);
  await login(other,'other-onboarding@example.com');assert.equal((await other('/api/onboarding/claim',{token})).status,400);
  assert.equal((await voter('/api/onboarding/claim',{token:token+'x'})).status,400);
  const expired=await voter(link);assert.equal(expired.status,302);assert.match(expired.location,/INVALID_TOKEN/);
  for(const [i,id] of ids.slice(5,7).entries()) {
-  const vote=await voter('/api/comparisons/'+id+'/vote',{rating:0});assert.equal(vote.status,200);assert.equal(vote.data.participation.votesGiven,6+i);
+  const vote=await voter('/api/comparisons/'+id+'/vote',{rating:0,responseMs:i ? -100 : 562});assert.equal(vote.status,200);assert.equal(vote.data.participation.votesGiven,6+i);
+  assert.equal(await duration(id),i ? null : 562);
+  assert.doesNotMatch(JSON.stringify(vote.data),/response_ms|responseMs|medianMs/);
  }
  await login(device,email);
  const parallel=await Promise.all([voter('/api/comparisons/'+ids[7]+'/vote',{rating:1}),device('/api/comparisons/'+ids[8]+'/vote',{rating:1})]);

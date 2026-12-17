@@ -1,5 +1,33 @@
 # One Change — local build verification
 
+## 17 December 2026 — creator decision times, local review
+
+N40 uses disposable D1 and R2 with the local inbox. Recreate it with `npm run build` followed by `PREFERENCE_TIMING_FIXTURES=1 PREFERENCE_PREVIEW_PORT=3556 node --experimental-strip-types scripts/preview-preferences.mjs`. Open `http://localhost:3556/your-comparisons/review-copper`, sign in as `creator@example.test`, and use the sign-in link at `http://localhost:3556/__test`. No live services or persistent data are needed. The preview loads local marketing photos and fictional votes, with one live and four closed changes. Restarting the server resets this data.
+
+| Example under /your-comparisons/ | Expected result |
+| --- | --- |
+| review-copper | 35%, 10%, 55%. Medians 3.2 s, 4.1 s, 1.6 s. Overall 2.4 s from 80 of 100 opinions. Open the summary to see 8, 22, 34 and 16 opinions. |
+| review-full | All 40 opinions timed. Three medians. |
+| review-partial | 24 timed. Only the original has at least 10. |
+| review-small | 19 timed. No timing panel yet. |
+| review-legacy | 50 historical opinions. No timing panel. |
+
+Verified all five states, shared results without timing, pointer and keyboard disclosure controls, and aligned cards from 320 to 1512 CSS pixels. In a separate disposable voting session, five guest choices saved only after verification. A preloaded pair started fresh, opening Share dropped only the time, and signed-in voting and zoom retained valid timing. Simulated visibility changes, slow or failed decoding, stale pairs, repeated choices and the five-minute limit were checked separately. Typecheck, local build, 143 core tests, four human-check tests and all 13 isolated Worker HTTP suites passed. No deployment or persistent database migration.
+
+## 17 December 2026 — thank-you inside Next, local review
+
+N39 now uses the existing 25 shuffled messages in the filling button. A single 28px white circle holds the emoji above the moving fill. All 25 messages fit on one line at 320 × 760, 390 × 844, 1280 × 650, 1512 × 850, 1180 × 820 and 820 × 1180. The photo overlay is removed. The button dimensions stay fixed throughout the fill. Verified repeat voting, the result announcement, the fade into Next change, a delayed photo, failed load and retry, manual advancement and reduced motion. The isolated build, TypeScript, 144 automated checks and 13 HTTP suites passed.
+
+## 17 December 2026 — laptop layout and manual Next, local review
+
+Run `PHOTO_PREVIEW_PORT=3537 node tests/photo-transition-preview.mjs`. Open `http://127.0.0.1:3537/c/review-maya` for the full window and `/tests/laptop-preview.html` for switchable 1512 × 850 and 1280 × 650 laptop views and iPad in both orientations. These are scaled browser viewports. Both routes use the five existing homepage pairs, illustrative counts and Repeat voting. No votes are saved.
+
+- On the same portrait results fixture (`/c/answered-a`), Next moved from 218px below the fold to 18px above at 1512 × 850 and from 342px below to 17px above at 1280 × 720. Six scenarios across 19 desktop/tablet sizes kept Next visible and photos aligned without horizontal scrolling. The long question, context and progress fixture (`/c/long-a`) fit at 1280 × 650 and above. It needed scrolling at 600 and 610px high. The 320 × 568 phone still scrolls as before. Also compared widths 360, 390, 412 and 700.
+- A pointer vote left scroll at zero. Replay restarted the fill. Cycling through all five pairs returned to Maya. Network inspection showed both incoming photos and the feed request before the click, with no repeat request on promotion. Zoom, pre-vote sharing, empty feed, orientation changes, cancellation and reduced motion checked.
+- Delaying one photo for three seconds kept Next disabled past two seconds. The timeout offered retry. Two consecutive failures on `/c/retry-a` kept the existing results and allowed a successful third attempt. Restart the harness to reset failure counts.
+- A disposable Worker session with Repeat voting off verified the fifth guest choice, sign-in on Next, local inbox, claiming all five choices and the profile prompt on Next after vote eight. No external mail or production service used.
+- Isolated build, TypeScript, 140 core tests, four human-check tests and 13 disposable HTTP suites passed.
+
 ## 8 December 2026 — voting prompt cleanup released
 
 Source b3dec9e passed clean installation, 137 unit/configuration checks, both environment builds and full exact-source CI, including 13 disposable HTTP suites. Both hosted environments passed 320/390/768/1280px checks with the new one-line heading, no gray copy, full labels, loaded photos and no overflow. Production's 390px before/after measurements confirm 88.5px less space before voting, with identical button dimensions and labels. Sharing and focus restoration pass; the existing account, saved result and approved invitation remain intact. No application console errors or hosted submissions. All 64 assets per host match; settings/data/migrations are preserved. RELEASE.md records the transient first staging asset response, successful complete recheck, versions and rollback references. Screenshots and detailed geometry are in the private release checkpoint. Local review evidence follows.

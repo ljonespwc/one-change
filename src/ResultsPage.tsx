@@ -2,27 +2,65 @@ import { pageview, track } from './analytics';
 import { CompletedChangePrompt } from './MilestoneCelebration';
 import type { PostingAvailability } from './milestones';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowClockwise, PaperPlaneTilt, UsersThree } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowClockwise, CaretDown, Clock, PaperPlaneTilt, UsersThree } from '@phosphor-icons/react';
 import { ComparisonPair } from './ComparisonImage';
 import { PreferenceFace } from './PreferenceVoting';
 import { preferenceKeys, preferencePercentages } from './preferences';
 import { readResponse, RequestError, responseLabels, type Comparison } from './comparison';
 import { lookStatus } from './lookStatus';
-import { resultSummary, type Audience } from './resultMath';
+import { resultSummary, type Audience, type TimingResults, type VoteTiming } from './resultMath';
 
-export function Distribution({ counts }: { counts: number[] }) {
+function seconds(ms: number) {
+  return ms < 100 ? '<0.1 s' : `${(ms / 1000).toFixed(1)} s`;
+}
+
+function ChoiceTime({ value }: { value: VoteTiming | null }) {
+  return <div className="choice-time">
+    Median time
+    <strong>{value
+      ? <><Clock size={16} weight="bold" aria-hidden="true" />{seconds(value.medianMs)}</>
+      : <><span aria-hidden="true">—</span><span className="sr-only">Not enough data yet</span></>}
+    </strong>
+  </div>;
+}
+
+const timeRanges = ['Under 1 second', '1 to under 2 s', '2 to under 5 s', '5 seconds or more'];
+function TimingBreakdown({ timing, total }: { timing: TimingResults; total: number }) {
+  return <details className="vote-timing">
+    <summary>
+      <span>Overall median time</span>
+      <strong>{seconds(timing.medianMs)}</strong>
+      <CaretDown size={30} weight="bold" aria-hidden="true" />
+    </summary>
+    <table>
+      <caption>{timing.count.toLocaleString()} of {total.toLocaleString()} opinions timed</caption>
+      <thead><tr><th scope="col">Time to choose</th><th scope="col">Opinions</th></tr></thead>
+      <tbody>{timeRanges.map((label, index) => <tr key={label}>
+        <th scope="row">{label}</th>
+        <td><div><span aria-hidden="true"><i style={{width: `${100 * timing.ranges[index] / timing.count}%`}} /></span>{timing.ranges[index].toLocaleString()}</div></td>
+      </tr>)}</tbody>
+    </table>
+    <p>Timing starts when both photos are visible and voting is available. It stops at the first choice.
+      {timing.choices.includes(null) && ' A dash means fewer than 10 people were timed for that choice.'}
+    </p>
+  </details>;
+}
+
+export function Distribution({ counts, timing }: { counts: number[]; timing?: TimingResults }) {
   const percentages = preferencePercentages(counts);
   return <div className="preference-breakdown" role="list" aria-label="Preference results">{responseLabels.map((label, index) =>
     <div className={`preference-stat preference-${preferenceKeys[index]}`} role="listitem" key={label}>
       <PreferenceFace choice={preferenceKeys[index]} />
       <span>{label}</span><strong>{percentages[index]}<small>%</small></strong>
       <span className="preference-count">{counts[index].toLocaleString()} {counts[index] === 1 ? 'opinion' : 'opinions'}</span>
+      {timing && <ChoiceTime value={timing.choices[index]} />}
     </div>
   )}</div>;
 }
 
+type ResultsData = { comparison: Comparison; audience?: Audience; posting?: PostingAvailability; timing?: TimingResults };
 export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook, onCreate }: { id: string; ownerView: boolean; signedIn: boolean; signIn: () => void; share: (item: Comparison) => void; closeLook:(item:Comparison)=>void; onCreate:()=>void }) {
-  const [data, setData] = useState<{ comparison: Comparison; audience?: Audience; posting?: PostingAvailability } | null>(null);
+  const [data, setData] = useState<ResultsData | null>(null);
   const [error, setError] = useState(''), [refresh, setRefresh] = useState(0), [loading, setLoading] = useState(true);
   const [unavailable,setUnavailable]=useState(false);
   const [dimension, setDimension] = useState<keyof Audience>('gender');
@@ -30,7 +68,7 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
     if (ownerView && !signedIn) { setLoading(false); return; }
     let active = true; setLoading(true); setError('');setUnavailable(false);
     fetch(ownerView ? `/api/my-comparisons/${id}/results` : `/api/comparisons/${id}`)
-      .then(readResponse<Comparison | { comparison: Comparison; audience: Audience; posting?: PostingAvailability }>)
+      .then(readResponse<Comparison | ResultsData>)
       .then(value => { if (active) setData('comparison' in value ? value : { comparison: value }); })
       .catch(e => { if (active){setError(e.message);setUnavailable(e instanceof RequestError && e.status===404);} }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -50,6 +88,7 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
   </div></main>;
   if (!data) return <main className="standalone"><div className="loading-dot" /><p>Loading results…</p></main>;
   const item = data.comparison, result = resultSummary(item.counts), status=lookStatus(item), audience = data.audience?.[dimension];
+  const timing = ownerView ? data.timing : undefined;
   return <main className="creator-page results-page">
     <a className="text-button results-back" href={ownerView ? '/your-comparisons' : `/c/${id}`}><ArrowLeft size={17} />{ownerView ? 'Your results' : 'Back to this change'}</a>
     <div className="results-intro"><h1>{item.description}</h1>{item.context && <p className="comparison-context">{item.context}</p>}</div>
@@ -58,7 +97,9 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
       <section className="results-score" aria-label="Overall results">
         <div className="results-total"><UsersThree size={30} weight="duotone" /><strong>{item.total.toLocaleString()}</strong><span>{item.total === 1 ? 'opinion' : 'opinions'}</span><button className="icon-button" aria-label="Refresh results" disabled={loading} onClick={() => setRefresh(v => v + 1)}><ArrowClockwise size={20} /></button></div>
         {ownerView && <p className="results-target">{item.total.toLocaleString()} opinions received · Current target: {item.feedLimit || 100}</p>}
-        <h2>{item.status === 'retired' && !item.total ? 'No votes on this change.' : result.title}</h2><Distribution counts={item.counts} />
+        <h2>{item.status === 'retired' && !item.total ? 'No votes on this change.' : result.title}</h2>
+        <Distribution counts={item.counts} timing={timing} />
+        {timing && <TimingBreakdown key={item.id} timing={timing} total={item.total} />}
         <div className="results-actions">{item.status !== 'retired' && item.moderationStatus !== 'removed' && <button className="primary" onClick={() => share(item)}><PaperPlaneTilt size={20} />{item.total ? 'Share results' : 'Send this change to a friend'}</button>}{!ownerView && <a className="text-button" href={`/c/${id}`}>Vote on this change</a>}</div>
         {ownerView && item.status==='live' && <button className="text-button close-look-link" onClick={()=>closeLook(item)}>Close voting</button>}
         {loading && <span className="small muted" role="status">Refreshing…</span>}

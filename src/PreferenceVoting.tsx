@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowBendLeftUp, ArrowsOut, Check, CornersOut, Sparkle } from '@phosphor-icons/react';
 import type { Comparison } from './comparison';
 import { ComparisonImage } from './ComparisonImage';
@@ -6,7 +6,7 @@ import { ImageViewer } from './create/ImageViewer';
 import { ReactionCharacter, useCharacterMotion } from './ReactionCharacter';
 import { preferenceKeys, preferenceLabels, preferencePercentages, type Preference } from './preferences';
 import { animatePreference } from './animatePreference';
-import { nextVoteThanks, type VoteThanks } from './voteThanks';
+import type { VoteThanks } from './voteThanks';
 import './preferences.css';
 
 export function PreferenceFace({ choice, colour = true, play }: { choice: Preference; colour?: boolean; play?: number }) {
@@ -30,22 +30,41 @@ function SelectionEffects({ neutral = false }: { neutral?: boolean }) {
 export function PreferenceVoting({ item, showResults = false, disabled = false, repeat = false, animateSelection = false, inviteVote = false, reaction, onVote }: {
   item: Comparison; showResults?: boolean; disabled?: boolean; repeat?: boolean;
   animateSelection?: boolean; inviteVote?: boolean;
-  reaction?: { rating: number; sequence: number } | null; onVote?: (rating: number) => void;
+  reaction?: { rating: number; sequence: number; thanks: VoteThanks } | null; onVote?: (rating: number) => void;
 }) {
   const [enlarged, setEnlarged] = useState<'original' | 'edited' | null>(null);
-  const [thankYou, setThankYou] = useState<VoteThanks | null>(null);
+  const thankYou = reaction?.thanks;
   const region = useRef<HTMLElement>(null), animatedSequence = useRef(0);
   const motion = useCharacterMotion();
   const choice = item.myVote === null ? null : preferenceKeys[item.myVote + 1];
   const percentages = preferencePercentages(item.counts);
   const locked = disabled || !onVote || (!repeat && (item.myVote !== null || !!item.isOwner));
+  // Measure each scene separately, including the hidden incoming pair.
+  // Layout offsets ignore scroll and the transforms used during a transition.
+  useLayoutEffect(() => {
+    const panel = region.current;
+    if (!inviteVote || !panel) return;
+    function measure() {
+      let top = 0;
+      for (let el: HTMLElement | null = panel; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
+      panel?.style.setProperty('--vote-top', top + 'px');
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    document.querySelectorAll('.app-header, .participation-wrap, .shared-introduction, .comparison-scene .intro')
+      .forEach(element => observer.observe(element));
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [inviteVote]);
   useLayoutEffect(() => {
     if (!reaction || animatedSequence.current === reaction.sequence) return;
     animatedSequence.current = reaction.sequence;
     if (!animateSelection || !showResults || !region.current) return;
-    if (inviteVote) setThankYou(nextVoteThanks());
     return animatePreference(region.current, preferenceKeys[reaction.rating + 1], motion);
-  }, [reaction, motion, animateSelection, showResults, inviteVote]);
+  }, [reaction, motion, animateSelection, showResults]);
   function vote(index: number) { if (!locked) onVote?.(index - 1); }
   function percentage(index: number) {
     return <strong className="preference-pill-percent">{percentages[index]}<span>%</span></strong>;
@@ -54,7 +73,7 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
     return <PreferenceFace choice={value} colour={choice === value || (inviteVote && !showResults)} play={choice === value ? reaction?.sequence : undefined} />;
   }
   return <section className={`preference-vote${animateSelection ? ' preference-arcade' : ''}${inviteVote ? ' preference-inviting' : ''}`} data-results={showResults} ref={region} aria-label="Choose your preference">
-    <div className="photo-pair preference-photos">
+    <div className="photo-pair preference-photos" style={{ '--photo-ratio': item.framing?.ratio || 1 } as CSSProperties}>
       {(['original', 'edited'] as const).map((side, position) => {
         const label = preferenceLabels[position * 2];
         return <figure key={side} className={`preference-${side}`}>
@@ -68,9 +87,6 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
           </div>
         </figure>;
       })}
-      {inviteVote && <div className="preference-thanks" aria-hidden="true">
-        <span><span className="preference-thanks-emoji">{thankYou?.emoji}</span>{thankYou?.text}</span>
-      </div>}
     </div>
     <div className="preference-choices" role="group" aria-label="Your preference">
       {preferenceKeys.map((value, index) => {
@@ -89,7 +105,7 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
         </div> : button;
       })}
     </div>
-    <p className="sr-only" role="status">{showResults ? `${inviteVote && reaction && thankYou ? `${thankYou.text}${/[.!?]$/.test(thankYou.text) ? '' : '.'} ` : ''}${choice ? `You chose ${preferenceLabels[item.myVote! + 1]}. ` : ''}${preferenceLabels.map((label, index) => `${label}: ${percentages[index]} percent`).join('. ')}.` : ''}</p>
+    <p className="sr-only" role="status">{showResults ? `${inviteVote && thankYou ? `${thankYou.text}${/[.!?]$/.test(thankYou.text) ? '' : '.'} ` : ''}${choice ? `You chose ${preferenceLabels[item.myVote! + 1]}. ` : ''}${preferenceLabels.map((label, index) => `${label}: ${percentages[index]} percent`).join('. ')}.` : ''}</p>
     {enlarged && <ImageViewer label={enlarged === 'original' ? 'Original photo' : 'Proposed change'} close={() => setEnlarged(null)} frame={{ ratio: item.framing?.ratio || 1, image: <ComparisonImage item={item} side={enlarged} /> }} />}
   </section>;
 }

@@ -36,6 +36,7 @@ import {
 } from "@phosphor-icons/react";
 import { playFeedbackSound, type FeedbackSound } from "./sounds";
 import { type Comparison, type Participation, responseLabels, RequestError, readResponse } from "./comparison";
+import { nextVoteThanks, type VoteThanks } from "./voteThanks";
 import { PreferenceVoting, PreferenceFace } from "./PreferenceVoting";
 import { preferenceKeys } from "./preferences";
 import { useComparisonTransition } from "./useComparisonTransition";
@@ -48,7 +49,8 @@ import { SharePanel } from "./SharePanel";
 import { ParticipationProgress } from "./ParticipationProgress";
 import "./participation.css";
 import "./change-invitation.css";
-import { guestVoteLimit, profileVoteLimit } from "./onboardingRules";
+import { guestVoteLimit, profileVoteLimit, voteDuration, type OpinionChoice } from "./onboardingRules";
+import { useVoteTiming } from "./useVoteTiming";
 import { hasCompleteProfile, changeIntents, type Profile } from "./profile";
 const AdminPage = lazy(() => import('./AdminPage').then(module => ({default:module.AdminPage})));
 export type Session = {
@@ -58,7 +60,8 @@ export type Session = {
   participation?: Participation | null;
   emailChangeRequiresCurrentVerification?: boolean;
 };
-type Pending = { id: string; rating: number };
+type Pending = OpinionChoice;
+type VoteReaction = Pending & { sequence: number; thanks: VoteThanks };
 type ModalName =
   | "close-look"
   | "site-share"
@@ -111,7 +114,7 @@ function savedChoice(): Pending | null {
   try {
     const value = JSON.parse(sessionStorage.getItem("one-change-choice") || "null");
     return value && typeof value.id === 'string' && Number.isInteger(value.rating) && Math.abs(value.rating)<=2
-      ? {id:value.id,rating:Math.sign(value.rating)} : null;
+      ? {id:value.id,rating:Math.sign(value.rating),responseMs:voteDuration(value.responseMs)} : null;
   } catch {
     return null;
   }
@@ -592,7 +595,7 @@ function ProfileForm({
   );
 }
 function ComparisonScene({ item, activeReaction, results, pending, sceneRef, disabled, repeat, onVote }: {
-  item: Comparison; activeReaction: (Pending & { sequence: number }) | null;
+  item: Comparison; activeReaction: VoteReaction | null;
   results: boolean; pending: boolean; sceneRef: Ref<HTMLDivElement>;
   disabled: boolean; repeat: boolean; onVote: (rating: number) => void;
 }) {
@@ -605,6 +608,8 @@ function ComparisonScene({ item, activeReaction, results, pending, sceneRef, dis
     <PreferenceVoting item={item} showResults={results} disabled={disabled || pending} repeat={repeat} animateSelection inviteVote reaction={activeReaction} onVote={onVote} />
   </div>;
 }
+
+const nextFillMs = 2000;
 
 function VotingApp() {
   const [guest, setGuest] = useState<GuestChoice[]>(guestChoices);
@@ -631,12 +636,22 @@ function VotingApp() {
   const [feedBusy,setFeedBusy]=useState(false);
   const feedRequest = useRef<AbortController | null>(null);
   const photoTransition = useComparisonTransition();
+  const preloadRequest = useRef<AbortController | null>(null);
+  const [preparedFeed, setPreparedFeed] = useState<Comparison[] | 'failed' | null>(null);
+  const cancelPreload = useCallback(() => {
+    if (!preloadRequest.current) return;
+    preloadRequest.current.abort();
+    preloadRequest.current = null;
+    setPreparedFeed(null);
+    photoTransition.cancel();
+  }, [photoTransition.cancel]);
   const cancelFeed = useCallback(() => {
+    cancelPreload();
     feedRequest.current?.abort();
     feedRequest.current = null;
     setFeedBusy(false);
     photoTransition.cancel();
-  }, [photoTransition.cancel]);
+  }, [cancelPreload, photoTransition.cancel]);
   useEffect(() => () => { feedRequest.current?.abort(); }, []);
   const seen=useRef<string[]>([]), recent=useRef<string[]>([]), firstFeedId=useRef<string|null>(null);
   const [closeCandidate,setCloseCandidate]=useState<Comparison|null>(null),[closing,setClosing]=useState(false),[closeError,setCloseError]=useState(''),[resultsVersion,setResultsVersion]=useState(0),[closedNotice,setClosedNotice]=useState(false);
@@ -688,7 +703,7 @@ function VotingApp() {
     ),
     [optimisticVote, setOptimisticVote] = useState<Pending | null>(null),
     [previewVote, setPreviewVote] = useState<Pending | null>(null),
-    [reaction, setReaction] = useState<(Pending & { sequence: number }) | null>(
+    [reaction, setReaction] = useState<VoteReaction | null>(
       null,
     );
   const voteCheck=useHumanCheck('vote',!!session.user && votingRoute && pathname!='/welcome' && !publicResults && !repeatVoting
@@ -806,11 +821,9 @@ function VotingApp() {
     setSession(old => ({...old,participation:milestoneNotice.participation}));
     if (milestoneNotice.milestone.kind === 'complete') setResultsVersion(value => value + 1);
   }, [milestoneNotice]);
-  useEffect(() => {
-    if (!results || !focusSavedVote.current) return;
-    focusSavedVote.current = false;
-    if (document.activeElement === document.body) nextLookButton.current?.focus({ preventScroll: true });
-  }, [results]);
+  const timingId = !loading && votingRoute && !showHomepage && !publicResults && !feedBusy && !repeatVoting
+    && !results && !isUnavailable ? item?.id : undefined;
+  const takeResponseTime = useVoteTiming(photoTransition.scene, timingId, !!(modal || busy || (milestoneReady && milestoneNotice)));
   function clearReaction() {
     focusSavedVote.current = false;
     setReaction(null);
@@ -990,21 +1003,87 @@ function VotingApp() {
     setFinished(false);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
-  async function loadNext(restart=false) {
+  const fetchFeed = useCallback((signal: AbortSignal, restart = false) => {
+    const excluded = new Set([...(restart ? [] : seen.current), ...guestRef.current.map(choice => choice.id)]);
+    const query = new URLSearchParams({ seen: [...excluded].join(','), recent: recent.current.join(',') });
+    if (localVotingControls && repeatVoting && !restart) query.set('preview', '1');
+    return fetch(`/api/feed?${query}`, { credentials: 'same-origin', signal }).then(readResponse<Comparison[]>);
+  }, [repeatVoting]);
+
+  // A new choice starts the reveal. Returning to saved results never starts a timer.
+  const selection = results ? activeReaction?.sequence : undefined;
+  const [revealed, setRevealed] = useState<number>();
+  useEffect(() => {
+    if (!selection) return;
+    const timer = window.setTimeout(() => setRevealed(selection), nextFillMs);
+    return () => window.clearTimeout(timer);
+  }, [selection]);
+  const needsSignIn = !session.user && guest.length >= guestVoteLimit;
+  const needsProfile = !!session.user && !hasCompleteProfile(session.profile)
+    && (session.participation?.votesGiven ?? 0) >= profileVoteLimit;
+  const needsClaim = !!session.user && !!(continuation() || guest.length);
+  const preloadId = selection && !busy && !feedBusy && !error && !needsSignIn && !needsProfile && !needsClaim
+    ? currentId : null;
+  const filling = !!selection && !feedBusy && (selection !== revealed || busy || (!!preloadId && !preparedFeed));
+
+  useEffect(() => {
+    if (!results || !focusSavedVote.current || nextLookButton.current?.disabled) return;
+    focusSavedVote.current = false;
+    if (document.activeElement === document.body) nextLookButton.current?.focus({ preventScroll: true });
+  }, [results, filling, busy]);
+
+  // A suspended tab may have missed changes to feed eligibility.
+  const [refreshPreload, setRefreshPreload] = useState(0);
+  // Decode one pair in its final, inert scene. A replay restarts the reveal
+  // but reuses this work. Only a deliberate click may promote that scene.
+  useEffect(() => {
+    if (!preloadId) return;
+    const request = new AbortController();
+    preloadRequest.current = request;
+    const timeout = window.setTimeout(() => request.abort(), 15000);
+    async function prepareNext() {
+      try {
+        const feed = await fetchFeed(request.signal);
+        if (preloadRequest.current !== request) return;
+        if (feed[0]) await photoTransition.prepare(feed[0], request.signal);
+        if (preloadRequest.current === request) setPreparedFeed(feed);
+      } catch {
+        if (preloadRequest.current === request) {
+          photoTransition.cancel();
+          setPreparedFeed('failed');
+        }
+      } finally { window.clearTimeout(timeout); }
+    }
+    const started = Date.now();
+    function resume() {
+      if (!document.hidden && Date.now() - started > 60_000) setRefreshPreload(value => value + 1);
+    }
+    document.addEventListener('visibilitychange', resume);
+    void prepareNext();
+    return () => {
+      document.removeEventListener('visibilitychange', resume);
+      window.clearTimeout(timeout);
+      if (preloadRequest.current === request) cancelPreload();
+    };
+  }, [preloadId, refreshPreload, guest, session.user?.id, fetchFeed, photoTransition.prepare, photoTransition.cancel, cancelPreload]);
+
+  async function loadNext(restart=false, prepared?: Comparison[]) {
     if (feedRequest.current || busy) return;
+    if (prepared) {
+      // Transfer the mounted photos to transitionTo before the effect cleans up.
+      preloadRequest.current = null;
+      setPreparedFeed(null);
+    } else cancelPreload();
     const request = new AbortController();
     feedRequest.current = request;
     const startedAt = navigationVersion.current;
     const timeout = window.setTimeout(() => request.abort('timeout'), 15000);
     setFeedBusy(true);setError('');
     try {
-      const excluded=[...new Set([...(restart?[]:seen.current),...guestRef.current.map(choice=>choice.id)])];
-      const query=new URLSearchParams({seen:excluded.join(','),recent:recent.current.join(',')});
-      if (localVotingControls && repeatVoting && !restart) query.set('preview','1');
-      const feed = await fetch(`/api/feed?${query}`, { credentials: 'same-origin', signal: request.signal }).then(readResponse<Comparison[]>);
+      const feed = prepared ?? await fetchFeed(request.signal, restart);
       if (navigationVersion.current !== startedAt || request.signal.aborted) return;
       if (feed[0]) {
-        await photoTransition.prepare(feed[0], request.signal);
+        if (!prepared) await photoTransition.prepare(feed[0], request.signal);
         if (navigationVersion.current !== startedAt || request.signal.aborted) return;
         await photoTransition.transitionTo(() => {
           window.clearTimeout(timeout);
@@ -1047,13 +1126,15 @@ function VotingApp() {
     if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
   function next() {
+    if (filling) return;
     rememberIntroduction();
-    if(session.user && (continuation() || guest.length)) { void signedIn(session);return; }
-    if(!session.user && guest.length>=guestVoteLimit) { finishGuestTurn();setModal('auth');return; }
-    if(session.user && !hasCompleteProfile(session.profile) && (session.participation?.votesGiven ?? 0)>=profileVoteLimit) {
+    if(needsClaim) { void signedIn(session);return; }
+    if(needsSignIn) { finishGuestTurn();setModal('auth');return; }
+    if(needsProfile) {
       profileNext.current=true;setModal('profile');return;
     }
-    playSound("next");void loadNext();
+    playSound("next");
+    void loadNext(false, preloadId && Array.isArray(preparedFeed) ? preparedFeed : undefined);
   }
   function startRating() {
     rememberIntroduction();
@@ -1065,6 +1146,11 @@ function VotingApp() {
   async function vote(rating: number, id = item?.id, account = session) {
     if (!id || busy || feedRequest.current || (!repeatVoting && (items.find(i => i.id === id)?.isOwner
       || items.find(i => i.id === id)?.myVote != null || guestRef.current.some(choice => choice.id === id)))) return;
+    // Retrying the same choice after sign-in, a profile prompt or a failed
+    // request must not include time spent waiting for that step.
+    const responseMs = pending?.id === id
+      ? (pending.rating === rating ? pending.responseMs : undefined)
+      : takeResponseTime(id);
     rememberIntroduction();
     prepareSound();
     if (!account.user) {
@@ -1073,16 +1159,16 @@ function VotingApp() {
       // as a fallback for browsers that disallow storage.
       const current=guestChoices().reduce(withGuestChoice,guestRef.current.filter(choice=>choice.expires>Date.now()));
       if(current.length>=guestVoteLimit && !current.some(choice=>choice.id===id)) { keepGuest(current); finishGuestTurn();setModal('auth');return; }
-      const choice={id,rating,expires:Date.now()+24*60*60_000};
+      const choice={id,rating,responseMs,expires:Date.now()+24*60*60_000};
       const choices=withGuestChoice(current,choice);
       keepGuest(choices);clearContinuation();setModal(null);
       track('guest_opinion_selected', { comparison_id:id, guest_vote_count:choices.length });
       focusSavedVote.current=true;
-      setReaction({id,rating,sequence:++motionSequence.current});
+      setReaction({ id, rating, sequence: ++motionSequence.current, thanks: nextVoteThanks() });
       playSound('vote',rating);
       return;
     }
-    keepPending({ id, rating });
+    keepPending({ id, rating, responseMs });
     if (!hasCompleteProfile(account.profile) && (repeatVoting || ((account.participation?.votesGiven ?? 0)>=profileVoteLimit && items.find(i=>i.id===id)?.myVote==null))) {
       profileNext.current=false;setModal("profile");return;
     }
@@ -1090,7 +1176,7 @@ function VotingApp() {
     setError("");
     if (repeatVoting) setPreviewVote({ id, rating });
     else setOptimisticVote({ id, rating });
-    setReaction({ id, rating, sequence: ++motionSequence.current });
+    setReaction({ id, rating, sequence: ++motionSequence.current, thanks: nextVoteThanks() });
     playSound("vote", rating);
     const startedAt = navigationVersion.current;
     try {
@@ -1098,7 +1184,7 @@ function VotingApp() {
         const humanToken=await voteCheck.getToken();
         if (navigationVersion.current !== startedAt) return;
         const updated = await api<Comparison & {participation:Participation}>(`/api/comparisons/${id}/vote`, {
-          rating,
+          rating, responseMs,
         },'POST',humanToken);
         voteCheck.prepare();
         analyticsUser(account.user.id);
@@ -1161,6 +1247,8 @@ function VotingApp() {
     setSession({ user: null, profile: null });
     await refresh().catch(() => {});
   }
+  const checkingVote = busy && voteCheck.interactive;
+  const thanks = results && !feedBusy && !checkingVote && activeReaction?.thanks;
   return (
     <div className="app-shell" onClick={localLink}>
       <AppHeader path={path} session={session} allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
@@ -1222,7 +1310,7 @@ function VotingApp() {
           )}
           </div>
           {voteCheck.element}
-          <p className="sr-only" role="status">{feedBusy ? "Loading the next change…" : ""}</p>
+          <p className="sr-only" role="status">{feedBusy || filling ? "Preparing the next change…" : preparedFeed === "failed" ? "The next change couldn’t load. Please retry." : ""}</p>
           <div className="comparison-share">
             <button className="share-action" disabled={feedBusy} onClick={() => setModal("share")}>
               <PaperPlaneTilt size={19} aria-hidden="true" />
@@ -1231,8 +1319,19 @@ function VotingApp() {
           </div>
           <section className="voting" aria-label="Voting status">
             {(results || repeatVoting) && <div className="comparison-navigation">
-                <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy} onClick={next}>
-                  {busy ? voteCheck.waiting ? "Checking…" : "Saving…" : feedBusy ? "Loading…" : "Next change"}
+                <button ref={nextLookButton} className="primary next-button" disabled={busy || feedBusy || filling}
+                  data-filling={filling} aria-busy={filling || feedBusy} onClick={next}>
+                  {thanks && <span className="next-thanks" aria-hidden="true" key={selection}>
+                    <span className="next-emoji">{thanks.emoji}</span>
+                    <span>{thanks.text}</span>
+                    {filling && <span className="next-fill" style={{ animationDuration: nextFillMs + 'ms' }}>
+                      <span>{thanks.text}</span>
+                    </span>}
+                  </span>}
+                  <span className="next-label">
+                    {feedBusy ? "Loading…" : checkingVote ? "Checking…" :
+                      !filling && (preparedFeed === 'failed' || (selection && error)) ? "Retry next change" : "Next change"}
+                  </span>
                 </button>
             </div>}
             <p className="sr-only" role="status">{busy ? voteCheck.waiting ? voteCheck.interactive ? 'Check the box above to save your vote.' : 'Checking before saving…' : 'Saving your vote…' : ''}</p>

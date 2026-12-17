@@ -1,5 +1,6 @@
 // Disposable browser test server. Never deploy this harness or its mock widget.
 import {renderCompletionEmail} from '../worker/completionEmailTemplate.ts';
+import {seedVoteTimes} from './preview-vote-times.mjs';
 import {createServer} from 'node:http';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -9,6 +10,7 @@ import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 const repo=fileURLToPath(new URL('../',import.meta.url)),root=join(repo,'dist/worker/');
 const modules=['index.js',...readdirSync(root+'assets').filter(n=>n.endsWith('.js')).map(n=>'assets/'+n)].map(n=>({type:'ESModule',path:root+n,contents:readFileSync(root+n,'utf8')}));
 const port=Number(process.env.PREFERENCE_PREVIEW_PORT||3492),origin=`http://localhost:${port}`;
+const timingFixtures=process.env.PREFERENCE_TIMING_FIXTURES==='1';
 let verificationCalls=0;
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const mock=`<script>
@@ -22,7 +24,7 @@ if(selected==='checkbox')checkbox();
 else if(selected==='delayed-checkbox')w.timer=setTimeout(checkbox,2000);
 else w.timer=setTimeout(()=>selected==='error'?w.options['error-callback']('fixture-error'):finish(),selected==='slow'?2000:80);}
 window.turnstile={render(node,options){if(options.appearance!=='interaction-only'||options.execution!=='render')throw Error('Wrong widget configuration');const id=String(++sequence);widgets.set(id,{node,options});start(id);return id;},reset:start,remove(id){const w=widgets.get(id);if(w){clearTimeout(w.timer);w.node.replaceChildren();widgets.delete(id);}}};
-window.addEventListener('DOMContentLoaded',()=>{const bar=document.createElement('aside');bar.style.cssText='padding:8px;background:#fff4c0;font:14px sans-serif';bar.innerHTML='<strong>Local review controls</strong> <label>Mode <select id="test-mode"><option>silent</option><option>checkbox</option><option>delayed-checkbox</option><option>error</option><option>outage</option><option>expired</option><option>slow</option></select></label> <button id="test-restart">Apply mode</button> <a href="/__review">Review pages</a> · <a href="/__test">Local inbox</a>';document.body.append(bar);document.querySelector('#test-mode').value=new URLSearchParams(location.search).get('testMode')||sessionStorage.getItem('human-check-test-mode')||'silent';document.querySelector('#test-restart').onclick=()=>{sessionStorage.setItem('human-check-test-mode',mode());for(const [id,w] of widgets){w.options['expired-callback']?.();start(id);}};});
+if(!${timingFixtures})window.addEventListener('DOMContentLoaded',()=>{const bar=document.createElement('aside');bar.style.cssText='padding:8px;background:#fff4c0;font:14px sans-serif';bar.innerHTML='<strong>Local review controls</strong> <label>Mode <select id="test-mode"><option>silent</option><option>checkbox</option><option>delayed-checkbox</option><option>error</option><option>outage</option><option>expired</option><option>slow</option></select></label> <button id="test-restart">Apply mode</button> <a href="/__review">Review pages</a> · <a href="/__test">Local inbox</a>';document.body.append(bar);document.querySelector('#test-mode').value=new URLSearchParams(location.search).get('testMode')||sessionStorage.getItem('human-check-test-mode')||'silent';document.querySelector('#test-restart').onclick=()=>{sessionStorage.setItem('human-check-test-mode',mode());for(const [id,w] of widgets){w.options['expired-callback']?.();start(id);}};});
 </script>`;
 async function asset(request){
  const path=new URL(request.url).pathname;
@@ -51,12 +53,16 @@ await db.prepare("INSERT INTO user(id,name,email,emailVerified,createdAt,updated
 await db.prepare("INSERT INTO profiles(user_id,gender,age_range,country,personal_style,change_intent) VALUES('review-owner','Woman','35–44','','Mostly understated','Yes')").run();
 const inventory=(await db.prepare('SELECT id FROM comparisons LIMIT 10').all()).results;
 for(const row of inventory)await db.prepare("INSERT INTO votes(user_id,comparison_id,rating) VALUES('review-owner',?,0)").bind(row.id).run();
+if(timingFixtures) {
+ await seedVoteTimes(db,images);
+} else {
 await db.prepare("INSERT INTO comparisons(id,name,change,description,context,image,baseline,position,owner_id,status,framing,original_key,edited_key) SELECT 'review-copper','Maya','Copper curls','Should I try copper curls?','I’ve had dark hair forever. Time for something warmer?','','[24,12,63]',MAX(position)+1,'review-owner','live',?,'original','proposed' FROM comparisons").bind(JSON.stringify({ratio:.75,original:{x:.5,y:.5,zoom:1,width:768,height:1024},edited:{x:.5,y:.5,zoom:1,width:768,height:1024}})).run();
 await db.prepare("UPDATE comparisons SET created_at=CURRENT_TIMESTAMP WHERE id='review-copper'").run();
+}
 // Returning creator: preserve earlier answers and progress; leave intent unanswered.
 await db.prepare("UPDATE profiles SET change_intent=NULL WHERE user_id='review-owner'").run();
 const adRoot=join(repo,'private/queued-preference-ads-2026-12-09');
-if(existsSync(join(adRoot,'designs.json'))) {
+if(!timingFixtures && existsSync(join(adRoot,'designs.json'))) {
  const designs=JSON.parse(readFileSync(join(adRoot,'designs.json'),'utf8'));
  const sources=JSON.parse(readFileSync(join(adRoot,'sources.json'),'utf8')).rows;
  for(const pair of [...new Set(designs.map(d=>d.pair))]) {

@@ -16,7 +16,7 @@ import { orderFeed, type FeedCandidate } from './feed';
 import { isRecentSignIn, resendEmailChange } from './emailChange';
 import { creatorResults } from './results';
 import { choiceToken, readChoice, claimChoices } from './onboarding';
-import { validChoices } from '../src/onboardingRules';
+import { validChoices, voteDuration } from '../src/onboardingRules';
 import { hasCompleteProfile, type Profile } from '../src/profile';
 import { betterAuth } from "better-auth";
 import { magicLink, emailOTP } from "better-auth/plugins";
@@ -259,7 +259,7 @@ export default {
         if (raw.length > 4096) return json({error:'Please try that opinion again.'},400);
         const body = JSON.parse(raw);
         const {email} = body;
-        const choices = body.choices ?? [{id:body.id,rating:body.rating}];
+        const choices = body.choices ?? [{id:body.id,rating:body.rating,responseMs:body.responseMs}];
         if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !validChoices(choices))
           return json({error:'Enter your email and choose up to five different changes.'},400);
         // Availability is checked at claim time. A closed change must not discard
@@ -357,15 +357,15 @@ export default {
         if (!userId) return json({ error: "Sign in to save your vote." }, 401);
         if (item.owner_id === userId) return json({ error: "You can’t vote on your own change. Other people can give their opinions." }, 403);
         if (!session?.user.emailVerified) return json({error:"Verify your email before voting."},403);
-        const { rating } = (await request.json()) as { rating: number };
+        const { rating, responseMs } = (await request.json()) as { rating: number; responseMs?: unknown };
         if (!Number.isInteger(rating) || rating < -1 || rating > 1)
           return json({ error: "Choose Original photo, No preference, or Proposed change." }, 400);
         const denied=await protectHumanAction(request,env,'vote',userId,1,session.session.id);
         if(denied)return denied;
         await env.DB.prepare(
-          "INSERT INTO votes(user_id,comparison_id,rating) VALUES (?,?,?) ON CONFLICT(user_id,comparison_id) DO NOTHING",
+          "INSERT INTO votes(user_id,comparison_id,rating,response_ms) VALUES (?,?,?,?) ON CONFLICT(user_id,comparison_id) DO NOTHING",
         )
-          .bind(userId, item.id, rating)
+          .bind(userId, item.id, rating, voteDuration(responseMs) ?? null)
           .run();
         return json({...await summary(env, item, userId),participation:await participation(env.DB,userId!)});
       }

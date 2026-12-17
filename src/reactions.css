@@ -48,7 +48,62 @@
 .comparison-share .share-action { justify-content: center; font-size: 14px; text-align: center; }
 .comparison-share + .voting { margin-top: 0; }
 .comparison-navigation { display: flex; align-items: center; justify-content: center; min-height: 84px; padding: 12px 8px 8px; }
-.comparison-navigation .next-button { min-width: 290px; min-height: 64px; padding: 19px 30px; border-radius: 16px; font-size: 18px; font-weight: 800; box-shadow: 0 5px 0 #c5ccf5; }
+.comparison-navigation .next-button { position: relative; overflow: hidden; min-width: 290px; min-height: 64px; padding: 19px 30px; border-radius: 16px; font-size: 18px; font-weight: 800; box-shadow: 0 5px 0 #c5ccf5; }
 @media (max-width: 700px) {
   .comparison-navigation .next-button { width: 100%; min-width: 0; }
+}
+
+/* The action label sizes the button throughout. Both copies of the message
+   line up so the text stays readable on either side of the moving fill. */
+.comparison-navigation .next-button[data-filling="true"] { opacity: 1; cursor: progress; }
+.next-thanks, .next-fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-inline: 8px;
+  font-size: 15px;
+  line-height: 1.2;
+  text-wrap: balance;
+  pointer-events: none;
+  background: var(--blue);
+  color: white;
+}
+/* Keep a single emoji above the fill. Its spacer aligns the two text layers. */
+.next-emoji, .next-fill::before { flex: 0 0 28px; }
+.next-fill::before { content: ""; }
+.next-emoji {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+.next-thanks { opacity: 0; visibility: hidden; transition: opacity 140ms, visibility 0s 140ms; }
+.next-thanks + .next-label { transition: opacity 150ms 100ms; }
+.next-button[data-filling="true"] .next-thanks {
+  background: #dce3ff;
+  color: #273d9f;
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+.next-button[data-filling="true"] .next-thanks + .next-label { opacity: 0; transition: none; }
+.next-fill { animation: next-ready linear forwards; }
+@keyframes next-ready {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 5% 0 0); }
+}
+@media (max-width: 360px) {
+  .next-thanks, .next-fill { font-size: 14px; gap: 5px; padding-inline: 6px; letter-spacing: -.01em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .next-fill { display: none; }
+  .next-thanks, .next-thanks + .next-label { transition: none; }
 }

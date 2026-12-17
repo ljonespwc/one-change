@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OneChange · MacBook Pro &amp; iPad</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr; color: #17203e; background: #e9edf6; font: 14px system-ui, sans-serif; }
+    header { background: white; display: flex; justify-content: center; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 8px; border-bottom: 1px solid #d8dfec; }
+    select { max-width: 95vw; font: inherit; font-weight: 600; color: inherit; border: 1px solid #c3cde5; border-radius: 8px; padding: 7px 10px; background: #f6f8fc; }
+    output { color: #52637c; font-variant-numeric: tabular-nums; }
+    main { position: relative; overflow: hidden; }
+    iframe { position: absolute; left: 50%; top: 50%; border: none; background: white; transform-origin: center; box-shadow: 0 4px 22px #26385524; }
+  </style>
+</head>
+<body>
+  <header>
+    <select aria-label="Browser viewport">
+      <option value="1512,850">14″ MacBook Pro · 1512 × 850</option>
+      <option value="1280,650">Short laptop window · 1280 × 650</option>
+      <option value="1180,820">iPad landscape · 1180 × 820</option>
+      <option value="820,1180">iPad portrait · 820 × 1180</option>
+    </select>
+    <output></output>
+  </header>
+  <main><iframe title="OneChange voting" src="/c/review-maya"></iframe></main>
+  <script>
+    const frame = document.querySelector('iframe'), picker = document.querySelector('select');
+    function fit() {
+      const [width, height] = picker.value.split(',').map(Number);
+      const box = frame.parentElement;
+      const scale = Math.min(1, (box.clientWidth - 20) / width, (box.clientHeight - 20) / height);
+      frame.width = width;
+      frame.height = height;
+      frame.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+      document.querySelector('output').textContent = 'Fit to window · ' + Math.round(scale * 100) + '%';
+    }
+    picker.addEventListener('change', fit);
+    new ResizeObserver(fit).observe(frame.parentElement);
+    fit();
+  </script>
+</body>
+</html>
