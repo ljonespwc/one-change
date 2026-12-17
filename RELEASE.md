@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Laptop voting, manual Next and creator decision times — 17 December 2026
+
+Lance approved N38–N40 for staging and production. [Source `a451897`](https://github.com/ljonespwc/one-change/commit/a451897676d8090798579839091b24e963efe48f) includes the voting and results changes from `0bd6bff` and removes the last unused photo-overlay animation call. The separate checkout, advertising and paid boost work remains outside this release. [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50183823847) passed for the deployed commit.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `a66ce338-b803-4286-bf22-c93741039b04` | `a28086fd-da68-4b88-9a5d-c895011c67a4` |
+| Production | `b58c4711-dce8-40c9-93a1-b033624aa7d2` | `5dffac07-5355-4d54-b1d9-334c74b00f15` |
+
+Both hosted D1 databases had migrations 0001–0029. Only `release-migrations/0030_vote_timing.sql` ran, first on staging, then on production after staging passed. The nullable `votes.response_ms` preserves historical votes without assigning synthetic times. Eligible new votes can record elapsed milliseconds. Only aggregate timing appears in the private results for one change. Local session data and preview fixtures stayed off both hosts.
+
+Before each migration we saved a private D1 recovery bookmark. After migration and again after deployment we verified the migration ledger, foreign keys, original vote totals by change and rating, public comparisons, application record counts, database triggers and runtime settings. Existing votes had no timing values at migration. The previous Worker passed health checks on the new schema. The final application passed 142 core tests, four human-verification tests and 13 local Worker HTTP suites. All 64 served assets on each host matched the same client build. Health, private access controls, missing changes, photos, link previews and analytics configuration passed. See [browser checks](design-qa.md).
+
+Private release receipts and recovery bookmarks are in `.wrangler/release-checkpoints/2026-12-17-voting-and-creator-times/` in the canonical checkout. To revert code, use the previous Worker for the relevant environment and retain the nullable column. A database restore can discard subsequent votes and requires a separate recovery decision.
+
 ## Contained photo-preference arrows — released, 9 December 2026
 
 Lance approved the desktop, phone and tablet previews and authorized commit, GitHub push, staging and production release. Source [`82633de`](https://github.com/ljonespwc/one-change/commit/82633de20795d1db1edffc8af7df2b3abe17c8b6).

@@ -1,5 +1,9 @@
 # OneChange
 
+## Laptop voting, manual Next and creator decision times — live, 17 December 2026
+
+The voting page reserves space for sharing and Next on laptops. The thank-you appears in the filling button while the next pair loads. Click Next change when ready. The private results for one change show timing after 20 measured opinions, with a median for each preference that has at least 10. Expand Overall median time to see coverage and time ranges. Existing votes retain their counts. See [release verification](RELEASE.md) and the [disposable preview](design-qa.md).
+
 ## Contained preference arrows — live, 9 December 2026
 
 Bold curved arrows now sit fully inside the two photo-preference pills on the change page, connecting each choice to its photo. No preference has no arrow. Responsive layouts preserve the button heights, reactions and thank-yous. Released as `82633de` through staging and production after full CI, browser checks and asset/data/settings verification. Other pages, Meta Ads and unrelated billing work are unchanged. See RELEASE.md.

@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 17 December 2026 — N38, N39 and N40 release verification
+
+Staging and production served the same 64 verified assets from `a451897`. Each hosted browser check used a test analytics tag. At 1512 × 850, 1280 × 720, 768 × 1024, 390 × 844 and 320 × 640, both photos loaded, the three choices aligned, and the page had no horizontal overflow. Staging showed an unvoted change. On a previously answered production change, Next ended 17 px above the bottom at both laptop sizes and at 390 × 844, and 76 px above it on the tablet. The 320 × 640 phone required vertical scrolling. Zoom reached 125% and closed on both hosts. Shared results showed all three counts without decision times.
+
+No hosted vote or test account was created. The signed-in production library loaded with no changes in that session. Private medians, the expanding table, vote capture, the button fill and the transition were exercised in disposable local sessions. The final design keeps only percentages, opinion counts and available medians on the cards. The timed count appears only when the table opens.
+
 ## 17 December 2026 — creator decision times, local review
 
 N40 uses disposable D1 and R2 with the local inbox. Recreate it with `npm run build` followed by `PREFERENCE_TIMING_FIXTURES=1 PREFERENCE_PREVIEW_PORT=3556 node --experimental-strip-types scripts/preview-preferences.mjs`. Open `http://localhost:3556/your-comparisons/review-copper`, sign in as `creator@example.test`, and use the sign-in link at `http://localhost:3556/__test`. No live services or persistent data are needed. The preview loads local marketing photos and fictional votes, with one live and four closed changes. Restarting the server resets this data.
