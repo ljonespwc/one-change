@@ -1,5 +1,9 @@
 # OneChange
 
+## Faster comparison lists — live, 17 December 2026
+
+The feed, comparison list and creator history load vote totals with each list query. Shared results keep the same faces without preloading reaction clips. Voting still preloads the clips and next pair. See [release verification](RELEASE.md) and [local timings](design-qa.md).
+
 ## Laptop voting, manual Next and creator decision times — live, 17 December 2026
 
 The voting page reserves space for sharing and Next on laptops. The thank-you appears in the filling button while the next pair loads. Click Next change when ready. The private results for one change show timing after 20 measured opinions, with a median for each preference that has at least 10. Expand Overall median time to see coverage and time ranges. Existing votes retain their counts. See [release verification](RELEASE.md) and the [disposable preview](design-qa.md).

@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Comparison loading and cleanup — 17 December 2026
+
+[Source `e5a8a99`](https://github.com/ljonespwc/one-change/commit/e5a8a991c07313bde4eb1e951aa1f047a1d4c565) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50186955983). The deployment used the tested source tree and preserved runtime variables. Staging passed before production. Both environments stayed on `0030_vote_timing.sql`. No migration, dependency, billing or ad changes were included.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `9c779bf5-dcc1-4355-94b4-bc09e36c9152` | `a66ce338-b803-4286-bf22-c93741039b04` |
+| Production | `964f4b2e-15b5-4da8-a656-d0d7f98f221b` | `b58c4711-dce8-40c9-93a1-b033624aa7d2` |
+
+For rollback, restore the previous Worker version in the affected environment and repeat the public, access and asset checks against that version. The database schema is unchanged. The local ignored checkpoint is `.wrangler/release-checkpoints/2026-12-17-cleanup-performance/`.
+
 ## Laptop voting, manual Next and creator decision times — 17 December 2026
 
 Lance approved N38–N40 for staging and production. [Source `a451897`](https://github.com/ljonespwc/one-change/commit/a451897676d8090798579839091b24e963efe48f) includes the voting and results changes from `0bd6bff` and removes the last unused photo-overlay animation call. The separate checkout, advertising and paid boost work remains outside this release. [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50183823847) passed for the deployed commit.

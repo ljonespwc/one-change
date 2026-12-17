@@ -1,5 +1,21 @@
 # One Change — local build verification
 
+## 17 December 2026 — N41 performance and regression checks
+
+With disposable D1 and R2, 142 core tests, four human-check tests, 13 HTTP suites and the TypeScript build passed. The unused-locals and unused-parameters checks were clean. The new tests compare guest, voter and owner list rows with individual results, including No preference, a five-slot legacy baseline, mixed timing coverage, private fields and retired changes. All 15 direct packages have a current use.
+
+Each local build ran three times against 123 synthetic comparisons and 2,460 votes. Each run used three warmups and 21 measured requests per endpoint. The table shows the middle run median for each endpoint, including local dispatch and response reading. Production page load times depend on the network and device.
+
+| Anonymous request | Database calls before → after | Local median before → after |
+| --- | --- | --- |
+| Feed of 20 | 22 → 2 | 5.26 → 2.26 ms |
+| All 123 comparisons | 125 → 2 | 18.49 → 2.63 ms |
+| One comparison | 3 → 3 | 2.46 → 1.84 ms |
+
+The shared results page rendered the same 35/10/55 split on separate cold origins. It skipped two reaction clips totalling 597,318 bytes and kept both idle and rest assets. The local voting page requested both clips. A test choice played a reaction while the thank-you appeared in the disabled button. Enter advanced to the preloaded pair once the button was ready. Creator sign-in and the completion dialog led to all three medians. Expanding the private breakdown exposed the timed count of 80 out of 100.
+
+Staging and production served the same 64 verified assets. Both retained the previous record counts, vote totals by rating, public comparison data, triggers and runtime settings. Feed entries matched the comparison list. Private API access checks passed. Both sites loaded both photos and aligned three choices with no horizontal overflow at 1512 × 850, 1280 × 720, 768 × 1024, 390 × 844 and 320 × 640. On a previously answered production change, Next ended 17 px above the bottom on both laptops and the 390 px phone, and 76 px above it on the tablet. The 320 × 640 phone still needed vertical scrolling. Both viewers reached 125% zoom and closed. Shared results showed all three counts with timing hidden. The signed-in production library showed its empty state. No hosted votes or test accounts were created.
+
 ## 17 December 2026 — N38, N39 and N40 release verification
 
 Staging and production served the same 64 verified assets from `a451897`. Each hosted browser check used a test analytics tag. At 1512 × 850, 1280 × 720, 768 × 1024, 390 × 844 and 320 × 640, both photos loaded, the three choices aligned, and the page had no horizontal overflow. Staging showed an unvoted change. On a previously answered production change, Next ended 17 px above the bottom at both laptop sizes and at 390 × 844, and 76 px above it on the tablet. The 320 × 640 phone required vertical scrolling. Zoom reached 125% and closed on both hosts. Shared results showed all three counts without decision times.
