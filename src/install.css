@@ -1,0 +1,43 @@
+.header-navigation .install-button {
+  padding: 10px 12px;
+  gap: 7px;
+  color: #354dc2;
+  border-radius: 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.install-button:hover { background: #f1f4ff; }
+@media (min-width: 1001px) and (max-width: 1210px) {
+  .header-navigation .install-button span { display: none; }
+  .header.app-header:has(.install-button) { padding-inline: 24px; gap: 12px; }
+  .header-navigation:has(.install-button) { gap: 10px; }
+}
+@media (max-width: 1000px) {
+  .header-navigation .install-button { background: #f2f5ff; }
+  .header-navigation[data-open="true"] { max-height: calc(100dvh - 104px); overflow-y: auto; }
+}
+.dialog-kind-install .dialog-inner {
+  background: radial-gradient(ellipse at 80% 0,#e8fae3,transparent 47%),linear-gradient(#eff3ff,#fff 64%);
+}
+.install-icon {
+  display: block;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #cfdbf5, 0 6px 12px #11276112;
+  margin-bottom: 20px;
+  transform: rotate(-6deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .install-icon { animation: arrive-butterfly .6s ease-out; }
+}
+@keyframes arrive-butterfly {
+  0% { transform: translate(-6px,5px) rotate(-14deg); }
+  55% { transform: translate(2px,-3px) rotate(4deg); }
+}
+.install-steps { list-style: none; display: grid; gap: 16px; margin: 20px 0 0; padding: 0; }
+.install-steps li { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.55; }
+.install-steps svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 13px; color: #3550c4; background: #eef2ff; }
+.install-steps li:nth-child(2) svg { color: #7746be; background: #f4edff; }
+.install-steps li:nth-child(3) svg { color: #237357; background: #e5f8e9; }
+.install-steps + :is(button,input) { margin-top: 22px; }
+.install-save { color: #4b5670; font-size: 14px; line-height: 1.6; }
+.install-save button { border: 0; background: none; padding: 0; color: #354dc2; font-weight: 600; text-decoration: underline; }

@@ -3,6 +3,7 @@ import { useHumanCheck } from './useHumanCheck';
 
 import { ContactPage } from './ContactPage';
 import { Dialog } from './Dialog';
+import { InstallGuide, standalone, useInstall } from './Install';
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { useMilestone } from './useMilestone';
 import { comparisonReturnPath, guestChoices, withGuestChoice, guestKey, legacyGuestKey, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
@@ -61,6 +62,7 @@ export type Session = {
 type Pending = OpinionChoice;
 type VoteReaction = Pending & { sequence: number; thanks: VoteThanks };
 type ModalName =
+  | "install"
   | "close-look"
   | "site-share"
   | "unlock"
@@ -171,7 +173,7 @@ function AccountOpinions({ value, path, navigationOpen }: { value: Participation
     </div>}
   </div>;
 }
-export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
+export function AppHeader({ path, session, onSignIn, allowSignIn, install }: { install?: React.ReactNode; path: string; session: Session; onSignIn: () => void; allowSignIn: boolean }) {
   const pathname = path.split('?')[0];
   const publicResults = pathname.startsWith('/c/') && new URLSearchParams(path.split('?')[1]).get('view') === 'results';
   const [open, setOpen] = useState(false);
@@ -217,6 +219,7 @@ export function AppHeader({ path, session, onSignIn, allowSignIn }: { path: stri
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
           {session.isAdmin && <a href="/admin" aria-current={pathname==='/admin'?'page':undefined}>Admin</a>}
         </nav>
+        {install}
         <nav aria-label="Account">
           {session.user ? <div className="account-nav-group" data-current={pathname === '/account'}>
             <AccountOpinions value={session.participation} path={path} navigationOpen={open} />
@@ -300,7 +303,7 @@ function MailPage() {
 export function SignIn({ onDone, initialError = "", choices = [], continueVoting = false }: { onDone: (session: Session) => void | Promise<void>; initialError?: string; choices?: GuestChoice[]; continueVoting?: boolean }) {
   const humanCheck=useHumanCheck('signin');
   const [email, setEmail] = useState(""),
-    [mode, setMode] = useState<"link" | "code">("link"),
+    [mode, setMode] = useState<"link" | "code">(() => standalone() ? "code" : "link"),
     [sent, setSent] = useState(false),
     [code, setCode] = useState(""),
     [busy, setBusy] = useState(false),
@@ -708,6 +711,7 @@ function VotingApp() {
     && (loading || items.some(value=>value.id===currentId && value.myVote===null && !value.isOwner)));
   useEffect(()=>()=>voteCheck.cancel(),[path,voteCheck.cancel]);
   useEffect(()=>{if(session.user && votingRoute)voteCheck.prepare();},[currentId,session.user?.id,votingRoute,voteCheck.prepare]);
+  const installation = useInstall(() => setModal("install"));
   const [introduced, setIntroduced] = useState(hasSeenIntroduction);
   const rememberIntroduction = useCallback(() => {
     setIntroduced(true);
@@ -720,7 +724,8 @@ function VotingApp() {
     window.addEventListener('storage', update);
     return () => window.removeEventListener('storage', update);
   }, []);
-  const showHomepage = pathname === '/welcome' || (pathname === '/' && !introduced && !session.user && !pending && !authNotice);
+  const showIntro = !introduced && !standalone();
+  const showHomepage = pathname === '/welcome' || (pathname === '/' && showIntro && !session.user && !pending && !authNotice);
   const returnTo = new URLSearchParams(path.split('?')[1]).get('returnTo') || '';
   const homeReturn = comparisonReturnPath(returnTo);
   const focusSavedVote = useRef(false);
@@ -826,7 +831,7 @@ function VotingApp() {
   }, [milestoneNotice]);
   const timingId = !loading && votingRoute && !showHomepage && !publicResults && !feedBusy && !repeatVoting
     && !results && !isUnavailable ? item?.id : undefined;
-  const takeResponseTime = useVoteTiming(photoTransition.scene, timingId, !!(modal || busy || (milestoneReady && milestoneNotice)));
+  const takeResponseTime = useVoteTiming(photoTransition.scene, timingId, !!(modal || installation.prompting || busy || (milestoneReady && milestoneNotice)));
   function clearReaction() {
     stopVoteSound.current?.();
     focusSavedVote.current = false;
@@ -1253,12 +1258,18 @@ function VotingApp() {
   }
   const checkingVote = busy && voteCheck.interactive;
   const thanks = results && !feedBusy && !checkingVote && activeReaction?.thanks;
+  // A guest can sign in to save opinions from the installation guide or Your
+  // results. Keep a verification host there too, without duplicating the one
+  // beneath an active photo pair or the one on the loading screen.
+  const votingScreen = votingRoute && !showHomepage && !publicResults && !finished && !!item;
   return (
     <div className="app-shell" onClick={localLink}>
-      <AppHeader path={path} session={session} allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
+      <AppHeader path={path} session={session} install={pathname !== "/create" && installation.button}
+        allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
       {!loading && !showHomepage && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
-      {!loading && !introduced && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
+      {!loading && showIntro && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
+      {(!loading || pathname === "/contact") && !votingScreen && voteCheck.element}
       {pathname === "/contact" ? <ContactPage /> : loading ? (
         <main className="standalone">
           <div className="loading-dot" />
@@ -1424,8 +1435,10 @@ function VotingApp() {
         onContinue={() => {dismissMilestone();goPage('/');}} />}
       {modal && (
         <Dialog
+          emblem={modal === "install" ? <img className="install-icon" alt="" width="64" height="64" src="/apple-touch-icon.png" /> : undefined}
           kind={modal === "auth" && guest.length>0 && votingRoute ? "join" : modal}
           title={
+            modal === "install" ? installation.label :
             modal === "close-look" ? "Close voting on this change?" : modal === "site-share" ? "Bring a friend" : modal === "unlock" ? "Give a few opinions. Then get yours." : modal === "auth"
               ? guest.length>0 && votingRoute ? "Ready for another?" : pathname === "/create" ? "Sign in to get opinions." : path.startsWith("/your-comparisons") ? "Sign in to see your results" : pathname === "/account" ? "Sign in to your account." : "Come on in."
               : modal === "profile"
@@ -1440,8 +1453,10 @@ function VotingApp() {
                         : "What doesn’t look right?"
                       : "OneChange"
           }
-          close={close}
+          close={modal === "install" ? () => setModal(null) : close}
         >
+          {modal === "install" && installation.guide && <InstallGuide kind={installation.guide}
+            saveVotes={!session.user && guest.length ? () => setModal("auth") : undefined} />}
           {modal === "close-look" && closeCandidate && <>
             <p className="close-look-question">{closeCandidate.description}</p>
             <p className="dialog-copy">It will leave the voting feed, and its shared link will stop working. Your photos and results will stay in Your results.</p>

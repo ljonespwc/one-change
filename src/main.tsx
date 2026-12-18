@@ -17,3 +17,10 @@ if (import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location
 } else {
   root.render(<React.StrictMode><App /></React.StrictMode>);
 }
+
+// Only register on secure builds. Leave the development server uncontrolled.
+if (import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/sw.js').catch(() => {
+    // Online voting still works when the browser blocks offline recovery.
+  });
+}

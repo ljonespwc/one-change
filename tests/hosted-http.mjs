@@ -59,6 +59,7 @@ try {
    for(const field of ['title','description','image','image:alt'])assert.equal(metadata['twitter:'+field],metadata['og:'+field]);
    assert.match(metadata['og:image:alt'],/Choose Lena’s original photo, her proposed dark red lipstick, or no preference/);
    assert.match(markup,/rel="apple-touch-icon"/);
+   assert.match(markup,/rel="manifest" href="\/manifest.webmanifest"/);
    assert.ok(markup.indexOf('property="og:image"')<1_000_000,'Previews must be in the initial HTML');
   }
  }
@@ -78,6 +79,7 @@ try {
  const r=await get('/c/exact'),html=await r.text();assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(r.headers.get('X-Robots-Tag'),'noindex, nofollow');
  assert.match(html,/property="og:url" content="https:\/\/onechange.me\/c\/exact"/);assert.match(html,/property="og:title" content="A &amp; B: a &lt;new&gt; look/);assert.match(html,/property="og:image"/);
  const results=await (await get('/c/exact?view=results')).text();
+ for (const page of [html,results]) assert.match(page,/rel="manifest" href="\/manifest.webmanifest"/);
  assert.match(results,/property="og:url" content="https:\/\/onechange.me\/c\/exact"/);
  assert.match(results,/name="twitter:title" content="A &amp; B: a &lt;new&gt; look/);
  assert.match(results,/name="twitter:image" content="https:\/\/onechange.me\/images\/maya-pair.png"/);
