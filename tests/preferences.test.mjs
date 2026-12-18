@@ -4,6 +4,78 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { preferencePercentages, validPreference } from '../src/preferences.ts';
 import { createVoteThanksPicker, voteThanks } from '../src/voteThanks.ts';
+import { animatePreference } from '../src/animatePreference.ts';
+import { drawLeap, drawLights, relayTiming } from '../src/relayArt.ts';
+import { playFeedbackSound } from '../src/sounds.ts';
+
+test('Relay skips setup for reduced motion and finishes within the thank-you fill', () => {
+  assert.equal(animatePreference(null, 'original', false), undefined);
+  const { rate, handoff, end } = relayTiming;
+  assert.ok((handoff + end) / rate < 1500);
+});
+
+test('Relay draws balanced frames for every choice on small and large photo pairs', () => {
+  const saved = globalThis.Path2D;
+  let depth = 0, strokes = 0;
+  const check = (...args) => {
+    for (const value of args) if (typeof value === 'number') assert.ok(Number.isFinite(value));
+  };
+  globalThis.Path2D = class { lineTo = check; moveTo = check; arc = check; closePath() {} };
+  const gradient = () => ({ addColorStop:check });
+  const ctx = new Proxy({
+    save(){ depth++; }, restore(){ assert.ok(depth-- > 0); }, stroke(){ strokes++; },
+    createLinearGradient:gradient, createRadialGradient:gradient,
+  }, { get: (obj, prop) => obj[prop] ?? check });
+  const box = (x, y, w, h) => ({x,y,w,h,cx:x+w/2,cy:y+h/2});
+  try {
+    for (const w of [132, 290, 435]) for (const [i,choice] of ['original','neither','edited'].entries()) {
+      const h = w*4/3, x = 60 + (w+8)*(i+.5)*2/3;
+      const scene = {ctx, choice, width:w*2+136, left:box(60,90,w,h), right:box(76+w,90,w,h),
+        face:box(x-23,110+h,46,46), pill:box(x-42,106+h,84,54), apex:box(x-35,10+h,70,70)};
+      const leap = drawLeap(scene), lights = drawLights(scene);
+      for (const [draw, ms] of [[leap,315],[lights,180],[lights,450],[lights,610],[lights,800]]) {
+        strokes = 0;
+        draw(ms);
+        assert.ok(strokes > 0);
+        assert.equal(depth,0);
+      }
+      strokes = 0;
+      leap(relayTiming.handoff);
+      lights(relayTiming.end);
+      assert.equal(strokes,0);
+    }
+  } finally {
+    if (saved) globalThis.Path2D = saved;
+    else delete globalThis.Path2D;
+  }
+});
+
+test('optional Relay sound follows the landing and last flash, and can be stopped', () => {
+  const saved = globalThis.window;
+  const starts = [];
+  let muted = false;
+  const param = { setValueAtTime(){}, exponentialRampToValueAtTime(){}, setTargetAtTime(v){ muted = v === 0; } };
+  const context = { currentTime:0, createGain:()=>({gain:param, connect(){}}),
+    createOscillator:()=>({frequency:param, connect:n=>n, start:t=>starts.push(t), stop(){}}) };
+  try {
+    globalThis.window = {matchMedia:()=>({matches:false})};
+    const stop = playFeedbackSound(context, 'vote', 0);
+    const {handoff, rate, launch, crown} = relayTiming;
+    const times = starts.map(t=>Math.round((t-starts[0])*1000*rate));
+    assert.ok(times.includes(handoff+launch));
+    assert.equal(times.at(-1),handoff+crown);
+    stop();
+    assert.ok(muted);
+    starts.length = 0;
+    globalThis.window.matchMedia = () => ({matches:true});
+    playFeedbackSound(context, 'vote', -1);
+    assert.equal(starts.length,2);
+  } finally {
+    if (saved) globalThis.window = saved;
+    else delete globalThis.window;
+  }
+});
+
 const migrations=new URL('../migrations/',import.meta.url);
 test('thank-yous cover all 25 approved messages before repeating, including shuffle boundaries',()=>{
   assert.equal(voteThanks.length,25);

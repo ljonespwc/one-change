@@ -726,6 +726,7 @@ function VotingApp() {
   const focusSavedVote = useRef(false);
   const nextLookButton = useRef<HTMLButtonElement>(null);
   const audioContext = useRef<AudioContext | null>(null),
+    stopVoteSound = useRef<(() => void) | undefined>(undefined),
     soundPreference = useRef(soundEnabled),
     lastSoundAt = useRef(0);
   function prepareSound() {
@@ -747,7 +748,9 @@ function VotingApp() {
     if (!context || now - lastSoundAt.current < 100) return;
     lastSoundAt.current = now;
     try {
-      playFeedbackSound(context, kind, rating);
+      stopVoteSound.current?.();
+      const stop = playFeedbackSound(context, kind, rating);
+      stopVoteSound.current = kind === 'vote' ? stop : undefined;
     } catch {
       /* Audio never blocks a vote. */
     }
@@ -763,13 +766,15 @@ function VotingApp() {
       audioContext.current = null;
     }
   }
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const onVisibility = () => { if (document.hidden) stopVoteSound.current?.(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       void audioContext.current?.close().catch(() => {});
       audioContext.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
   const motionSequence = useRef(0),
     navigationVersion = useRef(0);
   const storedItem = items.find((i) => i.id === currentId && i.status!=="retired");
@@ -823,6 +828,7 @@ function VotingApp() {
     && !results && !isUnavailable ? item?.id : undefined;
   const takeResponseTime = useVoteTiming(photoTransition.scene, timingId, !!(modal || busy || (milestoneReady && milestoneNotice)));
   function clearReaction() {
+    stopVoteSound.current?.();
     focusSavedVote.current = false;
     setReaction(null);
     setPreviewVote(null);

@@ -1,5 +1,5 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowBendLeftUp, ArrowsOut, Check, CornersOut, Sparkle } from '@phosphor-icons/react';
+import { ArrowBendLeftUp, ArrowsOut, Check } from '@phosphor-icons/react';
 import type { Comparison } from './comparison';
 import { ComparisonImage } from './ComparisonImage';
 import { ImageViewer } from './create/ImageViewer';
@@ -13,18 +13,6 @@ export function PreferenceFace({ choice, colour = true, play, preload }: { choic
   return <span className={`preference-face preference-face-${choice}`} data-preference-face={choice} data-colour={colour}>
     <ReactionCharacter index={choice === 'neither' ? 2 : 3} preload={preload} play={play} />
   </span>;
-}
-
-function SelectionEffects({ neutral = false }: { neutral?: boolean }) {
-  return <>
-    {!neutral && <span className="preference-sheen" aria-hidden="true" />}
-    <span className="preference-brackets" aria-hidden="true">
-      {[0, 1, 2, 3].map(index => <CornersOut key={index} weight="bold" viewBox="24 24 80 80" className={`preference-corner preference-corner-${index}`} />)}
-    </span>
-    <span className={`preference-accents${neutral ? ' preference-accents-centre' : ''}`} aria-hidden="true">
-      {[0, 1, 2, 3].map(index => <Sparkle key={index} size={20} weight="fill" className={`preference-accent preference-accent-${index}`} />)}
-    </span>
-  </>;
 }
 
 export function PreferenceVoting({ item, showResults = false, disabled = false, repeat = false, animateSelection = false, inviteVote = false, reaction, onVote }: {
@@ -80,7 +68,6 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
           <figcaption><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{label}</span></figcaption>
           <div className="preference-photo" data-photo={side} data-chosen={choice === side}>
             <div className="photo-window" style={{ aspectRatio: item.framing?.ratio || 1 }}><ComparisonImage item={item} side={side} priority /></div>
-            {animateSelection && <SelectionEffects />}
             <button type="button" className="preference-photo-zoom" aria-label={`Enlarge ${label.toLowerCase()}`} aria-haspopup="dialog" onClick={() => setEnlarged(side)}>
               <span className="preference-enlarge" aria-hidden="true"><ArrowsOut size={20} weight="bold" /></span>
             </button>
@@ -101,7 +88,7 @@ export function PreferenceVoting({ item, showResults = false, disabled = false, 
           {value === 'edited' && photoArrow}
         </button>;
         return animateSelection ? <div key={value} className={`preference-choice-shell preference-${value}`}>
-          {button}{value === 'neither' && <SelectionEffects neutral />}
+          {button}
         </div> : button;
       })}
     </div>
