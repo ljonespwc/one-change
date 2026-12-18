@@ -1,5 +1,9 @@
 # OneChange
 
+## Relay voting reactions — live, 17 December 2026
+
+When you vote, the face jumps and sends two lights around your chosen photo. No preference sends gold lights between the two photos. Sound is optional. Reduced motion keeps the faces still. The results stay on screen until you choose Next change. See [release notes](RELEASE.md).
+
 ## Faster comparison lists — live, 17 December 2026
 
 The feed, comparison list and creator history load vote totals with each list query. Shared results keep the same faces without preloading reaction clips. Voting still preloads the clips and next pair. See [release verification](RELEASE.md) and [local timings](design-qa.md).

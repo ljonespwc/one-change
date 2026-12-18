@@ -1,5 +1,15 @@
 # One Change — local build verification
 
+## 17 December 2026 — N42 Relay
+
+145 core tests, four human-check tests, 13 disposable HTTP suites, TypeScript checks and the build passed. Tests cover the jump and light timing, all three choices across three frame sizes, reduced motion and the synchronized audio cues.
+
+In the local browser, all three choices worked. Rapid repeat voting left one animation, resizing cleared it, and reduced motion showed still faces. Sound could be turned on and off. The compiled guest flow locked a saved choice, showed the thank-you during the fill and left 17 pixels below Next change at 1280 × 720. Reloading showed the saved result without replaying the reaction. Keyboard navigation advanced to the next pair only after activation.
+
+Staging and production loaded both photos and three aligned controls without horizontal overflow at 1512 × 850, 1280 × 720, 768 × 1024, 390 × 844 and 320 × 640. At 320 × 640, and on a phone with longer context, scrolling can be needed. The saved production result had 17 pixels below Next at both laptop sizes. Both hosts passed 125% zoom and shared results showed three percentages without creator timing. No hosted votes were submitted. The production feed had enabled choices and no visible or application errors. The third-party Turnstile frame logged four console messages at error level.
+
+Immediately after the production deployment the Admin and Create script hashes did not match. Direct requests then returned the expected JavaScript, and two consecutive full verifications matched all 64 assets. Both hosts retained their schema, runtime settings and data fingerprints.
+
 ## 17 December 2026 — N41 performance and regression checks
 
 With disposable D1 and R2, 142 core tests, four human-check tests, 13 HTTP suites and the TypeScript build passed. The unused-locals and unused-parameters checks were clean. The new tests compare guest, voter and owner list rows with individual results, including No preference, a five-slot legacy baseline, mixed timing coverage, private fields and retired changes. All 15 direct packages have a current use.

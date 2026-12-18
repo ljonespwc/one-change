@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Relay voting reactions — 17 December 2026
+
+[Source `badf67a`](https://github.com/ljonespwc/one-change/commit/badf67a746b7a51cd85cb1ed72dbe64a4b0916a9) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50239094508). Staging passed before production. Both Workers use the same 64 client assets and retain their existing runtime settings. Both databases remain at `0030_vote_timing.sql`. The release includes no migration, dependency change, local comparison controls, billing work or ad work.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `3f5fd380-6e25-4996-a70b-07c1f286295c` | `9c779bf5-dcc1-4355-94b4-bc09e36c9152` |
+| Production | `83bf83f6-2f22-4cb3-838b-61689f75ba09` | `964f4b2e-15b5-4da8-a656-d0d7f98f221b` |
+
+To roll back, restore the previous Worker for that environment and repeat the public, access and asset checks. No database rollback is needed. The private local checkpoint is `.wrangler/release-checkpoints/2026-12-17-relay/`. See [browser and regression checks](design-qa.md).
+
 ## Comparison loading and cleanup — 17 December 2026
 
 [Source `e5a8a99`](https://github.com/ljonespwc/one-change/commit/e5a8a991c07313bde4eb1e951aa1f047a1d4c565) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50186955983). The deployment used the tested source tree and preserved runtime variables. Staging passed before production. Both environments stayed on `0030_vote_timing.sql`. No migration, dependency, billing or ad changes were included.
