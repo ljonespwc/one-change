@@ -1,6 +1,6 @@
-import { useState, useSyncExternalStore } from 'react';
-import { ArrowSquareOut, Check, CopySimple, DotsThree, DownloadSimple, Export, PlusSquare } from '@phosphor-icons/react';
-import { installGuide, type Guide } from './installGuide';
+import { useState, useSyncExternalStore, type RefObject } from 'react';
+import { ArrowSquareOut, Butterfly, Check, CopySimple, DotsThree, DownloadSimple, Export, PlusSquare } from '@phosphor-icons/react';
+import { installGuide, installLabel, type Guide } from './installGuide';
 import { comparisonReturnPath } from './onboarding';
 import './install.css';
 
@@ -47,13 +47,16 @@ function snapshot() {
   return installed || standalone() ? 'installed' : pendingOffer;
 }
 
-export function useInstall(onGuide: () => void) {
+export function useInstall(onGuide: () => void, dirtyDraft: RefObject<boolean>) {
   const state = useSyncExternalStore(subscribe, snapshot);
   const offer = state === 'installed' ? null : state;
   const [prompting, setPrompting] = useState(false);
+  const [protectDraft, setProtectDraft] = useState(false);
 
   async function install() {
-    if (!offer) return onGuide();
+    // A native prompt can relaunch the app in a separate window.
+    setProtectDraft(dirtyDraft.current);
+    if (dirtyDraft.current || !offer) return onGuide();
     // Each offer is single-use. Call it in the original click's activation.
     pendingOffer = null;
     changed();
@@ -68,14 +71,13 @@ export function useInstall(onGuide: () => void) {
     }
   }
 
-  const label = !offer && guide === 'dock' ? 'Add to Dock'
-    : !offer && (guide === 'ios' || guide === 'ios-chrome') ? 'Add to Home Screen' : 'Install OneChange';
+  const label = installLabel(guide);
   const button = state !== 'installed' && (guide || offer) ?
-    <button type="button" className="nav-button install-button" onClick={install} disabled={prompting}
+    <button type="button" className="install-button" onClick={install} disabled={prompting}
       aria-label={label} title={label} aria-haspopup={offer ? undefined : 'dialog'}>
-      <DownloadSimple aria-hidden="true" size={21} weight="bold" /><span>{label}</span>
+      <Butterfly aria-hidden="true" size={22} weight="duotone" /><span>{label}</span>
     </button> : null;
-  return { button, guide, label, prompting } as const;
+  return { button, guide: protectDraft ? 'draft' : guide, label, prompting } as const;
 }
 
 function CopyLink() {
@@ -93,7 +95,8 @@ function CopyLink() {
     </button>;
 }
 
-export function InstallGuide({ kind, saveVotes }: {kind: Guide; saveVotes?: () => void}) {
+export function InstallGuide({ kind, saveVotes }: {kind: Guide | 'draft'; saveVotes?: () => void}) {
+  if (kind === 'draft') return <p className="dialog-copy">Finish saving your change first, then try again so you don’t lose your photos or edits.</p>;
   const external = kind === 'external-ios' || kind === 'external-android';
   const browser = kind === 'external-ios' ? 'Safari' : 'Chrome';
   const apple = kind === 'ios' || kind === 'ios-chrome';
@@ -106,7 +109,7 @@ export function InstallGuide({ kind, saveVotes }: {kind: Guide; saveVotes?: () =
     <ol className="install-steps">
       {external ? <>
         <li><DotsThree /><span>Open the browser menu and choose <strong>Open in browser</strong>, or copy the link into {browser}.</span></li>
-        <li><ArrowSquareOut /><span>In {browser}, open the OneChange menu and choose <strong>{kind === 'external-ios' ? 'Add to Home Screen' : 'Install OneChange'}</strong>.</span></li>
+        <li><ArrowSquareOut /><span>In {browser}, open the OneChange menu and choose <strong>Add to Home Screen</strong>.</span></li>
       </> : apple ? <>
         <li><Export /><span>Tap <strong>Share</strong> {kind === 'ios-chrome' ? 'beside the address bar in Chrome.' : 'in Safari. You may need to open the page menu first.'}</span></li>
         <li><PlusSquare /><span>Choose <strong>Add to Home Screen</strong>. Scroll down or tap <strong>View More</strong> if needed.</span></li>

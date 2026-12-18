@@ -15,3 +15,10 @@ export function installGuide(ua: string, touches: number) {
 }
 
 export type Guide = NonNullable<ReturnType<typeof installGuide>>;
+
+// Keep the wording stable when a native offer arrives after first paint.
+export function installLabel(guide: Guide | null) {
+  return guide === 'ios' || guide === 'ios-chrome' || guide === 'android' ||
+    guide === 'external-ios' || guide === 'external-android'
+    ? 'Add to Home Screen' : 'Keep OneChange Handy';
+}

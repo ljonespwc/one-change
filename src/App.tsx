@@ -213,13 +213,13 @@ export function AppHeader({ path, session, onSignIn, allowSignIn, install }: { i
           {open ? <X size={24} aria-hidden="true" /> : <List size={24} aria-hidden="true" />}
         </button>
         <div className="header-navigation" id="header-navigation" data-open={open}>
+        {install}
         <nav className="main-nav" aria-label="Main navigation">
           <a href="/" aria-current={!publicResults && (pathname.startsWith('/c/') || pathname === '/') ? 'page' : undefined}>Give an opinion</a>
           <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Get opinions</a>
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
           {session.isAdmin && <a href="/admin" aria-current={pathname==='/admin'?'page':undefined}>Admin</a>}
         </nav>
-        {install}
         <nav aria-label="Account">
           {session.user ? <div className="account-nav-group" data-current={pathname === '/account'}>
             <AccountOpinions value={session.participation} path={path} navigationOpen={open} />
@@ -711,7 +711,7 @@ function VotingApp() {
     && (loading || items.some(value=>value.id===currentId && value.myVote===null && !value.isOwner)));
   useEffect(()=>()=>voteCheck.cancel(),[path,voteCheck.cancel]);
   useEffect(()=>{if(session.user && votingRoute)voteCheck.prepare();},[currentId,session.user?.id,votingRoute,voteCheck.prepare]);
-  const installation = useInstall(() => setModal("install"));
+  const installation = useInstall(() => setModal("install"), dirtyDraft);
   const [introduced, setIntroduced] = useState(hasSeenIntroduction);
   const rememberIntroduction = useCallback(() => {
     setIntroduced(true);
@@ -1264,7 +1264,7 @@ function VotingApp() {
   const votingScreen = votingRoute && !showHomepage && !publicResults && !finished && !!item;
   return (
     <div className="app-shell" onClick={localLink}>
-      <AppHeader path={path} session={session} install={pathname !== "/create" && installation.button}
+      <AppHeader path={path} session={session} install={installation.button}
         allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
       {!loading && !showHomepage && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
       {!loading && showIntro && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}

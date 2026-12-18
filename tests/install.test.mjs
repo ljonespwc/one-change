@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { installGuide } from '../src/installGuide.ts';
+import { installGuide, installLabel } from '../src/installGuide.ts';
+
+test('shortcut wording stays consistent across browsers on the same device', () => {
+  for (const guide of ['ios', 'ios-chrome', 'android', 'external-ios', 'external-android'])
+    assert.equal(installLabel(guide), 'Add to Home Screen');
+  for (const guide of ['dock', 'desktop', 'edge', null])
+    assert.equal(installLabel(guide), 'Keep OneChange Handy');
+});
 
 const file = path => readFileSync(new URL('../' + path, import.meta.url));
 test('installed app opens the feed and references correctly sized standard and maskable icons', () => {

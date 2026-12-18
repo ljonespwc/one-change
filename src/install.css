@@ -1,19 +1,25 @@
 .header-navigation .install-button {
-  padding: 10px 12px;
-  gap: 7px;
-  color: #354dc2;
-  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  color: #5635ae;
+  background: #f1edff;
+  border: 0;
+  border-radius: 14px;
   font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
 }
-.install-button:hover { background: #f1f4ff; }
-@media (min-width: 1001px) and (max-width: 1210px) {
-  .header-navigation .install-button span { display: none; }
-  .header.app-header:has(.install-button) { padding-inline: 24px; gap: 12px; }
-  .header-navigation:has(.install-button) { gap: 10px; }
+.header-navigation .install-button:hover { background: #e7dfff; }
+@media (prefers-reduced-motion: no-preference) {
+  .install-button svg { transition: transform 180ms ease-out; }
+  .install-button:is(:hover, :focus-visible) svg { transform: translateY(-2px) rotate(-12deg); }
 }
 @media (max-width: 1000px) {
-  .header-navigation .install-button { background: #f2f5ff; }
+  .header-navigation .install-button { justify-content: flex-start; min-height: 48px; font-size: 15px; }
   .header-navigation[data-open="true"] { max-height: calc(100dvh - 104px); overflow-y: auto; }
 }
 .dialog-kind-install .dialog-inner {
