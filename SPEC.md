@@ -191,6 +191,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | N40 | Decision times on creator results — released | Show medians on the three preference cards. Keep the overall timed count inside the collapsed breakdown on the creator’s private results page. |
 | N41 | Comparison performance and cleanup — released | Load vote totals in list queries and preload reaction clips only where they can play. Preserve the existing UI, vote rules and private timing. |
 | N42 | Relay voting reaction — released | The selected face jumps, then lights trace the chosen frame or weave between the photos for No preference. Respect reduced motion and the Sound setting. |
+| N43 | OneChange installation — released | Device-specific menu action, butterfly icons, direct voting launch, account recovery and public offline retry. |
 
 #### N32 scope and review status — 9 December 2026
 
@@ -289,6 +290,12 @@ Signed-in voting/results views check for milestones when safe to show a dialog, 
 
 The server atomically claims delivery in `participation.unlock_shown_at` or `comparisons.completion_shown_at`. Refreshing, dismissing, signing in elsewhere and parallel tabs cannot claim the same milestone again. The marker is recorded on delivery, not dismissal; an interrupted response after the claim can miss a dialog rather than replay it. Existing progress/results affordances remain available. Results are primary on completion, and eligible next-upload actions retain the normal allowance and explicit replacement flow. No email or notification subscription is added. At Lance’s request, the detailed results page omits the bottom Help someone else decide / Give an opinion call to action; its navigation and relevant results/next-change controls remain.
 
+
+### Install OneChange (N43, released 18 December 2026 in `691b1c6`)
+
+Use a standalone manifest with the root as identity, scope and starting URL. The installed root opens voting directly. Keep explicit links to comparisons, results and /welcome intact. Browser visits retain progressive onboarding. Hide the invitation during creation and in standalone mode. Use a native offer on a deliberate click when the browser supplies one. Otherwise show device-specific steps, including opening a regular browser from Facebook. Copy only a clean public comparison or results URL, falling back to the homepage. Discard interrupted timing samples.
+
+Guest opinions remain local until claimed. The guide offers sign-in when choices are pending. Standalone sign-in defaults to an email code with a link alternative. A verification control remains available for claims on Your results and other pages without a photo pair. The worker only handles public entry navigations. A network failure shows a retry button that reloads the exact URL. The worker never stores responses or queues writes.
 
 ### First visits and the homepage (updated 28 November)
 

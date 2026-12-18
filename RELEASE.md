@@ -1,5 +1,20 @@
 # Cloudflare release runbook
 
+## Home Screen and Dock installation — 18 December 2026
+
+[Source `691b1c6`](https://github.com/ljonespwc/one-change/commit/691b1c6fa3d954588144339444524369e12aa802) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50393137516). Staging passed before production. All 72 assets matched on both hosts. The manifest and worker served the expected MIME types. Both databases stayed at `0030_vote_timing.sql`. Runtime settings, integrity, comparison totals and vote fingerprints were unchanged. Production retained 1,642 starter opinions on the seed collection and all 188 individual vote records across the site.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `d7987ed9-658c-48f8-8694-330b0026e0ab` | `3f5fd380-6e25-4996-a70b-07c1f286295c` |
+| Production | `a2c6bd5a-b198-4c0c-bb59-f1cabb4ff841` | `83bf83f6-2f22-4cb3-838b-61689f75ba09` |
+
+Local validation covered 148 core tests, four human-verification tests, 13 disposable HTTP suites, 47 UI scenarios with 86 layout measurements, 19 Chrome HTTPS checks and 96 worker checks. Offline retry retained email continuation fragments. A disposable Worker verified guest voting, manual Next, saving from the guide, and signing in with a code through Your results. Each flow claimed one vote and kept it on reload.
+
+On each host, Chrome passed installation eligibility, service worker activation, public voting page rendering, simulated iPhone and Facebook guides and standalone launch. No live votes or sign-ins. Physical installation and cross-browser cookie transfer remain device checks. From a shared comparison, install, reopen from the icon, then verify the feed, email code and account results. Try offline launch and retry with the network restored.
+
+Rollback uses the prior Worker version for the affected environment. No database rollback is required. Private evidence is under `.wrangler/release-checkpoints/2026-12-18-install/`.
+
 ## Relay voting reactions — 17 December 2026
 
 [Source `badf67a`](https://github.com/ljonespwc/one-change/commit/badf67a746b7a51cd85cb1ed72dbe64a4b0916a9) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50239094508). Staging passed before production. Both Workers use the same 64 client assets and retain their existing runtime settings. Both databases remain at `0030_vote_timing.sql`. The release includes no migration, dependency change, local comparison controls, billing work or ad work.

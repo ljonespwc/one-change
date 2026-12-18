@@ -1,5 +1,9 @@
 # OneChange
 
+## OneChange on your Home Screen or Dock — live, 18 December 2026
+
+Open [OneChange](https://onechange.me/) in a browser and choose Add to Home Screen, Add to Dock, or Install OneChange in the navigation. The butterfly opens voting. Inside Facebook, the guide offers a clean link to open in Safari or Chrome. Save guest opinions before switching browsers. The installed app offers email codes first so you can finish signing in there. Voting and uploads need an internet connection. See [release checks](RELEASE.md).
+
 ## Relay voting reactions — live, 17 December 2026
 
 When you vote, the face jumps and sends two lights around your chosen photo. No preference sends gold lights between the two photos. Sound is optional. Reduced motion keeps the faces still. The results stay on screen until you choose Next change. See [release notes](RELEASE.md).
