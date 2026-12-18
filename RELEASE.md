@@ -1,5 +1,18 @@
 # Cloudflare release runbook
 
+## Stable app shortcut — 18 December 2026
+
+[Source `f84e70a`](https://github.com/ljonespwc/one-change/commit/f84e70a06948aa98c3db25acf9d94a979d414577) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50402142153). The shortcut stays beside the logo on desktop and at the top of the mobile menu, including on Get opinions. The app protects unsaved changes before showing a prompt.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `13e86c9a-de7b-457c-8fe7-165a82cfab3f` | `d7987ed9-658c-48f8-8694-330b0026e0ab` |
+| Production | `b44708fa-69b9-41bb-a90e-3af556d9abd6` | `a2c6bd5a-b198-4c0c-bb59-f1cabb4ff841` |
+
+Locally, 149 core tests, four human verification tests, 13 HTTP suites and 47 browser scenarios passed. Additional route checks compared navigation positions across voting, creation and results in five viewports. The unsaved photo check confirmed that saving restores the pending native offer.
+
+Staging passed before production. Both hosts matched all 72 assets and passed Chrome, simulated iPhone and Facebook, and standalone checks. Settings, vote fingerprints and the migration ledger through `0030_vote_timing.sql` were unchanged. Roll back to the previous Worker above if needed. Private evidence is in `.wrangler/release-checkpoints/2026-12-18-handy/`.
+
 ## Home Screen and Dock installation — 18 December 2026
 
 [Source `691b1c6`](https://github.com/ljonespwc/one-change/commit/691b1c6fa3d954588144339444524369e12aa802) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50393137516). Staging passed before production. All 72 assets matched on both hosts. The manifest and worker served the expected MIME types. Both databases stayed at `0030_vote_timing.sql`. Runtime settings, integrity, comparison totals and vote fingerprints were unchanged. Production retained 1,642 starter opinions on the seed collection and all 188 individual vote records across the site.

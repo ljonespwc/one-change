@@ -2,7 +2,7 @@
 
 ## OneChange on your Home Screen or Dock — live, 18 December 2026
 
-Open [OneChange](https://onechange.me/) in a browser and choose Add to Home Screen, Add to Dock, or Install OneChange in the navigation. The butterfly opens voting. Inside Facebook, the guide offers a clean link to open in Safari or Chrome. Save guest opinions before switching browsers. The installed app offers email codes first so you can finish signing in there. Voting and uploads need an internet connection. See [release checks](RELEASE.md).
+Open [OneChange](https://onechange.me/) in a browser and choose Keep OneChange Handy beside the logo on desktop or Add to Home Screen in the phone or tablet menu. On Mac Safari, follow the Add to Dock instructions. The butterfly opens voting. Inside Facebook, the guide offers a clean link to open in Safari or Chrome. Save guest opinions before switching browsers. The installed app offers email codes first so you can finish signing in there. Voting and uploads need an internet connection. See [release checks](RELEASE.md).
 
 ## Relay voting reactions — live, 17 December 2026
 
