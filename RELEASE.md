@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Current and past results — 19 December 2026
+
+[Source `e83ccfb`](https://github.com/ljonespwc/one-change/commit/e83ccfb60bee3f8f5e4b78d2b0c42a91b2a3e3c1) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50515837173). Your results now shows live votes beside the photos. Archived changes keep their own private results. Refresh confirms a successful update even when the total stays the same.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `d1527346-a6fc-4669-8af6-3e33e8042361` | `b73d44e6-251e-488a-83e8-42a78ef9443c` |
+| Production | `0717eb52-c102-4267-89a8-f85bbc7cec11` | `49683e95-268c-4bfa-b7e1-e53e362c20f1` |
+
+Staging passed before production. An initial production stylesheet request briefly returned the previous HTML during propagation. The repeat asset check and a separate direct fetch passed. Both hosts served the same 73 verified assets. The results checks used simulated owner responses. Public browsing, privacy and access controls passed. Configuration, migration history through 0030, seed totals and saved votes matched the pre-release checks. No migration was needed. Use the previous Worker above for rollback.
+
 ## Navigation and unanswered pairs — 19 December 2026
 
 [Source `5f27e26`](https://github.com/ljonespwc/one-change/commit/5f27e26dda50cb5935998ec8d83b2e85d8481d9f) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50512732480). Returning to Give an opinion restores the unanswered pair. Get opinions renders while an existing draft restores, and Your results can show the previous list while updating.

@@ -195,7 +195,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | N44 | Silk visual treatment — released | Shared page typography, inset voting labels, centered past results heading and responsive Portrait/Square frames. Preserve Relay, manual Next, photo editing and the AI action. |
 | N45 | Silk contrast — released | A uniform 30% white layer softens the folded background. Clearer controls, text and the burnt-orange footer P.S. preserve the existing layout. |
 | N46 | Navigation and unanswered pairs — released | Give an opinion resumes an unanswered pair. Get opinions and Your results can render before account reads finish. |
-| N47 | Your results — local review | Show a live change and its full private results together. Keep past changes compact and open each with See results. |
+| N47 | Your results — released | Show a live change and its full private results together. Keep past changes compact and open each with See results. |
 
 #### N32 scope and review status — 9 December 2026
 
@@ -505,7 +505,7 @@ Closed and unknown public look/result URLs show **This change isn’t available.
 
 ### History and private grouped results
 
-**Your results (N47, local review).** Show each current photo pair on the left and its total, current target, summary, three preferences and eligible timing on the right. On narrow screens show the photos, then the results, then the change controls. Group results sit below. Use the account list for the initial counts and fetch the private breakdown only for current changes. Refresh on return. Refresh results shows “Refreshing…” and confirms “Updated just now” on success, even when counts are unchanged. Share this change opens the opinion request. Share results opens the results link.
+**Your results (N47, released 19 December 2026).** Show each current photo pair on the left and its total, current target, summary, three preferences and eligible timing on the right. On narrow screens show the photos, then the results, then the change controls. Group results sit below. Use the account list for the initial counts and fetch the private breakdown only for current changes. Refresh on return. Refresh results shows “Refreshing…” and confirms “Updated just now” on success, even when counts are unchanged. Share this change opens the opinion request. Share results opens the results link.
 
 Keep past changes in compact cards with See results. Open each in the same private layout with final results and a link back to Your results. Omit the live target, refresh, sharing and voting actions on closed changes. Public links still show overall results only.
 

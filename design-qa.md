@@ -1,5 +1,13 @@
 # One Change — local build verification
 
+## 19 December 2026 — N47 creator results
+
+Source `e83ccfb` passed 152 core tests, four human-check tests, 13 disposable HTTP suites and the local, staging and production builds. Chrome, Firefox and WebKit verified current and past results across 13 viewport sizes from 320 to 1440 pixels wide. Tests also covered the share buttons and links, timing thresholds, group privacy and eligibility, retry, sign-out and a manual refresh with unchanged counts. The 320-pixel check caught an overflowing 100% group label. The smaller percentage type passed the rerun.
+
+A disposable local account had one active change with 90 opinions and four closed changes. A second local test closed the active change, verified that all 90 votes and private timing survived a reload, and confirmed its public link became unavailable. Other checks exercised 90 screen switches with delayed reads, unanswered pairs, framing, draft restoration, manual Next and exhausted-feed recovery.
+
+Staging and production used the served app with simulated owner responses at 1366, 820 and 390 pixels. A refresh moved a total from four opinions to five. A closed change showed 40 opinions, expandable timing, and a working return link. Public and signed-out endpoint checks used the deployed services. No live sign-in, participant vote, upload or purchase was part of the test.
+
 ## 19 December 2026 — navigation and unanswered pairs
 
 Source `5f27e26` passed 152 core tests, four human-check tests, 13 disposable HTTP suites and all three builds. Chromium, Firefox and WebKit passed 240 screen checks across 12 sizes, 486 framing checks, and draft restoration in both shapes.
