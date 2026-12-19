@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Silk — 18 December 2026
+
+[Source `aef63aa`](https://github.com/ljonespwc/one-change/commit/aef63aacaf5702009acaf71569b37df6a3011c04) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50416003386). Staging passed before production. All 73 public assets matched on both hosts.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `4f3b24df-5a56-4fee-98f0-e5b10ae0b750` | `13e86c9a-de7b-457c-8fe7-165a82cfab3f` |
+| Production | `592fdf3f-fdf1-4109-b228-920abfc633c4` | `b44708fa-69b9-41bb-a90e-3af556d9abd6` |
+
+Verified public voting pages, install guidance, standalone launch and access controls. Checked photo framing and results with simulated account responses. Runtime settings, vote totals and the migration ledger through `0030_vote_timing.sql` were unchanged. Roll back to the previous Worker above if needed.
+
 ## Stable app shortcut — 18 December 2026
 
 [Source `f84e70a`](https://github.com/ljonespwc/one-change/commit/f84e70a06948aa98c3db25acf9d94a979d414577) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50402142153). The shortcut stays beside the logo on desktop and at the top of the mobile menu, including on Get opinions. The app protects unsaved changes before showing a prompt.

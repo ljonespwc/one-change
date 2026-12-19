@@ -38,7 +38,7 @@ A person shows a real original photo of themselves beside a second photo showing
 - Planned email invitations can link to the site or a specific change; optional progress digests bring creators back when results change.
 - Planned premium generation accepts the original photo plus one optional private reference image, with instructions identifying the single feature to borrow. The creator previews and approves the edit before posting.
 - Planned creator decision updates let people say what they ultimately decided or did. A personalized page shows those updates to visitors who voted on the corresponding changes, giving them a reason to return and see what happened. Posting an update is optional; not making the proposed change is a valid outcome.
-- Wanderlight is the selected style, with Airwave's voting-page text arrangement: Jakarta type, white surfaces, navy text, blue actions, restrained violet/coral accents, and softly coloured response controls. Use the actual app and [DESIGN.md](DESIGN.md), not generated-image mistakes, as the design baseline.
+- **Silk** is the released visual treatment (N44). Keep the butterfly, light-centred folded gradient, glass controls and high-contrast type across the existing app screens.
 - Copy is concise, conversational, clear, and lightly playful. Avoid “perspective” and clever labels that hide an action. Buttons name the next step. Omit decorative eyebrows, redundant small notes and arrow icons on sign-in actions. Keep necessary instructions and consequences readable. Keep technical notes and sample/prototype/temporary labels out of the product UI.
 
 ### Product copy
@@ -192,6 +192,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | N41 | Comparison performance and cleanup — released | Load vote totals in list queries and preload reaction clips only where they can play. Preserve the existing UI, vote rules and private timing. |
 | N42 | Relay voting reaction — released | The selected face jumps, then lights trace the chosen frame or weave between the photos for No preference. Respect reduced motion and the Sound setting. |
 | N43 | OneChange installation — released | Stable shortcut across voting, creation and results, butterfly icons, direct voting launch, account recovery and public offline retry. |
+| N44 | Silk visual treatment — released | Shared page typography, inset voting labels, centered past results heading and responsive Portrait/Square frames. Preserve Relay, manual Next, photo editing and the AI action. |
 
 #### N32 scope and review status — 9 December 2026
 
@@ -290,6 +291,14 @@ Signed-in voting/results views check for milestones when safe to show a dialog, 
 
 The server atomically claims delivery in `participation.unlock_shown_at` or `comparisons.completion_shown_at`. Refreshing, dismissing, signing in elsewhere and parallel tabs cannot claim the same milestone again. The marker is recorded on delivery, not dismissal; an interrupted response after the claim can miss a dialog rather than replay it. Existing progress/results affordances remain available. Results are primary on completion, and eligible next-upload actions retain the normal allowance and explicit replacement flow. No email or notification subscription is added. At Lance’s request, the detailed results page omits the bottom Help someone else decide / Give an opinion call to action; its navigation and relevant results/next-change controls remain.
 
+
+### Silk (N44, released 18 December 2026 in `aef63aa`)
+
+Use the standard Give an opinion question as the type reference for Get opinions, Your results and individual results. Center each title and its supporting text within the page, with balanced wrapping. Preserve the more compact voting question when extra context needs room. Supporting text scales from 16–18 px on phones and 18–21 px on larger screens. Keep card headings and controls subordinate to the page title. On Your results, keep the current section label small beside Refresh results. Center “Your past changes” above its cards, with the lighter note “(Voting is closed. Your results stay here.)” immediately underneath. When no change is active, the welcome card contains Refresh results and serves as the only introduction to posting.
+
+Use the original Silk artwork, glass navigation and light response controls. Keep the real account and install actions. Place the comparison labels inside each photo without intercepting zoom or disturbing Relay. Leave room for the full title, the existing sharing action, and manual Next. Pointer reflections respect reduced motion. The compact navigation opens the opinions breakdown on click or tap and keeps it in view.
+
+Get opinions retains the shared frame selector, original and edited uploads, prominent AI action, framing, question and preview flows. New drafts start in Portrait (3:4). Switching to Square (1:1) and back visibly resizes both frames even before selecting photos. Reopened drafts retain the saved shape. Prioritize keeping voting controls in view on Give an opinion. Allow comfortable spacing and scrolling on Get opinions. The private results page keeps decision times and the collapsed breakdown.
 
 ### OneChange shortcut (N43, updated 18 December 2026 in `f84e70a`)
 
