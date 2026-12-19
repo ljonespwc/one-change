@@ -130,13 +130,13 @@ export function ResultsPage({ id, ownerView, signedIn, signIn, share, closeLook,
     if (data && !loading && !error && !unavailable) pageview(ownerView ? 'private_results' : 'public_results', { comparison_id: id, signed_in: signedIn });
   }, [data, loading, error, unavailable, id, ownerView, signedIn]);
   if (ownerView && !signedIn) return <main className="creator-page"><div className="welcome-card"><UsersThree size={48} weight="duotone" /><h1>Your results</h1><p>Sign in to see how people voted on your changes.</p><button className="primary" onClick={signIn}>Sign In</button></div></main>;
-  if(unavailable)return <main className="creator-page"><div className="welcome-card"><h1>This change isn’t available.</h1><p>{ownerView?'See your current and past changes, along with their votes, in Your results.':'Head to the voting feed to give an opinion on another change.'}</p><a className="primary" href={ownerView?'/your-comparisons':'/'}>{ownerView?'Your results':'Give another opinion'}</a></div></main>;
+  if(unavailable)return <main className="creator-page"><div className="welcome-card"><h1>This change isn’t available.</h1><p>{ownerView?'See your current and past changes, along with their votes, in Your results.':'You can still give opinions on other changes.'}</p><a className="primary" href={ownerView?'/your-comparisons':'/'}>{ownerView?'Your results':'Give opinions'}</a></div></main>;
   if (error && !data) return <main className="creator-page"><div className="welcome-card results-error-card">
     <h1>We couldn’t load these results.</h1>
     <p role="alert">{error}</p>
     <div className="results-error-actions">
       <button className="primary" onClick={reload}>Try again</button>
-      <a className="text-button" href="/">Give another opinion</a>
+      <a className="text-button" href="/">Give opinions</a>
     </div>
   </div></main>;
   if (!data) return <main className="standalone"><div className="loading-dot" /><p>Loading results…</p></main>;

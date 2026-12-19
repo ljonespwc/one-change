@@ -56,7 +56,7 @@ export function AccountPage({ email, emailChangeRequiresCurrentVerification, sig
       <h2>Make yourself at home.</h2>
       <p>Sign in to manage your profile and email.</p>
       <button className="primary" onClick={signIn}>Sign In</button>
-      <a className="text-button account-browse-link" href="/">Give an opinion</a>
+      <a className="text-button account-browse-link" href="/">Give opinions</a>
     </div> : <>
       <section className="account-section" aria-labelledby="account-profile-title">
         <div className="account-section-heading"><span className="account-section-icon" aria-hidden="true"><UserCircle size={25} weight="duotone" /></span><h2 id="account-profile-title">Your profile answers</h2></div>

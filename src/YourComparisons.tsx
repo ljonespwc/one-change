@@ -92,7 +92,7 @@ export function YourComparisons({librarySource, signedIn, signIn, share, closeLo
           <Sparkle size={42} weight="duotone"/>
           <h2>{library.participation.unlocked?'Ready to get opinions?':'Your first change starts with ten votes.'}</h2>
           <p>{library.participation.unlocked?'Add your original photo and a second photo showing one change. Let people help you decide.':'Vote on a few changes, then post your own.'}</p>
-          <a className="primary" href={library.participation.unlocked?'/create':'/'}>{library.participation.unlocked?'Get opinions':'Give an opinion'}</a>
+          <a className="primary" href={library.participation.unlocked?'/create':'/'}>{library.participation.unlocked?'Get opinions':'Give opinions'}</a>
         </div>}
         {active.some(item => !item.inFeed && item.moderationStatus !== 'removed') && <CompletedChangePrompt nextPostAt={library.nextPostAt} postingEnabled={library.postingEnabled} onCreate={onCreate}/>}
         {active.length > 0 && library.participation.activeLook && <ParticipationProgress compact value={library.participation} onCreate={onCreate}/>}

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "OneChange",
   "short_name": "OneChange",
-  "description": "Give an opinion, compare two looks, and see what people prefer.",
+  "description": "Give opinions, compare two looks, and see what people prefer.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

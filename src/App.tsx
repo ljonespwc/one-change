@@ -226,7 +226,7 @@ export function AppHeader({ path, session, onSignIn, allowSignIn, install }: { i
         <div className="header-navigation" id="header-navigation" data-open={open}>
         {install}
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="/" aria-current={!publicResults && (pathname.startsWith('/c/') || pathname === '/') ? 'page' : undefined}>Give an opinion</a>
+          <a href="/" aria-current={!publicResults && (pathname.startsWith('/c/') || pathname === '/') ? 'page' : undefined}>Give opinions</a>
           <a href="/create" aria-current={pathname === '/create' ? 'page' : undefined}>{!session.participation?.unlocked && <LockSimple className="nav-lock" size={14} aria-hidden="true"/>}Get opinions</a>
           <a href="/your-comparisons" aria-current={path.startsWith('/your-comparisons') ? 'page' : undefined}>Your results</a>
           {session.isAdmin && <a href="/admin" aria-current={pathname==='/admin'?'page':undefined}>Admin</a>}
@@ -1353,7 +1353,7 @@ function VotingApp() {
           <ProfileForm initial={session.profile} onDone={refreshAccount} account />
         </AccountPage>
       ) : pathname === "/create" && !session.participation?.unlocked ? (
-        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Give an opinion</button>{error && <p className="error" role="alert">{error}</p>}</main>
+        <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Give opinions</button>{error && <p className="error" role="alert">{error}</p>}</main>
       ) : pathname === "/create" ? (
         <Suspense fallback={<main className="creator-page"><p>Loading your change…</p></main>}><CreateChange key={`${path}:${session.user!.id}:${createVisit}`} userId={session.user!.id} loadLibrary={library.load} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
@@ -1372,12 +1372,12 @@ function VotingApp() {
               ? "Let’s try that again."
               : "This change isn’t available."}
           </h1>
-          <p>{isUnavailable?"It may have been closed or removed. Head back to see what’s available.":error || "Give an opinion and help someone decide."}</p>
+          <p>{isUnavailable?"It may have been closed or removed. Head back to see what’s available.":error || "Give opinions and help people decide."}</p>
           <button
             className="primary"
             disabled={feedBusy} onClick={() => (error && !isUnavailable ? location.reload() : next())}
           >
-            {error && !isUnavailable ? "Try again" : "Give another opinion"}
+            {error && !isUnavailable ? "Try again" : "Give opinions"}
           </button>
         </main>
       ) : finished ? (
@@ -1540,7 +1540,7 @@ function VotingApp() {
             <div className="close-look-actions"><button className="primary full" disabled={closing} onClick={confirmCloseLook}>{closing?'Closing voting…':'Close voting'}</button><button className="text-button" disabled={closing} onClick={close}>Keep it open</button></div>
           </>}
           {modal === "site-share" && <SiteSharePanel/>}
-          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Give an opinion</button></>}
+          {modal === "unlock" && <><p className="dialog-copy">Vote on 10 changes to unlock your first upload and help your change get more votes.</p><ParticipationProgress value={session.participation ?? null} onCreate={tryLook}/><button className="primary full" disabled={feedBusy} onClick={startRating}>Give opinions</button></>}
           {modal === "auth" && <SignIn onDone={signedIn} initialError={authNotice} choices={guest} continueVoting={guest.length>0 && votingRoute} />}
           {modal === "profile" && (
             <ProfileForm initial={session.profile} onDone={profileDone} />

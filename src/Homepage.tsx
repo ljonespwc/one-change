@@ -61,7 +61,7 @@ export function Homepage({ onVote, returnToChange, busy, error }: {
         <p className="home-promise">You can love the idea of a change and still wonder if it’s right for you.</p>
         <p className="home-description">Weigh in on a few changes, then share your change. Find out what people beyond your friends and family think before you decide.</p>
         <div className="home-actions">
-          <button className="primary home-start" onClick={onVote} disabled={busy}>{busy ? 'Getting a change…' : returnToChange ? 'Back to this change' : 'Give your opinion'}</button>
+          <button className="primary home-start" onClick={onVote} disabled={busy}>{busy ? 'Getting a change…' : returnToChange ? 'Back to this change' : 'Give opinions'}</button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
       </div>
