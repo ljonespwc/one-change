@@ -6,6 +6,7 @@ import App from "./App";
 import "./styles.css";
 import "./results-and-modals.css";
 import "./reactions.css";
+import "./silk.css";
 
 const root = createRoot(document.getElementById("root")!);
 // This separate, loopback-only walkthrough is removed from release builds.

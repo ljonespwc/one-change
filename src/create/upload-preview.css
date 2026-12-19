@@ -143,7 +143,7 @@
   .preview-options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 }
 @media (max-width: 600px) {
-  .preview-method-choice { aspect-ratio: auto !important; min-height: 260px; padding: 24px 20px; }
+  .preview-method-choice { padding: 24px 20px; }
   .preview-ai-card { padding: 22px 18px; }
   .preview-ai-title h2 { font-size: 23px; }
   .preview-generation h2 { font-size: 23px; }

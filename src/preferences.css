@@ -174,7 +174,7 @@
 
 /* Fit the vote AND the next action from the outset. Each scene has its own
    budget so decoding a hidden pair never changes the visible one's framing. */
-@media (min-width: 701px) and (max-height: 1250px) {
+@media (min-width: 701px) {
   .app-shell:has(> .preference-comparison) {
     --vote-inset: clamp(10px, 3svh - 9px, 26px);
     --next-height: clamp(48px, 6.5svh, 64px);
@@ -208,15 +208,13 @@
   }
   .preference-comparison .intro p.comparison-context::before { top: 3px; left: 13px; font-size: 36px; }
   .preference-comparison .preference-photos {
-    /* 36px labels, 12px to choices, 50px sharing, 3px to Next and 17px
-       for its shadow and focus ring. Very short windows can still scroll. */
-    --available: calc(100svh - var(--vote-top) - var(--choice-height) - var(--next-height) - 118px);
+    /* Labels sit inside the photos. Reserve 12px to choices, 50px sharing,
+       3px to Next and 17px for its shadow and focus ring. */
+    --available: calc(100svh - var(--vote-top) - var(--choice-height) - var(--next-height) - 82px);
     width: min(100%, 2 * max(150px, var(--available) * var(--photo-ratio)) + 20px);
     margin-inline: auto;
     gap: 20px;
   }
-  .preference-comparison .preference-photos figcaption { height: 29px; margin-bottom: 7px; }
-  .preference-comparison .photo-label { padding: 5px 12px; font-size: 14px; line-height: 19px; }
   .preference-comparison .preference-choices { margin-top: 12px; width: min(100%, clamp(556px, 80svh, 708px)); }
   .preference-comparison .preference-choice-pill { min-height: var(--choice-height); padding-inline: 6px; gap: 1px; }
   .preference-comparison .preference-choices .preference-face { width: 46px; height: 46px; flex-basis: 46px; }

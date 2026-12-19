@@ -7,6 +7,7 @@ import { InstallGuide, standalone, useInstall } from './Install';
 import { MilestoneCelebration } from './MilestoneCelebration';
 import { useMilestone } from './useMilestone';
 import { comparisonReturnPath, guestChoices, withGuestChoice, guestKey, legacyGuestKey, saveGuest, completedTurn, rememberTurn, continuation, saveContinuation, clearContinuation, type GuestChoice } from "./onboarding";
+import { SilkBackdrop } from "./SilkBackdrop";
 import { FeedEmpty } from "./FeedEmpty";
 import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
 import { AccountPage } from "./AccountPage";
@@ -141,6 +142,11 @@ function AccountOpinions({ value, path, navigationOpen }: { value: Participation
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { setExpanded(false); }, [path, navigationOpen]);
   useEffect(() => {
+    if (expanded && navigationOpen) {
+      ref.current?.querySelector('.opinion-breakdown-wrap')?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [expanded, navigationOpen]);
+  useEffect(() => {
     if (!expanded) return;
     const outside = (event: Event) => { if (!ref.current?.contains(event.target as Node)) setExpanded(false); };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setExpanded(false); } };
@@ -154,7 +160,7 @@ function AccountOpinions({ value, path, navigationOpen }: { value: Participation
     };
   }, [expanded]);
   return <div className="account-opinions" ref={ref}
-    onPointerEnter={event => { if (event.pointerType === 'mouse') setExpanded(true); }}
+    onPointerEnter={event => { if (!navigationOpen && event.pointerType === 'mouse') setExpanded(true); }}
     onPointerLeave={() => { if (!ref.current?.contains(document.activeElement)) setExpanded(false); }}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}>
     <button className="account-count-trigger" type="button" aria-label={`${opinionsLabel}. Show response breakdown`}
@@ -1264,6 +1270,7 @@ function VotingApp() {
   const votingScreen = votingRoute && !showHomepage && !publicResults && !finished && !!item;
   return (
     <div className="app-shell" onClick={localLink}>
+      <SilkBackdrop />
       <AppHeader path={path} session={session} install={installation.button}
         allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
       {!loading && !showHomepage && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}

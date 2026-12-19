@@ -11,14 +11,25 @@ export function YourComparisons({signedIn,signIn,share,closeLook,participationVe
   const refresh=useCallback(()=>setRetry(value=>value+1),[]);
   useEffect(()=>{if(!signedIn)return;let active=true;setError('');setRefreshing(true);fetch('/api/my-comparisons').then(readResponse<Library>).then(data=>{if(active)setLibrary(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setRefreshing(false);});return()=>{active=false;};},[signedIn,retry,participationVersion]);
   const active=library?.comparisons.filter(item=>item.status==='live')??[],past=library?.comparisons.filter(item=>item.status==='retired')??[];
+  const refreshButton=<button className="text-button" onClick={refresh} disabled={refreshing}><ArrowClockwise size={18}/>{refreshing?'Refreshing…':'Refresh results'}</button>;
   return <main className="creator-page library-page">
     <div className="library-heading"><div className="creator-intro"><h1>Your changes. Their votes.</h1><p>See how your changes are doing.</p></div></div>
     {!signedIn?<div className="welcome-card"><UsersThree size={48} weight="duotone"/><h2>Your results, all in one place.</h2><p>Sign in to see your photos and results.</p><button className="primary" onClick={signIn}>Sign In</button></div>:<>
       {error&&<p className="error" role="alert">{error}<button className="text-button" onClick={refresh}>Try again</button></p>}
-      {library?<><UploadAllowance library={library} refresh={refresh}/><div className="library-section-heading"><h2>{active.length?active.length===1?'Your current change':'Your current changes':'Ready when you are'}</h2><button className="text-button" onClick={refresh} disabled={refreshing}><ArrowClockwise size={18}/>{refreshing?'Refreshing…':'Refresh results'}</button></div>
+      {library?<><UploadAllowance library={library} refresh={refresh}/>
+        {active.length>0&&<div className="library-section-heading">
+          <h2>{active.length===1?'Your current change':'Your current changes'}</h2>
+          {refreshButton}
+        </div>}
         {active.some(item=>!item.inFeed&&item.moderationStatus!=='removed') && <CompletedChangePrompt nextPostAt={library.nextPostAt} postingEnabled={library.postingEnabled} onCreate={onCreate}/>}
-        {active.length?<div className="library-grid">{active.map(item=><LookCard key={item.id} item={item} share={share} closeLook={closeLook}/>)}</div>:<div className="welcome-card"><Sparkle size={42} weight="duotone"/><h2>{library.participation.unlocked?'Ready to get opinions?':'Your first change starts with ten votes.'}</h2><p>{library.participation.unlocked?'Add your original photo and a second photo showing one change. Let people help you decide.':'Vote on a few changes, then post your own.'}</p><a className="primary" href={library.participation.unlocked?'/create':'/'}>{library.participation.unlocked?'Get opinions':'Give an opinion'}</a></div>}
-        {past.length>0&&<section className="past-looks"><div className="library-section-heading"><h2>Your past changes</h2><p>Voting is closed. Your results stay here.</p></div><div className="library-grid">{past.map(item=><LookCard key={item.id} item={item} share={share} closeLook={closeLook}/>)}</div></section>}
+        {active.length?<div className="library-grid">{active.map(item=><LookCard key={item.id} item={item} share={share} closeLook={closeLook}/>)}</div>:<div className="welcome-card library-empty">
+          {refreshButton}
+          <Sparkle size={42} weight="duotone"/>
+          <h2>{library.participation.unlocked?'Ready to get opinions?':'Your first change starts with ten votes.'}</h2>
+          <p>{library.participation.unlocked?'Add your original photo and a second photo showing one change. Let people help you decide.':'Vote on a few changes, then post your own.'}</p>
+          <a className="primary" href={library.participation.unlocked?'/create':'/'}>{library.participation.unlocked?'Get opinions':'Give an opinion'}</a>
+        </div>}
+        {past.length>0&&<section className="past-looks"><div className="library-section-heading"><h2>Your past changes</h2><p>(Voting is closed. Your results stay here.)</p></div><div className="library-grid">{past.map(item=><LookCard key={item.id} item={item} share={share} closeLook={closeLook}/>)}</div></section>}
       </>:!error&&<p className="muted">Loading your results…</p>}
     </>}
   </main>;
