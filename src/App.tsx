@@ -12,7 +12,9 @@ import { FeedEmpty } from "./FeedEmpty";
 import { Homepage, SharedIntroduction, hasSeenIntroduction, introductionKey, saveIntroductionSeen } from "./Homepage";
 import { AccountPage } from "./AccountPage";
 import {
+  Activity,
   lazy,
+  useMemo,
   Suspense,
   useCallback,
   useEffect,
@@ -40,7 +42,9 @@ import { nextVoteThanks, type VoteThanks } from "./voteThanks";
 import { PreferenceVoting, PreferenceFace } from "./PreferenceVoting";
 import { preferenceKeys } from "./preferences";
 import { useComparisonTransition } from "./useComparisonTransition";
-const CreateChange = lazy(() => import("./create/CreateChange").then(module => ({default:module.CreateChange})));
+import { canResume, comparisonLibrary, feedQuery } from "./navigation";
+const loadCreator = () => import("./create/CreateChange").then(module => ({default:module.CreateChange}));
+const LazyCreator = lazy(loadCreator);
 import { YourComparisons } from "./YourComparisons";
 import "./creator.css";
 import { ResultsPage } from "./ResultsPage";
@@ -641,6 +645,7 @@ function VotingApp() {
   const votingRoute = pathname === "/" || pathname === "/welcome" || pathname.startsWith("/c/");
   const [authNotice, setAuthNotice] = useState("");
   const [feedBusy,setFeedBusy]=useState(false);
+  const resumeRequest = useRef<AbortController | null>(null);
   const feedRequest = useRef<AbortController | null>(null);
   const photoTransition = useComparisonTransition();
   const preloadRequest = useRef<AbortController | null>(null);
@@ -654,12 +659,13 @@ function VotingApp() {
   }, [photoTransition.cancel]);
   const cancelFeed = useCallback(() => {
     cancelPreload();
+    resumeRequest.current?.abort();
     feedRequest.current?.abort();
     feedRequest.current = null;
     setFeedBusy(false);
     photoTransition.cancel();
   }, [cancelPreload, photoTransition.cancel]);
-  useEffect(() => () => { feedRequest.current?.abort(); }, []);
+  useEffect(() => () => { resumeRequest.current?.abort(); feedRequest.current?.abort(); }, []);
   const seen=useRef<string[]>([]), recent=useRef<string[]>([]), firstFeedId=useRef<string|null>(null);
   const [closeCandidate,setCloseCandidate]=useState<Comparison|null>(null),[closing,setClosing]=useState(false),[closeError,setCloseError]=useState(''),[resultsVersion,setResultsVersion]=useState(0),[closedNotice,setClosedNotice]=useState(false);
   const closedNoticeRef=useRef<HTMLDivElement>(null);
@@ -713,6 +719,23 @@ function VotingApp() {
     [reaction, setReaction] = useState<VoteReaction | null>(
       null,
     );
+  const [readyCreator, setCreator] = useState<typeof import('./create/CreateChange').CreateChange>();
+  const CreateChange = readyCreator ?? LazyCreator;
+  const [visitedResults, setVisitedResults] = useState(false);
+  useEffect(() => {
+    if (!session.user) setVisitedResults(false);
+    else if (pathname === '/your-comparisons') setVisitedResults(true);
+  }, [session.user, pathname]);
+  const library = useMemo(comparisonLibrary, [session.user?.id, resultsVersion]);
+  useEffect(() => {
+    if (!session.user || !session.participation?.unlocked) return;
+    // Use the resolved component on the first click, avoiding a Suspense
+    // fallback even when the browser has already fetched the creator chunk.
+    void loadCreator().then(module => {
+      if (routeRef.current.split('?')[0] !== '/create') setCreator(() => module.default);
+    }).catch(() => {});
+    void library.load().catch(() => {});
+  }, [library, session.participation?.unlocked]);
   const voteCheck=useHumanCheck('vote',!!session.user && votingRoute && pathname!='/welcome' && !publicResults && !repeatVoting
     && (loading || items.some(value=>value.id===currentId && value.myVote===null && !value.isOwner)));
   useEffect(()=>()=>voteCheck.cancel(),[path,voteCheck.cancel]);
@@ -880,10 +903,10 @@ function VotingApp() {
     return ()=>{active=false;};
   },[currentId,storedItem,loading,unavailableId]);
   useEffect(()=>{
-    if(!currentId || !storedItem) return;
+    if(!currentId || !storedItem || publicResults) return;
     seen.current=[...seen.current.filter(id=>id!==currentId),currentId].slice(-200);
     recent.current=[...recent.current.filter(id=>id!==currentId),currentId].slice(-3);
-  },[currentId,storedItem?.id]);
+  },[currentId,storedItem?.id,publicResults]);
   useEffect(() => {
     let active = true;
     const query = new URLSearchParams(location.search);
@@ -1002,8 +1025,13 @@ function VotingApp() {
   function goPage(destination: string, fromFeed = false) {
     if (!canLeaveDraft()) return;
     if (destination.split('?')[0] !== '/welcome') rememberIntroduction();
-    if(destination.split("?")[0]==="/") {void loadNext();return;}
-    const nextPath = destination;
+    const returning = destination.split("?")[0] === "/";
+    if (returning && !resumePair) { void loadNext(); return; }
+    const nextPath = returning ? '/c/' + resumePair!.id : destination;
+    if (returning && pathname === nextPath && !publicResults) {
+      setModal(null);
+      return;
+    }
     if (!fromFeed) cancelFeed();
     navigationVersion.current++;
     setUnavailableId(null);setClosedNotice(false);
@@ -1012,16 +1040,33 @@ function VotingApp() {
     history.pushState(null, "", nextPath);
     routeRef.current = nextPath;
     setPath(nextPath);
+    if (returning) void checkResumedPair(resumePair!.id);
     setModal(null);
     setResultShare(null);
     setError("");
     setFinished(false);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  // Recheck the exact pair. A valid pair can rank outside the first 20.
+  async function checkResumedPair(id: string) {
+    const request = new AbortController();
+    resumeRequest.current = request;
+    let fresh: Comparison | undefined;
+    try {
+      const response = await fetch('/api/comparisons/' + id, { signal: request.signal });
+      if (response.status !== 404) fresh = await readResponse<Comparison>(response);
+    } catch { return; } // A transient failure is no reason to skip the pair.
+    if (request.signal.aborted || guestRef.current.some(choice => choice.id === id)) return;
+    if (fresh && canResume(fresh, guestRef.current)) {
+      setItems(list => list.map(pair => pair.id === id ? fresh : pair));
+    } else {
+      setItems(list => list.filter(pair => pair.id !== id));
+      setUnavailableId(id);
+      void loadNext();
+    }
+  }
   const fetchFeed = useCallback((signal: AbortSignal, restart = false) => {
-    const excluded = new Set([...(restart ? [] : seen.current), ...guestRef.current.map(choice => choice.id)]);
-    const query = new URLSearchParams({ seen: [...excluded].join(','), recent: recent.current.join(',') });
-    if (localVotingControls && repeatVoting && !restart) query.set('preview', '1');
+    const query = feedQuery(guestRef.current, recent.current, localVotingControls && repeatVoting && !restart ? seen.current : undefined);
     return fetch(`/api/feed?${query}`, { credentials: 'same-origin', signal }).then(readResponse<Comparison[]>);
   }, [repeatVoting]);
 
@@ -1131,8 +1176,7 @@ function VotingApp() {
     track('homepage_started');
     rememberIntroduction();
     if (homeReturn) { goPage(homeReturn); return; }
-    const first = firstFeedId.current;
-    if (first && items.some(value => value.id === first && value.status !== 'retired')) navigate(first);
+    if (resumePair) goPage('/');
     else void loadNext(true);
   }
   function dismissIntroduction() {
@@ -1161,6 +1205,7 @@ function VotingApp() {
   async function vote(rating: number, id = item?.id, account = session) {
     if (!id || busy || feedRequest.current || (!repeatVoting && (items.find(i => i.id === id)?.isOwner
       || items.find(i => i.id === id)?.myVote != null || guestRef.current.some(choice => choice.id === id)))) return;
+    resumeRequest.current?.abort();
     // Retrying the same choice after sign-in, a profile prompt or a failed
     // request must not include time spent waiting for that step.
     const responseMs = pending?.id === id
@@ -1268,6 +1313,11 @@ function VotingApp() {
   // results. Keep a verification host there too, without duplicating the one
   // beneath an active photo pair or the one on the loading screen.
   const votingScreen = votingRoute && !showHomepage && !publicResults && !finished && !!item;
+  const resumeId = votingScreen ? item.id : recent.current.at(-1) ?? firstFeedId.current;
+  const resumePair = items.find(pair => pair.id === resumeId && canResume(pair, guest));
+  // Keep only the unanswered scene mounted. Activity suspends its effects
+  // while away, retaining both decoded images without persistent storage.
+  const sceneItem = votingScreen ? item : recent.current.length ? resumePair : undefined;
   return (
     <div className="app-shell" onClick={localLink}>
       <SilkBackdrop />
@@ -1294,14 +1344,14 @@ function VotingApp() {
       ) : pathname === "/create" && !session.participation?.unlocked ? (
         <main className="creator-page unlock-page"><div className="creator-intro"><h1>Give a few opinions. Then get yours.</h1><p>Vote on 10 changes, then post your own. Every opinion counts.</p></div><ParticipationProgress value={session.participation ?? null} onCreate={tryLook}/><button className="primary" onClick={startRating} disabled={feedBusy}>Give an opinion</button>{error && <p className="error" role="alert">{error}</p>}</main>
       ) : pathname === "/create" ? (
-        <Suspense fallback={<main className="creator-page"><p>Loading your change…</p></main>}><CreateChange key={`${path}:${session.user!.id}:${createVisit}`} userId={session.user!.id} onDirtyChange={draftChanged} onCreated={created => {
+        <Suspense fallback={<main className="creator-page"><p>Loading your change…</p></main>}><CreateChange key={`${path}:${session.user!.id}:${createVisit}`} userId={session.user!.id} loadLibrary={library.load} onDirtyChange={draftChanged} onCreated={created => {
           dirtyDraft.current = false;
           void api<Session>("/api/session").then(setSession).catch(()=>{});
           setItems(list => [...list.filter(i => i.id !== created.id && !i.isOwner), created]);
           setResultsVersion(value => value + 1);
         }} /></Suspense>
       ) : pathname === "/your-comparisons" ? (
-        <YourComparisons onCreate={tryLook} closeLook={askCloseLook} share={value=>{setResultShare(value);setModal("share");}} participationVersion={JSON.stringify(session.participation)+resultsVersion} key={session.user?.id || 'guest'} signedIn={!!session.user} signIn={() => setModal("auth")} />
+        null
       ) : privateResults || publicResults ? (
         <ResultsPage onCreate={tryLook} closeLook={askCloseLook} key={path + (session.user?.id || 'guest')+resultsVersion} id={privateResults || currentId || ''} ownerView={!!privateResults} signedIn={!!session.user} signIn={() => setModal("auth")} share={value => { setResultShare(value); setModal("share"); }} />
       ) : !item && !finished ? (
@@ -1320,17 +1370,23 @@ function VotingApp() {
           </button>
         </main>
       ) : finished ? (
-        <FeedEmpty participation={session.participation ?? null} hasBrowsed={seen.current.length > 0} busy={feedBusy} onCheck={() => void loadNext()} onCreate={tryLook} onResults={() => goPage("/your-comparisons")} onShare={() => setModal("site-share")}/>
-      ) : item ? (
+        <FeedEmpty participation={session.participation ?? null} hasBrowsed={seen.current.length > 0} busy={feedBusy} onCheck={() => void loadNext(true)} onCreate={tryLook} onResults={() => goPage("/your-comparisons")} onShare={() => setModal("site-share")}/>
+      ) : null}
+      {!loading && (pathname === '/your-comparisons' || (session.user && visitedResults && library.current)) &&
+        <Activity mode={pathname === '/your-comparisons' ? 'visible' : 'hidden'}>
+          <YourComparisons librarySource={library} onCreate={tryLook} closeLook={askCloseLook} share={value=>{setResultShare(value);setModal("share");}} participationVersion={JSON.stringify(session.participation)} key={JSON.stringify([session.user?.id, resultsVersion])} signedIn={!!session.user} signIn={() => setModal("auth")} />
+        </Activity>}
+      {sceneItem && !loading && (votingScreen || !votingRoute) && <Activity mode={votingScreen ? 'visible' : 'hidden'}>
         <main className="comparison preference-comparison">
           <div className="comparison-stage" ref={photoTransition.stage}>
-          {(photoTransition.pending && photoTransition.pending.id !== item.id ? [item, photoTransition.pending] : [item]).map(value =>
-            <ComparisonScene key={value.id} item={value} pending={value.id !== item.id}
-              sceneRef={value.id !== item.id ? photoTransition.pendingScene : photoTransition.scene}
-              activeReaction={value.id === item.id ? activeReaction : null}
-              results={value.id === item.id && !!results} disabled={busy || feedBusy} repeat={repeatVoting} onVote={rating => void vote(rating)} />
+          {(photoTransition.pending && photoTransition.pending.id !== sceneItem.id ? [sceneItem, photoTransition.pending] : [sceneItem]).map(value =>
+            <ComparisonScene key={value.id} item={value} pending={value.id !== sceneItem.id}
+              sceneRef={value.id !== sceneItem.id ? photoTransition.pendingScene : photoTransition.scene}
+              activeReaction={value.id === sceneItem.id ? activeReaction : null}
+              results={value.id === sceneItem.id && !!results} disabled={busy || feedBusy} repeat={repeatVoting} onVote={rating => void vote(rating)} />
           )}
           </div>
+          {votingScreen && item && <>
           {voteCheck.element}
           <p className="sr-only" role="status">{feedBusy || filling ? "Preparing the next change…" : preparedFeed === "failed" ? "The next change couldn’t load. Please retry." : ""}</p>
           <div className="comparison-share">
@@ -1433,8 +1489,9 @@ function VotingApp() {
               </button>
             </div>
           </div>
+          </>}
         </main>
-      ) : null}
+      </Activity>}
       {(!loading || pathname === "/contact") && <AppFooter pathname={pathname} onShare={() => setModal("site-share")} />}
       {milestoneNotice && milestoneReady && <MilestoneCelebration milestone={milestoneNotice.milestone} onClose={dismissMilestone}
         onCreate={() => {dismissMilestone();goPage('/create');}}

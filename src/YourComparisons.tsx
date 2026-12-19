@@ -4,12 +4,22 @@ import { ArrowClockwise, PaperPlaneTilt, Sparkle, UsersThree } from '@phosphor-i
 import { ComparisonPair } from './ComparisonImage';
 import { UploadAllowance } from './UploadAllowance';
 import { lookStatus } from './lookStatus';
-import { readResponse, type Comparison, type Library } from './comparison';
+import type { Comparison } from './comparison';
+import type { comparisonLibrary } from './navigation';
 
-export function YourComparisons({signedIn,signIn,share,closeLook,participationVersion,onCreate}:{signedIn:boolean;signIn:()=>void;share:(item:Comparison)=>void;closeLook:(item:Comparison)=>void;participationVersion?:string;onCreate:()=>void}) {
-  const [library,setLibrary]=useState<Library|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0),[refreshing,setRefreshing]=useState(false);
+export function YourComparisons({librarySource,signedIn,signIn,share,closeLook,participationVersion,onCreate}:{librarySource:ReturnType<typeof comparisonLibrary>;signedIn:boolean;signIn:()=>void;share:(item:Comparison)=>void;closeLook:(item:Comparison)=>void;participationVersion?:string;onCreate:()=>void}) {
+  const [error,setError]=useState(''),[retry,setRetry]=useState(0),[refreshing,setRefreshing]=useState(false);
   const refresh=useCallback(()=>setRetry(value=>value+1),[]);
-  useEffect(()=>{if(!signedIn)return;let active=true;setError('');setRefreshing(true);fetch('/api/my-comparisons').then(readResponse<Library>).then(data=>{if(active)setLibrary(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setRefreshing(false);});return()=>{active=false;};},[signedIn,retry,participationVersion]);
+  const library = librarySource.current;
+  useEffect(() => {
+    if (!signedIn) return;
+    let active = true;
+    setError('');
+    setRefreshing(true);
+    librarySource.load().catch(e => { if (active) setError(e.message); })
+      .finally(() => { if (active) setRefreshing(false); });
+    return () => { active = false; };
+  }, [signedIn, retry, participationVersion, librarySource]);
   const active=library?.comparisons.filter(item=>item.status==='live')??[],past=library?.comparisons.filter(item=>item.status==='retired')??[];
   const refreshButton=<button className="text-button" onClick={refresh} disabled={refreshing}><ArrowClockwise size={18}/>{refreshing?'Refreshing…':'Refresh results'}</button>;
   return <main className="creator-page library-page">

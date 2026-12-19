@@ -23,7 +23,7 @@ type PhotoSide = 'original' | 'edited' | 'reference';
 type Job = 'initial' | 'missing' | 'edit' | null;
 function focusIntoView(element: HTMLElement | null) { if (element) { element.focus({ preventScroll: true }); element.scrollIntoView({ block: 'start', behavior: 'instant' }); } }
 
-type CreateProps = { userId: string; localPreview?: boolean; onCreated?: (comparison: Comparison) => void; onDirtyChange?: (dirty: boolean) => void };
+type CreateProps = { userId: string; loadLibrary?: () => Promise<Library>; localPreview?: boolean; onCreated?: (comparison: Comparison) => void; onDirtyChange?: (dirty: boolean) => void };
 export function CreateChange(props: CreateProps) {
   const [version, setVersion] = useState(0);
   function restart() {
@@ -45,18 +45,25 @@ async function savedPhoto(url: string, crop?: Photo['crop']): Promise<Photo> {
   return { url: objectUrl, file: new File([blob], 'photo', { type: blob.type }), crop: crop || { x: .5, y: .5, zoom: 1, width: image.naturalWidth, height: image.naturalHeight } };
 }
 
-function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview = false }: CreateProps & { onRestart: () => void }) {
-  const [draftId] = useState(() => {
-    const found = new URLSearchParams(location.search).get('draft') || localStorage.getItem(`onechange-ai-draft:${userId}`);
-    const id = found && /^[0-9a-f-]{36}$/i.test(found) ? found : crypto.randomUUID();
-    localStorage.setItem(`onechange-ai-draft:${userId}`, id);
-    const url = new URL(location.href); url.searchParams.set('draft', id); history.replaceState(null, '', url); return id;
+function UploadFlow({ onRestart, userId, loadLibrary = () => api<Library>('/api/my-comparisons'), onCreated, onDirtyChange, localPreview = false }: CreateProps & { onRestart: () => void }) {
+  const draftKey = 'onechange-ai-draft:' + userId;
+  const [{ draftId, fresh }] = useState(() => {
+    const found = new URLSearchParams(location.search).get('draft') || localStorage.getItem(draftKey);
+    return found && /^[0-9a-f-]{36}$/i.test(found)
+      ? { draftId: found, fresh: false }
+      : { draftId: crypto.randomUUID(), fresh: true };
   });
+  useEffect(() => {
+    if (!fresh) localStorage.setItem(draftKey, draftId);
+    const url = new URL(location.href);
+    url.searchParams.set('draft', draftId);
+    history.replaceState(null, '', url);
+  }, [draftId, draftKey, fresh]);
   const endpoint = `/api/generation/${draftId}`;
   const [drafts, setDrafts] = useState<{ id: string; state: string; published_id: string | null }[]>([]);
   const previousJob = useRef<Job>(null), knownOutputs = useRef<Set<string> | null>(null), editRequest = useRef<string | null>(null);
   const [clock, setClock] = useState(Date.now());
-  const [hydrated, setHydrated] = useState(false), [server, setServer] = useState<SavedDraft | null>(null), [library, setLibrary] = useState<Library | null>(null), [saving, setSaving] = useState(false);
+  const [hydrated, setHydrated] = useState(fresh), [server, setServer] = useState<SavedDraft | null>(null), [library, setLibrary] = useState<Library | null>(null), [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [loadingPhoto, setLoadingPhoto] = useState<PhotoSide | null>(null), [savingPhoto, setSavingPhoto] = useState<string | null>(null), [removingPhoto, setRemovingPhoto] = useState<PhotoSide | null>(null);
   const [step, setStep] = useState(0), [mode, setMode] = useState<'upload' | 'ai'>('upload');
@@ -65,7 +72,9 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
   const [ratio, setRatio] = useState(.75), [request, setRequest] = useState(''), [referenceNote, setReferenceNote] = useState('');
   const [started, setStarted] = useState(false), [job, setJob] = useState<Job>(null), [jobError, setJobError] = useState('');
   const [selected, setSelected] = useState<number | null>(null), [editSource, setEditSource] = useState(0), [editText, setEditText] = useState(''), [editOpen, setEditOpen] = useState(false), [adjustFraming, setAdjustFraming] = useState(false);
-  const [aiPackages, setAiPackages] = useState(0);
+  const [aiPackages, setAiPackages] = useState<number | null>(null);
+  const [billingError, setBillingError] = useState('');
+  const [libraryError, setLibraryError] = useState('');
   const [checkout, setCheckout] = useState<Purchase | null>(null), [pending, setPending] = useState<Purchase | null>(null), [justPaid, setJustPaid] = useState(false), [purchased, setPurchased] = useState('');
   const [name, setName] = useState(''), [question, setQuestion] = useState(''), [context, setContext] = useState('');
   const [replace, setReplace] = useState(false), [phone, setPhone] = useState(false), [posted, setPosted] = useState(false);
@@ -115,31 +124,57 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
     if (failure && previousJob.current === 'edit' && !runningEdit) setEditOpen(true);
 
   }
+  const readBalance = () => api<{ balances?: { aiPackages: number } }>('/api/billing');
   async function refreshAccount() {
-    const [bill, lib] = await Promise.all([api<{ balances?: { aiPackages: number } }>('/api/billing'), api<Library>('/api/my-comparisons')]);
+    const [bill, lib] = await Promise.all([readBalance(), loadLibrary()]);
     setAiPackages(bill.balances?.aiPackages || 0); setLibrary(lib);
+    setBillingError(''); setLibraryError('');
   }
+  // Check payment status only on the AI path. Never offer checkout while
+  // the balance is unknown or a payment is being confirmed.
+  useEffect(() => {
+    if (!hydrated || mode !== 'ai' || started || posted || aiPackages !== null ||
+        new URLSearchParams(location.search).has('session_id')) return;
+    let active = true;
+    setBillingError('');
+    readBalance().then(bill => { if (active) setAiPackages(bill.balances?.aiPackages || 0); })
+      .catch(e => { if (active) setBillingError(e.message); });
+    return () => { active = false; };
+  }, [hydrated, mode, started, posted, aiPackages, purchased]);
   useEffect(() => {
     let active = true;
+    loadLibrary().then(lib => { if (active) setLibrary(lib); })
+      .catch(e => { if (active) setLibraryError(e.message); });
+    if (localPreview && import.meta.env.DEV) {
+      api<typeof drafts>('/api/generation').then(saved => { if (active) setDrafts(saved); })
+        .catch(e => { if (active) setError(e.message); });
+    }
     async function restore() {
-      const [, response, saved] = await Promise.all([refreshAccount(), fetch(endpoint), api<{ id: string; state: string; published_id: string | null }[]>('/api/generation')]);
-      if (!active) return; setDrafts(saved);
+      if (fresh) return;
+      const response = await fetch(endpoint);
+      if (!active) return;
       if (response.status !== 404) {
         const value = await readResponse<SavedDraft>(response); if (!active) return;
-        const s = value.state; setStep(s.step || 0); setMode(s.mode || 'upload'); setRatio(s.ratio || .75); setRequest(s.request || ''); setReferenceNote(s.referenceNote || ''); setName(s.name || ''); setQuestion(s.question || ''); setContext(s.context || ''); setEditText(s.editText || ''); setEditSource(s.editSource || 0);
+        const s = value.state;
         if (value.publishedId && !new URLSearchParams(location.search).has('saved')) { onRestart(); return; }
         const selection = value.outputs.find(o => o.id === s.selectedOutput) || [...value.outputs].reverse().find(o => o.status === 'delivered'); setSelected(selection ? selection.slot - 1 : null);
         setVersionCrops({ ...s.versionCrops, ...(selection && s.editedCrop ? { [selection.id]: s.editedCrop } : {}) });
         const photoLoads = [value.hasOriginal ? savedPhoto(`${endpoint}/image/original`, s.originalCrop) : null, value.hasReference ? savedPhoto(`${endpoint}/image/reference`, s.referenceCrop) : null, s.accepted && selection?.status === 'delivered' ? savedPhoto(`${endpoint}/image/${selection.id}`, s.versionCrops?.[selection.id] || s.editedCrop) : value.hasEdited ? savedPhoto(`${endpoint}/image/edited`, s.editedCrop) : null];
-        const [o, r, e] = await Promise.all(photoLoads); if (!active) return;
+        const [o, r, e] = await Promise.all(photoLoads);
+        if (!active) {
+          for (const photo of [o, r, e]) if (photo) URL.revokeObjectURL(photo.url);
+          return;
+        }
+        setStep(s.step || 0); setMode(s.mode || 'upload'); setRatio(s.ratio || .75); setRequest(s.request || ''); setReferenceNote(s.referenceNote || ''); setName(s.name || ''); setQuestion(s.question || ''); setContext(s.context || ''); setEditText(s.editText || ''); setEditSource(s.editSource || 0);
         setOriginal(o); setReference(r); setEdited(e); persistedFiles.current = { original: o?.file || null, reference: r?.file || null, edited: value.started ? null : e?.file || null }; [o, r, e].forEach(p => { if (p) urls.current.push(p.url); }); applyServer(value);
       }
       if (active) setHydrated(true);
     }
-    restore().catch(e => setError(e.message));
+    restore().catch(e => { if (active) setError(e.message); });
     return () => { active = false; urls.current.forEach(url => URL.revokeObjectURL(url)); photoVersion.current += 1; };
   }, []);
   async function saveDraft() {
+    if (fresh) localStorage.setItem(draftKey, draftId);
     const snapshot = state, photos = { original, reference, edited: mode === 'upload' ? edited : null };
     const work = saveChain.current.catch(() => {}).then(async () => {
       setSaving(true);
@@ -161,16 +196,25 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
     saveChain.current = work; await work;
   }
   const stateKey = JSON.stringify(state);
-  const [savedKey, setSavedKey] = useState('');
-  useEffect(() => { onDirtyChange?.(hydrated && !posted && (loadingPhoto !== null || saving || savedKey !== stateKey)); }, [hydrated, posted, loadingPhoto, saving, savedKey, stateKey, onDirtyChange]);
+  // Merely opening a new or restored draft must not create a write or
+  // trigger an unsaved-edits warning. File identity matters even for two
+  // photos with exactly the same dimensions and crop.
+  const [savedKey, setSavedKey] = useState<string | null>(null);
+  useEffect(() => { if (hydrated && savedKey === null) setSavedKey(stateKey); }, [hydrated, savedKey, stateKey]);
+  const changed = savedKey !== null && (savedKey !== stateKey || (!started && (
+    (original?.file ?? null) !== (persistedFiles.current.original ?? null) ||
+    (reference?.file ?? null) !== (persistedFiles.current.reference ?? null) ||
+    (mode === 'upload' && (edited?.file ?? null) !== (persistedFiles.current.edited ?? null))
+  )));
+  useEffect(() => { onDirtyChange?.(hydrated && !posted && (loadingPhoto !== null || saving || changed)); }, [hydrated, posted, loadingPhoto, saving, changed, onDirtyChange]);
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
   useEffect(() => {
-    if (!hydrated || posted || (!loadingPhoto && !saving && savedKey === stateKey)) return;
+    if (!hydrated || posted || (!loadingPhoto && !saving && !changed)) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [hydrated, posted, loadingPhoto, saving, savedKey, stateKey]);
-  useEffect(() => { if (!hydrated || posted || loading) return; const timer = setTimeout(() => { void saveDraft().catch(e => setError(e.message)); }, 650); return () => clearTimeout(timer); }, [hydrated, stateKey, original?.file, reference?.file, edited?.file, posted, loading]);
+  }, [hydrated, posted, loadingPhoto, saving, changed]);
+  useEffect(() => { if (!hydrated || posted || loading || !changed) return; const timer = setTimeout(() => { void saveDraft().catch(e => setError(e.message)); }, 650); return () => clearTimeout(timer); }, [hydrated, changed, stateKey, original?.file, reference?.file, edited?.file, posted, loading]);
   useEffect(() => {
     if (!hydrated || !started || posted) return;
     let active = true;
@@ -249,7 +293,7 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
     catch (e) { setError((e as Error).message); api<SavedDraft>(endpoint).then(applyServer).catch(() => {}); }
     finally { setLoading(false); }
   }
-  function startGeneration() { if (original && request.trim() && aiPackages > 0) void generate('start'); }
+  function startGeneration() { if (original && request.trim() && aiPackages && aiPackages > 0) void generate('start'); }
   async function finishCheckout() {
     if (!checkout || loading) return; setLoading(true); setError('');
     try { await saveDraft(); checkoutId.current ||= crypto.randomUUID(); const result = await api<{ url: string }>('/api/billing/checkout', { package: checkout, requestId: checkoutId.current, draftId }); location.assign(result.url); }
@@ -303,7 +347,7 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
   function photoPanel(side: 'original' | 'edited', compact = false) {
     const photo = side === 'original' ? original : edited, label = side === 'original' ? 'Original photo' : 'Proposed change', update = side === 'original' ? setOriginal : setEdited;
     const choosingProposed = side === 'edited' && !photo && !started;
-    const photoStatus = removingPhoto === side ? 'Removing photo…' : loadingPhoto === side ? 'Preparing photo…' : savingPhoto === side ? 'Saving photo…' : null;
+    const photoStatus = !hydrated && side === 'original' ? 'Restoring your draft…' : removingPhoto === side ? 'Removing photo…' : loadingPhoto === side ? 'Preparing photo…' : savingPhoto === side ? 'Saving photo…' : null;
     const locked = busy || !!pending || (side === 'original' && started) || (side === 'edited' && mode === 'ai');
     return <PhotoDropZone label={label} disabled={loading || locked} onFile={file => void loadPhoto(file, side)} onError={setError}>
       <div className="upload-heading"><span className={`photo-label ${side === 'edited' ? 'edited-label' : ''}`}>{label}</span>{!locked && !choosingProposed && <button className="text-button" disabled={loading} aria-label={photo ? `Remove ${label.toLowerCase()}` : undefined} onClick={() => photo ? void removePhoto(side) : inputs.current[side]?.click()}>{photo ? 'Remove photo' : 'Choose photo'}</button>}</div>
@@ -332,11 +376,12 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
   function shapeControls() { return <div className="frame-choice"><p>Adjust size and position if you need to.</p><div className="segmented" role="group" aria-label="Frame shape"><button aria-pressed={ratio === .75} onClick={() => setRatio(.75)}>Portrait <span>3:4</span></button><button aria-pressed={ratio === 1} onClick={() => setRatio(1)}>Square <span>1:1</span></button></div></div>; }
   const showingPair = step === 0 && mode === 'ai' && delivered > 0;
   const pageTitle = posted ? 'Your change is live. Let the opinions begin!' : ['One change. Let’s see it.', 'What would you like to know?', 'Looking good? Put it to a vote.'][step];
-  if (!hydrated) return <main className="creator-page">{error ? <p className="error">{error}<button className="text-button" onClick={() => location.reload()}>Try again</button><button className="text-button" onClick={onRestart}>Start a new change</button></p> : <p>Loading your draft…</p>}</main>;
-  return <main className="creator-page upload-preview">
+  if (!hydrated && error) return <main className="creator-page"><p className="error">{error}<button className="text-button" onClick={() => location.reload()}>Try again</button><button className="text-button" onClick={onRestart}>Start a new change</button></p></main>;
+  return <main className="creator-page upload-preview" inert={!hydrated} aria-busy={!hydrated}>
     <FileDropGuard onError={setError} /><p className="preview-sr-only" role="status" aria-live="polite">{announcement}</p>
     <div className="creator-intro"><h1 ref={heading} tabIndex={-1}>{pageTitle}</h1>{!posted && <p>{showingPair ? 'Check your photos, then add your question.' : ['Upload both photos, or let AI create your proposed change.', 'Ask about your change, and add a little context if you like.', 'One original. One proposed change. Your choice.'][step]}</p>}</div>
     {!posted && <ol className="create-steps" aria-label="Get opinions: steps">{['Photos', 'Question', 'Preview'].map((label, index) => <li key={label} className={step === index ? 'current' : step > index ? 'complete' : ''} aria-current={step === index ? 'step' : undefined}><span>{step > index ? <Check size={16} /> : index + 1}</span>{label}</li>)}</ol>}
+    {libraryError && <p className="error" role="alert">{libraryError} <button className="text-button" onClick={() => void loadLibrary().then(lib => { setLibrary(lib); setLibraryError(''); }).catch(e => setLibraryError(e.message))}>Try again</button></p>}
     {error && <p className="error" role="alert">{error}</p>}{purchased && <p className="preview-notice" role="status">{purchased}</p>}
     {!posted && step === 0 && current && <p className="current-look-note">You already have a live change. Posting this one will close voting on “{current.description}”. Your results stay saved.</p>}
     {!posted && step === 0 && <>
@@ -355,7 +400,7 @@ function UploadFlow({ onRestart, userId, onCreated, onDirtyChange, localPreview 
             {(loadingPhoto === 'reference' || savingPhoto === 'reference') && <p role="status">{loadingPhoto === 'reference' ? 'Preparing reference photo…' : 'Saving reference photo…'}</p>}
             {reference && <label className="field"><span>What should we use from this image?</span><input maxLength={250} disabled={!!pending} value={referenceNote} onChange={e => setReferenceNote(e.target.value)} placeholder="Just the hair colour, not the cut." /></label>}
           </details>
-          {pending === 'ai' ? <div className="preview-payment-pending" role="status"><h3>Confirming your payment…</h3><p>No need to pay again. Your package will be ready once payment is confirmed.</p></div> : aiPackages > 0 ? <>
+          {pending === 'ai' ? <div className="preview-payment-pending" role="status"><h3>Confirming your payment…</h3><p>No need to pay again. Your package will be ready once payment is confirmed.</p></div> : billingError ? <p className="error" role="alert">{billingError} <button className="text-button" onClick={() => void refreshAccount().catch(e => setBillingError(e.message))}>Try again</button></p> : aiPackages === null ? <p role="status">Checking your purchases…</p> : aiPackages > 0 ? <>
             <div className="preview-paid"><CheckCircle size={23} weight="fill" /><div><h3 ref={paymentHeading} tabIndex={-1}>{justPaid ? 'Paid and ready' : `${aiPackages} AI ${aiPackages === 1 ? 'package available' : 'packages available'}`}</h3><p>Your first image + one more included</p></div></div>
 
             <button className="primary" disabled={!request.trim() || busy || !original} onClick={startGeneration}>Create my change</button>

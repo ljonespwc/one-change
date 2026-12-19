@@ -3,9 +3,55 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const launchFeed=JSON.parse(readFileSync(new URL('./fixtures/launch-feed.json',import.meta.url),'utf8'));
 import {orderFeed,changeCategory} from '../worker/feed.ts';
+import {canResume, comparisonLibrary, feedQuery} from '../src/navigation.ts';
 const now=Date.parse('2026-11-24T12:00:00Z');
 const look=(id,extra={})=>({id,owner_id:null,change:'Hair',created_at:'2026-11-24 12:00:00',total:0,feed_limit:100,myVote:null,status:'live',...extra});
 const order=(items,seen=[],recent=[])=>orderFeed(items,'me',seen,recent,now,()=>0).map(c=>c.id);
+test('switching pages never consumes an opinion and checking again keeps pending and saved votes excluded',()=>{
+  const guest=[{id:'pending'}], recent=['left','right','last'];
+  const choices=[...recent.map(id=>look(id)),look('pending'),look('saved',{myVote:0}),look('own',{owner_id:'me'})];
+  const available=query=>order(choices,query.get('seen').split(','));
+  const back=feedQuery(guest,recent);
+  assert.equal(back.get('recent'),'left,right,last');
+  assert.deepEqual(available(back),['last','left','right']);
+  assert.equal(back.has('preview'),false);
+  const preview=feedQuery(guest,recent,recent);
+  assert.equal(preview.get('preview'),'1');
+  assert.deepEqual(available(preview),[]);
+  assert.deepEqual(available(feedQuery(guest,recent)),['last','left','right']);
+});
+test('resume only a still-open, unanswered pair, including a neutral vote as answered',()=>{
+  const pair=look('pair');
+  assert.ok(canResume(pair,[]));
+  assert.ok(!canResume(pair,[{id:'pair'}]));
+  for(const fields of [{isOwner:true},{myVote:0},{myVote:1},{myVote:-1},{inFeed:false},{status:'retired'},{moderationStatus:'removed'}])
+    assert.ok(!canResume({...pair,...fields},[]),JSON.stringify(fields));
+});
+test('creator lists share pending reads, refresh in place and isolate late responses from other accounts',async t=>{
+  const queue=[];
+  t.mock.method(globalThis,'fetch',()=>new Promise(resolve=>queue.push(resolve)));
+  const first=comparisonLibrary();
+  const read=first.load();
+  assert.equal(read,first.load());
+  assert.equal(queue.length,1);
+  const second=comparisonLibrary();
+  queue.shift()(Response.json({total:2}));
+  await read;
+  assert.equal(second.current,null);
+  const refresh=first.load();
+  assert.equal(first.current.total,2);
+  queue.shift()(Response.json({total:3}));
+  await refresh;
+  assert.equal(first.current.total,3);
+  const failure=first.load();
+  queue.shift()(Response.json({error:'temporary'},{status:503}));
+  await assert.rejects(failure,/temporary/);
+  assert.equal(first.current.total,3);
+  const expired=first.load();
+  queue.shift()(Response.json({error:'expired'},{status:401}));
+  await assert.rejects(expired,/expired/);
+  assert.equal(first.current,null);
+});
 test('feed excludes owned, rated, seen, retired and completed looks, retaining an extended look below its new limit',()=>{
  assert.deepEqual(order([look('own',{owner_id:'me'}),look('rated',{myVote:0}),look('seen'),look('retired',{status:'retired'}),look('done',{total:100}),look('extended',{total:100,feed_limit:110})],['seen']),['extended']);
 });
