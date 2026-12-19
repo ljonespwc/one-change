@@ -91,7 +91,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | C26 | Domain and release connection (formerly N10/D01) | Released: OneChange.me DNS, HTTPS, production domain mapping and path/query-preserving www redirect. See RELEASE.md. |
 | C27 | Hosted authentication email (split from N07) | Released: OneChange <hello@onechange.me> code/link/account email, hosted local-inbox denial and account-notice retries. Remaining hands-on acceptance is N07. |
 | C28 | Photo-led empty voting feed | Released: photo-led empty feed, clear refresh/invitation actions and creator/result destinations based on saved participation. |
-| C29 | Empty-feed navigation and sign-in recovery | Released: empty-feed navigation, query-aware routes, invalid-link recovery and current-page menu dismissal. Check again preserves visit-seen IDs and finds only newly eligible unseen changes. |
+| C29 | Empty-feed navigation and sign-in recovery | Released. Query-aware navigation, invalid-link recovery and menu dismissal. N46 updates how Check again handles unanswered pairs. |
 | C30 | Clearer onboarding, creation and sharing | Released: cleaner onboarding, creator and sharing copy; keyboard photo controls, preserved drafts and clearer primary actions. C54 defines the later onboarding refinement. |
 | C31 | Approved live comparison inventory | Approved production import: Tina plus fictional Maya, Marcus, Priya, Owen and Elena, originally imported with zero counts. Tina retains ownership/framing; no local accounts or votes were copied. |
 | C32 | Soft sculpted reaction characters (formerly N17 / idea 4) | Released: five Soft sculpted characters with idle/reaction/rest assets, save-triggered feedback, image/result integration and motion preferences. |
@@ -194,6 +194,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | N43 | OneChange installation — released | Stable shortcut across voting, creation and results, butterfly icons, direct voting launch, account recovery and public offline retry. |
 | N44 | Silk visual treatment — released | Shared page typography, inset voting labels, centered past results heading and responsive Portrait/Square frames. Preserve Relay, manual Next, photo editing and the AI action. |
 | N45 | Silk contrast — released | A uniform 30% white layer softens the folded background. Clearer controls, text and the burnt-orange footer P.S. preserve the existing layout. |
+| N46 | Navigation and unanswered pairs — released | Give an opinion resumes an unanswered pair. Get opinions and Your results can render before account reads finish. |
 
 #### N32 scope and review status — 9 December 2026
 
@@ -387,7 +388,7 @@ Profile call-to-action buttons use centered text without arrows. The explanation
 
 Results normally appear after voting; owners and explicit public result links can see them without voting. All three counts/percentages use the same denominator, including No preference. The summary handles zero, fewer than ten votes, a tie, a neutral-heavy result, a majority for either version, and mixed opinions. It does not invent a winner or attractiveness score. Say “votes,” not “verified people.”
 
-Next requests an eligible look and keeps its own URL. The feed excludes the viewer’s own looks, already-rated looks, retired looks, looks at their current threshold, and IDs seen during this visit. It retains the last 200 seen IDs and last three for variety; these are visit-local. Reloading can show skipped looks again but never adds credit for repeated votes. When nothing remains, show the caught-up state and an explicit Check again / Check for new changes action, according to the existing state; keep earned progress intact.
+Next requests an eligible look and keeps its own URL. The regular feed excludes the viewer’s own looks, saved and pending guest votes, retired or removed looks and looks at the current threshold. Viewing alone never removes a pair from the regular feed. The last three views guide variety. Only local Repeat voting uses the last 200 viewed IDs to avoid cycling through the same examples.
 
 Ordering first puts every eligible member upload ahead of every explicitly tagged seed (`is_seed=1`), including members on earned extensions. This priority does not depend on whether a seed has zero, one or many real votes. Within members and seeds separately, ordering separates changes below 100 votes from earned-extension traffic. Within a tier, score is the remaining initial-100 shortfall plus age (up to 80 points over 48 hours). Subtract 35 for the immediately previous change category, 10 for each category match in the last three, and 40 for the same creator in that window; add a random 0–4 tie-break. Categories use feature-aware text matches: hair, facial hair, glasses, makeup, lips, cosmetic, teeth, body, tattoos, piercings, clothing, accessories and other. All 110 approved launch labels have reviewed categories; shaved heads and curly tops are hair. Expanded matching preserves the existing urgency and variety weights. Variety only changes order; it never filters out the sole eligible look. There is no image analysis, popularity/positive-rating score or per-view AI. N11’s audience controls remain planned. The current age score is not an automated guarantee workflow; Lance handles fulfilment.
 
@@ -397,7 +398,9 @@ Optional creator commentary appears in a larger, lightly lavender quotation pane
 
 Lance approved removing Skip and its reminder on 9 December. Release `8bc5f7e` removes the handler, visit-local skip count, dismissal state and reminder styles. No preference remains a valid counted opinion. Next, reporting, failed saves and cancelled sign-in do not count as opinions. This supersedes the former five-skip encouragement; release status is recorded under C06/C90 and in RELEASE.md.
 
-The empty-feed **Check again** action refreshes with the current visit’s seen IDs intact. Viewed or skipped changes stay excluded for that visit, and saved votes remain excluded. Without a newly eligible unseen change, the empty state remains. A later visit may show unvoted changes again. The header logo continues to reopen the homepage, as Lance confirmed on 26 November. This refresh consistency fix is released to staging and production; RELEASE.md records versions and verification.
+**Navigation and unanswered pairs (N46, released 19 December 2026).** When you leave an unanswered pair for Get opinions or Your results, Give an opinion restores the same pair in the tab and rechecks its eligibility in the background. A closed or no-longer-eligible pair gives way to another available pair. Check again requests all currently eligible changes, including unvoted pairs viewed earlier. Saved and pending guest votes stay excluded.
+
+Get opinions can show the photo layout immediately. An existing draft and its photos must finish restoring before editing. Opening a draft without changing it does not save it again. AI purchase status is checked on the AI path before checkout. Your results uses the latest list for this account in memory and refreshes on return. Sign-out, publishing and closing voting invalidate that list.
 
 ### Participation and earned feed extensions
 

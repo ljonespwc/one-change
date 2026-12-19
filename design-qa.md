@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 19 December 2026 — navigation and unanswered pairs
+
+Source `5f27e26` passed 152 core tests, four human-check tests, 13 disposable HTTP suites and all three builds. Chromium, Firefox and WebKit passed 240 screen checks across 12 sizes, 486 framing checks, and draft restoration in both shapes.
+
+On a disposable signed-in account, each browser switched screens 30 times across six widths. With 600 ms added to feed, comparison and library reads, the slowest observed first visible target was 69 ms after click. These are local render observations after initial page load. Three unvoted pairs remained eligible. Two uploaded fixture photos and the Question step survived a round trip. Three distinct votes with manual Next exhausted the test feed and stayed saved on reload. Additional simulated checks covered a closed pair, late responses, a failed refresh, reappearing inventory, guest choices, purchase status and sign-out. Hosted account data was simulated. No real votes, charges or uploads were needed.
+
 ## 17 December 2026 — N42 Relay
 
 145 core tests, four human-check tests, 13 disposable HTTP suites, TypeScript checks and the build passed. Tests cover the jump and light timing, all three choices across three frame sizes, reduced motion and the synchronized audio cues.

@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Navigation and unanswered pairs — 19 December 2026
+
+[Source `5f27e26`](https://github.com/ljonespwc/one-change/commit/5f27e26dda50cb5935998ec8d83b2e85d8481d9f) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50512732480). Returning to Give an opinion restores the unanswered pair. Get opinions renders while an existing draft restores, and Your results can show the previous list while updating.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `b73d44e6-251e-488a-83e8-42a78ef9443c` | `11538e9e-5095-4bd9-be63-1d213cc7fc08` |
+| Production | `49683e95-268c-4bfa-b7e1-e53e362c20f1` | `cc0e9d98-21e8-41db-8748-9233290fb218` |
+
+Staging passed before production. All 73 public assets matched on each host. Public voting pages, install guidance, access controls and simulated account navigation passed. Configuration, migration ledger through `0030_vote_timing.sql`, seeded counts and saved votes were unchanged. No migration was needed. Roll back to the previous Worker above if required.
+
 ## Silk contrast — 19 December 2026
 
 [Source `65f6ed6`](https://github.com/ljonespwc/one-change/commit/65f6ed6c02a719f55189f9258d6fd3ce28d6c49a) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50509176813). Four CSS files apply the chosen 30% white layer to the background and improve contrast across the app. The comparison controls remain local.
