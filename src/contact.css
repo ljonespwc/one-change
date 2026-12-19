@@ -12,7 +12,7 @@
 .contact-letter h2 { font-size:38px; line-height:1.25; font-weight:800; letter-spacing:-1.4px; margin:8px 0 20px; }
 .contact-letter .contact-emphasis { width:1.05em; height:1.05em; vertical-align:top; margin:-.15em 0 0 -.3em; filter:hue-rotate(230deg) saturate(.7); }
 .contact-form label { display:block; font-size:16px; line-height:1.4; font-weight:600; margin:0 0 9px; }
-.contact-form input,.contact-form textarea { font:inherit; color:#17182c; background:#fffdfa; border:1px solid #d7a786; border-radius:12px; padding:12px 14px; width:100%; min-width:0; box-sizing:border-box; font-size:16px; line-height:1.5; }
+.contact-form input,.contact-form textarea { font:inherit; color:#17182c; background:#fffdfa; border:1px solid #97694b; border-radius:12px; padding:12px 14px; width:100%; min-width:0; box-sizing:border-box; font-size:16px; line-height:1.5; }
 .contact-form input { min-height:49px; margin-bottom:17px; }
 .contact-form textarea { flex:1; min-height:300px; resize:vertical; }
 .contact-form input:focus-visible,.contact-form textarea:focus-visible { outline:3px solid #a688e3; outline-offset:3px; }

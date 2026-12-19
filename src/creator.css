@@ -21,7 +21,7 @@
 .frame-choice p { color: var(--muted); font-size: 13px; margin-top: 6px; }
 .segmented { display: inline-flex; padding: 5px; background: #f0f2fa; border-radius: 13px; gap: 4px; flex-shrink: 0; }
 .segmented button { border: 0; min-height: 40px; padding: 8px 14px; background: transparent; border-radius: 9px; font-weight: 600; font-size: 14px; }
-.segmented button span { font-size: 11px; opacity: .6; margin-left: 4px; }
+.segmented button span { font-size: 11px; margin-left: 4px; }
 .segmented button[aria-pressed="true"] { background: white; box-shadow: 0 2px 6px #29356212; color: #3751c7; }
 .upload-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
 .upload-heading { margin-bottom: 12px; }
@@ -191,7 +191,7 @@ textarea:focus-visible, summary:focus-visible { outline: 3px solid #9caeff; outl
 .site-footer { width:min(calc(100% - 36px),1180px); margin:76px auto 28px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:36px; padding:30px 0 12px; border:0; border-top:2px dotted #e5dbd2; border-radius:0; background:transparent; box-shadow:none; }
 .postscript-invitation { display:flex; align-items:center; gap:22px; min-width:0; }
 .postscript-mark { display:block; width:90px; aspect-ratio:1070 / 790; overflow:hidden; flex-shrink:0; user-select:none; pointer-events:none; }
-.postscript-mark img { display:block; width:138.69%; max-width:none; height:auto; transform:translate(-13.81%,-15.57%); }
+.postscript-mark img { display:block; width:138.69%; max-width:none; height:auto; transform:translate(-13.81%,-15.57%); filter:brightness(.5) saturate(1.2); }
 .postscript-copy { min-width:0; }
 .postscript-copy > p { color:#201d32; font-size:17px; font-weight:400; line-height:1.5; letter-spacing:normal; }
 .postscript-share { display:inline-flex; align-items:flex-start; gap:7px; max-width:100%; min-height:44px; margin-top:0; padding:0; border:0; border-radius:3px; background:transparent; color:#7040cf; text-align:left; font-size:17px; line-height:1.5; font-weight:600; text-decoration:none; box-shadow:none; }
