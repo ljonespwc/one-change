@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Give opinions — 19 December 2026
+
+[Source `06fa253`](https://github.com/ljonespwc/one-change/commit/06fa253502488a8cffddac40f18ad945b94e809e) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50547754691). Give opinions now pairs with Get opinions in the navigation and on links into the voting feed.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `f2ff4932-2d4d-4245-a24b-a8a3f08777e8` | `d1527346-a6fc-4669-8af6-3e33e8042361` |
+| Production | `bf97f7dc-4ab3-4eb0-a2f4-8bb4f5ce3da8` | `0717eb52-c102-4267-89a8-f85bbc7cec11` |
+
+Staging passed before production. Both hosts served all 73 checked assets byte for byte. Neither database needed migrations. The previous Worker versions above are the rollback targets.
+
 ## Current and past results — 19 December 2026
 
 [Source `e83ccfb`](https://github.com/ljonespwc/one-change/commit/e83ccfb60bee3f8f5e4b78d2b0c42a91b2a3e3c1) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50515837173). Your results now shows live votes beside the photos. Archived changes keep their own private results. Refresh confirms a successful update even when the total stays the same.

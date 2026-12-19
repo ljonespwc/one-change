@@ -1,5 +1,11 @@
 # One Change — local build verification
 
+## 19 December 2026 — Give opinions
+
+Source `06fa253` passed 152 core tests, four human-check tests, 13 disposable HTTP suites and GitHub CI. Chrome on staging showed the same three navigation labels at desktop and phone widths without overflow. Get opinions opened the locked creator page, and Give opinions opened voting with its active link. No votes were cast.
+
+Staging and production passed health, five entry routes, app manifest, private mail protection and 73 asset checks. All ten ad destinations passed on production, including both photos for each of five distinct comparisons and the welcome page.
+
 ## 19 December 2026 — N47 creator results
 
 Source `e83ccfb` passed 152 core tests, four human-check tests, 13 disposable HTTP suites and the local, staging and production builds. Chrome, Firefox and WebKit verified current and past results across 13 viewport sizes from 320 to 1440 pixels wide. Tests also covered the share buttons and links, timing thresholds, group privacy and eligibility, retry, sign-out and a manual refresh with unchanged counts. The 320-pixel check caught an overflowing 100% group label. The smaller percentage type passed the rerun.
