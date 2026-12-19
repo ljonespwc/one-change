@@ -193,6 +193,7 @@ Current capabilities are summarized here; section 3 owns behaviour. Release-only
 | N42 | Relay voting reaction — released | The selected face jumps, then lights trace the chosen frame or weave between the photos for No preference. Respect reduced motion and the Sound setting. |
 | N43 | OneChange installation — released | Stable shortcut across voting, creation and results, butterfly icons, direct voting launch, account recovery and public offline retry. |
 | N44 | Silk visual treatment — released | Shared page typography, inset voting labels, centered past results heading and responsive Portrait/Square frames. Preserve Relay, manual Next, photo editing and the AI action. |
+| N45 | Silk contrast — released | A uniform 30% white layer softens the folded background. Clearer controls, text and the burnt-orange footer P.S. preserve the existing layout. |
 
 #### N32 scope and review status — 9 December 2026
 
@@ -299,6 +300,10 @@ Use the standard Give an opinion question as the type reference for Get opinions
 Use the original Silk artwork, glass navigation and light response controls. Keep the real account and install actions. Place the comparison labels inside each photo without intercepting zoom or disturbing Relay. Leave room for the full title, the existing sharing action, and manual Next. Pointer reflections respect reduced motion. The compact navigation opens the opinions breakdown on click or tap and keeps it in view.
 
 Get opinions retains the shared frame selector, original and edited uploads, prominent AI action, framing, question and preview flows. New drafts start in Portrait (3:4). Switching to Square (1:1) and back visibly resizes both frames even before selecting photos. Reopened drafts retain the saved shape. Prioritize keeping voting controls in view on Give an opinion. Allow comfortable spacing and scrolling on Get opinions. The private results page keeps decision times and the collapsed breakdown.
+
+### Silk contrast (N45, released 19 December 2026 in `65f6ed6`)
+
+Apply 30% white over the Silk folds and moving light, behind the content. Keep photos and reactions at full colour. Show frame ratios at full opacity. Give selected navigation, steps, shape and share controls an inset blue edge. Keep the deeper violet headline, darker supporting copy, clearer form borders, stronger blue buttons and burnt-orange handwritten P.S.
 
 ### OneChange shortcut (N43, updated 18 December 2026 in `f84e70a`)
 

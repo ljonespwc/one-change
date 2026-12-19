@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Silk contrast — 19 December 2026
+
+[Source `65f6ed6`](https://github.com/ljonespwc/one-change/commit/65f6ed6c02a719f55189f9258d6fd3ce28d6c49a) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50509176813). Four CSS files apply the chosen 30% white layer to the background and improve contrast across the app. The comparison controls remain local.
+
+| Environment | Active Worker at 100% | Previous Worker |
+| --- | --- | --- |
+| Staging | `11538e9e-5095-4bd9-be63-1d213cc7fc08` | `4f3b24df-5a56-4fee-98f0-e5b10ae0b750` |
+| Production | `cc0e9d98-21e8-41db-8748-9233290fb218` | `592fdf3f-fdf1-4109-b228-920abfc633c4` |
+
+All 153 automated tests and 13 HTTP suites passed locally. Chromium, Firefox and WebKit passed 240 screen checks across 12 viewport sizes, plus framing and draft restoration. Staging passed before production. Both hosts served all 73 expected assets. Checked the background, public voting pages, install guidance, standalone launch and private access controls. Creator checks used simulated account data. Runtime settings, vote totals and the migration ledger through `0030_vote_timing.sql` stayed unchanged. Use the previous Worker for the relevant environment to roll back.
+
 ## Silk — 18 December 2026
 
 [Source `aef63aa`](https://github.com/ljonespwc/one-change/commit/aef63aacaf5702009acaf71569b37df6a3011c04) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50416003386). Staging passed before production. All 73 public assets matched on both hosts.
