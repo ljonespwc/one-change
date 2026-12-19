@@ -49,6 +49,7 @@ import { YourComparisons } from "./YourComparisons";
 import "./creator.css";
 import { ResultsPage } from "./ResultsPage";
 import { SiteSharePanel } from "./SiteSharePanel";
+import type { SharePurpose } from "./shareCard";
 import { SharePanel } from "./SharePanel";
 import { ParticipationProgress } from "./ParticipationProgress";
 import "./participation.css";
@@ -671,7 +672,11 @@ function VotingApp() {
   const closedNoticeRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{if(closedNotice)closedNoticeRef.current?.focus();},[closedNotice,resultsVersion]);
   const [unavailableId,setUnavailableId]=useState<string|null>(null);
-  const [resultShare, setResultShare] = useState<Comparison | null>(null);
+  const [resultShare, setResultShare] = useState<{item: Comparison; purpose: SharePurpose} | null>(null);
+  function openShare(item: Comparison, purpose: SharePurpose) {
+    setResultShare({item, purpose});
+    setModal('share');
+  }
   const privateResults = pathname.match(/^\/your-comparisons\/([^/?]+)$/)?.[1];
   const publicResults = path.startsWith("/c/") && new URLSearchParams(path.split("?")[1]).get("view") === "results";
   const routeRef = useRef(path), dirtyDraft = useRef(false);
@@ -721,6 +726,9 @@ function VotingApp() {
     );
   const [readyCreator, setCreator] = useState<typeof import('./create/CreateChange').CreateChange>();
   const CreateChange = readyCreator ?? LazyCreator;
+  const updateResultsProgress = useCallback((participation: Participation) => {
+    setSession(old => old.user ? {...old, participation} : old);
+  }, []);
   const [visitedResults, setVisitedResults] = useState(false);
   useEffect(() => {
     if (!session.user) setVisitedResults(false);
@@ -1323,7 +1331,10 @@ function VotingApp() {
       <SilkBackdrop />
       <AppHeader path={path} session={session} install={installation.button}
         allowSignIn={turnComplete || pathname==="/admin" || pathname==="/account" || pathname.startsWith("/your-comparisons")} onSignIn={() => setModal("auth")} />
-      {!loading && !showHomepage && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" && <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook}/>}{error && (path.startsWith("/your-comparisons") || finished) && <p className="error" role="alert">{error}</p>}</div>}
+      {!loading && !showHomepage && !privateResults && pathname!=="/contact" && pathname!=="/create" && pathname!=="/admin" && pathname!=="/account" &&
+        (pathname !== "/your-comparisons" || !session.participation?.unlocked) &&
+        <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook}/>}</div>}
+      {error && (path.startsWith("/your-comparisons") || finished) && <p className="participation-wrap error" role="alert">{error}</p>}
       {!loading && showIntro && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {(!loading || pathname === "/contact") && !votingScreen && voteCheck.element}
@@ -1353,7 +1364,7 @@ function VotingApp() {
       ) : pathname === "/your-comparisons" ? (
         null
       ) : privateResults || publicResults ? (
-        <ResultsPage onCreate={tryLook} closeLook={askCloseLook} key={path + (session.user?.id || 'guest')+resultsVersion} id={privateResults || currentId || ''} ownerView={!!privateResults} signedIn={!!session.user} signIn={() => setModal("auth")} share={value => { setResultShare(value); setModal("share"); }} />
+        <ResultsPage onCreate={tryLook} closeLook={askCloseLook} key={path + (session.user?.id || 'guest')+resultsVersion} id={privateResults || currentId || ''} ownerView={!!privateResults} signedIn={!!session.user} signIn={() => setModal("auth")} share={openShare} />
       ) : !item && !finished ? (
         <main className="standalone">
           <h1>
@@ -1374,7 +1385,7 @@ function VotingApp() {
       ) : null}
       {!loading && (pathname === '/your-comparisons' || (session.user && visitedResults && library.current)) &&
         <Activity mode={pathname === '/your-comparisons' ? 'visible' : 'hidden'}>
-          <YourComparisons librarySource={library} onCreate={tryLook} closeLook={askCloseLook} share={value=>{setResultShare(value);setModal("share");}} participationVersion={JSON.stringify(session.participation)} key={JSON.stringify([session.user?.id, resultsVersion])} signedIn={!!session.user} signIn={() => setModal("auth")} />
+          <YourComparisons librarySource={library} onCreate={tryLook} closeLook={askCloseLook} share={openShare} onProgress={updateResultsProgress} key={JSON.stringify([session.user?.id, resultsVersion])} signedIn={!!session.user} signIn={() => setModal("auth")} />
         </Activity>}
       {sceneItem && !loading && (votingScreen || !votingRoute) && <Activity mode={votingScreen ? 'visible' : 'hidden'}>
         <main className="comparison preference-comparison">
@@ -1510,7 +1521,7 @@ function VotingApp() {
                   ? "Your profile answers"
                   : "Three quick questions."
                 : modal === "share"
-                    ? "Share this change"
+                    ? resultShare?.purpose === "results" ? "Share results" : "Share this change"
                     : modal === "report"
                       ? reported
                         ? "Thanks for looking out."
@@ -1534,7 +1545,7 @@ function VotingApp() {
           {modal === "profile" && (
             <ProfileForm initial={session.profile} onDone={profileDone} />
           )}
-          {modal === "share" && (resultShare || storedItem) && <SharePanel key={(resultShare || storedItem)!.id} item={(resultShare || storedItem)!} initialPurpose={resultShare?.total ? "results" : "opinion"} />}
+          {modal === "share" && (resultShare?.item || storedItem) && <SharePanel key={(resultShare?.item || storedItem)!.id} item={(resultShare?.item || storedItem)!} initialPurpose={resultShare?.purpose ?? "opinion"} />}
           {modal === "report" &&
             (reported ? (
               <>
