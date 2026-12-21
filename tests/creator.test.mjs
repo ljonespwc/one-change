@@ -2,6 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
+import { cropStyle, generatedCrops } from '../src/comparison.ts';
+
+test('AI versions start at the same zoom and pan in square and portrait frames', () => {
+  const original = { x: 0, y: .62, zoom: 1.23, width: 2400, height: 3200 };
+  const { first } = generatedCrops([{ id: 'first' }], original, {});
+  assert.deepEqual(first, { x: 0, y: .62, zoom: 1.23, width: 1152, height: 1536 });
+  for (const ratio of [1, .75]) assert.deepEqual(cropStyle(first, ratio), cropStyle(original, ratio));
+  const wide = { ...original, x: 1, y: 0, width: 3200, zoom: 3 };
+  assert.deepEqual(generatedCrops([{ id: 'edit' }], wide, {}).edit, { ...first, x: 1, y: 0, zoom: 3 });
+});
+
+test('reloading, polling and adding an edit preserve independent crops, including a deliberate reset', () => {
+  const outputs = [{ id: 'first' }, { id: 'edit' }];
+  const reset = { x: .5, y: .5, zoom: 1, width: 1152, height: 1536 };
+  const original = { ...reset, x: .3, zoom: 1.8 };
+  const saved = Object.freeze({ first: reset });
+  const versions = generatedCrops(outputs, original, saved);
+  assert.deepEqual(versions, { first: reset, edit: original });
+  assert.notEqual(versions.edit, original);
+  assert.equal(generatedCrops(outputs, { ...original, zoom: 2.5 }, versions), versions);
+  assert.deepEqual(generatedCrops(outputs, undefined, {}), { first: reset, edit: reset });
+  assert.equal(generatedCrops([], original, saved), saved);
+});
+
 function database() {
   const db = new DatabaseSync(':memory:');
   for (const file of ['0001_initial.sql','0002_creator.sql','0008_free_look_allowance.sql']) db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url),'utf8'));

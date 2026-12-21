@@ -16,6 +16,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({ scriptPath: root+'index.js'
   assert.equal(url.hostname, 'api.openai.com'); assert.equal(url.pathname, '/v1/images/edits');
   const body = await request.json(); bodies.push(body); calls++;
   assert.equal(body.n, 1); assert.equal(body.images[0].image_url, 'data:image/webp;base64,'+photo.toString('base64'));
+  assert.equal(body.size, '1152x1536', 'Generated preview dimensions must match the requested output');
   assert.match(body.safety_identifier, /^[a-f0-9]{64}$/); assert.equal(body.quality, 'high');
   if (failNext) { failNext = false; return Response.json({ error: { message: 'Simulated interruption' } }, { status: 503 }); }
   return Response.json({ data: [{ b64_json: Buffer.concat([photo, Buffer.from([calls])]).toString('base64') }], usage: { input_tokens_details: { text_tokens: 100, image_tokens: 1000 }, output_tokens: 1000 } }, { headers: { 'x-request-id': 'req_isolated_'+calls } });
@@ -32,7 +33,7 @@ function client() { const cookies = new Map(), address = '127.0.0.'+(++ip); retu
 }; }
 async function login(c, email) { assert.equal((await c('/api/auth/email-otp/send-verification-otp', { email, type: 'sign-in' })).status, 200); const code = (await c('/api/mail?email='+email)).data.body; assert.equal((await c('/api/auth/sign-in/email-otp', { email, otp: code })).status, 200); return (await c('/api/session')).data.user.id; }
 async function paid(user, kind = 'ai') { const id = randomUUID(); await db.prepare("INSERT INTO test_purchases(id,user_id,package,status,paid_at,payment_intent_id,amount_total,amount_subtotal) VALUES(?,?,?,'paid',datetime('now'),?,447,399)").bind(id, user, kind, 'pi_'+id).run(); return id; }
-const crop = { x: .5, y: .5, zoom: 1, width: 816, height: 1088 };
+const crop = { x: 0, y: .62, zoom: 1.23, width: 816, height: 1088 };
 const state = { mode: 'ai', step: 0, ratio: .75, request: 'Try copper hair. Keep my current cut and waves.', referenceNote: 'Use only this colour.', name: 'Local test', question: 'Should I try copper hair?', context: '', originalCrop: crop, editedCrop: crop };
 async function draft(c) { const id = randomUUID(); assert.equal((await c('/api/generation/'+id, { state })).status, 200); const form = new FormData(); form.set('image', new Blob([photo], { type: 'image/webp' }), 'original.webp'); assert.equal((await c(`/api/generation/${id}/photo/original`, form)).status, 200); return id; }
 async function settled(c, id) { for (let i=0;i<100;i++) { const r = await c('/api/generation/'+id); if (!r.data.jobs.some(j => ['queued', 'running'].includes(j.status))) return r.data; await new Promise(r => setTimeout(r,100)); } throw Error('Jobs did not settle'); }
@@ -89,12 +90,19 @@ try {
   assert.equal((await alice(path+'/review',{outputId:first.id,reason:'Please review the remaining colour problem.'})).status,200);
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM generation_reviews').first()).n,1);
   assert.equal((await alice(path+'/image/'+first.id)).status,200);assert.equal((await bob(path+'/image/'+first.id)).status,404);
-  assert.equal((await alice(path,{state:{...state,selectedOutput:first.id,accepted:true,step:2}})).status,200);
+  const editedCrop={...crop,width:1152,height:1536};
+  const versionCrops={ [first.id]:editedCrop, [edit.requestId]:{...editedCrop,x:.5,zoom:1.5} };
+  assert.equal((await alice(path,{state:{...state,ratio:1,editedCrop,versionCrops,selectedOutput:first.id,accepted:true,step:2}})).status,200);
   const publication=await alice(path+'/publish',{replaceId:null});assert.equal(publication.status,201,JSON.stringify(publication));
+  const framing={ratio:1,original:crop,edited:editedCrop};
+  assert.deepEqual((await guest('/api/comparisons/'+id)).data.framing,framing);
+  assert.deepEqual((await alice('/api/my-comparisons')).data.comparisons.find(item=>item.id===id).framing,framing);
   assert.equal((await alice(path+'/publish',{replaceId:null})).status,200);
   const resumed=await alice(path+'/resume',{});assert.equal(resumed.status,200);assert.notEqual(resumed.data.id,id);
   const resumedPath='/api/generation/'+resumed.data.id,restored=(await alice(resumedPath)).data;
   assert.equal(restored.outputs.filter(o=>o.status==='delivered').length,2);assert.equal(restored.state.selectedOutput,first.id);assert.equal(restored.publishedId,null);
+  assert.deepEqual(restored.state.versionCrops,versionCrops);
+  assert.deepEqual(restored.state.editedCrop,editedCrop);
   assert.equal((await alice(resumedPath+'/refine',{source:'original',edit:'Try again',requestId:randomUUID()})).status,409);
   // Starting from the original shares the same single edit and permits retry after failure.
   const fresh=await draft(alice),freshPath='/api/generation/'+fresh;

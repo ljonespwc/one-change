@@ -2,6 +2,16 @@ import type { CSSProperties } from 'react';
 
 export type Crop = { x: number; y: number; zoom: number; width: number; height: number };
 export type Framing = { ratio: number; original: Crop; edited: Crop };
+// Each delivered version starts with the original's framing, then moves independently.
+export function generatedCrops(outputs: { id: string }[], original: Crop | undefined, saved: Record<string, Crop>) {
+  const missing = outputs.filter(output => !saved[output.id]);
+  if (!missing.length) return saved;
+  const crops = { ...saved };
+  for (const { id } of missing) {
+    crops[id] = { x: original?.x ?? .5, y: original?.y ?? .5, zoom: original?.zoom ?? 1, width: 1152, height: 1536 };
+  }
+  return crops;
+}
 export type Comparison = {
   id: string; name: string; change: string; description: string; context?: string; image: string;
   counts: number[]; total: number; myVote: number | null;

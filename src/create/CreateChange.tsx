@@ -7,7 +7,7 @@ import { Dialog } from '../Dialog';
 import { ImageViewer } from './ImageViewer';
 import { PhotoEditor, type Photo } from '../PhotoEditor';
 import { FileDropGuard, PhotoDropZone } from '../PhotoDropZone';
-import { cropStyle, readResponse, type Comparison, type Library } from '../comparison';
+import { cropStyle, generatedCrops, readResponse, type Comparison, type Library } from '../comparison';
 import '../creator.css';
 import './upload-preview.css';
 
@@ -42,7 +42,7 @@ const api = <T,>(path: string, data?: unknown) => fetch(path, data === undefined
 async function savedPhoto(url: string, crop?: Photo['crop']): Promise<Photo> {
   const response = await fetch(url); if (!response.ok) throw Error('Your photo could not be loaded. Please refresh.');
   const blob = await response.blob(), objectUrl = URL.createObjectURL(blob), image = new Image(); image.src = objectUrl; await image.decode();
-  return { url: objectUrl, file: new File([blob], 'photo', { type: blob.type }), crop: crop || { x: .5, y: .5, zoom: 1, width: image.naturalWidth, height: image.naturalHeight } };
+  return { url: objectUrl, file: new File([blob], 'photo', { type: blob.type }), crop: { x: .5, y: .5, zoom: 1, ...crop, width: image.naturalWidth, height: image.naturalHeight } };
 }
 
 function UploadFlow({ onRestart, userId, loadLibrary = () => api<Library>('/api/my-comparisons'), onCreated, onDirtyChange, localPreview = false }: CreateProps & { onRestart: () => void }) {
@@ -118,6 +118,7 @@ function UploadFlow({ onRestart, userId, loadLibrary = () => api<Library>('/api/
     });
     setJobError(failure?.error || '');
     const completed = value.outputs.filter(o => o.status === 'delivered');
+    setVersionCrops(previous => generatedCrops(completed, value.state.originalCrop, previous));
     const newest = knownOutputs.current ? completed.find(o => !knownOutputs.current!.has(o.id)) : null;
     knownOutputs.current = new Set(completed.map(o => o.id));
     if (newest) { setSelected(newest.slot - 1); setEdited(null); setAdjustFraming(false); setEditOpen(false); setAnnouncement('Your image is ready. Choose the version you want to use.'); }
@@ -158,8 +159,10 @@ function UploadFlow({ onRestart, userId, loadLibrary = () => api<Library>('/api/
         const s = value.state;
         if (value.publishedId && !new URLSearchParams(location.search).has('saved')) { onRestart(); return; }
         const selection = value.outputs.find(o => o.id === s.selectedOutput) || [...value.outputs].reverse().find(o => o.status === 'delivered'); setSelected(selection ? selection.slot - 1 : null);
-        setVersionCrops({ ...s.versionCrops, ...(selection && s.editedCrop ? { [selection.id]: s.editedCrop } : {}) });
-        const photoLoads = [value.hasOriginal ? savedPhoto(`${endpoint}/image/original`, s.originalCrop) : null, value.hasReference ? savedPhoto(`${endpoint}/image/reference`, s.referenceCrop) : null, s.accepted && selection?.status === 'delivered' ? savedPhoto(`${endpoint}/image/${selection.id}`, s.versionCrops?.[selection.id] || s.editedCrop) : value.hasEdited ? savedPhoto(`${endpoint}/image/edited`, s.editedCrop) : null];
+        const crops = { ...s.versionCrops };
+        if (selection && s.editedCrop) crops[selection.id] ??= s.editedCrop;
+        setVersionCrops(crops);
+        const photoLoads = [value.hasOriginal ? savedPhoto(`${endpoint}/image/original`, s.originalCrop) : null, value.hasReference ? savedPhoto(`${endpoint}/image/reference`, s.referenceCrop) : null, s.accepted && selection?.status === 'delivered' ? savedPhoto(`${endpoint}/image/${selection.id}`, crops[selection.id] ?? s.originalCrop) : value.hasEdited ? savedPhoto(`${endpoint}/image/edited`, s.editedCrop) : null];
         const [o, r, e] = await Promise.all(photoLoads);
         if (!active) {
           for (const photo of [o, r, e]) if (photo) URL.revokeObjectURL(photo.url);
@@ -307,7 +310,7 @@ function UploadFlow({ onRestart, userId, loadLibrary = () => api<Library>('/api/
     if (selected === null) throw Error('Choose an image first.');
     if (edited) return edited;
     const version = versions[selected];
-    const photo = await savedPhoto(version.url, version.id ? versionCrops[version.id] : undefined);
+    const photo = await savedPhoto(version.url, versionCrops[version.id!]);
     urls.current.push(photo.url); setEdited(photo);
     return photo;
   }
@@ -338,7 +341,7 @@ function UploadFlow({ onRestart, userId, loadLibrary = () => api<Library>('/api/
   const preview: Comparison | null = original && edited ? { id: draftId, name: name.trim(), change: question.trim() || 'Your proposed change', description: question.trim(), context: context.trim(), image: '', originalImage: original.url, editedImage: edited.url, framing: { ratio, original: original.crop, edited: edited.crop }, counts: [0, 0, 0], total: 0, myVote: null } : null;
 
   const selectedVersion = selected === null ? deliveredIndexes.at(-1) : selected;
-  const generationPreview: Comparison | null = original && selectedVersion !== undefined && selectedVersion !== null && versions[selectedVersion]?.url ? { id: draftId, name: '', change: request, description: request, image: '', originalImage: original.url, editedImage: versions[selectedVersion].url, framing: { ratio, original: original.crop, edited: edited?.crop || versionCrops[versions[selectedVersion].id!] || { x: .5, y: .5, zoom: 1, width: 1152, height: 1536 } }, counts: [0,0,0], total: 0, myVote: null } : null;
+  const generationPreview: Comparison | null = original && selectedVersion !== undefined && selectedVersion !== null && versions[selectedVersion]?.url ? { id: draftId, name: '', change: request, description: request, image: '', originalImage: original.url, editedImage: versions[selectedVersion].url, framing: { ratio, original: original.crop, edited: edited?.crop ?? versionCrops[versions[selectedVersion].id!] }, counts: [0,0,0], total: 0, myVote: null } : null;
 
   function chooseMethod(next: 'upload' | 'ai') {
     setMode(next);
@@ -366,7 +369,7 @@ function UploadFlow({ onRestart, userId, loadLibrary = () => api<Library>('/api/
     </PhotoDropZone>;
   }
   function versionThumbnail(index: number, alt = '') {
-    const crop = (selected === index ? edited?.crop : undefined) || versionCrops[versions[index].id!] || { x: .5, y: .5, zoom: 1, width: 1152, height: 1536 };
+    const crop = (selected === index ? edited?.crop : undefined) ?? versionCrops[versions[index].id!];
     return <span className="preview-version-photo" style={{ aspectRatio: ratio }}><img className="framed-image" src={versions[index].url} style={cropStyle(crop, ratio)} alt={alt} draggable={false} /></span>;
   }
   function versionCard(index: number, label = versions[index].label) {
