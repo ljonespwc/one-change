@@ -14,7 +14,9 @@
     "build:staging": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=staging vite build",
     "build:production": "npm run migrations:hosted && tsc --noEmit && CLOUDFLARE_ENV=production vite build",
     "deploy:staging": "npm run build:staging && wrangler deploy --config dist/worker/wrangler.json --name one-change-staging",
+    "postdeploy:staging": "node scripts/check-analytics.mjs staging",
     "deploy:production": "npm run build:production && wrangler deploy --config dist/worker/wrangler.json --name one-change-production",
+    "postdeploy:production": "node scripts/check-analytics.mjs production",
     "preview:milestones": "node --experimental-strip-types scripts/preview-milestones.mjs",
     "billing:listen": "node scripts/stripe-listen.mjs"
   },

@@ -1,5 +1,16 @@
 # Cloudflare release runbook
 
+## Analytics configuration recovery — 20 December 2026
+
+Cloudflare settings-only updates restored `ANALYTICS_ENVIRONMENT`, `POSTHOG_PROJECT_TOKEN`, `META_TRACKING_ENABLED` and `META_PIXEL_ID` from the matching pre-navigation version. Staging also recovered its own `META_TEST_EVENT_CODE`. No application upload or migration was necessary. All other active bindings were preserved.
+
+| Environment | Active Worker at 100% | Previous Worker with tracking off |
+| --- | --- | --- |
+| Staging | `133ac758-bf94-4434-9791-3ee57a9911da` | `f2ff4932-2d4d-4245-a24b-a8a3f08777e8` |
+| Production | `88dbd27c-4925-485f-984f-acd4e7bb1cfc` | `bf97f7dc-4ab3-4eb0-a2f4-8bb4f5ce3da8` |
+
+The health, routing and 73 asset checks passed on both hosts. PostHog returned tagged browser pageviews from both. The isolated conversion test received successful PostHog and Meta test responses. Use the [analytics release checks](ANALYTICS.md) on every release, including after a rollback.
+
 ## Give opinions — 19 December 2026
 
 [Source `06fa253`](https://github.com/ljonespwc/one-change/commit/06fa253502488a8cffddac40f18ad945b94e809e) passed [GitHub checks](https://github.com/ljonespwc/one-change/actions/runs/50547754691). Give opinions now pairs with Get opinions in the navigation and on links into the voting feed.

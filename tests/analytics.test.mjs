@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { sanitizeProperties, sanitizeEvent, safePath, createViewTracker } from '../src/analyticsPolicy.ts';
 import { analyticsConfig } from '../worker/analytics.ts';
 import { acquisitionFromUrl, captureAcquisition, sharingUrl } from '../src/acquisition.ts';
 import { cleanMeasurementContext, pixelSafeLocation } from '../src/measurementPolicy.ts';
 import { requestMeasurement, metaConfig } from '../worker/conversions.ts';
+
+test('hosted builds preserve the analytics settings managed in Cloudflare', () => {
+  const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.equal(config.keep_vars, true);
+  for (const env of ['staging', 'production']) {
+    const { vars } = config.env[env];
+    for (const key of ['ANALYTICS_ENVIRONMENT', 'POSTHOG_PROJECT_TOKEN', 'META_TRACKING_ENABLED', 'META_PIXEL_ID', 'META_TEST_EVENT_CODE']) {
+      assert.ok(!Object.hasOwn(vars, key), `${env} would override ${key}`);
+    }
+  }
+});
 
 test('conversion context allows campaign IDs but rejects client identity and participant content', () => {
   const context = cleanMeasurementContext({

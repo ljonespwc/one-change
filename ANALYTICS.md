@@ -1,5 +1,13 @@
 # OneChange product analytics
 
+## Deployment check — 20 December 2026
+
+The 19 December navigation release removed four Cloudflare variables. Tracking was unavailable in production from 15:28 on 19 December to 22:09 on 20 December, Vancouver time. Both providers were re-enabled by restoring the previous environment-specific values. The gap cannot be reconstructed as confirmed conversions.
+
+Keep `keep_vars` enabled in `wrangler.jsonc`. Both npm deployment commands check `/api/analytics/config` after deployment. For a manual release, run `npm run postdeploy:staging` before promoting and `npm run postdeploy:production` after rollout. A failed check requires investigation and does not undo the deployment. The eligibility of the individual visitor is separate from the provider settings.
+
+The check validates public configuration. Verify ingestion separately using the tagged smoke test below and confirm that the pageview appears in the OneChange project with the intended environment and `is_test=true`. Never send test registrations to the production dataset as real conversions.
+
 ## Tracking release — live, 8 December 2026
 
 Application source `b5bec07` is deployed to staging and production. Meta and PostHog MCP connections both work natively in Codex. The event/configuration definitions below describe the released behavior; the validation history distinguishes local fixtures from hosted observations.
