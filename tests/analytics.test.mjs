@@ -150,3 +150,168 @@ test('analytics config is disabled unless the environment and host match', () =>
   }
   assert.deepEqual(config('onechange.me', 'production', { POSTHOG_PROJECT_TOKEN: undefined }), { enabled: false });
 });
+
+// Production code uses real browser APIs. Each test gets an independent module,
+// consent state and clock without loading either analytics provider.
+function browser(t, path = '/c/example', opts = {}) {
+  const win = new EventTarget(), doc = new EventTarget();
+  const scripts = [], timers = new Map();
+  let now = 0, serial = 0;
+  const url = new URL(path, 'https://onechange.me');
+  Object.assign(win, {
+    setTimeout(fn, delay) { timers.set(++serial, { fn, at: now + delay }); return serial; },
+    clearTimeout(id) { timers.delete(id); },
+  });
+  Object.assign(doc, {
+    referrer: opts.referrer || '', hidden: !!opts.hidden, cookie: '',
+    createElement: () => ({}), head: { appendChild(script) { scripts.push(script); } },
+  });
+  const globals = {
+    window: win, document: doc, location: url, navigator: opts.navigator || {},
+    localStorage: { getItem: () => opts.deny ? JSON.stringify({ at: Date.now(), choice: 'deny' }) : null },
+    performance: { now: () => now },
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => old ? Object.defineProperty(globalThis, key, old) : delete globalThis[key]);
+  }
+  return {
+    win, doc, scripts, timers, url,
+    hidden(value) { doc.hidden = value; doc.dispatchEvent(new Event('visibilitychange')); },
+    advance(ms) {
+      now += ms;
+      for (const [id, timer] of [...timers]) if (timer.at <= now) { timers.delete(id); timer.fn(); }
+    },
+  };
+}
+const meta = { enabled: true, eligible: true, browser: true, pixelId: '1234567890' };
+const voting = { screen: 'voting', comparison_id: 'example' };
+const isolatedPixel = () => import('../src/adMeasurement.ts?test=' + crypto.randomUUID());
+
+test('visit thresholds pause while hidden or cached, survive late timers, and never repeat', async t => {
+  const { measureVisibleVisit } = await import('../src/visibleVisit.ts');
+  const b = browser(t, '/', { hidden: true }), seen = [];
+  measureVisibleVisit(n => seen.push(n));
+  b.advance(30000);
+  b.hidden(false); b.advance(2800); b.hidden(true); b.advance(45000);
+  assert.deepEqual(seen, []);
+  b.hidden(false); b.win.dispatchEvent(new Event('pageshow')); b.advance(200);
+  assert.deepEqual(seen, [3]);
+  b.advance(1900); b.win.dispatchEvent(new Event('pagehide')); b.advance(12000);
+  assert.deepEqual(seen, [3]);
+  b.win.dispatchEvent(new Event('pageshow')); b.advance(5100);
+  assert.deepEqual(seen, [3, 5, 10]);
+  b.hidden(true); b.hidden(false); b.advance(30000);
+  assert.equal(b.timers.size, 0);
+  assert.deepEqual(seen, [3, 5, 10]);
+});
+
+test('foreground visit reaches each threshold once and cleanup cancels pending timers', async t => {
+  const { measureVisibleVisit } = await import('../src/visibleVisit.ts');
+  const b = browser(t), seen = [];
+  const stop = measureVisibleVisit(n => seen.push(n));
+  b.advance(2999); assert.deepEqual(seen, []);
+  b.advance(1); assert.deepEqual(seen, [3]);
+  b.advance(2000); assert.deepEqual(seen, [3, 5]);
+  stop(); b.advance(6000); b.win.dispatchEvent(new Event('pageshow'));
+  assert.deepEqual(seen, [3, 5]); assert.equal(b.timers.size, 0);
+});
+
+test('new observations keep campaign attribution and accept only defined statuses and milestones', () => {
+  for (const event of ['photos_visible', 'visit_engaged', 'pixel_diagnostic']) {
+    const safe = sanitizeEvent({ event, properties: {
+      visit_utm_content: 'C33', visit_utm_medium: 'paid_social', comparison_id: 'example',
+      $current_url: 'https://onechange.me/c/example?email=private@example.org&fbclid=secret',
+      $pathname: '/c/example', $referring_domain: 'private.example',
+      $referrer: 'https://private.example/', pixel_status: 'unsafe_referrer', visible_seconds: 5,
+      fbclid: 'secret', photo: 'private', rating: 1, visitor_ip: '192.0.2.1',
+    }});
+    assert.deepEqual(safe.properties, {
+      visit_utm_content: 'C33', visit_utm_medium: 'paid_social', comparison_id: 'example',
+      ...(event === 'pixel_diagnostic' ? {} : {
+        $current_url: 'https://onechange.me/c/example', $pathname: '/c/example', $referring_domain: 'private.example',
+      }),
+      pixel_status: 'unsafe_referrer',
+      visible_seconds: 5, $geoip_disable: true,
+    });
+  }
+  for (const value of ['private@example.org', '3', -1, true, 9, null]) {
+    assert.deepEqual(sanitizeProperties({ pixel_status: value, visible_seconds: value }), { $geoip_disable: true });
+  }
+});
+
+test('a pageview arriving before configuration replays once and keeps the existing conversion sequence', async t => {
+  const b = browser(t, '/c/example?utm_source=fb&fbclid=Example_321');
+  const ad = await isolatedPixel(), diagnostics = [];
+  ad.adEvent('$pageview', voting);
+  assert.equal(b.scripts.length, 0);
+  ad.configureAdMeasurement(meta, (status, page) => diagnostics.push([status, page]));
+  assert.equal(b.scripts.length, 1);
+  assert.match(b.doc.cookie, /Example_321/);
+  const queue = b.win.fbq.queue;
+  b.win.fbq.callMethod = (...args) => queue.push(args);
+  b.scripts[0].onload(); b.advance(12000);
+  for (let n = 1; n <= 5; n++) ad.adEvent('guest_opinion_selected', { guest_vote_count: n });
+  const timestamp = new Date(Date.now() - 500).toISOString();
+  ad.adRegistration('verified', timestamp); ad.adRegistration('verified', timestamp);
+  ad.adEvent('change_published', { $insert_id: 'publish:verified:example' });
+  ad.adEvent('share_completed', { own_change: false }); ad.adEvent('share_completed', { own_change: true });
+  assert.deepEqual(diagnostics, [['script_requested', voting], ['script_ready', voting]]);
+  assert.equal(queue.filter(args => args[0] === 'init').length, 1);
+  const events = queue.filter(args => args[0].startsWith('track'));
+  assert.deepEqual(events.map(args => args[2]), ['PageView','ViewContent','FirstVote','FiveVotes','CompleteRegistration','ChangePublished','ShareChange']);
+  assert.equal(events[4][4].eventID, 'registration:verified');
+  assert.equal(events[5][4].eventID, 'publish:verified:example');
+  assert.equal(b.timers.size, 0);
+});
+
+for (const [label, path, opts, config, reason] of [
+  ['unknown query parameter', '/c/example?utm_id=test', {}, meta, 'unexpected_parameter'],
+  ['invalid click identifier', '/c/example?fbclid=private%40test.org', {}, meta, 'invalid_parameter'],
+  ['private path', '/auth/confirm', {}, meta, 'unsafe_location'],
+  ['private referrer', '/c/example', { referrer: 'https://example.org/?secret=test' }, meta, 'unsafe_referrer'],
+  ['staging', '/', {}, { ...meta, browser:false }, 'browser_disabled'],
+  ['unknown region', '/', {}, { ...meta, eligible:false }, 'region_ineligible'],
+  ['disabled configuration', '/', {}, {enabled:false}, 'disabled'],
+  ['missing Pixel ID', '/', {}, { ...meta, pixelId:undefined }, 'missing_id'],
+  ['QA traffic', '/?analytics_test=qa', {}, meta, 'test_traffic'],
+  ['ad opt-out', '/', { deny:true }, meta],
+  ['GPC', '/', { navigator:{globalPrivacyControl:true} }, meta],
+  ['DNT', '/', { navigator:{doNotTrack:'1'} }, meta],
+]) test('Pixel remains suppressed for ' + label, async t => {
+  const b = browser(t, path, opts), ad = await isolatedPixel(), statuses = [];
+  ad.configureAdMeasurement(config, s => statuses.push(s));
+  ad.adEvent('$pageview', voting); ad.adEvent('guest_opinion_selected',{guest_vote_count:1});
+  assert.deepEqual(statuses, reason ? [reason] : []);
+  assert.equal(b.scripts.length, 0);
+  assert.equal(b.doc.cookie, '');
+  assert.equal(b.win.fbq, undefined);
+});
+
+test('an unsafe entry can recover on a safe comparison without replaying the blocked view', async t => {
+  const b = browser(t, '/c/example?private=secret'), ad = await isolatedPixel(), statuses = [];
+  ad.adEvent('$pageview', voting);
+  ad.configureAdMeasurement(meta, s => statuses.push(s));
+  b.url.href = 'https://onechange.me/c/next';
+  ad.adEvent('$pageview', { ...voting, comparison_id: 'next' });
+  b.scripts[0].onerror(); b.advance(14000);
+  assert.deepEqual(statuses, ['unexpected_parameter', 'script_requested', 'script_error']);
+  assert.equal(b.win.fbq.queue.filter(c => c[2] === 'PageView').length, 1);
+});
+
+test('a slow Pixel reports timeout separately from a loaded script with no handler', async t => {
+  const b = browser(t), ad = await isolatedPixel(), statuses = [];
+  ad.configureAdMeasurement(meta, s => statuses.push(s));
+  ad.adEvent('$pageview', voting); b.advance(10000);
+  b.scripts[0].onload();
+  assert.deepEqual(statuses, ['script_requested', 'script_timeout', 'handler_missing']);
+});
+
+test('diagnostic failures cannot interrupt the Pixel or duplicate it', async t => {
+  const b = browser(t), ad = await isolatedPixel();
+  ad.configureAdMeasurement(meta, () => { throw Error('analytics unavailable'); });
+  ad.adEvent('$pageview', voting); ad.adEvent('$pageview', {screen:'home'});
+  assert.equal(b.scripts.length, 1);
+  assert.equal(b.win.fbq.queue.filter(c => c[2] === 'PageView').length, 2);
+});

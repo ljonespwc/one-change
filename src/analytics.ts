@@ -3,6 +3,7 @@ import { captureAcquisition } from './acquisition';
 import { adContext, adEvent, adRegistration, configureAdMeasurement, trackingBlocked, type MetaConfig } from './adMeasurement';
 import { cleanMeasurementContext } from './measurementPolicy';
 import { createViewTracker, safePath, sanitizeEvent, type AnalyticsEvent, type AnalyticsProperties } from './analyticsPolicy';
+import { measureVisibleVisit } from './visibleVisit';
 
 type Config = { enabled: boolean; token?: string; environment?: string; meta?: MetaConfig };
 let client: PostHog | undefined;
@@ -26,7 +27,9 @@ export async function initAnalytics() {
   started = true;
   try {
     const config: Config = await fetch('/api/analytics/config', { signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : { enabled: false });
-    configureAdMeasurement(config.meta || {enabled:false});
+    configureAdMeasurement(config.meta || {enabled:false}, (status, page) => {
+      observe('pixel_diagnostic', { ...page, pixel_status: status });
+    });
     if (!config.enabled || !config.token || trackingBlocked()) return;
     const { default: sdk } = await import('posthog-js/dist/module.no-external');
     sdk.init(config.token, {
@@ -73,8 +76,26 @@ export function track(event: AnalyticsEvent, properties: AnalyticsProperties = {
   // counterpart is only for Meta, with the same conversion ID for deduplication.
   if (event !== 'change_published') withClient(sdk => { sdk.capture(event, context); });
 }
+// These observations must never initialize the Pixel or create ad conversions.
+function observe(event: 'visit_engaged' | 'photos_visible' | 'pixel_diagnostic', properties: AnalyticsProperties) {
+  if (trackingBlocked()) return;
+  withClient(sdk => sdk.capture(event, { ...acquisition.properties, ...properties }));
+}
+let visitStarted = false;
+const visiblePairs = new Set<string>();
+export function photosVisible(comparisonId: string) {
+  if (visiblePairs.has(comparisonId)) return;
+  visiblePairs.add(comparisonId);
+  observe('photos_visible', { comparison_id: comparisonId, screen: 'voting' });
+}
 export function pageview(screen: string, properties: AnalyticsProperties = {}) {
-  if (viewChanged(screen, location.href)) track('$pageview', { ...properties, screen });
+  if (!viewChanged(screen, location.href)) return;
+  const page = { ...properties, screen };
+  track('$pageview', page);
+  if (!visitStarted && !trackingBlocked() && (screen === 'home' || screen === 'voting')) {
+    visitStarted = true;
+    measureVisibleVisit(seconds => observe('visit_engaged', { ...page, visible_seconds: seconds }));
+  }
 }
 export function signInSent(method: string) {
   try { localStorage.setItem('one-change-analytics-sign-in', String(Date.now())); } catch { /* Optional storage. */ }

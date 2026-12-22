@@ -35,16 +35,19 @@ export const registrationEventId = (userId: string) => `registration:${userId}`;
 export const publicationEventId = (userId: string, comparisonId: string) => `publish:${userId}:${comparisonId}`;
 
 /** The Pixel sees the real browser URL. Never initialize it on an auth/private URL. */
-export function pixelSafeLocation(raw: string): boolean {
+export function pixelLocationIssue(raw: string): 'unsafe_location' | 'unexpected_parameter' | 'invalid_parameter' | undefined {
   try {
     const url = new URL(raw);
-    if (url.hash || !(/^\/$/.test(url.pathname) || /^\/c\/[a-zA-Z0-9-]{1,80}$/.test(url.pathname) || ['/welcome', '/create'].includes(url.pathname))) return false;
+    if (url.hash || !(/^\/$/.test(url.pathname) || /^\/c\/[a-zA-Z0-9-]{1,80}$/.test(url.pathname) || ['/welcome', '/create'].includes(url.pathname))) return 'unsafe_location';
     for (const [key, value] of url.searchParams) {
-      if (campaignKeys.includes(key as typeof campaignKeys[number]) && safeCampaignValue(value)) continue;
+      const campaignKey = campaignKeys.includes(key as typeof campaignKeys[number]);
+      if (campaignKey && safeCampaignValue(value)) continue;
       if (key === 'fbclid' && /^[a-zA-Z0-9_-]{1,500}$/.test(value)) continue;
       if (key === 'view' && value === 'results' || key === 'via' && value === 'share' || key === 'share_purpose' && ['site', 'opinion', 'results'].includes(value)) continue;
-      return false;
+      return campaignKey || ['fbclid', 'view', 'via', 'share_purpose'].includes(key) ? 'invalid_parameter' : 'unexpected_parameter';
     }
-    return true;
-  } catch { return false; }
+  } catch { return 'unsafe_location'; }
+}
+export function pixelSafeLocation(raw: string): boolean {
+  return pixelLocationIssue(raw) === undefined;
 }

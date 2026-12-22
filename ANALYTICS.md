@@ -45,6 +45,9 @@ Browser events are observations; registration and publication are server-confirm
 | --- | --- |
 | `$pageview` | Loaded logical screen/route; repeated React effects are deduplicated. `screen`, `signed_in`, optional `comparison_id`. Screens include home, voting, feed_empty, change_unavailable, upload, upload_locked, your_results, account, contact, public_results and private_results. Admin and local inbox screens are excluded. |
 | `homepage_started` | Homepage voting CTA activated. |
+| `photos_visible` | Both photos for an unanswered comparison decoded and at least half of each frame was in view together in a visible tab. Once per `comparison_id` per page load. Excludes preloads, results and obscuring app dialogs. |
+| `visit_engaged` | `visible_seconds` reaches 3, 5 or 10, once each per page load. Starts at the first home or voting pageview and retains that screen and comparison context during in-app navigation. Hidden and cached time is paused. |
+| `pixel_diagnostic` | One event per distinct `pixel_status` per page load. Reports the browser Pixel check without sending a new event to Meta. |
 | `guest_opinion_selected` | A provisional guest choice, before sign-in; not yet a saved opinion. C86 adds `guest_vote_count` (up to five). |
 | `sign_in_viewed` | Sign-in dialog opens. C86 adds `guest_vote_count`, including zero for direct account entry. |
 | `sign_in_email_sent` | App confirms that the link/code request succeeded; `method`. Not proof of mailbox delivery. |
@@ -66,6 +69,14 @@ Browser events are observations; registration and publication are server-confirm
 | `milestone_action` | Celebration CTA activated; `milestone`, `action` (create/results/continue). |
 
 Saved direct votes and publications carry stable insert IDs to reduce duplicate delivery. C86 extends vote IDs to guest claims. Anonymous activity is linked on sign-in using the opaque app user ID, prefixed `oc_user_`; sign-out resets browser analytics identity. PostHog's `$identify` event is allowed for this merge. No email/name is used to identify participants. C86 event changes are deployed on staging and production. The C86 release did not separately change the dashboard or query those added fields; the prepared 8 December update above adds acquisition reports.
+
+## Reading ad visits
+
+Filter to production and `is_test=false`. Group by `visit_utm_content` and count distinct `$session_id` values. For a direct voting landing, match the first voting pageview to `photos_visible` on the same comparison. Count time thresholds separately from photos and choices. A reload can repeat observations in one session. Visible time can include reading results or looking at a dialog. Neither visibility nor elapsed time proves attention, a unique person or intent to vote.
+
+The three observations go only to PostHog. The Pixel reports `script_requested` when inserted and `script_ready` when the script loads with its handler installed. Neither confirms receipt or attribution by Meta. A ten-second `script_timeout` may precede a later load. Other failures are `script_error`, `handler_missing` and `init_error`. Suppression reasons are `test_traffic`, `disabled`, `region_ineligible`, `browser_disabled`, `missing_id`, `unsafe_location`, `unexpected_parameter`, `invalid_parameter` and `unsafe_referrer`. A later screen can have a different status. Diagnostics omit navigation URLs, referring domains, raw errors and click IDs. A saved advertising opt-out suppresses Pixel diagnostics. Do Not Track and Global Privacy Control suppress all three observations.
+
+For a hosted smoke test, open an unanswered comparison with a unique `analytics_test` tag in a visible tab. Keep both frames in view for at least ten seconds. Confirm the tagged pageview, photo event, all three time thresholds and `test_traffic` in PostHog without voting.
 
 ## Privacy and failure handling
 

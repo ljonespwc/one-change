@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { voteDuration } from './onboardingRules';
+import { photosVisible } from './analytics';
 
 // Only the interactive scene is eligible. The incoming pair may have decoded
 // several seconds earlier while the voter was reading the previous results.
 export function useVoteTiming(scene: RefObject<HTMLDivElement | null>, id: string | undefined, interrupted: boolean) {
   const sample = useRef<{ id: string; start?: number } | null>(null);
+  const blocked = useRef(interrupted);
+  const recheck = useRef<() => void>(undefined);
 
   useLayoutEffect(() => {
     const node = scene.current;
@@ -15,13 +18,16 @@ export function useVoteTiming(scene: RefObject<HTMLDivElement | null>, id: strin
     const current: { id: string; start?: number } = { id };
     sample.current = current;
     const visible = new Set<Element>();
+    let active = true;
     const discard = () => { sample.current = null; };
     function checkVisibility() {
       if (document.hidden && current.start !== undefined) discard();
-      if (!document.hidden && visible.size === 2 && sample.current === current && current.start === undefined) {
-        current.start = performance.now();
-        observer.disconnect();
-      }
+      if (!active || blocked.current || document.hidden || visible.size !== 2) return;
+      // A modal invalidates the reaction time. The pair can still become visible later.
+      if (sample.current === current && current.start === undefined) current.start = performance.now();
+      observer.disconnect();
+      visible.clear();
+      photosVisible(current.id);
     }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -31,11 +37,14 @@ export function useVoteTiming(scene: RefObject<HTMLDivElement | null>, id: strin
       checkVisibility();
     }, { threshold: 0.5 });
     Promise.all(photos.map(photo => photo.decode())).then(() => {
-      if (sample.current === current) photos.forEach(photo => observer.observe(photo.parentElement!));
+      if (active) photos.forEach(photo => observer.observe(photo.parentElement!));
     }).catch(() => { /* A missing photo must never block voting. */ });
+    recheck.current = checkVisibility;
     document.addEventListener('visibilitychange', checkVisibility);
     window.addEventListener('pagehide', discard);
     return () => {
+      active = false;
+      recheck.current = undefined;
       discard();
       observer.disconnect();
       document.removeEventListener('visibilitychange', checkVisibility);
@@ -44,7 +53,9 @@ export function useVoteTiming(scene: RefObject<HTMLDivElement | null>, id: strin
   }, [scene, id]);
 
   useLayoutEffect(() => {
+    blocked.current = interrupted;
     if (interrupted) sample.current = null;
+    else recheck.current?.();
   }, [interrupted, id]);
 
   return (choiceId: string) => {
