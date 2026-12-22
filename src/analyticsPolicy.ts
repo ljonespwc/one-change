@@ -14,6 +14,7 @@ export type AnalyticsProperties = Record<string, string | number | boolean>;
 export const pixelStatuses = [
   'test_traffic', 'disabled', 'region_ineligible', 'browser_disabled', 'missing_id',
   'unsafe_location', 'unexpected_parameter', 'invalid_parameter', 'unsafe_referrer',
+  'removed_utm_id', 'removed_utm_id_and_other_tags', 'removed_other_marketing_tags',
   'script_requested', 'script_ready',
   'script_error', 'script_timeout', 'handler_missing', 'init_error',
 ] as const;

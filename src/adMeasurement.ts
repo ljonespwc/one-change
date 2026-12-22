@@ -1,4 +1,4 @@
-import { metaCookie, pixelLocationIssue, pixelSafeLocation, registrationEventId } from './measurementPolicy.ts';
+import { cleanPaidLanding, metaCookie, pixelLocationIssue, pixelSafeLocation, registrationEventId } from './measurementPolicy.ts';
 import type { AnalyticsEvent, AnalyticsProperties, PixelStatus } from './analyticsPolicy';
 
 type Choice = 'allow' | 'deny' | 'unset' | 'blocked';
@@ -61,13 +61,24 @@ function pixelBlock(): PixelStatus | undefined {
   if (!config.browser) return 'browser_disabled';
   if (!config.pixelId) return 'missing_id';
   const issue = pixelLocationIssue(location.href);
-  if (issue) return issue;
+  if (issue && issue !== 'unexpected_parameter') return issue;
   try {
     if (document.referrer) {
       const ref = new URL(document.referrer);
       if (ref.search || ref.hash || (ref.origin === location.origin && !pixelSafeLocation(ref.href))) return 'unsafe_referrer';
     }
   } catch { return 'unsafe_referrer'; }
+  if (issue === 'unexpected_parameter') {
+    if (adChoice() !== 'allow') return issue;
+    try {
+      const landing = cleanPaidLanding(location.href);
+      if (!landing) return issue;
+      // The SDK reads the actual address, even if given a sanitized event URL.
+      window.history.replaceState(window.history.state, '', landing.href);
+      if (location.href !== landing.href || !pixelSafeLocation(location.href)) return issue;
+      diagnose(landing.status);
+    } catch { return issue; }
+  }
 }
 function loadScript(script: HTMLScriptElement) {
   const page = currentPage;

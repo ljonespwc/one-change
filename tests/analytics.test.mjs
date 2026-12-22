@@ -315,3 +315,91 @@ test('diagnostic failures cannot interrupt the Pixel or duplicate it', async t =
   assert.equal(b.scripts.length, 1);
   assert.equal(b.win.fbq.queue.filter(c => c[2] === 'PageView').length, 2);
 });
+
+// Shape of the live paid URL, using made-up identifiers. utm_term is added
+// at delivery. A second campaign identifier must not break the initial view.
+const campaign = 'utm_source=fb&utm_medium=paid_social&utm_campaign=onechange_blue_static_202612&utm_content=C33&campaign_id=111111111111111111&adset_id=222222222222222222&ad_id=333333333333333333&placement=Facebook_Feed&site_source_name=fb&utm_term=222222222222222222&fbclid=Click_123';
+function simulatedHistory(b) {
+  const calls = [];
+  b.win.history = {
+    state: { index: 7 },
+    replaceState(state, title, href) {
+      calls.push({ state, title, href, cookie: b.doc.cookie, scripts: b.scripts.length });
+      b.url.href = href;
+    },
+  };
+  return calls;
+}
+for (const [label, path, extra, status] of [
+  ['comparison', '/c/example', 'utm_id=111111111111111111', 'removed_utm_id'],
+  ['homepage', '/welcome', 'utm_id=111111111111111111_v2_s01&utm_source_platform=meta', 'removed_utm_id_and_other_tags'],
+  ['feed', '/', 'utm_id=1&utm_id=2', 'removed_utm_id'],
+  ['another marketing field', '/c/example', 'mibextid=opaque', 'removed_other_marketing_tags'],
+  ['encoded unexpected value', '/c/example', 'utm_id=private%40example.org', 'removed_utm_id'],
+]) test('paid landing removes extra fields before Pixel startup on ' + label, async t => {
+  const b = browser(t, path + '?' + extra + '&' + campaign), ad = await isolatedPixel();
+  const calls = simulatedHistory(b), statuses = [], initial = b.url.href;
+  assert.equal(pixelSafeLocation(initial), false);
+  const page = path === '/welcome' ? { screen:'home' } : voting;
+  ad.adEvent('$pageview', page);
+  ad.configureAdMeasurement(meta, s => statuses.push(s));
+  assert.deepEqual(calls, [{state:b.win.history.state,title:'',href:'https://onechange.me'+path+'?'+campaign,cookie:'',scripts:0}]);
+  assert.equal(b.url.href, calls[0].href);
+  assert.equal(pixelSafeLocation(b.url.href), true);
+  assert.deepEqual(acquisitionFromUrl(b.url.href), acquisitionFromUrl(initial));
+  assert.match(b.doc.cookie, /^_fbc=fb\.1\.\d+\.Click_123;/);
+  assert.equal(b.scripts.length, 1);
+  const queue = b.win.fbq.queue;
+  assert.deepEqual(queue.filter(c=>c[0]==='trackSingle').map(c=>c[2]),
+    page===voting ? ['PageView','ViewContent'] : ['PageView']);
+  b.win.fbq.callMethod = () => {};
+  b.scripts[0].onload();
+  ad.adEvent('guest_opinion_selected', { guest_vote_count: 1 });
+  assert.deepEqual(statuses, [status, 'script_requested', 'script_ready']);
+  assert.equal(calls.length, 1);
+  assert.equal(b.scripts.length, 1);
+  assert.doesNotMatch(JSON.stringify(queue), /private|Click_123|opaque/);
+  assert.equal(sanitizeProperties({pixel_status:status}).pixel_status,status);
+});
+
+test('all previously safe campaign links are untouched with configuration ready first', async t => {
+  const b=browser(t,'/c/example?'+campaign), calls=simulatedHistory(b), ad=await isolatedPixel();
+  ad.configureAdMeasurement(meta);
+  ad.adEvent('$pageview', voting);
+  assert.equal(calls.length,0);
+  assert.equal(b.scripts.length,1);
+  assert.equal(b.win.fbq.queue.filter(c=>c[2]==='PageView').length,1);
+});
+
+for(const [label, suffix, path='/c/example', config=meta, opts={}] of [
+  ['unrecognized key','&extra=opaque'],['email','&email=personal%40example.org'],
+  ['auth token','&token=secret'],['draft','&draft=private'],['auth error','&error=INVALID_TOKEN'],
+  ['login continuation','#continue=private'],['unsafe click','&fbclid=private%40example.org'],
+  ['unsafe campaign value','&utm_term=private%40example.org'],['test traffic','&analytics_test=qa'],
+  ['staging','',undefined,{...meta,browser:false}],['ineligible','',undefined,{...meta,eligible:false}],
+  ['opt-out','',undefined,meta,{deny:true}],['DNT','',undefined,meta,{navigator:{doNotTrack:'1'}}],
+  ['GPC','',undefined,meta,{navigator:{globalPrivacyControl:true}}],
+  ['private referrer','',undefined,meta,{referrer:'https://onechange.me/auth/confirm?token=secret'}],
+  ['auth path','','/auth/confirm'],['account','','/account'],['uploader','','/create'],
+  ['private results','','/your-comparisons/example'],
+]) test('extra paid fields cannot bypass ' + label, async t => {
+  const b=browser(t,path+'?'+campaign+'&utm_id=111'+suffix,opts);
+  const calls=simulatedHistory(b), ad=await isolatedPixel(), original=b.url.href;
+  ad.configureAdMeasurement(config);
+  ad.adEvent('$pageview',voting);
+  assert.equal(b.url.href, original);
+  assert.equal(calls.length,0);
+  assert.equal(b.scripts.length,0);
+  assert.equal(b.doc.cookie,'');
+  assert.equal(b.win.fbq,undefined);
+});
+
+for(const failure of ['blocked','ignored']) test('URL cleanup fails closed when replaceState is '+failure, async t => {
+  const b=browser(t,'/c/example?'+campaign+'&utm_id=111'), ad=await isolatedPixel(), statuses=[];
+  b.win.history={replaceState(){if(failure==='blocked')throw Error('restricted')}};
+  ad.configureAdMeasurement(meta,s=>statuses.push(s));
+  ad.adEvent('$pageview',voting);
+  assert.deepEqual(statuses,['unexpected_parameter']);
+  assert.equal(b.scripts.length,0);
+  assert.equal(b.doc.cookie,'');
+});

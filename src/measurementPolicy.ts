@@ -51,3 +51,29 @@ export function pixelLocationIssue(raw: string): 'unsafe_location' | 'unexpected
 export function pixelSafeLocation(raw: string): boolean {
   return pixelLocationIssue(raw) === undefined;
 }
+
+// Facebook may append marketing fields after the destination was configured.
+// Never add them to the Pixel allowlist. Only remove disposable tags from a
+// recognized paid landing, and only when the entire remaining URL is safe.
+export function cleanPaidLanding(raw: string) {
+  const url = new URL(raw);
+  const query = url.searchParams;
+  if (url.hash || url.username || url.password || !/^\/(?:welcome|c\/[a-zA-Z0-9-]{1,80})?$/.test(url.pathname)) return;
+  if (query.get('utm_source') !== 'fb' || query.get('utm_medium') !== 'paid_social') return;
+  if (!['campaign_id', 'adset_id', 'ad_id'].every(key => /^\d{1,25}$/.test(query.get(key) || ''))) return;
+
+  const extras = new Set<string>();
+  for (const key of query.keys()) {
+    if (campaignKeys.some(known => known === key)) continue;
+    if (/^utm_[a-z0-9_]{1,48}$/.test(key) || ['mibextid', 'fb_source', 'fb_ref', 'campaign_tracking_group_id'].includes(key)) {
+      extras.add(key);
+    }
+  }
+  if (!extras.size) return;
+  for (const key of extras) query.delete(key);
+  if (!pixelSafeLocation(url.href)) return;
+  const status = extras.has('utm_id')
+    ? (extras.size === 1 ? 'removed_utm_id' : 'removed_utm_id_and_other_tags')
+    : 'removed_other_marketing_tags';
+  return { href: url.href, status } as const;
+}

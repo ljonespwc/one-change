@@ -101,7 +101,7 @@ test('migration retains existing votes, profiles, unlocks, and spent extension c
 
 test('homepage returns to the same shared change with or without tracking parameters',()=>{
  const path='/c/c69dceab-2812-449d-9836-e44990bd6141';
- for(const suffix of ['', '?utm_source=sms&utm_medium=share&analytics_test=fresh', '?fbclid=social-click', '?next=https%3A%2F%2Fexample.com']) {
+ for(const suffix of ['', '?utm_source=sms&utm_medium=share&analytics_test=fresh', '?fbclid=social-click', '?utm_source=fb&utm_id=123&fbclid=paid-click', '?next=https%3A%2F%2Fexample.com']) {
   const welcome=new URL('/welcome?returnTo='+encodeURIComponent(path+suffix),'https://onechange.me');
   assert.equal(comparisonReturnPath(welcome.searchParams.get('returnTo')),path);
  }

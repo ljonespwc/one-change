@@ -1335,7 +1335,7 @@ function VotingApp() {
         (pathname !== "/your-comparisons" || !session.participation?.unlocked) &&
         <div className="participation-wrap">{(!!session.participation?.votesGiven || session.participation?.unlocked) && <ParticipationProgress compact value={session.participation ?? null} onCreate={tryLook}/>}</div>}
       {error && (path.startsWith("/your-comparisons") || finished) && <p className="participation-wrap error" role="alert">{error}</p>}
-      {!loading && showIntro && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={path} onDismiss={dismissIntroduction}/>}
+      {!loading && showIntro && !session.user && !pending && !authNotice && pathname.startsWith('/c/') && item && !isUnavailable && <SharedIntroduction path={comparisonReturnPath(path) || pathname} onDismiss={dismissIntroduction}/>}
       {closedNotice && path.startsWith('/your-comparisons') && <div className="close-success" role="status" tabIndex={-1} ref={closedNoticeRef}><CheckCircle size={21} weight="duotone"/><span>Voting is closed. Your photos and results are saved.</span><button className="icon-button" aria-label="Dismiss confirmation" onClick={()=>setClosedNotice(false)}><X size={17}/></button></div>}
       {(!loading || pathname === "/contact") && !votingScreen && voteCheck.element}
       {pathname === "/contact" ? <ContactPage /> : loading ? (
